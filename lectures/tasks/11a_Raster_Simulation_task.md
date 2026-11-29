@@ -46,6 +46,7 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - Raster problems: terrain, climate grids, land cover, remote sensing
 - Grid as data structure: 2D numpy array, cell size, extent, NoData
 - Grid analysis: overlay, reclassification, zonal statistics
+- **[RECEIVED from 09a_Rekursion]** Quadtree: raster with adaptive resolution, built recursively
 - `numpy` for grid operations; `matplotlib` for visualization
 - AI prompt pattern for raster problems
 
@@ -54,12 +55,16 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - A raster represents continuous spatial phenomena discretized to a grid — resolution
   is a modeling choice.
 - Most raster operations are element-wise or neighborhood operations on 2D arrays.
+- A quadtree adapts the resolution to the data: fine where points are dense, coarse elsewhere.
 - AI generates correct array operations but often ignores resolution, extent, or
   NoData handling — verify the metadata.
 
 #### Change Notes
 
 **Content to ADD** (new file — full content outline):
+- **[RECEIVED from 09a_Rekursion]** Quadtree as a raster with adaptive resolution
+  (2 slides after the NoData slide, Manim video `manim_quadtree`); recursion is
+  known from `09a_Rekursion`.
 - Slides 1–2: Problem class introduction — continuous field discretized to grid
 - Slides 3–4: Environmental examples — digital terrain model, land cover
   classification, precipitation grid, air pollution concentration
@@ -86,5 +91,6 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 **Symbols to add**: 📂 on data structure slides; 🔄 on grid operation slides.
 
 **Cross-references**:
+- → `09a_Rekursion` (S09): recursion builds the quadtree (moved from there)
 - → `10b_Geometrieprobleme` (S10): vector and raster are complementary representations
 - → `11b_UIDesign` (S11): raster analysis results visualized in a dashboard

@@ -14,6 +14,7 @@ format:
 resources:
   - images/11a_Raster_Simulation/mj_title_poster.jpg
   - data/11a_Raster_Simulation
+  - images/11a_Raster_Simulation/manim_*_last.png
 ---
 
 %%book
@@ -274,6 +275,127 @@ mean_nan = np.nanmean(terrain_f)
 print(f"Nanmittel: {mean_nan:.1f} m")
 ```
 %%/col
+
+%%slides
+
+
+## Quadtree – rekursive Raumaufteilung
+
+%%col 40 60
+
+1. Enthält das Gebiet mehr als einen Punkt, teile es in vier Quadranten
+2. Unterteile jeden Quadranten auf dieselbe Weise
+3. Basisfall: höchstens ein Punkt oder Tiefenlimit erreicht
+
+Die Auflösung passt sich den Daten an; die Unterteilung ist rekursiv (→ `09a_Rekursion`)
+
+Einsatz: Geländemodelle, Sensornetze, GIS-Nachbarschaftssuche
+
+%%sep
+
+%%video images/11a_Raster_Simulation/manim_quadtree loop=false
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Quadtree – rekursive Raumaufteilung
+
+Ein regelmäßiges Raster hat überall dieselbe Auflösung, auch dort, wo gar keine Messwerte liegen. Ein **Quadtree** passt die Auflösung dagegen an die Daten an. Ein Gebiet wird in vier gleich große Quadranten geteilt, solange es mehr als einen Messpunkt enthält. Jeder Quadrant wird auf dieselbe Weise weiter unterteilt, bis er höchstens einen Punkt enthält oder eine maximale Tiefe erreicht ist. Dort, wo viele Punkte liegen, entstehen kleine Gebiete, in leeren Regionen bleiben die Gebiete groß. Die Unterteilung ist rekursiv, wie wir es in `09a_Rekursion` kennengelernt haben. So lassen sich Geländedaten, Sensornetze oder GIS-Abfragen wie die Suche nach dem nächsten Nachbarn effizient strukturieren, weil eine Abfrage nur die Quadranten in der Nähe betrachten muss.
+
+Die Animation zeigt die Unterteilung für 14 Sensorpunkte. Rechts sehen wir den Call Stack: Jeder Aufruf `q(tiefe, n)` legt einen Frame ab, jeder Rücksprung entfernt ihn wieder. Der Stack wird nie höher als die Rekursionstiefe plus eins, auch wenn insgesamt viele Aufrufe stattfinden.
+
+%%video images/11a_Raster_Simulation/manim_quadtree loop=false width=90% Quadtree für 14 Sensorpunkte: Das Gebiet ist in 22 Teilgebiete mit höchstens einem Punkt unterteilt, der Call Stack ist nach dem letzten Rücksprung wieder leer
+
+%%/book
+
+%%slides
+
+
+## Beispiel – Quadtree in Python
+
+%%col 40 60
+
+- Basisfall: Tiefenlimit oder höchstens ein Punkt, das Teilgebiet zählt als ein Blatt
+- Rekursiver Fall: vier Aufrufe, einer je Quadrant
+- Kombinieren: Summe der Blätter
+
+[Für die 14 Punkte aus der Animation: 22 Teilgebiete]{.fragment}
+
+%%sep
+
+```{python}
+#| echo: true
+def quadtree(grenzen, punkte, max_tiefe=4, tiefe=0):
+    xmin, ymin, xmax, ymax = grenzen
+    if tiefe >= max_tiefe or len(punkte) <= 1:     # Basisfall
+        return 1
+    mx, my = (xmin + xmax) / 2, (ymin + ymax) / 2
+    teile = [
+        ((xmin, my, mx, ymax), [p for p in punkte if p[0] < mx and p[1] >= my]),
+        ((mx, my, xmax, ymax), [p for p in punkte if p[0] >= mx and p[1] >= my]),
+        ((xmin, ymin, mx, my), [p for p in punkte if p[0] < mx and p[1] < my]),
+        ((mx, ymin, xmax, my), [p for p in punkte if p[0] >= mx and p[1] < my]),
+    ]
+    return sum(quadtree(g, p, max_tiefe, tiefe + 1) for g, p in teile)
+```
+
+```{python}
+#| echo: false
+punkte = [(1.0, 7.0), (1.5, 5.2), (3.2, 6.6), (2.6, 7.4), (5.4, 6.1), (6.8, 7.2), (6.3, 5.4),
+          (1.2, 1.3), (5.2, 2.8), (6.6, 3.5), (7.4, 1.0), (5.7, 1.4), (6.2, 0.6), (3.0, 3.1)]
+```
+
+```{python}
+#| echo: true
+quadtree((0, 0, 8, 8), punkte)
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel – Quadtree in Python
+
+Die Funktion `quadtree` setzt die Unterteilung um und zählt dabei die entstehenden Teilgebiete (die Blätter des Baums). Ein Gebiet wird durch seine Grenzen `(xmin, ymin, xmax, ymax)` beschrieben. Im Basisfall, also bei höchstens einem Punkt oder erreichter Maximaltiefe, ist das Gebiet ein einzelnes Blatt. Im rekursiven Fall berechnet die Funktion die Mitte des Gebiets, verteilt die Punkte auf die vier Quadranten (oben links, oben rechts, unten links, unten rechts) und ruft sich für jeden Quadranten selbst auf. Die Summe der vier Teilergebnisse ist der Kombinationsschritt.
+
+```{python}
+#| echo: true
+def quadtree(grenzen, punkte, max_tiefe=4, tiefe=0):
+    xmin, ymin, xmax, ymax = grenzen
+    if tiefe >= max_tiefe or len(punkte) <= 1:     # Basisfall
+        return 1
+    mx, my = (xmin + xmax) / 2, (ymin + ymax) / 2
+    teile = [
+        ((xmin, my, mx, ymax), [p for p in punkte if p[0] < mx and p[1] >= my]),
+        ((mx, my, xmax, ymax), [p for p in punkte if p[0] >= mx and p[1] >= my]),
+        ((xmin, ymin, mx, my), [p for p in punkte if p[0] < mx and p[1] < my]),
+        ((mx, ymin, xmax, my), [p for p in punkte if p[0] >= mx and p[1] < my]),
+    ]
+    return sum(quadtree(g, p, max_tiefe, tiefe + 1) for g, p in teile)
+```
+
+Wir wenden die Funktion auf die 14 Sensorpunkte aus der Animation an, in einem Gebiet von 8 × 8 Einheiten:
+
+```{python}
+#| echo: true
+punkte = [(1.0, 7.0), (1.5, 5.2), (3.2, 6.6), (2.6, 7.4), (5.4, 6.1), (6.8, 7.2), (6.3, 5.4),
+          (1.2, 1.3), (5.2, 2.8), (6.6, 3.5), (7.4, 1.0), (5.7, 1.4), (6.2, 0.6), (3.0, 3.1)]
+```
+
+```{python}
+#| echo: true
+quadtree((0, 0, 8, 8), punkte)
+```
+
+Das Ergebnis stimmt mit der Animation überein: 22 Teilgebiete. Die Maximaltiefe 4 wird bei diesen Punkten nicht erreicht; die tiefsten Quadranten liegen auf Ebene 3. Durch das Tiefenlimit bleibt die Rekursionstiefe höchstens 4, egal wie viele Punkte das Gebiet enthält, und damit weit unter der Grenze von Python.
+
+%%/book
+
 
 %%# Rasteroperationen
 

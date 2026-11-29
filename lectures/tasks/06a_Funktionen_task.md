@@ -97,4 +97,4 @@ the signature and docstring before reading the implementation" is the primary ha
 - → `04c_Objects` design view (S04): methods are functions on objects
 - → `07a_Exceptions` (S07): traceback = the stack at the moment of failure
 - → `08a_UnitTest` (S08): "read signature → write test" is the TDP workflow
-- → `09b_Rekursion` (S09): the stack grows with every recursive call
+- → `09a_Rekursion` (S09): the stack grows with every recursive call

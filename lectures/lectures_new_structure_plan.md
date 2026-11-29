@@ -275,7 +275,7 @@ Structure of computers and how hardware components support data processing.
 In the redesign, adds a sequential execution model connecting hardware to Python's
 runtime: memory consists of cells with addresses, and the CPU only knows addresses.
 Stack/heap is NOT taught here (it needs functions and recursion); it lives in
-`06a_Funktionen` and `09b_Rekursion`.
+`06a_Funktionen` and `09a_Rekursion`.
 
 #### Main topics
 
@@ -284,7 +284,7 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 - Storage hierarchy: registers, cache, RAM, SSD/HDD
 - Binary representation of integers and floats
 - **[ADDED]** Sequential execution model: instruction pointer advancing through memory
-- **[MOVED to 09b_Rekursion]** Stack and heap slides with the Manim videos
+- **[MOVED to 09a_Rekursion]** Stack and heap slides with the Manim videos
   (`manim_stack_heap`, `manim_call_stack`; both use the recursion s(n))
 
 #### Key takeaways
@@ -304,19 +304,19 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 
 **Content to REMOVE or REDUCE**:
 - MOVE "Zwei Speicherregionen im RAM" and "Der Stack wächst mit jedem Aufruf" (slides,
-  `%%book`, Manim videos) to `09b_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
+  `%%book`, Manim videos) to `09a_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
 
 **Content to REFRAME**:
 - Binary representation → "this is what □ (a variable) looks like in hardware" —
   motivates data types in `02b_Datentypen`.
 
 **Agentic workflow integration**: none specific (the stack-overflow callout moves to
-`09b_Rekursion` together with the stack slides).
+`09a_Rekursion` together with the stack slides).
 
 **Cross-references**:
 - → `02c_Speicher` (S02): name in the code → address in memory
 - → `02b_Datentypen` (S02): data types as memory representations
-- → `09b_Rekursion` (S09): stack/heap slides and videos moved there
+- → `09a_Rekursion` (S09): stack/heap slides and videos moved there
 
 ---
 
@@ -1008,7 +1008,7 @@ the signature and docstring before reading the implementation" is the primary ha
 - → `04c_Objects` design view (S04): methods are functions on objects
 - → `07a_Exceptions` (S07): traceback = the stack at the moment of failure
 - → `08a_UnitTest` (S08): "read signature → write test" is the TDP workflow
-- → `09b_Rekursion` (S09): the stack grows with every recursive call
+- → `09a_Rekursion` (S09): the stack grows with every recursive call
 
 ---
 
@@ -1408,12 +1408,12 @@ how bubble sort works" to "how do I know which algorithm to ask for?"
   'implement a binary search for this sorted list.' Verify the AI used it."
 
 **Cross-references**:
-- → `09b_Rekursion` (S09): recursion as divide-and-conquer strategy
+- → `09a_Rekursion` (S09): recursion as divide-and-conquer strategy
 - → `10a_Graphprobleme` (S10): graph algorithms as a problem class
 
 ---
 
-### 09b_Rekursion
+### 09a_Rekursion
 
 **Block**: Block 5 — Problem Classes | **Session**: S09
 **Status**: MOVED from Block 3 + REFRAMED
@@ -1424,8 +1424,8 @@ how bubble sort works" to "how do I know which algorithm to ask for?"
 Moved to Block 5 and reframed as a divide-and-conquer strategy, not a Python
 language feature. Receives the stack/heap slides with the Manim videos from
 `01c_Computerhardware` (both use the recursion s(n)); the call stack itself is known
-from `06a_Funktionen` (S06). Engineering examples from BIM hierarchy traversal and
-spatial subdivision replace the canonical factorial.
+from `06a_Funktionen` (S06). Engineering examples from BIM hierarchy traversal replace
+the canonical factorial; spatial subdivision (quadtree) moved to `11a_Raster_Simulation`.
 
 #### Main topics
 
@@ -1433,12 +1433,12 @@ spatial subdivision replace the canonical factorial.
 - Preventing infinite recursion
 - **[RECEIVED from 01c_Computerhardware]** Stack grows with every recursive call; stack
   overflow and `RecursionError` (Manim videos `manim_stack_heap`, `manim_call_stack`)
-- **[ADDED]** BIM hierarchy traversal; spatial subdivision; recursion vs iteration
+- **[ADDED]** BIM hierarchy traversal; recursion vs iteration (spatial subdivision moved to `11a_Raster_Simulation`)
 
 #### Key takeaways
 
 - Recursion is a strategy for problems that decompose into smaller same-type instances.
-- BIM models and spatial trees are natural recursive structures in civil engineering.
+- BIM models and trees are natural recursive structures in civil engineering.
 - Every recursive call adds a frame; without a base case the stack overflows.
 
 #### Change Notes
@@ -1449,7 +1449,8 @@ spatial subdivision replace the canonical factorial.
 - BIM hierarchy traversal (~3 slides): Building → Floors → Rooms → Elements; each
   level delegates to the same function. AI generates; students verify base case and
   recursive step.
-- Spatial subdivision example (~2 slides): quadtree for geographic data.
+- **[MOVED to 11a_Raster_Simulation]** Spatial subdivision example (~2 slides): quadtree for
+  geographic data; it fits the raster resolution topic there.
 - Recursion vs iteration comparison (~2 slides): when each is appropriate; stack depth
   constraints.
 
@@ -1472,6 +1473,7 @@ spatial subdivision replace the canonical factorial.
 **Cross-references**:
 - → `06a_Funktionen` (S06): call stack and frames — reference, don't repeat
 - → `09b_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
+- → `11a_Raster_Simulation` (S11): quadtree as a raster with adaptive resolution (moved there)
 
 ---
 
@@ -1614,6 +1616,7 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - Raster problems: terrain, climate grids, land cover, remote sensing
 - Grid as data structure: 2D numpy array, cell size, extent, NoData
 - Grid analysis: overlay, reclassification, zonal statistics
+- **[RECEIVED from 09a_Rekursion]** Quadtree: raster with adaptive resolution, built recursively
 - `numpy` for grid operations; `matplotlib` for visualization
 - AI prompt pattern for raster problems
 
@@ -1622,12 +1625,16 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - A raster represents continuous spatial phenomena discretized to a grid — resolution
   is a modeling choice.
 - Most raster operations are element-wise or neighborhood operations on 2D arrays.
+- A quadtree adapts the resolution to the data: fine where points are dense, coarse elsewhere.
 - AI generates correct array operations but often ignores resolution, extent, or
   NoData handling — verify the metadata.
 
 #### Change Notes
 
 **Content to ADD** (new file — full content outline):
+- **[RECEIVED from 09a_Rekursion]** Quadtree as a raster with adaptive resolution
+  (2 slides after the NoData slide, Manim video `manim_quadtree`); recursion is
+  known from `09a_Rekursion`.
 - Slides 1–2: Problem class introduction — continuous field discretized to grid
 - Slides 3–4: Environmental examples — digital terrain model, land cover
   classification, precipitation grid, air pollution concentration
@@ -1652,6 +1659,7 @@ how grids are represented as arrays, and what grid-based analysis looks like.
   metadata → test on small synthetic array."
 
 **Cross-references**:
+- → `09a_Rekursion` (S09): recursion builds the quadtree (moved from there)
 - → `10b_Geometrieprobleme` (S10): vector and raster are complementary representations
 - → `11b_UIDesign` (S11): raster analysis results visualized in a dashboard
 
@@ -2075,7 +2083,7 @@ of AI output against the ER, not DDL syntax mastery.
 | File | Key Change | Session |
 |------|-----------|---------|
 | `03c_Softwareentwurf.qmdx` | MOVED to S03; remove 6 revision slides; add agentic dev loop; UML → 04c | S03 |
-| `09b_Rekursion.qmdx` | MOVED to S09; receive stack/heap videos from `01c`; reframe as divide-and-conquer | S09 |
+| `09a_Rekursion.qmdx` | MOVED to S09; receive stack/heap videos from `01c`; reframe as divide-and-conquer | S09 |
 | `01c_Computerhardware.qmdx` | EXPANDED; add sequential execution model; stack/heap moved to `09b` | S02 |
 | `12c_Datenbanken_Entwurf.qmdx` | MOVED EARLIER to S12; add environmental ER example + ER-to-prompt | S12 |
 | `04c_Objects.qmdx` | SPLIT VIEW: design concept (S04) + Python implementation (S06) | S04, S06 |
