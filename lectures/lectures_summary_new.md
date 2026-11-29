@@ -1005,7 +1005,7 @@ None
 
 ## Remarks
 - The lecture is written in **German** with English technical terminology; German terms are preserved on first reference (e.g., *Spur-Tabelle*, *Endlosschleife*).
-- Cross-references to other lectures: `02b_Datentypen` (collection types), `09a_Algorithmen` (loops as algorithm building blocks).
+- Cross-references to other lectures: `02b_Datentypen` (collection types), `09b_Algorithmen` (loops as algorithm building blocks).
 - The lecture includes **quizdown** interactive quiz content with multiple-select and code sequencing questions.
 - `%%tip Merksatz:` and `%%warning Achtung:` blocks provide explicit memory aids and cautions — a key pedagogical device for retaining core concepts.
 - The "AI-generated code reading" narrative is a unifying theme throughout, framing loops not just as syntax but as **verification challenges** in the age of AI-assisted programming.
@@ -1495,13 +1495,13 @@ This lecture introduces the foundational concepts of algorithms as well-defined,
 
 ## Visualizations (What visualizations plotly/svg/etc. are used)
 - `images/partA_6.svg` — workflow diagram showing the algorithm development process (Problemklasse → Algorithmus → Implementierung)
-- `images/09a_Algorithmen/astar.svg` — A* pathfinding algorithm visualization showing search expansion on a grid with obstacles
-- `images/09a_Algorithmen/bin_suche.svg` — binary search visualization showing recursive division of a sorted array
-- `images/09a_Algorithmen/polymap.png` — map illustrating a point-in-polygon test scenario (e.g., building within a flood zone)
-- `images/09a_Algorithmen/polymap2.png` — Google Maps-style visualization of polygon containment
-- `images/09a_Algorithmen/mj_title_band.jpg` — decorative title image (Midjourney: "Two Towers, ref. M.C. Escher")
-- `images/09a_Algorithmen/astar.gif` — animated A* search demonstration showing progressive exploration of the grid
-- `images/09a_Algorithmen/bin_suche.png` — static binary search illustration (companion to the SVG)
+- `images/09b_Algorithmen/astar.svg` — A* pathfinding algorithm visualization showing search expansion on a grid with obstacles
+- `images/09b_Algorithmen/bin_suche.svg` — binary search visualization showing recursive division of a sorted array
+- `images/09b_Algorithmen/polymap.png` — map illustrating a point-in-polygon test scenario (e.g., building within a flood zone)
+- `images/09b_Algorithmen/polymap2.png` — Google Maps-style visualization of polygon containment
+- `images/09b_Algorithmen/mj_title_band.jpg` — decorative title image (Midjourney: "Two Towers, ref. M.C. Escher")
+- `images/09b_Algorithmen/astar.gif` — animated A* search demonstration showing progressive exploration of the grid
+- `images/09b_Algorithmen/bin_suche.png` — static binary search illustration (companion to the SVG)
 
 ## Plots
 - None — this lecture uses static diagrams, SVG illustrations, and GIF animations but no plotly or data plots.
@@ -1519,7 +1519,7 @@ This lecture introduces the foundational concepts of algorithms as well-defined,
 - The `%%def Algorithmen` block provides the formal definition: "Algorithmen sind wohldefinierte, eindeutige Handlungsanweisungen."
 - The lecture includes interactive **Hörsaalfragen** (lecture hall questions) at the start and middle, using real-world spatial scenarios (Google Maps, rain gauge networks) to prime problem-class identification.
 - The **A* algorithm** is presented as an "Exkurs" (digression) — a heuristic for NP-complete pathfinding problems on grids with obstacles.
-- The lecture is part of a sequence: this is **09a_Algorithmen**, with **09b_Rekursion** following as a deeper dive into recursion as a Divide-and-Conquer strategy.
+- The lecture is part of a sequence: this is **09b_Algorithmen**, with **09b_Rekursion** following as a deeper dive into recursion as a Divide-and-Conquer strategy.
 - All code examples use Python. The `timeit` benchmarks demonstrate empirical performance differences, reinforcing theoretical Big-O analysis with concrete timing data.
 - The lecture concludes with a **Quiz** block (`%%book`) containing multiple-choice and code-ordering questions covering all topics.
 - The Einstein quote ("Everything should be made as simple as possible, but not simpler") frames the lecture's philosophy: algorithm design balances simplicity with sufficient complexity to solve the problem correctly and efficiently.

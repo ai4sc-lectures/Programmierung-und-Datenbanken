@@ -1,0 +1,1645 @@
+---
+title: "Algorithmen"
+image-credit: "cf. 'Convex and Concave' by M. C. Escher, 1955"
+format:
+  ai4sc-style-html:
+    output-file: 09b_Algorithmen.page.html
+  ai4sc-style-revealjs:
+    title-slide-attributes:
+      data-background-video: images/09b_Algorithmen/mj_title.mp4
+      data-background-video-poster: images/09b_Algorithmen/mj_title_poster.jpg
+    output-file: 09b_Algorithmen.slide.html
+  typst:
+    output-file: 09b_Algorithmen.page.pdf
+resources:
+  - images/09b_Algorithmen/mj_title_poster.jpg
+  - images/09b_Algorithmen/manim_*_last.png
+---
+
+%%book
+
+![](images/09b_Algorithmen/mj_title_band.jpg)
+
+> Everything should be made as simple as possible, but not simpler.
+>
+> — Albert Einstein
+
+### TL;DR
+
+Die Problemklasse bestimmt die Algorithmenfamilie: Erst erkennen wir, ob ein Problem ein Sortier-, Such-, Pfad- oder Partitionsproblem ist, dann wählen wir das Verfahren. Für Sortieren und Suchen vergleichen wir Bubble Sort, Quick Sort, Insertion Sort, lineare und binäre Suche sowie Suchbäume und ordnen sie mit der O-Notation ein. KI-Werkzeuge wählen oft ein naheliegendes, aber nicht optimales Verfahren; wer die Problemklasse kennt, kann sie im Prompt nennen und das Ergebnis prüfen.
+
+Die Hörsaalfrage zum Einstieg nutzt die Baustellenliste der Hanse- und Universitätsstadt Rostock aus dem Open-Data-Portal [opendata-hro.de](https://www.opendata-hro.de/dataset/baustellen). Jeder Eintrag hat ein Datum für Baubeginn und Bauende; die Dauer einer Baustelle ist die Differenz der beiden. Die Baustelle zu finden, die am längsten dauert, ist eine Suche nach dem größten Wert. Alle Baustellen nach ihrer Dauer zu ordnen, ist eine Sortierung. Der erste Schritt ist, die Problemklasse zu erkennen, bevor wir über ein konkretes Verfahren nachdenken.
+
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Baustellen in Rostock: Wie lange dauert eine Baustelle, und welche dauert am längsten? Was ist der erste Schritt?" capR="Baustellen Rostock, opendata-hro.de" imgR="images/09b_Algorithmen/baustellen.png"}
+
+%%/slides
+
+
+%%# Problemklassen erkennen
+
+
+%%## Algorithmen — erst die Klasse, dann das Verfahren
+
+%%book
+
+Algorithmen sind wohldefinierte, eindeutige Handlungsanweisungen. Bekannte Beispiele aus dem Alltag sind die schriftliche Division oder die Dreieckskonstruktion. In der Informatik müssen Algorithmen zusätzlich computerausführbar und endlich sein. Programmieren bedeutet, Algorithmen und Datenstrukturen so zu kombinieren, dass wir von der gewünschten Eingabe zur gewünschten Ausgabe kommen.
+
+Für die Praxis ist eine Frage wichtiger als das Auswendiglernen einzelner Verfahren: Zu welcher Problemklasse gehört meine Aufgabe? Die Problemklasse bestimmt die Algorithmenfamilie. Erst identifizieren wir die Klasse, dann wählen wir das Verfahren.
+
+%%/book
+
+%%slides
+
+%%def Algorithmen
+Algorithmen sind wohldefinierte, eindeutige Handlungsanweisungen.
+%%/def
+
+%%div lead
+Die Problemklasse bestimmt die Algorithmenfamilie. Erst identifizieren, dann wählen.
+%%/div
+
+- Bekannte Beispiele: Schriftliche Division, Dreieckskonstruktion
+- In der Informatik: computerausführbar und endlich
+- Programmieren = Algorithmen + Datenstrukturen kombinieren
+
+%%/slides
+
+
+
+%%book
+
+Wir unterscheiden in dieser Vorlesung vier Problemklassen. Beim **Sortieren** bringen wir Elemente in eine Reihenfolge; typische Erkennungszeichen in einer Aufgabenstellung sind Wörter wie „sortiere“, „ordne“ oder „rangiere“. Beim **Suchen** finden wir ein Element in einer Menge („finde“, „enthält“, „liegt in“). Bei **Pfad**-Problemen suchen wir die optimale Route zwischen Knoten („kürzester Weg“, „nächste Station“, „Route“). Bei der **Partition** teilen wir eine Menge nach einem Kriterium auf („liegt in Zone“, „gehört zu Gruppe“, „klassifiziere“).
+
+%%/book
+
+%%slides
+
+
+## Vier Problemklassen erkennen
+
+%%col 50 50
+
+**Sortieren**
+
+- Elemente in eine Reihenfolge bringen
+- *Erkennungszeichen:* „sortiere“, „ordne“, „rangiere“
+
+**Suchen**
+
+- Ein Element in einer Menge finden
+- *Erkennungszeichen:* „finde“, „enthält“, „liegt in“
+
+%%sep
+
+**Pfad**
+
+- Optimale Route zwischen Knoten finden
+- *Erkennungszeichen:* „kürzester Weg“, „nächste Station“, „Route“
+
+**Partition**
+
+- Menge nach Kriterium aufteilen
+- *Erkennungszeichen:* „liegt in Zone“, „gehört zu Gruppe“, „klassifiziere“
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+Vier Szenarien zur Baustellenliste von Rostock zeigen die Erkennung. Jeder Eintrag der Liste hat unter anderem eine Straße, eine Sparte (etwa Fernwärmeleitung), ein Datum für Baubeginn und Bauende, die Verkehrsbeeinträchtigungen und einen Punkt als Lage. Dieselben Daten fragen wir später in [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) mit SQL ab. „Prüfe, ob in meiner Straße gerade eine Baustelle ist“ ist ein **Suchproblem**: Gesucht ist, ob ein Element mit dieser Straße in der Menge enthalten ist, etwa mit einer linearen Suche, einer binären Suche in der nach Straßen sortierten Liste oder einem Set der Straßennamen. „Ordne die Baustellen nach ihrer Dauer“ ist ein **Sortierproblem**: Für jede Baustelle berechnen wir die Dauer als Bauende minus Baubeginn und bringen die Elemente nach diesem Wert in eine Reihenfolge, etwa mit `sorted()`, Quick Sort oder Insertion Sort.
+
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966"}
+
+### Welche Problemklasse steckt in diesen Aufgaben?
+
+%%col 50 50
+
+**Szenario 1**
+
+*„Prüfe, ob in meiner Straße gerade eine Baustelle ist.“*
+
+::: {.fragment}
+→ **Suche** — ist ein Element mit dieser Straße enthalten?
+
+Verfahren: lineare Suche, binäre Suche, Set
+:::
+
+%%sep
+
+**Szenario 2**
+
+*„Ordne die Baustellen nach ihrer Dauer.“*
+
+::: {.fragment}
+→ **Sortieren** — Dauer = Bauende − Baubeginn, danach ordnen
+
+Verfahren: `sorted()`, Quick Sort, Insertion Sort
+:::
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+„Berechne den kürzesten Weg zur Universität, der keine Vollsperrung kreuzt“ ist ein **Pfadproblem**: Gesucht ist die optimale Route in einem Straßennetz, aus dem die gesperrten Abschnitte entfernt sind, etwa mit Dijkstra oder A\*. Graphalgorithmen als eigene Problemklasse behandeln wir in [Graphprobleme (S10)](10a_Graphprobleme.page.html). „Teile die Baustellen nach ihrer Sparte auf“ ist eine **Partition**: Jede Baustelle gehört zu genau einer Gruppe, etwa Fernwärmeleitung oder Gebäudesanierung. Ein Durchlauf über die Liste genügt, wenn wir jede Baustelle in ein Dictionary mit der Sparte als Schlüssel einsortieren. Räumliche Partitionen, etwa welche Baustellen in der Innenstadt liegen, brauchen dagegen geometrische Verfahren wie den Punkt-in-Polygon-Test aus [Geometrieprobleme (S10)](10b_Geometrieprobleme.page.html).
+
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966"}
+
+### Welche Problemklasse steckt in diesen Aufgaben?
+
+%%col 50 50
+
+**Szenario 3**
+
+*„Berechne den kürzesten Weg zur Universität, der keine Vollsperrung kreuzt.“*
+
+::: {.fragment}
+→ **Pfad** — optimale Route im Straßennetz
+
+Verfahren: Dijkstra, A\* (→ [Graphprobleme (S10)](10a_Graphprobleme.page.html))
+:::
+
+%%sep
+
+**Szenario 4**
+
+*„Teile die Baustellen nach ihrer Sparte auf.“*
+
+::: {.fragment}
+→ **Partition** — jede Baustelle genau einer Gruppe zuordnen
+
+Verfahren: Dictionary mit der Sparte als Schlüssel
+:::
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Lösungsstrategien
+
+Die Problemklasse beschreibt, *was* gelöst wird. Wie ein Algorithmus dabei vorgeht, beschreibt seine Lösungsstrategie. Dieselben wenigen Strategien kehren in vielen Algorithmen wieder:
+
+- Die **vollständige Suche** (Brute Force) prüft alle Möglichkeiten nacheinander. Sie ist einfach und findet sicher eine Lösung, wird aber bei vielen Daten langsam. Ein Beispiel ist die lineare Suche.
+- Ein **schrittweises** Verfahren erweitert eine Teillösung Element für Element. Insertion Sort fügt jeden Wert in den bereits sortierten Teil ein, ein Suchbaum nimmt jeden neuen Wert an der passenden Stelle auf.
+- **Divide-and-Conquer** zerlegt ein Problem in kleinere Teilprobleme derselben Art, löst diese und setzt die Ergebnisse zusammen. Quick Sort und die binäre Suche arbeiten so; die rekursive Umsetzung zeigt [Rekursion (S09)](09a_Rekursion.page.html).
+- Ein **Greedy**-Verfahren wählt in jedem Schritt die lokal beste Möglichkeit, ohne frühere Entscheidungen zu revidieren. Der Dijkstra-Algorithmus für kürzeste Wege, den wir in [Graphprobleme (S10)](10a_Graphprobleme.page.html) kennenlernen, ist ein solches Verfahren.
+- Eine **Heuristik** nutzt eine Faustregel, die schnell ein brauchbares Ergebnis liefert, aber keine Garantie für die optimale Lösung gibt. Ein Beispiel ist der A\*-Algorithmus, den wir in [Graphprobleme (S10)](10a_Graphprobleme.page.html) kennenlernen.
+
+%%/book
+
+%%slides
+
+
+## Lösungsstrategien: wie ein Algorithmus vorgeht
+
+Problemklasse = *was* gelöst wird, Strategie = *wie*
+
+| Strategie | Idee | Beispiel |
+|---|---|---|
+| Vollständige Suche | Alle Möglichkeiten nacheinander prüfen | Lineare Suche |
+| Schrittweise | Teillösung Element für Element erweitern | Insertion Sort, Suchbaum |
+| Divide-and-Conquer | In kleinere gleichartige Teilprobleme zerlegen | Quick Sort, binäre Suche (→ [Rekursion (S09)](09a_Rekursion.page.html)) |
+| Greedy | Immer den lokal besten Schritt wählen | Dijkstra (→ [Graphprobleme (S10)](10a_Graphprobleme.page.html)) |
+| Heuristik | Faustregel statt Garantie für das Optimum | A\* (→ [Graphprobleme (S10)](10a_Graphprobleme.page.html)) |
+
+%%/slides
+
+
+%%# Sortieren
+
+
+%%## Problemklasse: Sortieren
+
+%%book
+
+Das Sortieren von Elementen in einer Liste ist eine übliche Aufgabe beim Programmieren, unabhängig vom Datentyp. Es ist eine der Standard-Anwendungen für Schleifen und Rekursion. Im Programmieralltag nutzen wir die eingebaute Funktion `sorted()`. Das Sortieren ist aber ein gutes Beispiel für ein strukturiertes Informatik-Problem, für das es einige Standard-Algorithmen gibt, die man kennen sollte.
+
+%%/book
+
+%%slides
+
+- Speziell das Sortieren von Listen, unabhängig vom Datentyp
+- Eine der Standard-Anwendungen für Schleifen und Rekursion
+- Die Lösung im Programmieralltag: `sorted()`
+- Gutes Beispiel für strukturiertes Informatik-Problem
+
+
+
+
+## Bubble Sort als Volkstanz
+
+%%col 30 70
+
+- Jede Person trägt eine Zahl
+- Der Tanz führt die Vergleiche und Vertauschungen aus
+
+*Video: AlgoRythmics, Sapientia-Universität*
+
+%%sep
+
+{{< video https://www.youtube.com/watch?v=lyZQPjUT5B4 width="100%" height="670" >}}
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Bubble Sort
+
+Bubble Sort ist einer der einfachsten Sortieralgorithmen. Hierbei wird jedes Element der Liste durchlaufen und mit dem nächsten Element verglichen. Ist das zweite Element kleiner als das erste, wird die Position getauscht. Die Liste wird so lange wieder und wieder durchlaufen, bis dieser Fall nicht mehr auftritt.
+
+```{python}
+#| echo: true
+def bubbleSort(numbers):
+    for i in range(len(numbers)-1):
+        for j in range(0, len(numbers)-i-1):
+            if numbers[j] > numbers[j + 1] :
+                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+```
+
+```{python}
+#| echo: true
+zahlenfolge = [15, 21, 9, 12, 18, 3, 6]
+
+bubbleSort(zahlenfolge)
+
+zahlenfolge
+```
+
+Es ist zu beachten, dass Bubble Sort die Liste direkt modifiziert, also die vorherige Reihenfolge geändert wird.
+
+Am Beispiel der Liste 15, 21, 9, 12, 18, 3, 6 sehen wir, wie Bubble Sort arbeitet: In jedem Durchlauf vergleicht er benachbarte Paare und tauscht sie, wenn das linke Element größer ist. Nach jedem Durchlauf steht das größte noch unsortierte Element am Ende. Bei dieser Liste ist erst nach dem fünften Durchlauf alles sortiert; der sechste Durchlauf vergleicht nur noch. Für sieben Elemente sind das 6 + 5 + 4 + 3 + 2 + 1 = 21 Vergleiche. Der zweite Zähler zählt die Schreibzugriffe, also wie oft ein Wert in die Liste geschrieben wird: Jeder Tausch schreibt zwei Werte, bei 15 Täuschen sind das 30.
+
+%%video images/09b_Algorithmen/manim_bubble_klein Bubble Sort auf der Liste 15, 21, 9, 12, 18, 3, 6: benachbarte Paare werden verglichen und bei Bedarf getauscht, nach jedem Durchlauf steht ein weiteres Element an seinem endgültigen Platz
+
+%%/book
+
+%%slides
+
+
+## Sortieren – Algorithmus 1: Bubble Sort
+
+%%col 50 50
+
+- Benachbartes Paar vergleichen
+- Größeres Element nach rechts tauschen
+- Wiederholen, bis kein Tausch mehr nötig ist
+
+```python
+def bubbleSort(numbers):
+    for i in range(len(numbers)-1):
+        for j in range(0, len(numbers)-i-1):
+            if numbers[j] > numbers[j + 1]:
+                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+```
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_bubble_klein
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+Bei 50 Zufallswerten braucht Bubble Sort 49 + 48 + … + 1 = 1225 Vergleiche. Da unsere Umsetzung immer alle Durchläufe macht, hängt diese Zahl nicht davon ab, wie die Werte verteilt sind; sie wächst quadratisch mit der Anzahl der Elemente. Getauscht wird 721-mal, einmal für jedes Paar, das in der falschen Reihenfolge steht; das ergibt 1442 Schreibzugriffe.
+
+%%video images/09b_Algorithmen/manim_bubble_gross Bubble Sort auf 50 Zufallswerten: der fertig sortierte Teil wächst von rechts, am Ende sind es 1225 Vergleiche und 1442 Schreibzugriffe
+
+%%/book
+
+%%slides
+
+
+## Bubble Sort bei 50 Zufallswerten
+
+%%col 40 60
+
+- Gleiches Verfahren, 50 Werte
+- Die fertig sortierten Werte wachsen von rechts
+- Vergleiche am Ende: 1225
+- Schreibzugriffe: 1442 (zwei je Tausch)
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_bubble_gross
+
+%%/col
+
+
+
+
+## Quick Sort als Volkstanz
+
+%%col 30 70
+
+- Jede Person trägt eine Zahl
+- Der Tanz führt die Vergleiche und Vertauschungen aus
+
+*Video: AlgoRythmics, Sapientia-Universität*
+
+%%sep
+
+{{< video https://www.youtube.com/watch?v=ywWBy6J5gz8 width="100%" height="670" >}}
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### QuickSort
+
+QuickSort ist ein Divide-and-Conquer-Algorithmus. Er wählt ein Element aus der Liste als zentrales Element (Pivot) und erzeugt dann jeweils eine Liste der Elemente, die kleiner als das zentrale Element sind, eine Liste mit gleichen Elementen und eine Liste mit größeren Elementen. Diese Teillisten werden dann wieder mit QuickSort sortiert, bis ihre Größe 1 erreicht. So wird das Sortierproblem sukzessive immer kleiner. Das Ergebnis ist eine neue sortierte Liste, die zugewiesen werden muss. Die rekursive Umsetzung in Python steht in [Rekursion (S09)](09a_Rekursion.page.html).
+
+Auf der Liste 15, 21, 9, 12, 18, 3, 6 wählt Quick Sort zuerst das mittlere Element 12 als Pivot und verteilt die übrigen Werte auf die Teillisten kleiner [9, 3, 6], gleich [12] und größer [15, 21, 18]. Danach wird jede Teilliste mit mehr als einem Element auf dieselbe Weise zerlegt, bis alle Teillisten höchstens ein Element haben. Die Zähler folgen der Python-Umsetzung `quickSort`: Sie prüft jedes Element nacheinander auf kleiner, gleich und größer, hängt es an eine der drei Teillisten an und kopiert die Teillisten beim Zusammenfügen mit `+` in neue Listen. Das ergibt 34 Vergleiche und 45 Schreibzugriffe.
+
+%%video images/09b_Algorithmen/manim_quick_klein Quick Sort auf der Liste 15, 21, 9, 12, 18, 3, 6: Pivot wählen, die Werte auf die Teillisten kleiner, gleich und größer verteilen und diese weiter zerlegen
+
+%%/book
+
+%%slides
+
+
+## Quick Sort teilt die Liste rekursiv auf
+
+%%col 50 50
+
+Grundprinzip: Liste in kleinere Teilprobleme zerlegen
+
+1. Ein mittleres Element als Pivot wählen.
+2. Dann wird die Liste durchlaufen und jedes Element mit dem Pivot verglichen.
+3. Einsortieren in drei Listen: kleiner, gleich, größer.
+4. Quick Sort rekursiv auf die Listen kleiner und größer anwenden.
+5. Am Ende alle Teillisten wieder zusammenführen.
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_quick_klein
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+Bei denselben 50 Zufallswerten wie bei Bubble Sort kommt Quick Sort mit 548 Vergleichen aus, obwohl die Python-Umsetzung für ein größeres Element bis zu drei Vergleiche braucht. Da jede Zerlegung die Liste ungefähr halbiert, wächst der Aufwand im Mittel nur mit $n \cdot \log(n)$. Bei den Schreibzugriffen liegt unsere Umsetzung mit 897 dagegen sogar über Insertion Sort: Jedes Element wird bei jeder Zerlegung an eine Teilliste angehängt und beim Zusammenfügen zweimal kopiert, weil `quickSort(less) + equal + quickSort(greater)` zwei neue Listen erzeugt. Umsetzungen, die die Liste an Ort und Stelle umordnen, sparen diese Kopien.
+
+%%video images/09b_Algorithmen/manim_quick_gross Quick Sort auf denselben 50 Zufallswerten: die Teillisten werden schnell klein, am Ende sind es 548 Vergleiche und 897 Schreibzugriffe
+
+%%/book
+
+%%slides
+
+
+## Quick Sort bei 50 Zufallswerten
+
+%%col 40 60
+
+- Dieselben 50 Werte wie bei Bubble Sort
+- Jede Zerlegung verkleinert die Teillisten
+- Vergleiche am Ende: 548 statt 1225
+- Schreibzugriffe: 897, weil `quickSort` neue Listen baut
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_quick_gross
+
+%%/col
+
+
+
+
+## Insertion Sort als Volkstanz
+
+%%col 30 70
+
+- Jede Person trägt eine Zahl
+- Der Tanz führt die Vergleiche und Vertauschungen aus
+
+*Video: AlgoRythmics, Sapientia-Universität*
+
+%%sep
+
+{{< video https://www.youtube.com/watch?v=ROalU379l3U width="100%" height="670" >}}
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Insertion Sort
+
+Ein weiterer Algorithmus zum Sortieren ist Insertion Sort. Er basiert auf der menschlichen Strategie, Karten zu sortieren, indem Werte an der passenden Stelle eingefügt werden.
+
+```{python}
+#| echo: true
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i-1
+        while j >= 0 and key < arr[j] :
+            arr[j+1] = arr[j]
+            j -= 1
+        arr[j+1] = key
+```
+
+```{python}
+#| echo: true
+zahlenfolge = [15, 21, 9, 12, 18, 3, 6]
+
+insertion_sort(zahlenfolge)
+
+zahlenfolge
+```
+
+Auf der Liste 15, 21, 9, 12, 18, 3, 6 nimmt Insertion Sort nacheinander jeden Wert als Schlüssel heraus, schiebt die größeren Werte des sortierten Teils um eine Stelle nach rechts und setzt den Schlüssel in die entstandene Lücke. Für diese Liste sind das 19 Vergleiche und 21 Schreibzugriffe: 15 Werte rücken nach rechts, und sechsmal wird ein Schlüssel eingesetzt.
+
+%%video images/09b_Algorithmen/manim_insertion_klein Insertion Sort auf der Liste 15, 21, 9, 12, 18, 3, 6: jeder Schlüssel wird herausgenommen, größere Werte rücken nach rechts, der Schlüssel wird in die Lücke eingefügt
+
+%%/book
+
+%%slides
+
+
+## Insertion Sort fügt Werte an der passenden Stelle ein
+
+%%col 50 50
+
+- Strategie wie beim Sortieren von Spielkarten
+- Nächsten Wert (Schlüssel) herausnehmen
+- Größere Werte im sortierten Teil nach rechts schieben
+- Schlüssel in die Lücke einfügen
+
+```python
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i-1
+        while j >= 0 and key < arr[j] :
+            arr[j+1] = arr[j]
+            j -= 1
+        arr[j+1] = key
+```
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_insertion_klein
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+Bei denselben 50 Zufallswerten braucht Insertion Sort 763 Vergleiche: weniger als Bubble Sort, aber mehr als Quick Sort. Wie viele es sind, hängt von der Ausgangsreihenfolge ab; bei einer fast sortierten Liste sind es sehr wenige, bei einer umgekehrt sortierten Liste genauso viele wie bei Bubble Sort. Geschrieben wird 770-mal: 721 Werte rücken nach rechts, so viele wie Bubble Sort tauscht, dazu 49-mal das Einsetzen eines Schlüssels. Weil ein Verschieben nur einen Wert schreibt, ein Tausch aber zwei, schreibt Insertion Sort fast nur halb so oft wie Bubble Sort.
+
+%%video images/09b_Algorithmen/manim_insertion_gross Insertion Sort auf denselben 50 Zufallswerten: der sortierte Teil wächst von links, am Ende sind es 763 Vergleiche und 770 Schreibzugriffe
+
+%%/book
+
+%%slides
+
+
+## Insertion Sort bei 50 Zufallswerten
+
+%%col 40 60
+
+- Dieselben 50 Werte wie bei Bubble Sort
+- Der sortierte Teil wächst von links
+- Vergleiche am Ende: 763
+- Schreibzugriffe: 770
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_insertion_gross
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Python Standardfunktion `sorted`
+
+Die Lösung im Programmieralltag ist die in Python eingebaute Funktion `sorted()`. Hier wird die Liste nicht modifiziert, das Ergebnis muss neu zugewiesen werden.
+
+```{python}
+#| echo: true
+zahlenfolge = [15, 21, 9, 12, 18, 3, 6]
+
+zahlenfolge=sorted(zahlenfolge)
+
+zahlenfolge
+```
+
+`sorted()` verwendet in CPython den Algorithmus Timsort. Für Listen mit weniger als 64 Elementen besteht er aus einem einzigen Schritt: Er sortiert mit binärem Einfügen (binary insertion sort). Das ist Insertion Sort mit einem Unterschied: Die Einfügestelle im sortierten Teil wird nicht Schritt für Schritt von rechts gesucht, sondern mit einer binären Suche. Das Verschieben der Werte kostet weiterhin Zeit, aber jeder Schlüssel braucht nur noch etwa $\log_2(n)$ Vergleiche statt bis zu $n$. Bei längeren Listen sortiert Timsort kurze Abschnitte auf diese Weise und fügt sie dann wie Merge Sort zusammen.
+
+Wie viele Vergleiche `sorted()` macht, können wir zählen: Wir verpacken jeden Wert in ein Objekt, dessen Vergleichsmethode `__lt__` bei jedem Aufruf einen Zähler erhöht. Für dieselben 50 Zufallswerte wie in den Animationen:
+
+```{python}
+#| echo: true
+import random
+
+werte = random.Random(11).sample(range(5, 200), 50)
+
+class Zaehler:
+    vergleiche = 0
+
+    def __init__(self, wert):
+        self.wert = wert
+
+    def __lt__(self, anderer):
+        Zaehler.vergleiche += 1
+        return self.wert < anderer.wert
+
+sorted(Zaehler(w) for w in werte)
+Zaehler.vergleiche
+```
+
+Für dieselben 50 Werte ergibt sich:
+
+| Verfahren | Vergleiche | Schreibzugriffe |
+|---|---|---|
+| Bubble Sort | 1225 | 1442 |
+| Insertion Sort | 763 | 770 |
+| Quick Sort (`quickSort`) | 548 | 897 |
+| `sorted()` | 222 | 769 |
+
+`sorted()` spart also vor allem Vergleiche: Die binäre Suche findet die Einfügestelle schnell, die Werte dahinter müssen aber genauso oft nach rechts rücken wie bei Insertion Sort. Schnell ist `sorted()` trotzdem, weil es in C geschrieben ist: Jeder Vergleich und jedes Verschieben kostet dort nur einen Bruchteil der Zeit, die der Python-Interpreter für dieselbe Zeile in unseren eigenen Funktionen braucht.
+
+%%video images/09b_Algorithmen/manim_sorted_gross sorted() auf denselben 50 Zufallswerten: jeder Schlüssel findet seine Einfügestelle per binärer Suche, am Ende sind es 222 Vergleiche und 769 Schreibzugriffe
+
+%%/book
+
+%%slides
+
+
+## `sorted()` bei 50 Zufallswerten
+
+%%col 40 60
+
+- Python: Timsort, bei weniger als 64 Werten binäres Einfügen
+- Einfügestelle per binärer Suche statt Schritt für Schritt
+- Dieselben 50 Werte: 222 Vergleiche, 769 Schreibzugriffe
+- Spart Vergleiche, nicht Schreibzugriffe (Insertion Sort: 763 / 770)
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_sorted_gross
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Performancevergleich der Sortierfunktionen
+
+Im Performancevergleich der Funktionen schneidet Bubble Sort schlechter ab als Insertion Sort. Die eingebaute Funktion `sorted()` ist deutlich schneller als beide. Sie nutzt mit Timsort einen hybriden Algorithmus, der Ideen aus Merge Sort und Insertion Sort kombiniert, und ist in C implementiert.
+
+```{python}
+#| echo: true
+import timeit
+timeit.timeit(lambda: bubbleSort([15, 21, 9, 12, 18, 3, 6]), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: insertion_sort([15, 21, 9, 12, 18, 3, 6]), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: sorted([15, 21, 9, 12, 18, 3, 6]), number=30)
+```
+
+Deutlicher wird der Unterschied, wenn wir eine größere Zahlenfolge mit 2.000 Elementen sortieren. Wir erzeugen sie mit `range()` und kehren sie mit `reverse()` in der Reihenfolge um.
+
+```{python}
+#| echo: true
+zahlenfolge_gross = list(range(2000))
+zahlenfolge_gross.reverse()
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: bubbleSort(zahlenfolge_gross.copy()), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: insertion_sort(zahlenfolge_gross.copy()), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: sorted(zahlenfolge_gross.copy()), number=30)
+```
+
+Bubble Sort schneidet wegen der vielen Vergleiche und Tauschvorgänge am schlechtesten ab. Insertion Sort ist schneller, braucht bei einer umgekehrt sortierten Liste aber ebenfalls sehr viele Verschiebungen. Am schnellsten löst die eingebaute Funktion `sorted()` das Problem, um mehrere Größenordnungen schneller als die beiden selbst geschriebenen Verfahren.
+
+%%/book
+
+%%slides
+
+
+## Laufzeit messen: Sortieren
+
+%%col 40 60
+
+- `timeit` führt einen Ausdruck mehrfach aus und misst die Zeit
+- 2.000 Werte, umgekehrt sortiert
+- Millisekunden pro Sortierung
+- `sorted()` ist um Größenordnungen schneller
+
+%%sep
+
+```{python}
+#| echo: true
+{name: round(timeit.timeit(lambda: f(zahlenfolge_gross.copy()), number=3) / 3 * 1000, 3)
+ for name, f in [("Bubble Sort", bubbleSort),
+                 ("Insertion Sort", insertion_sort),
+                 ("sorted()", sorted)]}
+```
+
+%%/col
+
+%%/slides
+
+
+%%# Suchen
+
+
+%%## Problemklasse: Suchen
+
+%%book
+
+Auch das Suchen und Finden von Elementen in Listen ist eine tägliche Aufgabe. Wir betrachten speziell das Suchen auf sortierten Listen und Bäumen. Meist kennen wir die Anzahl der Elemente und wissen also genau, wo zum Beispiel die Mitte liegt. In echten Anwendungen haben Datensätze oft mehr als einen Wert (Tabellen); dort arbeitet man mit Indexierung.
+
+%%/book
+
+%%slides
+
+- Speziell das Suchen auf sortierten Listen und Bäumen
+- Meist kennt man die Anzahl an Elementen, weiß also genau wo z.B. die Mitte ist.
+- In echten Anwendungen: Datensätze haben oft mehr als einen Wert (Tabellen), hier arbeitet man mit Indexierung.
+
+%%/slides
+
+
+
+%%book
+
+### Vollständige Suche
+
+Der naive Ansatz ist die vollständige (lineare) Suche, indem wir in einer For-Each-Schleife durch alle Elemente in einer Liste iterieren, um zu sehen, ob das Element irgendwo zu finden ist.
+
+```{python}
+#| echo: true
+def contains(list, x):
+	for l in list:
+		if(l == x):
+			return True
+	return False
+```
+
+```{python}
+#| echo: true
+zahlenfolge = [12, 6, 3, 9, 18, 15, 21]
+
+contains(zahlenfolge, 15)
+```
+
+```{python}
+#| echo: true
+contains(zahlenfolge, 1)
+```
+
+%%/book
+
+%%slides
+
+
+## Suchen – Suche in Listen
+
+%%col 40 60
+
+Die einfachste Methode: *lineare Suche*
+
+%%sep
+
+```python
+def contains(list, x):
+    for l in list:
+        if(l == x):
+            return True
+    return False
+```
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Suchen mit binärer Suche
+
+Die binäre Suche ist ein Divide-and-Conquer-Algorithmus zum Suchen in einer *sortierten* Liste. Ziel ist, den Index einer Zahl in der Liste zu finden. Sie betrachtet immer das mittlere Element und vergleicht es mit dem Suchwert: Bei Gleichheit ist der Wert gefunden, ist der Suchwert kleiner, geht es in der linken Hälfte weiter, ist er größer, in der rechten. Dadurch kann sie weite Teile der Liste ignorieren und die Anzahl der Vergleiche minimieren.
+
+![](images/09b_Algorithmen/bin_suche_liste.svg){.ragged}
+
+Auf der sortierten Liste 3, 6, 9, 12, 15, 18, 21 sucht die binäre Suche den Wert 15. Sie vergleicht zuerst mit der Mitte 12 und sucht rechts weiter, vergleicht dann mit 18 und geht nach links und findet die 15 beim dritten Vergleich.
+
+In Python setzen wir die binäre Suche mit einer `while`-Schleife um. `low` und `high` begrenzen den Bereich, in dem der Suchwert noch liegen kann; nach jedem Vergleich mit der Mitte `mid` rückt eine der beiden Grenzen hinter die Mitte. Ist der Bereich leer, kommt der Wert nicht vor und die Funktion gibt `-1` zurück.
+
+```{python}
+#| echo: true
+def binary_search(liste, suchwert):
+    low, high = 0, len(liste) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if liste[mid] == suchwert:
+            return mid
+        elif liste[mid] < suchwert:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+```
+
+```{python}
+#| echo: true
+binary_search([3, 6, 9, 12, 15, 18, 21], 15)
+```
+
+```{python}
+#| echo: true
+binary_search([3, 6, 9, 12, 15, 18, 21], 4)
+```
+
+Voraussetzung für die binäre Suche ist, dass die Liste bereits sortiert ist. Umgesetzt wird sie häufig rekursiv oder iterativ. Die iterative Umsetzung mit einer `while`-Schleife haben wir oben gesehen, die rekursive steht in [Rekursion (S09)](09a_Rekursion.page.html).
+
+%%video images/09b_Algorithmen/manim_binaer_klein Binäre Suche nach 15 in der Liste 3, 6, 9, 12, 15, 18, 21: nach jedem Vergleich mit der Mitte wird eine Hälfte ausgeschlossen, nach drei Vergleichen ist die 15 gefunden
+
+%%/book
+
+%%slides
+
+
+## Binäre Suche halbiert den Suchraum
+
+%%col 50 50
+
+- Voraussetzung: Liste ist sortiert
+- Ziel: Index einer Zahl finden
+- Mittleres Element mit dem Suchwert vergleichen
+- Gleich: gefunden
+- Kleiner: in der linken Hälfte weitersuchen
+- Größer: in der rechten Hälfte weitersuchen
+
+```python
+def binary_search(liste, suchwert):
+    low, high = 0, len(liste) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if liste[mid] == suchwert:
+            return mid
+        elif liste[mid] < suchwert:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+```
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_binaer_klein
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Bäume
+
+Die binäre Suche setzt eine sortierte Liste voraus. Kommen ständig neue Werte hinzu, müsste die Liste immer wieder sortiert werden. Eine Lösung dafür ist eine weitere wichtige komplexe (zusammengesetzte) Datenstruktur: Bäume. Sie können Werte schon beim Einfügen sortiert ablegen und werden insbesondere für effizientes Suchen benutzt. Ein Baum ist eine hierarchische Datenstruktur mit Knoten und Unterknoten: Jedes Element ist ein Knoten, die Verbindung zwischen zwei Knoten heißt Kante, und das oberste Element ist die Wurzel.
+
+![](images/09b_Algorithmen/baum.svg){.ragged}
+
+Die einfachste Darstellung in Python ist ein Tupel aus einem Wert und einer Liste von Kindern, die selbst wieder solche Tupel sind:
+
+```{python}
+#| echo: true
+baumN = (12, [
+        (6,[
+            (3,[]),
+            (9,[])
+        ]),
+        (18,[
+            (15,[]),
+            (21,[])
+        ])
+])
+```
+
+Für einen binären Baum mit höchstens zwei Kindern können wir den Baum auch als Dictionaries darstellen, bei denen wir den Wert semantisch als `wert` und die Unterbäume mit `links` und `rechts` bezeichnen.
+
+```{python}
+#| echo: true
+baum = {
+        "wert": 12,
+        "links":{
+                "wert": 6,
+                "links": {"wert":  3},
+                "rechts":{"wert":  9}
+        },
+        "rechts":{
+                "wert": 18,
+                "links": {"wert": 15},
+                "rechts":{"wert": 21}
+        }
+}
+```
+
+Um alle Knoten eines Baums zu durchlaufen (Traversierung), ruft sich eine Funktion für jeden Teilbaum selbst auf. Diese rekursive Traversierung zeigt [Rekursion (S09)](09a_Rekursion.page.html).
+
+%%/book
+
+%%slides
+
+
+## Ein Baum organisiert Elemente hierarchisch
+
+*Baum:* Hierarchische Datenstruktur mit Knoten und Unterknoten
+
+*Idee:* Werte schon beim Einfügen sortiert ablegen
+
+%%col 50 50
+
+![](images/09b_Algorithmen/baum.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+- Jedes Element: Knoten
+- Verbindung zwischen Knoten: Kante
+- Oberstes Element: Wurzel
+
+%%sep
+
+```{python}
+#| echo: true
+baumN = (12, [
+        (6,[
+            (3,[]),
+            (9,[])
+        ]),
+        (18,[
+            (15,[]),
+            (21,[])
+        ])
+])
+```
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Suchen in Bäumen
+
+Um einen unsortierten Baum zu durchsuchen, gibt es zwei Strategien. Bei der *Breitensuche* durchlaufen wir vom Ursprung beginnend jede „Ebene“ des Baumes von links nach rechts. Bei der *Tiefensuche* folgen wir einem Pfad vom Ursprung bis zum Ende und gehen dann schrittweise rückwärts, bis sich weitere Pfade anbieten. Beide Strategien behandeln wir ausführlich in [Graphprobleme (S10)](10a_Graphprobleme.page.html).
+
+
+### Suchen mit binären Suchbäumen
+
+Der oben aufgestellte Baum `baum` ist ein binärer Suchbaum: Links unter jedem Knoten stehen nur kleinere, rechts nur größere Werte. In einem solchen sortierten Baum kann das Ergebnis extrem effizient gefunden werden, da nur ein Pfad von der Wurzel nach unten durchlaufen werden muss. Die Suchfunktion entspricht konzeptionell der binären Suche. Bleibt die Frage, wie man einen Baum sortiert.
+
+
+### Binäre Suchbäume erstellen
+
+Bei einem binären Suchbaum kann man auch beim Einfügen ausnutzen, dass er immer sortiert ist. Jeder neue Wert beginnt an der Wurzel und wird mit jedem Knoten auf seinem Weg verglichen: Ist er kleiner, geht es nach links, ist er größer, nach rechts. Wo kein Kind mehr existiert, wird er als neuer Knoten eingefügt. Aus der Ausgangsliste 12, 6, 18, 15, 3, 21, 9 entsteht so genau der Baum `baum` von oben. Insbesondere bei wachsenden Datenstrukturen, die sortiert vorliegen müssen, macht das Suchbäume äußerst effektiv. Die rekursive Einfüge- und Suchfunktion in Python steht in [Rekursion (S09)](09a_Rekursion.page.html).
+
+%%video images/09b_Algorithmen/manim_bst_insert Ein binärer Suchbaum entsteht aus der Liste 12, 6, 18, 15, 3, 21, 9: Jeder Wert wandert von der Wurzel nach links (kleiner) oder rechts (größer), bis er als neuer Knoten eingefügt wird
+
+%%/book
+
+%%slides
+
+
+## Ein binärer Suchbaum entsteht schrittweise
+
+%%col 40 60
+
+*Ausgangsliste:* 12 6 18 15 3 21 9
+
+- Neuer Wert beginnt an der Wurzel
+- Kleiner: links weiter
+- Größer: rechts weiter
+- Kein Kind mehr: hier einfügen
+- Suchen: nur ein Pfad von der Wurzel nach unten
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_bst_insert
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+Wie tief ein Suchbaum wird, hängt von der Reihenfolge ab, in der die Werte eingefügt werden. Die Animation fügt dieselben 50 Zufallswerte ein, die wir oben sortiert haben. Oben warten sie als Balken in der Reihenfolge, in der sie eingefügt werden. Sobald ein Wert im Baum steht, wandert sein Balken unter den Baum, genau unter seinen Knoten. So entsteht unter dem Baum Schritt für Schritt die sortierte Folge. Die Zähler zeigen die Anzahl der Knoten N, die Tiefe des tiefsten Knotens (max), die mittlere Tiefe aller Knoten (avg) und die mittlere Tiefe eines perfekt balancierten Baums mit gleich vielen Knoten (opt). Die Tiefe zählt die Vergleiche bis zum Knoten, die Wurzel hat die Tiefe 1. Für diese Werte wird der Baum 9 Ebenen tief, im Mittel 5,8; ein perfekt balancierter Baum käme mit 4,9 aus. Der letzte Zähler zählt die Vergleiche beim Einfügen: 242. Liest man die Knoten von links nach rechts, stehen sie bereits sortiert da. Der Suchbaum sortiert die Werte also mit ähnlich vielen Vergleichen wie `sorted()` (222) und deutlich weniger als Insertion Sort (763). Werden die Werte bereits sortiert eingefügt, entsteht ein unbalancierter Baum, der nur noch eine verkettete Liste darstellt. Es gibt Suchbäume, die sich automatisch ausbalancieren, sogenannte [balancierte Suchbäume](https://de.wikipedia.org/wiki/Balancierter_Baum); sie führen für die hier behandelten Beispiele aber zu weit.
+
+%%video images/09b_Algorithmen/manim_bst_random Dieselben 50 Zufallswerte wie beim Sortieren werden in einen binären Suchbaum eingefügt; die Zähler zeigen Anzahl der Knoten (N), maximale Tiefe (max), mittlere Tiefe (avg), die mittlere Tiefe eines perfekt balancierten Baums (opt) und die Vergleiche beim Einfügen
+
+%%/book
+
+%%slides
+
+
+## Der Suchbaum wächst schrittweise
+
+%%col 40 60
+
+*Dieselben 50 Werte wie beim Sortieren*
+
+- N: Anzahl der Knoten
+- max: Tiefe des tiefsten Knotens
+- avg: mittlere Tiefe aller Knoten
+- opt: mittlere Tiefe eines perfekt balancierten Baums
+- Vergleiche: 242
+- Balken unter dem Baum: von links gelesen sortiert
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_bst_random
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Sets und Hashwerte
+
+Ein Set kennen wir aus [Datentypen (S02)](02b_Datentypen.page.html) als Menge von Werten ohne Wiederholungen. Hier interessiert uns, wie es intern aufgebaut ist: als Hashtabelle (englisch *hash set*). Es sucht nicht wie die lineare Suche alle Werte ab und halbiert auch nicht wie die binäre Suche den Bereich. Es bildet den Suchwert mit einer Hashfunktion auf eine Zahl ab, den Hashwert, und leitet daraus das Fach ab, in dem der Wert liegen muss. Dafür muss die Hashfunktion zwei Dinge leisten: Der Hashwert hat immer dieselbe, kurze Größe, auch wenn das Element selbst lang ist, etwa ein ganzer Straßenname; und verschiedene Elemente sollen möglichst verschiedene Hashwerte bekommen, damit sie selten im selben Fach landen. Gleiche Elemente bekommen dagegen immer denselben Hashwert, sonst fände die Suche sie nicht wieder. Beim Suchen genügt es dann, genau dieses eine Fach anzusehen. Die Animation nutzt dieselben Werte 12, 6, 3, 9, 18, 15, 21 und als vereinfachtes Modell 5 Fächer mit der Regel Fach = Wert % 5. Landen zwei Werte im selben Fach, spricht man von einer Kollision: Die 18 landet wie die 3 in Fach 3, die 21 wie die 6 in Fach 1; dann stehen beide hintereinander im Fach. Die 15 liegt allein in Fach 0 und ist nach einem Vergleich gefunden; für die 4 zeigt Fach 4 nach einem Vergleich mit der 9, dass sie fehlt; die Suche nach der 18 braucht wegen der Kollision zwei Vergleiche.
+
+Python verwendet statt `% 5` eine eigene Hashfunktion und vergrößert die Tabelle, wenn sie sich füllt, sodass Kollisionen selten bleiben. Jeder unveränderliche Wert hat einen Hashwert, auch ein Text. Bei ganzen Zahlen ist er meist die Zahl selbst, bei Texten ändert er sich mit jedem Programmstart:
+
+```{python}
+#| echo: true
+hash(15)
+```
+
+```{python}
+#| echo: true
+hash("Lange Straße")
+```
+
+Warum ist das so wichtig? Weil der Aufwand nicht mit der Anzahl der Werte wächst. Bei einer Liste muss `in` im schlechtesten Fall jeden Wert ansehen; bei tausendmal mehr Werten dauert die Suche tausendmal länger. Beim Set bleibt es bei einem Sprung ins richtige Fach:
+
+```{python}
+#| echo: true
+import timeit
+
+def dauer_in(sammlung, wert):
+    """Mittlere Dauer von `wert in sammlung` in Sekunden."""
+    return timeit.timeit(lambda: wert in sammlung, number=100) / 100
+
+liste = list(range(1_000_000))
+menge = set(liste)
+```
+
+```{python}
+#| echo: true
+dauer_in(liste, 999_999)
+```
+
+```{python}
+#| echo: true
+dauer_in(menge, 999_999)
+```
+
+Deshalb nutzt Python Hashtabellen auch selbst an zentraler Stelle: Die Variablen eines Programms (`globals()`), die Attribute eines Objekts (`__dict__`, siehe [Objekte (S06)](06b_Objects.page.html)) und die geladenen Module (`sys.modules`) sind Dictionaries. Jeder Zugriff auf eine Variable oder ein Attribut ist damit eine Suche in einer Hashtabelle.
+
+Deshalb liefert die Frage „Ist meine Straße betroffen?“ aus den Baustellen-Szenarien mit einem Set der Straßennamen die Antwort nach im Mittel einem Vergleich, egal wie viele Baustellen es gibt. Dieselbe Technik steckt in Python-Dictionaries.
+
+%%video images/09b_Algorithmen/manim_hash_klein Ein Set legt jeden Wert im Fach Wert % 5 ab; die Suche sieht nur dieses eine Fach an und braucht meist einen Vergleich, bei einer Kollision (3 und 18 in Fach 3) zwei
+
+%%/book
+
+%%slides
+
+
+## Sets finden Werte über den Hashwert
+
+%%col 40 60
+
+- `set` aus [Datentypen (S02)](02b_Datentypen.page.html): Menge ohne Wiederholungen
+- Eine Hashfunktion bildet jedes Element (z. B. 18 oder „Luisenstr.“) auf eine kurze Zahl fester Größe ab: den Hashwert
+- Verschiedene Elemente bekommen möglichst verschiedene Hashwerte
+- Der Hashwert bestimmt das Fach, in dem das Element liegt
+- Suchen: Fach des Suchwerts berechnen, nur dort vergleichen
+- Meist 1 Vergleich, bei Kollisionen wenige mehr
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_hash_klein
+
+%%/col
+
+%%note Warum Sets und Dictionaries so wichtig sind
+`in` auf einem Set dauert bei 1000 und bei 1 000 000 Werten gleich lang; auf einer Liste wird es bei 1000-mal mehr Werten etwa 1000-mal langsamer. Python selbst speichert Variablen, Objektattribute und Module in Dictionaries.
+%%/note
+
+%%/slides
+
+
+
+%%book
+
+### Dictionaries
+
+Ein Dictionary kennen wir aus [Datentypen (S02)](02b_Datentypen.page.html) als Sammlung von Schlüssel-Wert-Paaren. Intern ist es aufgebaut wie ein Set: Aus dem Schlüssel wird der Hashwert berechnet, und das Fach nimmt den Schlüssel zusammen mit seinem Wert auf. Die Animation nutzt wieder 5 Fächer und die Regel Fach = Schlüssel % 5. Schlüssel sind die Baustellen mit den laufenden Nummern 12, 6, 3, 9, 18, 15 und 21 aus dem Rostocker Datensatz, Werte ihre Dauer in Kalendertagen (Bauende minus Baubeginn, Start- und Endtag mitgezählt). Die längste ist der Hochbau in der Klopstockstraße mit 335 Tagen, die kürzesten dauern einen Tag.
+
+```{python}
+#| echo: true
+dauer = {12: 335, 6: 1, 3: 125, 9: 88, 18: 19, 15: 1, 21: 8}
+dauer[18]
+```
+
+Der Zugriff `dauer[18]` sieht nur in das Fach der 18. Weil dort auch die 3 liegt, braucht er in unserem Modell zwei Vergleiche und liefert dann den Wert 19: Die Gasleitung in der Erich-Schlesinger-Straße dauert 19 Tage. Weist man einem Schlüssel, den es schon gibt, einen neuen Wert zu, etwa weil die eintägige Baustelle 15 um einen Tag verlängert wird, findet Python den Schlüssel auf demselben Weg und ersetzt nur den Wert; jeder Schlüssel kommt in einem Dictionary nur einmal vor.
+
+```{python}
+#| echo: true
+dauer[15] = 2
+dauer[15]
+```
+
+Schlüssel müssen keine Zahlen sein. Auch ein Text hat einen Hashwert, und Python bestimmt daraus das Fach. Mit den Straßennamen derselben Baustellen als Schlüssel fragen wir die Dauer direkt über die Straße ab:
+
+```{python}
+#| echo: true
+strasse = {"Klopstockstr.": 335, "Luisenstr.": 88, "Katerweg": 8}
+strasse["Luisenstr."]
+```
+
+```{python}
+#| echo: true
+hash("Luisenstr.")
+```
+
+Der Hashwert eines Texts ist eine große ganze Zahl, die sich bei jedem Programmstart ändert. Innerhalb eines Programmlaufs bleibt er gleich, und nur darauf kommt es an: Beim Einfügen und beim Suchen landet derselbe Schlüssel im selben Fach.
+
+%%video images/09b_Algorithmen/manim_dict_klein Ein Dictionary legt jedes Paar im Fach Schlüssel % 5 ab; dauer[18] sieht nur in dieses Fach und findet den Wert 19, dauer[15] = 2 ersetzt den Wert des vorhandenen Schlüssels
+
+%%/book
+
+%%slides
+
+
+## Dictionaries speichern Schlüssel und Wert im Fach
+
+%%col 40 60
+
+- Aufgebaut wie ein Set: Fach aus dem Hashwert des Schlüssels
+- Im Fach liegt der Schlüssel mit seinem Wert
+- `dauer[18]`: nur Fach der 18 ansehen → Wert 19
+- Schlüssel sind eindeutig: `dauer[15] = 2` ersetzt den Wert
+- Auch Texte haben einen Hashwert und können Schlüssel sein:
+
+```{python}
+#| echo: true
+strasse = {"Klopstockstr.": 335,
+           "Luisenstr.": 88,
+           "Katerweg": 8}
+strasse["Luisenstr."]
+```
+
+*Dauer in Tagen, Rostock (opendata-hro.de)*
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_dict_klein
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+### Suchen mit Python in Listen und Sets
+
+Im Alltag kann die in Python eingebaute Suche mit `15 in zahlenfolge` genutzt werden. Insbesondere bei großen Datenmengen lohnt sich für reine Enthaltensein-Abfragen häufig die Umwandlung in ein Set. Python-Sets sind hashbasiert und für die schnelle Mitgliedschaftsprüfung optimiert.
+
+```{python}
+#| echo: true
+15 in zahlenfolge
+```
+
+```{python}
+#| echo: true
+zahlenset = set(zahlenfolge)
+15 in zahlenset
+```
+
+### Performancevergleich der Suchfunktionen
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: contains(zahlenfolge, 15), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: 15 in zahlenfolge, number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: 15 in zahlenset, number=30)
+```
+
+Bei 5.000 Elementen werden die Unterschiede deutlicher. Wir erzeugen die Zahlenfolge wieder mit `range()` und kehren sie mit `reverse()` um, sodass die gesuchte 15 weit hinten steht.
+
+```{python}
+#| echo: true
+zahlenfolge_gross = list(range(5000))
+zahlenfolge_gross.reverse()
+zahlenset_gross = set(zahlenfolge_gross)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: contains(zahlenfolge_gross, 15), number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: 15 in zahlenfolge_gross, number=30)
+```
+
+```{python}
+#| echo: true
+timeit.timeit(lambda: 15 in zahlenset_gross, number=30)
+```
+
+Beide Suchen in der Liste müssen fast alle Elemente prüfen, weil die 15 weit hinten steht; ihre Laufzeit wächst mit der Länge der Liste. Die Abfrage im Set hängt nicht von der Anzahl der Elemente ab und ist hier um Größenordnungen schneller. Die Messungen für die binäre Suche und den Suchbaum stehen bei deren rekursiver Umsetzung in [Rekursion (S09)](09a_Rekursion.page.html).
+
+%%/book
+
+%%slides
+
+
+## Laufzeit messen: Suchen
+
+%%col 40 60
+
+- Suche nach der 15 in 5.000 Werten
+- Sie steht in der umgekehrten Liste fast ganz hinten
+- Mikrosekunden pro Suche
+- Liste: alle Werte prüfen, Set: ein Sprung ins Fach
+
+%%sep
+
+```{python}
+#| echo: true
+{name: round(timeit.timeit(suche, number=30) / 30 * 1e6, 2)
+ for name, suche in [("contains()", lambda: contains(zahlenfolge_gross, 15)),
+                     ("in Liste", lambda: 15 in zahlenfolge_gross),
+                     ("in Set", lambda: 15 in zahlenset_gross)]}
+```
+
+%%/col
+
+%%/slides
+
+
+%%# Komplexität von Algorithmen
+
+
+%%## Komplexität und effiziente Algorithmen
+
+%%book
+
+Die eigentliche Berechnungszeit eines Algorithmus ergibt sich erst aus den genauen Eingabedaten und dem genutzten Prozessor. Formal beschreiben wir Effizienz deshalb als Anstiegskurve: eine relative Schätzung, wie viel länger ein Algorithmus bei mehr Eingabedaten rechnen muss. Die Notation $O(x)$ gibt an, wie die Anzahl der nötigen Rechenschritte $x$ wächst. Für Bäume und Listen hängt sie von der Anzahl der Elemente $n$ ab.
+
+%%/book
+
+%%slides
+
+- Die eigentliche Berechnungszeit ergibt sich erst durch die genauen Eingabedaten und den genutzten Prozessor.
+
+- Formal ist Effizienz stattdessen eher eine Anstiegskurve, welche eine relative Schätzung abgibt wie viel länger ein Algorithmus bei mehr Eingabedaten rechnen muss.
+
+- *Notation:* $O(x)$, wobei $x$ die Menge der nötigen Rechenschritte angibt.
+
+- Für Bäume und Listen hängt diese von der Anzahl an Elementen ab (Variable $n$).
+
+%%/slides
+
+
+
+%%book
+
+### Sortierverfahren im Vergleich
+
+Lassen wir alle Sortierverfahren gleichzeitig auf denselben 50 Zufallswerten laufen und geben jedem pro Zeitschritt gleich viele Vergleiche, sieht man den Unterschied direkt: `sorted()` ist nach 222 Vergleichen fertig, Quick Sort nach 548, Insertion Sort nach 763, während Bubble Sort bis 1225 weiterläuft. Bei den Schreibzugriffen liegt unsere Quick-Sort-Umsetzung mit 897 dagegen hinter Insertion Sort und `sorted()`, weil sie neue Listen baut.
+
+%%video images/09b_Algorithmen/manim_sort_vergleich Bubble Sort, Insertion Sort, Quick Sort und sorted() sortieren gleichzeitig dieselben 50 Zufallswerte; pro Zeitschritt macht jedes Verfahren gleich viele Vergleiche
+
+%%/book
+
+%%slides
+
+
+## Sortierverfahren bei 50 Werten im Vergleich
+
+%%col 40 60
+
+- Dieselben 50 Zufallswerte, gleich viele Vergleiche pro Zeitschritt
+- `sorted()`: 222 Vergleiche
+- Quick Sort: 548
+- Insertion Sort: 763
+- Bubble Sort: 1225
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_sort_vergleich
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Suchverfahren im Vergleich
+
+Bei 100 sortierten Werten zeigt sich der Unterschied der drei Ansätze deutlich: Die lineare Suche prüft die Werte von vorne und braucht für den 74. Wert 74 Vergleiche. Die binäre Suche halbiert den Suchbereich mit jedem Vergleich und findet denselben Wert nach 7 Vergleichen. Das Set berechnet aus dem Suchwert den Hashwert, springt damit direkt an die richtige Stelle und braucht für diesen Wert einen einzigen Vergleich. Über alle 100 Werte sieht es im Mittel 1,04 Plätze an, höchstens 3: Python legt für 100 Werte eine Tabelle mit 512 Plätzen an, sodass Kollisionen selten sind.
+
+%%video images/09b_Algorithmen/manim_binaer_gross Lineare Suche, binäre Suche und Set suchen denselben Wert in 100 sortierten Werten: die lineare Suche braucht 74 Vergleiche, die binäre Suche 7, das Set 1
+
+%%/book
+
+%%slides
+
+
+## Lineare Suche, binäre Suche und Set bei 100 Werten
+
+%%col 40 60
+
+- Dieselben 100 sortierten Werte, derselbe Suchwert
+- Lineare Suche: 74 Vergleiche
+- Binäre Suche: 7 Vergleiche
+- Set (Hashwert): 1 Vergleich
+
+%%sep
+
+%%video images/09b_Algorithmen/manim_binaer_gross
+
+%%/col
+
+%%/slides
+
+
+%%book
+
+### Vergleich von Suche und Sortieren
+
+Bei den Suchverfahren wächst der Aufwand der linearen Suche mit $O(n)$, der der binären Suche nur mit $O(\log(n))$. Bei den Sortierverfahren braucht Bubble Sort $O(n^2)$ Schritte, Quick Sort im Mittel $O(n \cdot \log(n))$.
+
+%%/book
+
+%%slides
+
+
+## Komplexität – Vergleich der Algorithmen
+
+%%col 50 50
+
+*Suchverfahren:*
+
+- Lineare Suche
+  $$O(n)$$
+
+- Binäre Suche
+  $$O(\log(n))$$
+
+%%sep
+
+*Sortierverfahren:*
+
+- Bubble Sort
+  $$O(n^2)$$
+
+- Quick Sort
+  $$O(n \cdot \log(n))$$
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+### Die Verfahren im Überblick
+
+Die folgende Tabelle fasst die Verfahren dieses Kapitels zusammen. Die O-Notation gibt an, wie der Aufwand mit der Anzahl $n$ der Elemente wächst, getrennt nach bestem, mittlerem und schlechtestem Fall. Die letzte Spalte zeigt die Vergleiche, die wir in den Animationen gezählt haben: für die Sortierverfahren auf denselben 50 Zufallswerten, für die Suche nach dem 74. von 100 sortierten Werten.
+
+| Verfahren | bester Fall | Mittel | schlechtester Fall | gezählte Vergleiche |
+|---|---|---|---|---|
+| **Sortieren** | | | | *50 Werte* |
+| Bubble Sort | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | 1225 |
+| Insertion Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ | 763 |
+| Quick Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | 548 |
+| Suchbaum aufbauen | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | 242 |
+| `sorted()` (Timsort) | $O(n)$ | $O(n \log n)$ | $O(n \log n)$ | 222 |
+| **Suchen (ein Wert)** | | | | *100 Werte* |
+| Lineare Suche | $O(1)$ | $O(n)$ | $O(n)$ | 74 |
+| Binäre Suche | $O(1)$ | $O(\log n)$ | $O(\log n)$ | 7 |
+| Suchbaum | $O(1)$ | $O(\log n)$ | $O(n)$ | 11 |
+| `in` auf einem Set | $O(1)$ | $O(1)$ | $O(n)$ | 1 (im Mittel 1,04) |
+
+Für den Suchbaum haben wir dieselben 100 Werte in ihrer zufälligen Ausgangsreihenfolge eingefügt; bis zum gesuchten Wert sind es 11 Vergleiche. Das sind mehr als bei der binären Suche, weil der Baum nicht perfekt balanciert ist: Er ist 12 Ebenen tief, im Mittel liegt ein Wert auf Ebene 7,7, während die binäre Suche nie mehr als 7 Vergleiche braucht. Einige Einträge brauchen eine Erklärung. Unsere Bubble-Sort-Umsetzung macht immer alle Durchläufe und braucht deshalb auch bei einer schon sortierten Liste $O(n^2)$ Vergleiche. Insertion Sort und `sorted()` erkennen eine sortierte Liste dagegen mit $n - 1$ Vergleichen. Quick Sort und der Suchbaum fallen auf $O(n^2)$ zurück, wenn die Teilung immer sehr ungleich ausfällt, etwa wenn ein Suchbaum aus bereits sortierten Werten aufgebaut wird und zu einer verketteten Liste entartet. Die Suche in einem Set berechnet aus dem Suchwert einen Hashwert, springt damit direkt an die passende Stelle und vergleicht dort einmal; das ist im Mittel unabhängig von der Anzahl der Elemente. Nur wenn sehr viele Werte denselben Hashwert haben, werden mehr Vergleiche nötig.
+
+%%/book
+
+%%slides
+
+
+## Komplexität der Verfahren im Überblick
+
+| Verfahren | bester Fall | Mittel | schlechtester Fall | gezählte Vergleiche |
+|---|---|---|---|---|
+| **Sortieren** | | | | *50 Werte* |
+| Bubble Sort | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | 1225 |
+| Insertion Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ | 763 |
+| Quick Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | 548 |
+| Suchbaum aufbauen | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | 242 |
+| `sorted()` (Timsort) | $O(n)$ | $O(n \log n)$ | $O(n \log n)$ | 222 |
+| **Suchen (ein Wert)** | | | | *100 Werte* |
+| Lineare Suche | $O(1)$ | $O(n)$ | $O(n)$ | 74 |
+| Binäre Suche | $O(1)$ | $O(\log n)$ | $O(\log n)$ | 7 |
+| Suchbaum | $O(1)$ | $O(\log n)$ | $O(n)$ | 11 |
+| `in` auf einem Set | $O(1)$ | $O(1)$ | $O(n)$ | 1 (im Mittel 1,04) |
+
+%%/slides
+
+
+%%# Algorithmen mit KI auswählen
+
+
+%%## KI und Algorithmenauswahl – das Problem
+
+%%book
+
+KI-Werkzeuge wählen oft einen naheliegenden Algorithmus, nicht unbedingt den geeigneten: Für das Suchen die lineare Suche mit $O(n)$, für das Sortieren Bubble Sort mit $O(n^2)$, für die Wegsuche Brute Force. Für kleine Datenmengen kann das ausreichen, bei großen Datenmengen entstehen schnell deutliche Laufzeitnachteile. KI generiert oft funktionierenden und lesbaren Code; eine gute Algorithmuswahl setzt aber voraus, dass die Problemklasse vorher bestimmt wird. Daraus ergibt sich die Reihenfolge: die Klasse erkennen, den Prompt formulieren, den Code verifizieren.
+
+%%/book
+
+%%slides
+
+%%col 50 50
+
+KI wählt oft einen naheliegenden Algorithmus, nicht unbedingt den geeigneten:
+
+- Suchen → lineare Suche $O(n)$
+- Sortieren → Bubble Sort $O(n^2)$
+- Weg finden → Brute Force
+
+Für kleine Datenmengen kann das ausreichen.
+Bei großen Datenmengen entstehen schnell deutliche Laufzeitnachteile.
+
+%%sep
+
+*Warum?*
+
+KI generiert oft funktionierenden und lesbaren Code. Eine gute Algorithmuswahl setzt voraus, dass die Problemklasse vorher bestimmt wird.
+
+%%div lead
+Erkenne die Klasse → formuliere den Prompt → verifiziere den Code.
+%%/div
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+### Prompting-Strategie
+
+Ohne Problemklasse im Prompt („Schreibe eine Funktion, die prüft, ob 15 in der Liste ist.“) liefert die KI oft eine lineare Suche. Nennen wir die Voraussetzung und die Klasse („Die Liste ist sortiert. Implementiere eine binäre Suche für diesen Anwendungsfall.“), wählt sie den passenden Algorithmus. Den generierten Code prüfen wir anschließend: Gibt die Funktion den Index zurück? Gibt sie `-1` zurück, wenn der Wert fehlt? Endet die Schleife, wenn der Suchbereich leer ist? Und liefert ein Test mit bekanntem Ergebnis den erwarteten Wert, etwa `binary_search([3,6,9,12], 9)` den Index 2?
+
+%%/book
+
+%%slides
+
+
+## KI und Algorithmenauswahl – Prompting-Strategie
+
+%%col 50 50
+
+*Ohne Problemklasse im Prompt:*
+
+> „Schreibe eine Funktion, die prüft, ob 15 in der Liste ist.“
+
+→ Die KI schreibt oft eine lineare Suche
+
+*Mit Problemklasse im Prompt:*
+
+> „Die Liste ist sortiert. Implementiere eine **binäre Suche** für diesen Anwendungsfall.“
+
+→ Die KI wählt den passenden Algorithmus
+
+%%sep
+
+**Verifizieren:**
+
+1. Gibt die Funktion den Index zurück?
+2. Gibt die Funktion `-1` zurück, wenn der Wert fehlt?
+3. Endet die Schleife, wenn der Suchbereich leer ist?
+4. Teste mit bekanntem Ergebnis: `binary_search([3,6,9,12], 9)` → Index 2
+
+%%/col
+
+%%/slides
+
+
+
+%%book
+
+### Agentischer Arbeitsablauf
+
+Vor dem Prompting identifizieren wir die Problemklasse: Suchen, Sortieren, Pfad oder Partition. Diese Klasse bauen wir in den Prompt ein, etwa „Implementiere eine binäre Suche für diese sortierte Liste.“ Den generierten Code verifizieren wir: Stimmt die Komplexitätsklasse ($O(\log n)$ für die binäre Suche)? Wird die Sortiervoraussetzung berücksichtigt? Endet die Schleife, wenn der Suchbereich leer ist?
+
+%%/book
+
+%%slides
+
+
+## Agentischer Arbeitsablauf: Algorithmen
+
+%%col 50 50
+
+1. **Problemklasse identifizieren:** Suchen, Sortieren, Pfad oder Partition?
+2. **Klasse in den Prompt einbauen:** „Implementiere eine *binäre Suche* für diese sortierte Liste.“
+3. **Generierten Code verifizieren**
+
+%%sep
+
+*Prüffragen zu Schritt 3:*
+
+- Stimmt die Komplexitätsklasse ($O(\log n)$)?
+- Wird die Sortiervoraussetzung berücksichtigt?
+- Endet die Schleife, wenn der Suchbereich leer ist?
+
+%%/col
+
+%%/slides
+
+%%book
+
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Was ist ein Algorithmus?
+    - [x] Eine Schritt-für-Schritt-Anleitung zur Lösung eines Problems
+    - [ ] Ein zufälliger Code ohne Struktur
+    - [ ] Eine Art von Datenbank
+    - [ ] Ein grafisches Design-Tool
+
+    ### Welche der folgenden Eigenschaften hat ein guter Algorithmus?
+    - [x] Er ist effizient und löst das Problem in akzeptabler Zeit
+    - [ ] Er ist immer kompliziert und schwer zu verstehen
+    - [ ] Er benötigt keine Eingaben
+    - [ ] Er kann nur auf Zahlen angewendet werden
+
+    ### Was ist ein typischer Anwendungsbereich von Bäumen in der Informatik?
+    - [x] Effizientes Suchen
+    - [ ] Textformatierung
+    - [ ] Dateikompression
+    - [ ] Netzwerkanalyse
+
+    ### Was ist ein Baum in der Informatik?
+    - [x] Eine hierarchische Datenstruktur mit Knoten
+    - [ ] Eine Schleife mit mehreren Bedingungen
+    - [ ] Eine spezielle Liste mit fester Länge
+    - [ ] Ein Zahlenarray mit zufälliger Reihenfolge
+
+    ### Wie funktioniert Bubble Sort?
+    - [x] Elemente werden paarweise verglichen und bei Bedarf getauscht
+    - [x] Die Liste wird mehrfach durchlaufen, bis keine Vertauschung mehr nötig ist
+    - [ ] Alle Elemente werden sofort sortiert
+    - [ ] Nur gerade Zahlen werden betrachtet
+
+    ### Warum ist Bubble Sort ineffizient für große Datenmengen?
+    - [x] Weil viele Vergleiche und Tauschvorgänge nötig sind
+    - [ ] Weil Python keine Listen verarbeiten kann
+    - [ ] Weil es keine `for`-Schleifen verwendet
+    - [ ] Weil die Elemente gelöscht werden
+
+    ### Wie funktioniert QuickSort?
+    - [x] Wählt ein Pivot-Element, teilt in kleinere und größere Teilmengen und sortiert rekursiv
+    - [x] Nutzt das Divide-and-Conquer-Prinzip
+    - [ ] Tauscht benachbarte Elemente mehrfach aus
+    - [ ] Sortiert nur durch Anhängen an eine Liste
+
+    ### Wie funktioniert Insertion Sort?
+    - [x] Elemente werden an der richtigen Stelle in eine bereits sortierte Teilliste eingefügt
+    - [ ] Jedes Element wird mit einem zufälligen verglichen
+    - [ ] Alle Elemente werden gleichzeitig verschoben
+    - [ ] Die Liste wird rückwärts durchlaufen und sortiert
+
+    ### Was ist der Hauptunterschied zwischen Insertion Sort und Bubble Sort?
+    - [x] Insertion Sort fügt Elemente korrekt ein, Bubble Sort vertauscht sie wiederholt
+    - [ ] Insertion Sort verwendet keine Schleifen
+    - [ ] Bubble Sort nutzt keinen Vergleich
+    - [ ] Insertion Sort kann nur auf Zeichenketten angewendet werden
+
+    ### Welcher Fehler steckt in diesem Beispiel?
+    ```python
+    zahlenfolge = [4, 2, 1]
+    zahlenfolge = zahlenfolge.sort()
+    ```
+    - [x] `sort()` verändert die Liste in-place und gibt `None` zurück – `zahlenfolge` wird `None`
+    - [ ] `sort()` ist nicht erlaubt auf Listen
+    - [ ] Listen dürfen nicht sortiert werden
+    - [ ] `sorted()` wäre hier schneller
+
+    ### Warum ist `sorted()` schneller als Bubble Sort oder Insertion Sort?
+    - [x] Es ist in C implementiert und verwendet Timsort, eine Kombination aus Merge Sort und Insertion Sort
+    - [ ] Es nutzt Zufallszahlen zum Sortieren
+    - [ ] Es verwendet keine Vergleiche
+    - [ ] Es sortiert nur die Hälfte der Liste
+
+    ### Welche Problemklasse gehört zum A*-Algorithmus?
+    - [x] Pfad — kürzester Weg in einem Graphen mit Hindernissen
+    - [ ] Sortieren — Elemente in eine Reihenfolge bringen
+    - [ ] Suchen — ein Element in einer Liste finden
+    - [ ] Partition — Menge nach Kriterium aufteilen
+
+    ### Warum wählt KI oft keinen optimalen Algorithmus?
+    - [x] KI generiert lesbaren, funktionierenden Code — Performanz-Optimierung erfordert die Problemklasse im Prompt
+    - [ ] KI kennt keine Algorithmen
+    - [ ] KI wählt immer den schnellsten Algorithmus
+    - [ ] Algorithmen sind für KI nicht relevant
+
+```
+
+%%/book
+
+
+%%final

@@ -88,6 +88,6 @@ as a data structure, and select the appropriate algorithm family.
 🔄 on traversal/algorithm slides.
 
 **Cross-references**:
-- → `09a_Algorithmen` (S09): algorithm recognition strategy applied here
+- → `09b_Algorithmen` (S09): algorithm recognition strategy applied here
 - → `10b_Geometrieprobleme` (S10): geometry complements graph problems in spatial
   engineering

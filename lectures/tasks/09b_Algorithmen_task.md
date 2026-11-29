@@ -1,4 +1,4 @@
-# Task: 09a_Algorithmen
+# Task: 09b_Algorithmen
 
 ## Course Context
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|-------|
-| **New file** | `../09a_Algorithmen.qmdx` |
+| **New file** | `../09b_Algorithmen.qmdx` |
 | **Source file** | `../oldx/05c_Algorithmen.qmdx` |
 | **Block** | Block 5 — Problem Classes |
 | **Session** | S09 |
@@ -29,11 +29,11 @@
    - REFRAME the specified existing content with the new angle described.
    - Add the specified symbols at the indicated locations.
 4. Write the result to:
-   - `../09a_Algorithmen.qmdx`
+   - `../09b_Algorithmen.qmdx`
 
 ---
 
-### 09a_Algorithmen
+### 09b_Algorithmen
 
 **Block**: Block 5 — Problem Classes | **Session**: S09
 **Status**: MOVED from Block 3 + REFRAMED | **Primary symbols**: 🔄 📂

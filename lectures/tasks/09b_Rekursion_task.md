@@ -93,4 +93,4 @@ spatial subdivision replace the canonical factorial.
 
 **Cross-references**:
 - → `06a_Funktionen` (S06): call stack and frames — reference, don't repeat
-- → `09a_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
+- → `09b_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
