@@ -942,7 +942,7 @@ Infinite loop detection added as an explicit skill.
 
 **Cross-references**:
 - → `02b_Datentypen` (S02): collection types introduced there
-- → `09a_Algorithmen` (S09): algorithms as structured loop patterns
+- → `09b_Algorithmen` (S09): algorithms as structured loop patterns
 
 ---
 
@@ -1362,7 +1362,7 @@ algorithms and data structures emerge from the domain, not from abstract CS theo
 
 ---
 
-### 09a_Algorithmen
+### 09b_Algorithmen
 
 **Block**: Block 5 — Problem Classes | **Session**: S09
 **Status**: MOVED from Block 3 + REFRAMED
@@ -1471,7 +1471,7 @@ spatial subdivision replace the canonical factorial.
 
 **Cross-references**:
 - → `06a_Funktionen` (S06): call stack and frames — reference, don't repeat
-- → `09a_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
+- → `09b_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
 
 ---
 
@@ -1532,7 +1532,7 @@ as a data structure, and select the appropriate algorithm family.
   verify graph type and weights → run on test case."
 
 **Cross-references**:
-- → `09a_Algorithmen` (S09): algorithm recognition strategy applied here
+- → `09b_Algorithmen` (S09): algorithm recognition strategy applied here
 - → `10b_Geometrieprobleme` (S10): geometry complements graph problems in spatial
   engineering
 

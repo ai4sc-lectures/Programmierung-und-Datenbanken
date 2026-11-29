@@ -65,7 +65,7 @@ Rekursion folgt dem Divide-and-Conquer-Prinzip: das Problem wird in kleinere Tei
 
 - Zwei Bestandteile: *Basisfall* (direktes Ergebnis) und *rekursiver Fall* (Zerlegung)
 - Geeignet für **hierarchische Strukturen**: Bäume, Modelle, Gebiete
-- → S09a: Rekursion als Divide-and-Conquer-Algorithmusstrategie
+- → S09b: Rekursion als Divide-and-Conquer-Algorithmusstrategie
 
 %%/slides
 
@@ -457,6 +457,224 @@ def quadtree_unterteile(grenzen, punkte, max_tiefe=4, tiefe=0):
 
 %%book
 
+
+## Rekursion in Algorithmen aus `09b_Algorithmen`
+
+Mehrere Verfahren aus [Algorithmen (S09)](09b_Algorithmen.page.html) arbeiten nach dem Divide-and-Conquer-Prinzip und lassen sich rekursiv besonders kompakt schreiben: das Durchlaufen eines Baums, Quick Sort, die binäre Suche sowie das Suchen und Einfügen in einem binären Suchbaum. Wir verwenden denselben Baum wie dort, als Dictionaries mit dem Wert unter `wert` und den Unterbäumen unter `links` und `rechts`.
+
+```{python}
+#| echo: true
+baum = {
+        "wert": 12,
+        "links":{
+                "wert": 6,
+                "links": {"wert":  3},
+                "rechts":{"wert":  9}
+        },
+        "rechts":{
+                "wert": 18,
+                "links": {"wert": 15},
+                "rechts":{"wert": 21}
+        }
+}
+```
+
+### Baum durchlaufen
+
+Wenn wir den Baum durchlaufen wollen, ist eine rekursive Funktion oft besonders naheliegend. Alternativ ist auch eine iterative Umsetzung mit einem expliziten Stack oder einer Queue möglich. Die rekursive Funktion arbeitet auf dem aktuellen Knoten und ruft sich dann mit den Teilbäumen der Kinder auf.
+
+```{python}
+#| echo: true
+def traverse(tree):
+	wert=tree["wert"]                 # der aktuelle Wert
+	print(wert)                       # gebe den aktuellen Wert aus
+	if "links" in tree:               # wenn der unterbaum links definiert ist
+		traverse(tree["links"])       # rufe die Funktion rekursiv auf
+	if "rechts" in tree:              # wenn der unterbaum rechts definiert ist
+		traverse(tree["rechts"])      # rufe die Funktion rekursiv auf
+```
+
+```{python}
+#| echo: true
+traverse(baum)
+```
+
+Wenn wir den Baum rekursiv durchlaufen, sehen wir die Reihenfolge von oben nach unten und von links nach rechts. Wir beginnen beim Wurzelknoten 12, gehen dann links zur 6, weiter zur 3 und danach zur 9.
+
+%%/book
+
+%%slides
+
+
+## Rekursion durchläuft den Baum schrittweise
+
+%%col 40 60
+
+- Traversierung = Baum systematisch durchlaufen
+- Typischer Einsatz: Elemente ausgeben oder suchen
+
+%%sep
+
+```{python}
+#| echo: true
+baumN = (12, [
+        (6,[
+            (3,[]),
+            (9,[])
+        ]),
+        (18,[
+            (15,[]),
+            (21,[])
+        ])
+])
+
+def traverse(tree):
+    wert = tree[0]  # der aktuelle Wert
+    print(wert)     # gebe den aktuellen Wert aus
+    if tree[1]:     # wenn Kinder definiert sind
+        for child in tree[1]:  # iteriere durch alle Kinder
+            traverse(child)    # und rufe die Funktion rekursiv auf
+
+traverse(baumN)
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Quick Sort
+
+QuickSort ist ein Divide-and-Conquer-Algorithmus. Er wählt ein Element aus der Liste als zentrales Element und erzeugt dann jeweils eine Liste der Elemente, die kleiner als das zentrale Element sind, eine Liste mit gleichen Elementen und eine Liste mit größeren Elementen. Diese Teillisten werden dann wieder mit QuickSort sortiert, bis ihre Größe 1 erreicht. So wird das Sortierproblem sukzessive immer kleiner.
+
+```{python}
+#| echo: true
+def quickSort(elements):
+    less = []
+    equal = []
+    greater = []
+
+    if len(elements) > 1:
+        pivot = elements[len(elements) // 2]
+        for x in elements:
+            if x < pivot:
+                less.append(x)
+            elif x == pivot:
+                equal.append(x)
+            elif x > pivot:
+                greater.append(x)
+        return quickSort(less) + equal + quickSort(greater)
+    else:  # Falls nur ein oder kein Element in der list ist
+        return elements
+```
+
+Das Ergebnis ist eine sortierte Liste, welche neu ist und zugewiesen werden muss.
+
+```{python}
+#| echo: true
+zahlenfolge = [12, 6, 3, 9, 18, 15, 21]
+
+zahlenfolge=quickSort(zahlenfolge)
+
+zahlenfolge
+```
+
+### Binäre Suche
+
+Die binäre Suche ist ein Divide-and-Conquer-Algorithmus zum Suchen in einer *sortierten* Liste. Sie betrachtet immer das mittlere Element und entscheidet dann, ob das gesuchte Element links oder rechts weitergesucht werden muss.
+
+```{python}
+#| echo: true
+def binary_search_sub(arr, suchwert, low, high):
+    while low <= high:
+        mid = low + (high - low)//2
+        if arr[mid] == suchwert:
+            return mid
+        elif arr[mid] > suchwert:
+            return binary_search_sub(arr, suchwert, low, mid - 1)
+        else:
+            return binary_search_sub(arr,  suchwert, mid + 1, high)
+    return -1
+
+def binary_search(arr_sorted, suchwert):
+    return binary_search_sub(arr_sorted, suchwert, 0, len(arr_sorted) - 1)
+```
+
+```{python}
+#| echo: true
+zahlenfolge_sortiert = sorted([12, 6, 3, 9, 18, 15, 21])
+binary_search(zahlenfolge_sortiert, 15)
+```
+
+```{python}
+#| echo: true
+binary_search(zahlenfolge_sortiert, 1)
+```
+
+### Suchen und Einfügen im binären Suchbaum
+
+Der Baum `baum` ist ein binärer Suchbaum und kann zur Suche verwendet werden. Wir nutzen hierbei aus, dass dieser *bereits sortiert* ist.
+
+```{python}
+#| echo: true
+def suchBaum(tree, suchwert):
+	wert=tree["wert"]
+	if wert == suchwert:
+		return True
+	if suchwert < wert and "links" in tree:
+		return suchBaum(tree["links"], suchwert)
+	elif suchwert > wert and "rechts" in tree:
+		return suchBaum(tree["rechts"], suchwert)
+	else:
+		return False
+```
+
+```{python}
+#| echo: true
+suchBaum(baum, 15)
+```
+
+```{python}
+#| echo: true
+suchBaum(baum, 1)
+```
+
+Bei der Nutzung eines binären Suchbaums kann man auch beim Einfügen ausnutzen, dass er immer sortiert ist. Insbesondere bei wachsenden Datenstrukturen, die sortiert vorliegen müssen, macht das Suchbäume äußerst effektiv.
+
+```{python}
+#| echo: true
+def erweitereBaum(tree, neuer_wert):
+    wert=tree["wert"]
+    if wert == neuer_wert:
+        return
+    elif neuer_wert < wert:
+        if "links" not in tree:
+            tree["links"]={"wert":neuer_wert}
+        else:
+            return erweitereBaum(tree["links"], neuer_wert)
+    else:
+        if "rechts" not in tree:
+            tree["rechts"]={"wert":neuer_wert}
+        else:
+            return erweitereBaum(tree["rechts"], neuer_wert)
+```
+
+```{python}
+#| echo: true
+baum2 = {"wert": 12}
+for wert in [12, 6, 3, 9, 18, 15, 21]:
+    erweitereBaum(baum2, wert)
+```
+
+Der schrittweise aufgebaute Baum entspricht genau dem Baum vom Anfang:
+
+```{python}
+#| echo: true
+baum2 == baum
+```
+
+
 ## Rekursion vs. Iteration
 
 %%/book
@@ -569,6 +787,58 @@ Welche Lerntypen gibt es?
 ![](images/09b_Rekursion/image_1.jpg)
 
 %%/slides
+
+%%book
+
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Sortiere die folgenden Zeilen, um eine rekursive Funktion zur Traversierung eines binären Baums korrekt aufzubauen:
+    ```python
+    # Gegeben ist: tree = {"wert": 5, "links": {"wert": 3}, "rechts": {"wert": 7}}
+    ```
+    1. `def traverse(tree):`
+    2. `  print(tree["wert"])`
+    3. `  if "links" in tree:`
+    4. `    traverse(tree["links"])`
+    5. `  if "rechts" in tree:`
+    6. `    traverse(tree["rechts"])`
+
+    ### Welcher Fehler steckt in diesem Beispiel?
+    ```python
+    def traverse(tree):
+        print(tree["wert"])
+        traverse(tree["links"])
+        traverse(tree["rechts"])
+    ```
+    - [x] Es fehlt die Prüfung, ob "links" oder "rechts" überhaupt vorhanden sind
+    - [ ] Die Funktion darf nicht rekursiv aufgerufen werden
+    - [ ] Der `print`-Befehl ist falsch eingerückt
+    - [ ] Python kennt keine Dictionaries
+
+    ### Sortiere die folgenden Zeilen, um eine vereinfachte QuickSort-Funktion korrekt zu bauen:
+    ```python
+    # Annahme: Liste besteht nur aus Zahlen
+    ```
+    1. `def quicksort(arr):`
+    2. `  if len(arr) <= 1:`
+    3. `    return arr`
+    4. `  pivot = arr[0]`
+    5. `  less = [x for x in arr[1:] if x <= pivot]`
+    6. `  greater = [x for x in arr[1:] if x > pivot]`
+    7. `  return quicksort(less) + [pivot] + quicksort(greater)`
+
+```
+
+%%/book
+
 
 %%references
 %%final

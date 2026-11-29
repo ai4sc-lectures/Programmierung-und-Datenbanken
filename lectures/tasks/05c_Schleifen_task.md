@@ -82,4 +82,4 @@ Infinite loop detection added as an explicit skill.
 
 **Cross-references**:
 - → `02b_Datentypen` (S02): collection types introduced there
-- → `09a_Algorithmen` (S09): algorithms as structured loop patterns
+- → `09b_Algorithmen` (S09): algorithms as structured loop patterns
