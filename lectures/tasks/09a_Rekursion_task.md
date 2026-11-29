@@ -1,4 +1,4 @@
-# Task: 09b_Rekursion
+# Task: 09a_Rekursion
 
 ## Course Context
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|-------|
-| **New file** | `../09b_Rekursion.qmdx` |
+| **New file** | `../09a_Rekursion.qmdx` |
 | **Source file** | `../oldx/04b_Rekursion.qmdx` |
 | **Block** | Block 5 — Problem Classes |
 | **Session** | S09 |
@@ -29,11 +29,11 @@
    - REFRAME the specified existing content with the new angle described.
    - Add the specified symbols at the indicated locations.
 4. Write the result to:
-   - `../09b_Rekursion.qmdx`
+   - `../09a_Rekursion.qmdx`
 
 ---
 
-### 09b_Rekursion
+### 09a_Rekursion
 
 **Block**: Block 5 — Problem Classes | **Session**: S09
 **Status**: MOVED from Block 3 + REFRAMED | **Primary symbols**: 🔄

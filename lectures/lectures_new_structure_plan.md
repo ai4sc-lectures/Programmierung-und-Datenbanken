@@ -275,7 +275,7 @@ Structure of computers and how hardware components support data processing.
 In the redesign, adds a sequential execution model connecting hardware to Python's
 runtime: memory consists of cells with addresses, and the CPU only knows addresses.
 Stack/heap is NOT taught here (it needs functions and recursion); it lives in
-`06a_Funktionen` and `09b_Rekursion`.
+`06a_Funktionen` and `09a_Rekursion`.
 
 #### Main topics
 
@@ -284,7 +284,7 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 - Storage hierarchy: registers, cache, RAM, SSD/HDD
 - Binary representation of integers and floats
 - **[ADDED]** Sequential execution model: instruction pointer advancing through memory
-- **[MOVED to 09b_Rekursion]** Stack and heap slides with the Manim videos
+- **[MOVED to 09a_Rekursion]** Stack and heap slides with the Manim videos
   (`manim_stack_heap`, `manim_call_stack`; both use the recursion s(n))
 
 #### Key takeaways
@@ -304,19 +304,19 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 
 **Content to REMOVE or REDUCE**:
 - MOVE "Zwei Speicherregionen im RAM" and "Der Stack wächst mit jedem Aufruf" (slides,
-  `%%book`, Manim videos) to `09b_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
+  `%%book`, Manim videos) to `09a_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
 
 **Content to REFRAME**:
 - Binary representation → "this is what □ (a variable) looks like in hardware" —
   motivates data types in `02b_Datentypen`.
 
 **Agentic workflow integration**: none specific (the stack-overflow callout moves to
-`09b_Rekursion` together with the stack slides).
+`09a_Rekursion` together with the stack slides).
 
 **Cross-references**:
 - → `02c_Speicher` (S02): name in the code → address in memory
 - → `02b_Datentypen` (S02): data types as memory representations
-- → `09b_Rekursion` (S09): stack/heap slides and videos moved there
+- → `09a_Rekursion` (S09): stack/heap slides and videos moved there
 
 ---
 
@@ -1008,7 +1008,7 @@ the signature and docstring before reading the implementation" is the primary ha
 - → `04c_Objects` design view (S04): methods are functions on objects
 - → `07a_Exceptions` (S07): traceback = the stack at the moment of failure
 - → `08a_UnitTest` (S08): "read signature → write test" is the TDP workflow
-- → `09b_Rekursion` (S09): the stack grows with every recursive call
+- → `09a_Rekursion` (S09): the stack grows with every recursive call
 
 ---
 
@@ -1408,12 +1408,12 @@ how bubble sort works" to "how do I know which algorithm to ask for?"
   'implement a binary search for this sorted list.' Verify the AI used it."
 
 **Cross-references**:
-- → `09b_Rekursion` (S09): recursion as divide-and-conquer strategy
+- → `09a_Rekursion` (S09): recursion as divide-and-conquer strategy
 - → `10a_Graphprobleme` (S10): graph algorithms as a problem class
 
 ---
 
-### 09b_Rekursion
+### 09a_Rekursion
 
 **Block**: Block 5 — Problem Classes | **Session**: S09
 **Status**: MOVED from Block 3 + REFRAMED
@@ -2075,7 +2075,7 @@ of AI output against the ER, not DDL syntax mastery.
 | File | Key Change | Session |
 |------|-----------|---------|
 | `03c_Softwareentwurf.qmdx` | MOVED to S03; remove 6 revision slides; add agentic dev loop; UML → 04c | S03 |
-| `09b_Rekursion.qmdx` | MOVED to S09; receive stack/heap videos from `01c`; reframe as divide-and-conquer | S09 |
+| `09a_Rekursion.qmdx` | MOVED to S09; receive stack/heap videos from `01c`; reframe as divide-and-conquer | S09 |
 | `01c_Computerhardware.qmdx` | EXPANDED; add sequential execution model; stack/heap moved to `09b` | S02 |
 | `12c_Datenbanken_Entwurf.qmdx` | MOVED EARLIER to S12; add environmental ER example + ER-to-prompt | S12 |
 | `04c_Objects.qmdx` | SPLIT VIEW: design concept (S04) + Python implementation (S06) | S04, S06 |

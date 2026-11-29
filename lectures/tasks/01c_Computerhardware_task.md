@@ -45,7 +45,7 @@ Structure of computers and how hardware components support data processing.
 In the redesign, adds a sequential execution model connecting hardware to Python's
 runtime: memory consists of cells with addresses, and the CPU only knows addresses.
 Stack/heap is NOT taught here (it needs functions and recursion); it lives in
-`06a_Funktionen` and `09b_Rekursion`.
+`06a_Funktionen` and `09a_Rekursion`.
 
 #### Main topics
 
@@ -54,7 +54,7 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 - Storage hierarchy: registers, cache, RAM, SSD/HDD
 - Binary representation of integers and floats
 - **[ADDED]** Sequential execution model: instruction pointer advancing through memory
-- **[MOVED to 09b_Rekursion]** Stack and heap slides with the Manim videos
+- **[MOVED to 09a_Rekursion]** Stack and heap slides with the Manim videos
   (`manim_stack_heap`, `manim_call_stack`; both use the recursion s(n))
 
 #### Key takeaways
@@ -74,18 +74,18 @@ Stack/heap is NOT taught here (it needs functions and recursion); it lives in
 
 **Content to REMOVE or REDUCE**:
 - MOVE "Zwei Speicherregionen im RAM" and "Der Stack wächst mit jedem Aufruf" (slides,
-  `%%book`, Manim videos) to `09b_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
+  `%%book`, Manim videos) to `09a_Rekursion`. Leave one sentence: "→ `02c_Speicher`".
 
 **Content to REFRAME**:
 - Binary representation → "this is what □ (a variable) looks like in hardware" —
   motivates data types in `02b_Datentypen`.
 
 **Agentic workflow integration**: none specific (the stack-overflow callout moves to
-`09b_Rekursion` together with the stack slides).
+`09a_Rekursion` together with the stack slides).
 
 **Symbols to add**: □ on memory-cell diagram; ≡ on binary representation slide.
 
 **Cross-references**:
 - → `02c_Speicher` (S02): name in the code → address in memory
 - → `02b_Datentypen` (S02): data types as memory representations
-- → `09b_Rekursion` (S09): stack/heap slides and videos moved there
+- → `09a_Rekursion` (S09): stack/heap slides and videos moved there

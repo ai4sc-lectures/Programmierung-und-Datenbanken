@@ -266,7 +266,7 @@ This lecture introduces the fundamental hardware architecture of modern computer
 - The **Instructions Pointer (IP)** concept uses the `□` symbol (Hollow Square) throughout the course to denote abstract variables/memory cells
 - The lecture includes a **"Hörsaalfrage" (lecture hall question)** pattern — humorous slide prompts with custom backgrounds and AI-generated images to maintain engagement
 - The **Lessons Learned** section is an intentional off-topic interlude focused on learning strategies and metacognition, not technical content
-- Quiz questions reference material from **subsequent lectures** (`02c_Speicher`, `09b_Rekursion`) as forward-looking preview
+- Quiz questions reference material from **subsequent lectures** (`02c_Speicher`, `09a_Rekursion`) as forward-looking preview
 - Some referenced image files (`.mp4`, `.svg`, `.png`) are not present in the current filesystem but are listed as they appear in the source
 # Summary: Speicher
 
@@ -328,7 +328,7 @@ Positioned as the second of three memory-focused lectures (following `01c_Comput
 - **KI als Junior-Entwickler** (implicit theme): Multiple "AI-generated — WRONG" code blocks frame the lecture around reviewing AI output critically.
 
 ## Remarks
-- Cross-references: Prerequisite `01c_Computerhardware` is cited for memory hierarchy context; follow-ups `02b_Datentypen` (data type memory representations) and `09b_Rekursion` (recursion with call stack) are mentioned.
+- Cross-references: Prerequisite `01c_Computerhardware` is cited for memory hierarchy context; follow-ups `02b_Datentypen` (data type memory representations) and `09a_Rekursion` (recursion with call stack) are mentioned.
 - The lecture is delivered in **German** but this summary is in English per instructions; German terms appear in parentheses on first reference (e.g. *Immutable*, *Veränderliche*, *Agentic Workflow*).
 - The `%%note Merksatz:` blocks (e.g., `==` vs `is`, mutable default rule) are the primary "takeaway cards" students should memorize.
 - The `%%warning` blocks are explicitly labeled as **Agentic Workflows** — practical checklists for verifying AI-generated code.
@@ -1519,7 +1519,7 @@ This lecture introduces the foundational concepts of algorithms as well-defined,
 - The `%%def Algorithmen` block provides the formal definition: "Algorithmen sind wohldefinierte, eindeutige Handlungsanweisungen."
 - The lecture includes interactive **Hörsaalfragen** (lecture hall questions) at the start and middle, using real-world spatial scenarios (Google Maps, rain gauge networks) to prime problem-class identification.
 - The **A* algorithm** is presented as an "Exkurs" (digression) — a heuristic for NP-complete pathfinding problems on grids with obstacles.
-- The lecture is part of a sequence: this is **09b_Algorithmen**, with **09b_Rekursion** following as a deeper dive into recursion as a Divide-and-Conquer strategy.
+- The lecture is part of a sequence: this is **09b_Algorithmen**, with **09a_Rekursion** following as a deeper dive into recursion as a Divide-and-Conquer strategy.
 - All code examples use Python. The `timeit` benchmarks demonstrate empirical performance differences, reinforcing theoretical Big-O analysis with concrete timing data.
 - The lecture concludes with a **Quiz** block (`%%book`) containing multiple-choice and code-ordering questions covering all topics.
 - The Einstein quote ("Everything should be made as simple as possible, but not simpler") frames the lecture's philosophy: algorithm design balances simplicity with sufficient complexity to solve the problem correctly and efficiently.
@@ -1552,11 +1552,11 @@ Die Session beginnt mit der Grunddefinition des rekursiven Musters (Basisfall un
 - Allgemeines rekursives Muster (`löse(problem)`): Template, das das Grundschema aller rekursiver Funktionen abbildet: Basisfall → Zerlegung → rekursive Delegation → Kombination
 
 ## Visualizations
-- `images/09b_Rekursion/mj_title_band.jpg` — Titelbild (Midjourney: Fractal)
-- `images/09b_Rekursion/mj_title.mp4` — Titel-Video-Hintergrund (Fractal-Animation)
-- `images/09b_Rekursion/image_1.jpg` — Verwendet in der Hörsaalfrage zu Inventarisierung mehrstöckiger Gebäude und in der Mindmap-Folie (Midjourney: Building floor plan / BIM hierarchy)
-- `images/09b_Rekursion/stack_1.svg` — SVG-Diagramm des Call-Stacks (verwiesen im Kontext von Endlosrekursion und Verweis auf Session 02)
-- `images/09b_Rekursion/stack_2.svg` — SVG-Diagramm des Call-Stacks (zweiter Stack-Status, Kontext: Rekursions-Tiefe)
+- `images/09a_Rekursion/mj_title_band.jpg` — Titelbild (Midjourney: Fractal)
+- `images/09a_Rekursion/mj_title.mp4` — Titel-Video-Hintergrund (Fractal-Animation)
+- `images/09a_Rekursion/image_1.jpg` — Verwendet in der Hörsaalfrage zu Inventarisierung mehrstöckiger Gebäude und in der Mindmap-Folie (Midjourney: Building floor plan / BIM hierarchy)
+- `images/09a_Rekursion/stack_1.svg` — SVG-Diagramm des Call-Stacks (verwiesen im Kontext von Endlosrekursion und Verweis auf Session 02)
+- `images/09a_Rekursion/stack_2.svg` — SVG-Diagramm des Call-Stacks (zweiter Stack-Status, Kontext: Rekursions-Tiefe)
 
 ## Plots
 - None

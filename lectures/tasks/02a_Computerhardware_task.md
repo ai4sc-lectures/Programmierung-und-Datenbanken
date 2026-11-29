@@ -42,7 +42,7 @@
 #### Summary: Computer Hardware
 
 Structure of computers and how hardware components support data processing.
-In the redesign, receives stack/heap content migrated from `09b_Rekursion` and adds
+In the redesign, receives stack/heap content migrated from `09a_Rekursion` and adds
 a sequential execution model connecting hardware to Python's runtime — essential for
 understanding AI-generated code that causes unexpected memory behavior.
 
@@ -69,7 +69,7 @@ understanding AI-generated code that causes unexpected memory behavior.
 - Sequential execution model (~3 slides): instruction pointer advancing, registers
   holding intermediate values, memory-cell diagram annotated with □ symbols for
   variables. Connect to "how Python code becomes machine instructions."
-- Stack and heap content (RECEIVED from `09b_Rekursion`): keep the visual from that
+- Stack and heap content (RECEIVED from `09a_Rekursion`): keep the visual from that
   file; reframe here as "two memory regions, not a Python feature."
 
 **Content to REMOVE or REDUCE**: None. Stack/heap joins existing hardware content here.
@@ -87,4 +87,4 @@ understanding AI-generated code that causes unexpected memory behavior.
 **Cross-references**:
 - → `02b_Speicher` (S02): detailed memory model follows
 - → `02c_Datentypen` (S02): data types as memory representations
-- → `09b_Rekursion` (S09): REMOVE stack/heap there — content now lives here
+- → `09a_Rekursion` (S09): REMOVE stack/heap there — content now lives here

@@ -81,5 +81,5 @@ how bubble sort works" to "how do I know which algorithm to ask for?"
 **Symbols to add**: 🔄 on algorithm pattern slides; 📂 on data structure slides.
 
 **Cross-references**:
-- → `09b_Rekursion` (S09): recursion as divide-and-conquer strategy
+- → `09a_Rekursion` (S09): recursion as divide-and-conquer strategy
 - → `10a_Graphprobleme` (S10): graph algorithms as a problem class
