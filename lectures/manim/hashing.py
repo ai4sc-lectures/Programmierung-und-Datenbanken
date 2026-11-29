@@ -139,116 +139,125 @@ class HashKlein(RaggedScene):
 
 
 # --------------------------------------------------------------------------------------
-# DictKlein: a dict stores key and value in the bucket of the key
+# DictKlein: the dict from the slide, street names as keys
 # --------------------------------------------------------------------------------------
 
 # Rostock construction sites (opendata-hro.de, dataset "Baustellen", CC0, retrieved 2026-11-29):
-# key = record _id, value = duration in calendar days (Bauende - Baubeginn + 1)
-DAUER = {12: 335, 6: 1, 3: 125, 9: 88, 18: 19, 15: 1, 21: 8}
+# street -> duration in calendar days (Bauende - Baubeginn + 1). Same dict as the code on the slide.
+STRASSE = {"Klopstockstr.": 335, "Luisenstr.": 88, "Katerweg": 8}
 
 
-def pair_box(k, v, key_fill=YELLOW, val_fill="#FFFFFF"):
-    kb = Square(CELL, stroke_width=0, fill_color=key_fill, fill_opacity=1)
-    vb = Square(CELL, stroke_width=0, fill_color=val_fill, fill_opacity=1).next_to(kb, RIGHT, buff=0.04)
-    return VGroup(VGroup(kb, T(str(k), 28, INK).move_to(kb)), VGroup(vb, T(str(v), 28, INK).move_to(vb)))
+def text_hash(text):
+    """Simplified hash function for the animation: sum of the character codes."""
+    return sum(ord(c) for c in text)
+
+
+def entry_box(key, val, key_fill=YELLOW, val_fill="#FFFFFF"):
+    kb = Rectangle(width=2.9, height=0.72, stroke_width=0, fill_color=key_fill, fill_opacity=1)
+    vb = Rectangle(width=0.95, height=0.72, stroke_width=0, fill_color=val_fill, fill_opacity=1)
+    vb.next_to(kb, RIGHT, buff=0.04)
+    return VGroup(VGroup(kb, T(f'"{key}"', 22, INK).move_to(kb)), VGroup(vb, T(str(val), 24, INK).move_to(vb)))
 
 
 class DictKlein(RaggedScene):
-    """Render: manim/render.sh manim/hashing.py DictKlein 1200,760 images/09b_Algorithmen/manim_dict_klein.mp4"""
+    """The dict from the slide: every street name goes through hash(), the number decides the bucket.
+
+    Render: manim/render.sh manim/hashing.py DictKlein 1200,760 images/09b_Algorithmen/manim_dict_klein.mp4
+    """
 
     def construct(self):
-        bx = [(-4.0 + 2.0 * k) for k in range(M)]
-        b_y = 0.1
-        buckets = VGroup()
+        # pipeline on top:  "Text"  →  hash( )  →  Zahl  →  % 5  →  Fach
+        p_y = 2.05
+        hbox = RoundedRectangle(corner_radius=0.15, width=1.9, height=0.9, stroke_width=0, fill_color=SAGE, fill_opacity=1)
+        hbox.move_to([-0.6, p_y, 0])
+        hlab = T("hash( )", 26, INK, weight=BOLD).move_to(hbox)
+        arrow_in = Arrow([-3.0, p_y, 0], hbox.get_left(), buff=0.1, color=MUTED, stroke_width=4,
+                         tip_length=0.2, max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
+        arrow_out = Arrow(hbox.get_right(), [1.6, p_y, 0], buff=0.1, color=MUTED, stroke_width=4,
+                          tip_length=0.2, max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
+        text_pos = np.array([-4.5, p_y, 0])
+        num_pos = np.array([2.45, p_y, 0])
+        mod_pos = np.array([4.4, p_y, 0])
+
+        # buckets as rows
+        row_y = [1.0 - 0.88 * k for k in range(M)]
+        x_first, step = -2.0, 4.05
+        rows = VGroup()
         for k in range(M):
-            frame = Rectangle(width=1.95, height=1.15, fill_color=BLUE, fill_opacity=0.35, stroke_width=0)
-            frame.move_to([bx[k], b_y, 0])
-            lab = T(f"Fach {k}", 20, MUTED).next_to(frame, UP, buff=0.14)
-            buckets.add(VGroup(frame, lab))
+            band = Rectangle(width=9.6, height=0.78, fill_color=BLUE, fill_opacity=0.18, stroke_width=0)
+            band.move_to([0.5, row_y[k], 0])
+            rows.add(VGroup(band, T(f"Fach {k}", 20, MUTED).move_to([-5.15, row_y[k], 0])))
         contents = {k: [] for k in range(M)}
 
         def slot(k, i):
-            return np.array([bx[k], b_y - 1.25 * i, 0])
+            return np.array([x_first + step * i, row_y[k], 0])
 
         cap = None
 
         def caption(text):
             nonlocal cap
-            new = T(text, 26, INK, weight=BOLD).move_to([0, 3.1, 0])
+            new = T(text, 24, INK, weight=BOLD).move_to([0, 3.25, 0])
             anims = [FadeIn(new)] + ([FadeOut(cap)] if cap else [])
             cap = new
             return anims
 
-        cnt = None
+        def through_hash(key, fill, slow):
+            """Text box → hash( ) → number → % 5 → bucket; returns (text box, number, mod label, bucket)."""
+            h = text_hash(key)
+            k = h % M
+            tb = VGroup(Rectangle(width=2.9, height=0.66, stroke_width=0, fill_color=fill, fill_opacity=1))
+            tb.add(T(f'"{key}"', 22, INK).move_to(tb[0]))
+            tb.move_to(text_pos)
+            self.play(FadeIn(tb), run_time=0.4)
+            ghost = tb.copy()
+            self.play(ghost.animate.scale(0.3).move_to(hbox).set_opacity(0), Indicate(hbox, color=SAGE, scale_factor=1.12),
+                      run_time=0.8 if slow else 0.5)
+            num = T(str(h), 28, INK, weight=BOLD).move_to(num_pos)
+            self.play(FadeIn(num, shift=RIGHT * 0.4), run_time=0.5 if slow else 0.3)
+            mod = T(f"% 5 = {k}", 24, INK).move_to(mod_pos)
+            self.play(FadeIn(mod), rows[k][0].animate.set_fill(opacity=0.55), run_time=0.5)
+            self.remove(ghost)
+            return tb, num, mod, k
 
-        def counter(n):
-            nonlocal cnt
-            new = T(f"Vergleiche: {n}", 20, MUTED).move_to([-5.7, 2.45, 0], aligned_edge=LEFT)
-            anims = [FadeIn(new)] + ([FadeOut(cnt)] if cnt else [])
-            cnt = new
-            return anims
-
-        rule = T("Fach = Schlüssel % 5", 22, MUTED).move_to([5.7, 2.45, 0], aligned_edge=RIGHT)
-        head = VGroup(*[VGroup(Square(0.3, stroke_width=0, fill_color=c, fill_opacity=1), T(t, 18, MUTED)).arrange(RIGHT, buff=0.1)
-                        for c, t in [(BLUE, "Schlüssel: Baustellen-Nr."), ("#FFFFFF", "Wert: Dauer in Tagen")]]).arrange(RIGHT, buff=0.5)
-        head.move_to([0, -3.3, 0])
-        self.play(FadeIn(buckets), FadeIn(rule), FadeIn(head), *caption("Dictionary: Baustelle → Dauer in Tagen"), run_time=0.9)
+        self.play(FadeIn(hbox), FadeIn(hlab), FadeIn(arrow_in), FadeIn(arrow_out), FadeIn(rows),
+                  *caption("Auch Text hat einen Hashwert"), run_time=0.9)
         self.wait(0.8)
 
-        for i, (key, val) in enumerate(DAUER.items()):
-            fast = i >= 3
-            k = key % M
-            box = pair_box(key, val).move_to([0, 2.0, 0])
+        for n, (key, val) in enumerate(STRASSE.items()):
+            slow = n == 0
+            self.play(*caption(f'strasse["{key}"] = {val}'), run_time=0.4)
+            tb, num, mod, k = through_hash(key, YELLOW, slow)
+            self.wait(1.2 if slow else 0.6)
+            entry = entry_box(key, val).move_to(text_pos)
+            self.remove(tb)
+            self.add(entry)
             if contents[k]:
                 other = contents[k][0][0]
-                self.play(FadeIn(box), *caption(f"Baustelle {key} ({val} Tage): {key} % 5 = {k} → Fach {k} ist schon belegt"), run_time=0.6)
-                self.wait(0.6)
-                self.play(box.animate.move_to(slot(k, len(contents[k]))),
-                          *caption(f"Kollision: Baustelle {key} kommt unter Baustelle {other}"), run_time=0.9)
-                wait = 1.0
-            else:
-                self.play(FadeIn(box), *caption(f"Baustelle {key} dauert {val} Tage: {key} % 5 = {k} → Fach {k}"),
-                          run_time=0.3 if fast else 0.5)
-                self.play(box.animate.move_to(slot(k, len(contents[k]))), run_time=0.5 if fast else 0.8)
-                wait = 0.15 if fast else 0.5
-            self.play(box[0][0].animate.set_fill(BLUE), run_time=0.25)
-            contents[k].append([key, box])
-            self.wait(wait)
-        self.wait(0.8)
-
-        # lookup dauer[18]
-        key = 18
-        k = key % M
-        probe = value_box(key, ROSE).move_to([0, 2.0, 0])
-        self.play(FadeIn(probe), *caption(f"Wie lange dauert Baustelle {key}? {key} % 5 = {k} → nur Fach {k} prüfen"), *counter(0), run_time=0.6)
+                self.play(*caption(f'Fach {k} ist schon belegt von "{other}": Kollision'), run_time=0.5)
+                self.wait(0.8)
+            self.play(entry.animate.move_to(slot(k, len(contents[k]))), FadeOut(num), FadeOut(mod),
+                      rows[k][0].animate.set_fill(opacity=0.18), run_time=0.9)
+            self.play(entry[0][0].animate.set_fill(BLUE), run_time=0.25)
+            contents[k].append([key, entry])
+            self.wait(0.5)
         self.wait(0.6)
-        n = 0
-        for i, (kk, box) in enumerate(contents[k]):
-            n += 1
-            spot = slot(k, 0) + UP * 1.55 if i == 0 else slot(k, i) + RIGHT * 1.45
-            self.play(probe.animate.move_to(spot), run_time=0.7)
-            ring = Square(CELL + 0.16, color=SAGE, stroke_width=6).move_to(box[0])
-            if kk == key:
-                self.play(Create(ring), *caption(f"Baustelle {key} gefunden → {DAUER[key]} Tage"), *counter(n), run_time=0.6)
-                self.play(box[1][0].animate.set_fill(SAGE), FadeOut(ring), run_time=0.4)
-                break
-            self.play(Create(ring), *caption(f"Baustelle {kk}, nicht {key} → weiter"), *counter(n), run_time=0.6)
-            self.play(FadeOut(ring), run_time=0.3)
-        self.wait(1.6)
-        self.play(FadeOut(probe), box[1][0].animate.set_fill("#FFFFFF"), run_time=0.4)
 
-        # update dauer[15] = 12: key exists, only the value changes
-        key, new_val = 15, 2  # example: the site is extended by one day
-        k = key % M
-        probe = value_box(key, ROSE).move_to([0, 2.0, 0])
-        self.play(FadeIn(probe), *caption(f"Baustelle {key} wird verlängert auf {new_val} Tage: {key} % 5 = {k} → Fach {k}"), *counter(0), run_time=0.6)
-        self.play(probe.animate.move_to(slot(k, 0) + UP * 1.55), run_time=0.7)
-        kk, box = contents[k][0]
-        ring = Square(CELL + 0.16, color=SAGE, stroke_width=6).move_to(box[0])
-        self.play(Create(ring), *caption(f"Baustelle {key} gibt es schon → nur die Dauer wird ersetzt"), *counter(1), run_time=0.6)
-        new_v = VGroup(box[1][0].copy().set_fill(SAGE), T(str(new_val), 28, INK).move_to(box[1][0]))
-        self.play(Transform(box[1], new_v), FadeOut(ring), run_time=0.8)
-        self.wait(1.6)
-        self.play(FadeOut(probe), box[1][0].animate.set_fill("#FFFFFF"),
-                  *caption("Schlüssel suchen wie im Set, der Wert steht direkt daneben"), run_time=0.6)
+        # lookup
+        key = "Luisenstr."
+        self.play(*caption(f'strasse["{key}"]: Wie lange dauert die Baustelle?'), run_time=0.5)
+        tb, num, mod, k = through_hash(key, ROSE, True)
+        self.wait(1.0)
+        self.play(*caption(f"Nur Fach {k} prüfen"), run_time=0.5)
+        for i, (kk, entry) in enumerate(contents[k]):
+            self.play(tb.animate.scale(0.8).move_to(slot(k, i) + UP * 0.72), run_time=0.7)
+            ring = SurroundingRectangle(entry[0], color=SAGE, stroke_width=6, buff=0.05)
+            if kk == key:
+                self.play(Create(ring), *caption(f'"{kk}" gefunden: {STRASSE[key]} Tage'), run_time=0.6)
+                self.play(entry[1][0].animate.set_fill(SAGE), FadeOut(ring), run_time=0.4)
+                break
+            self.play(Create(ring), *caption(f'"{kk}" ist es nicht, weiter'), run_time=0.6)
+            self.play(FadeOut(ring), tb.animate.scale(1 / 0.8), run_time=0.3)
+        self.wait(1.5)
+        self.play(FadeOut(num), FadeOut(mod), FadeOut(tb), rows[k][0].animate.set_fill(opacity=0.18),
+                  *caption("Text → hash( ) → Fach: nur dieses Fach wird durchsucht"), run_time=0.7)
         self.wait(3)

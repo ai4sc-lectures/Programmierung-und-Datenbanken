@@ -1089,7 +1089,7 @@ Deshalb liefert die Frage „Ist meine Straße betroffen?“ aus den Baustellen-
 %%/col
 
 %%note Warum Sets und Dictionaries so wichtig sind
-Die Suche mit `in` in einer Liste wächst linear mit der Anzahl der Elemente: Bei 1 000 000 Elementen dauert sie 1000-mal so lange wie bei 1000. Die Suche mit `in` in einem `set` oder `dict` dauert unabhängig von der Anzahl der Elemente ungefähr gleich lange. Das macht sie zu zentralen Datenstrukturen. Python selbst speichert Variablen, Objektattribute und Module in Dictionaries.
+Die Suche mit `in` in einer Liste wächst linear mit der Anzahl der Elemente: Bei 1 000 000 Elementen dauert sie 1000-mal so lange wie bei 1000. Die Suche mit `in` in einem `set` oder `dict` dauert unabhängig von der Anzahl der Elemente ungefähr gleich lange. Das macht sie zu zentralen Datenstrukturen. Deshalb speichert Python selbst viele Variablen, Objektattribute und Module in Dictionaries.
 %%/note
 
 %%/slides
@@ -1100,23 +1100,7 @@ Die Suche mit `in` in einer Liste wächst linear mit der Anzahl der Elemente: Be
 
 ### Dictionaries
 
-Ein Dictionary kennen wir aus [Datentypen (S02)](02b_Datentypen.page.html) als Sammlung von Schlüssel-Wert-Paaren. Intern ist es aufgebaut wie ein Set: Aus dem Schlüssel wird der Hashwert berechnet, und das Fach nimmt den Schlüssel zusammen mit seinem Wert auf. Die Animation nutzt wieder 5 Fächer und die Regel Fach = Schlüssel % 5. Schlüssel sind die Baustellen mit den laufenden Nummern 12, 6, 3, 9, 18, 15 und 21 aus dem Rostocker Datensatz, Werte ihre Dauer in Kalendertagen (Bauende minus Baubeginn, Start- und Endtag mitgezählt). Die längste ist der Hochbau in der Klopstockstraße mit 335 Tagen, die kürzesten dauern einen Tag.
-
-```{python}
-#| echo: true
-dauer = {12: 335, 6: 1, 3: 125, 9: 88, 18: 19, 15: 1, 21: 8}
-dauer[18]
-```
-
-Der Zugriff `dauer[18]` sieht nur in das Fach der 18. Weil dort auch die 3 liegt, braucht er in unserem Modell zwei Vergleiche und liefert dann den Wert 19: Die Gasleitung in der Erich-Schlesinger-Straße dauert 19 Tage. Weist man einem Schlüssel, den es schon gibt, einen neuen Wert zu, etwa weil die eintägige Baustelle 15 um einen Tag verlängert wird, findet Python den Schlüssel auf demselben Weg und ersetzt nur den Wert; jeder Schlüssel kommt in einem Dictionary nur einmal vor.
-
-```{python}
-#| echo: true
-dauer[15] = 2
-dauer[15]
-```
-
-Schlüssel müssen keine Zahlen sein. Auch ein Text hat einen Hashwert, und Python bestimmt daraus das Fach. Mit den Straßennamen derselben Baustellen als Schlüssel fragen wir die Dauer direkt über die Straße ab:
+Ein Dictionary kennen wir aus [Datentypen (S02)](02b_Datentypen.page.html) als Sammlung von Schlüssel-Wert-Paaren. Intern ist es aufgebaut wie ein Set: Aus dem Schlüssel wird der Hashwert berechnet, und das Fach nimmt den Schlüssel zusammen mit seinem Wert auf. Schlüssel müssen dabei keine Zahlen sein: Auch aus einem Text berechnet die Hashfunktion eine Zahl. Unser Beispiel ordnet drei Straßen aus dem Rostocker Baustellen-Datensatz die Dauer ihrer Baustelle in Tagen zu:
 
 ```{python}
 #| echo: true
@@ -1124,14 +1108,22 @@ strasse = {"Klopstockstr.": 335, "Luisenstr.": 88, "Katerweg": 8}
 strasse["Luisenstr."]
 ```
 
+Die Animation zeigt, was dabei passiert. Jeder Straßenname geht durch die Hashfunktion, heraus kommt eine Zahl, und der Rest bei Division durch 5 legt das Fach fest. „Luisenstr.“ landet dabei im selben Fach wie „Klopstockstr.“, es gibt also eine Kollision. Die Abfrage `strasse["Luisenstr."]` berechnet denselben Hashwert, prüft nur dieses eine Fach und findet nach zwei Vergleichen den Wert 88. Die Zahlen in der Animation sind ein vereinfachtes Beispiel; Python selbst liefert für Texte große Hashwerte, die sich bei jedem Programmstart ändern:
+
 ```{python}
 #| echo: true
 hash("Luisenstr.")
 ```
 
-Der Hashwert eines Texts ist eine große ganze Zahl, die sich bei jedem Programmstart ändert. Innerhalb eines Programmlaufs bleibt er gleich, und nur darauf kommt es an: Beim Einfügen und beim Suchen landet derselbe Schlüssel im selben Fach.
+Innerhalb eines Programmlaufs bleibt der Hashwert gleich, und nur darauf kommt es an: Beim Einfügen und beim Suchen landet derselbe Schlüssel im selben Fach. Weist man einem Schlüssel, den es schon gibt, einen neuen Wert zu, findet Python ihn auf demselben Weg und ersetzt nur den Wert; jeder Schlüssel kommt in einem Dictionary nur einmal vor.
 
-%%video images/09b_Algorithmen/manim_dict_klein Ein Dictionary legt jedes Paar im Fach Schlüssel % 5 ab; dauer[18] sieht nur in dieses Fach und findet den Wert 19, dauer[15] = 2 ersetzt den Wert des vorhandenen Schlüssels
+```{python}
+#| echo: true
+strasse["Katerweg"] = 9
+strasse
+```
+
+%%video images/09b_Algorithmen/manim_dict_klein Jeder Straßenname geht durch hash() und landet in dem Fach, das der Rest bei Division durch 5 angibt; die Abfrage strasse["Luisenstr."] prüft nur dieses Fach und findet 88 Tage
 
 %%/book
 
@@ -1143,10 +1135,10 @@ Der Hashwert eines Texts ist eine große ganze Zahl, die sich bei jedem Programm
 %%col 40 60
 
 - `dict` = Paare aus Schlüssel und Wert
-- Hashwert des Schlüssels → Fach (wie beim `set`)
-- Baustelle 18 nachschlagen: nur Fach 3 prüfen → 19 Tage
+- Auch aus Text berechnet `hash()` eine Zahl
+- Zahl → Fach (wie beim `set`)
+- Abfrage prüft nur dieses eine Fach
 - Gleicher Schlüssel erneut zugewiesen → alter Wert wird ersetzt
-- Auch Texte können Schlüssel sein:
 
 ```{python}
 #| echo: true
@@ -1242,16 +1234,18 @@ timeit.timeit(lambda: binary_search(zahlenfolge_gross_sortiert, 15), number=30)
 
 Beide Suchen in der Liste müssen fast alle Elemente prüfen, weil die 15 weit hinten steht; ihre Laufzeit wächst mit der Länge der Liste. Die binäre Suche auf der sortierten Liste und die Abfrage im Set sind hier um Größenordnungen schneller. Beides setzt aber Vorarbeit voraus: Die Liste muss einmal sortiert, das Set einmal gebaut werden. Für eine einzelne Suche ist diese Vorarbeit teurer als die direkte Suche; sie lohnt sich, wenn in denselben Daten viele Male gesucht wird. Die Messung für den Suchbaum steht bei seiner rekursiven Umsetzung in [Rekursion (S09)](09a_Rekursion.page.html).
 
-Für den Vergleich auf der Folie fassen wir die drei Messungen in einer Funktion zusammen. Sie baut die sortierte Liste und das Set einmal vorab und misst dann nur die Suche, in Mikrosekunden:
+Für den Vergleich auf der Folie fassen wir die drei Messungen in einer Funktion zusammen. Sie baut die sortierte Liste, das Set und ein Dictionary, in dem jeder Wert auf sich selbst abgebildet ist, einmal vorab und misst dann nur die Suche, in Mikrosekunden. Set und Dictionary sollten dabei gleich schnell sein, denn intern sind sie dieselbe Hashtabelle; das Dictionary speichert im Fach nur zusätzlich einen Wert:
 
 ```{python}
 #| echo: true
 def suchzeiten(liste, wert, n=1000):
     sortiert = sorted(liste)
     menge = set(liste)
+    woerterbuch = {x: x for x in liste}  # jeder Wert ist Schlüssel und Wert
     zeiten = {"in Liste": lambda: wert in liste,
               "binäre Suche": lambda: binary_search(sortiert, wert),
-              "in Set": lambda: wert in menge}
+              "in Set": lambda: wert in menge,
+              "in Dict": lambda: wert in woerterbuch}
     return {name: round(timeit.timeit(suche, number=n) / n * 1e6, 3)
             for name, suche in zeiten.items()}
 ```
@@ -1266,9 +1260,10 @@ def suchzeiten(liste, wert, n=1000):
 %%col 40 60
 
 - Suche nach der 15, Zeiten in µs
-- Liste unsortiert, sortierte Kopie und Set vorab gebaut
-- Wenige Werte: direkte Suche reicht
-- Viele Werte: binäre Suche und Set um Größenordnungen schneller
+- Liste unsortiert, sortierte Kopie, Set und Dict vorab gebaut
+- Wenige Werte: direkte Suche reicht (kein Aufwand zum Sortieren oder Erstellen eines Sets)
+- Viele Werte: binäre Suche, Set und Dict um Größenordnungen schneller
+- Set und Dict gleich schnell: dieselbe Hashtabelle
 - Sortieren oder Set bauen lohnt sich erst bei vielen Suchen
 
 %%sep
