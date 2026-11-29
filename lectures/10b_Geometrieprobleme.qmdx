@@ -23,28 +23,27 @@ resources:
 >
 > — Plato
 
+### TL;DR
+
+Geometrische Probleme sind überall im Bauingenieurwesen zu finden — von CAD-Modellen über BIM bis GIS. Diese Lektion startet mit einem konkreten Fehlerszenario, erläutert typische Datenstrukturen und Grundalgorithmen wie die Gaußsche Flächenformel, den Streckenschnitt oder die konvexe Hülle, und zeigt, wie die Python-Bibliotheken `shapely` und `pyproj` geometrische Aufgaben lösen [@shapelydocs; @pyprojdocs].
+
+Zum Einstieg lohnt sich die Rückfrage: Wo sind uns bereits Koordinaten, Vektoren oder Polygone begegnet? Wenn diese Begriffe nicht mehr präsent sind, ist das kein Problem — genau diese Repräsentationen bauen wir in der Lektion systematisch wieder auf.
+
 %%/book
 
 %%slides
 
-## Geometrische Probleme treten im Bauwesen in vielen Aufgaben auf {background="#FFD966" cols40x60 txtL="Wo habt ihr bereits mit Koordinaten, Vektoren oder Polygonen gearbeitet?" capR="Midjourney: Engineer analyzing a 3D city model blueprint" imgR="images/10b_Geometrieprobleme/mj_hoersaalfrage_geometrie.png"}
+
+## Geometrische Probleme treten im Bauwesen in vielen Aufgaben auf {background="#FFD966" cols40x60 txtL="Wo bist du bereits Koordinaten, Vektoren oder Polygonen begegnet?" capR="Midjourney: Sternennacht mit geometrischem Netz" imgR="images/10b_Geometrieprobleme/mj_title.png"}
+
+<!-- TODO MJ: Civil engineer at a desk analyzing a 3D city model and a site plan with building footprints, blueprint style -->
 
 %%/slides
 
+
 %%# Geometrische Probleme
 
-%%book
-### TL;DR
-
-Geometrische Probleme sind überall im Bauingenieurwesen zu finden — von CAD-Modellen über BIM bis GIS. Diese Lektion startet mit einem konkreten Fehlerszenario, erläutert typische Datenstrukturen und zeigt, wie die Python-Bibliotheken `shapely` und `pyproj` geometrische Aufgaben lösen [@shapelydocs; @pyprojdocs].
-
-Zum Einstieg lohnt sich die Rückfrage: Wo sind euch bereits Koordinaten, Vektoren oder Polygone begegnet? Wenn diese Begriffe nicht mehr präsent sind, ist das kein Problem — genau diese Repräsentationen werden in der Lektion systematisch wieder aufgebaut.
-%%/book
-
-## Was macht ein Problem geometrisch?
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
+%%## Merkmale geometrischer Probleme
 
 %%scol 50 50
 Ein typischer Fehler aus der Praxis: Eine Leitung wirkt im Modell kollisionsfrei oder ein Gebäude scheint "nah genug", obwohl Distanz oder Lage im falschen Koordinatensystem berechnet wurden.
@@ -61,10 +60,6 @@ Ein typischer Fehler aus der Praxis: Eine Leitung wirkt im Modell kollisionsfrei
 - *Frage:* Liegt A in B? Wie weit? Überlappen sie?
 - *Ausgabe:* Bool, Zahl oder neue Geometrie
 %%sep
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}} Problemklasse
-%%/div
-
 **Geometrische Domänen:**
 
 | Domäne | Beispiel |
@@ -73,7 +68,18 @@ Ein typischer Fehler aus der Praxis: Eine Leitung wirkt im Modell kollisionsfrei
 | BIM | Bauteilkollision erkennen |
 | GIS | Gebäude in Überschwemmungszone |
 | Netze | Trassierung einer Straße |
+
+→ `10a_Graphprobleme`: Straßen- und Leitungsnetze verbinden Graph und Geometrie.
 %%/scol
+
+%%book
+
+Ein Problem ist geometrisch, wenn die Antwort von Lage, Form oder Abstand räumlicher Objekte abhängt. Die Fehler, die dabei in der Praxis entstehen, sind selten Programmierfehler im engeren Sinn: Eine Leitung wirkt im Modell kollisionsfrei oder ein Gebäude scheint nah genug an einer Haltestelle, weil Distanz oder Lage im falschen Koordinatensystem berechnet wurden. Der Code läuft, das Ergebnis ist trotzdem falsch.
+
+Die Signatur der Problemklasse hilft beim Erkennen. Als Eingabe haben wir Koordinaten, Formen und Abstände; die Frage lautet „Liegt A in B?“, „Wie weit ist A von B entfernt?“ oder „Überlappen sich A und B?“; die Ausgabe ist ein Wahrheitswert, eine Zahl oder eine neue Geometrie, etwa eine Schnittfläche. Diese Fragen tauchen in CAD, BIM und GIS gleichermaßen auf. In Netzen wie Straßen oder Leitungen treffen Geometrie und Graphen zusammen: Die Trassierung ist ein geometrisches Problem, die Wegesuche im Netz ein Graphproblem (→ `10a_Graphprobleme`).
+
+%%/book
+
 
 ## Typische Daten und Fragen im Bauwesen
 
@@ -97,15 +103,16 @@ Ein typischer Fehler aus der Praxis: Eine Leitung wirkt im Modell kollisionsfrei
 - Ziel: räumliche Analyse und Bewertung
 %%/scol
 
-%%# Ingenieursanwendungen
-
 %%book
-### TL;DR
 
-Geometrische Fragestellungen durchziehen viele Kernaufgaben des Bauingenieurwesens: Grundflächenanalyse, Hochwasserzonierung, Trassierung und Kollisionsprüfung sind alle geometrische Probleme, die mit denselben Grundoperationen lösbar sind.
+Die drei Domänen unterscheiden sich weniger in der Mathematik als in den Daten und im Ziel. Im CAD konstruieren wir Geometrie aus Punkten, Linien und Polygonen und prüfen etwa, ob ein Bauteil in den Grundriss passt. Im BIM tragen Bauteile zusätzlich Lage und Ausdehnung, und typische Fragen sind Kollisionen zwischen Elementen und daraus abgeleitete Mengen. Im GIS arbeiten wir mit Flächen, Netzen und Zonen, etwa Überschwemmungsgebieten, und bewerten räumliche Beziehungen über große Gebiete.
+
 %%/book
 
-## Geometrie im Bauwesen — Beispiele
+
+%%# Anwendungen im Bauwesen
+
+%%## Geometrie im Bauwesen — Beispiele
 
 %%scol 55 45
 **Gebäude und Infrastruktur:**
@@ -121,10 +128,19 @@ Geometrische Fragestellungen durchziehen viele Kernaufgaben des Bauingenieurwese
 - Nächste Haltestelle bestimmen
 - Kreuzung unterirdischer Leitungen erkennen
 %%sep
-![](images/10b_Geometrieprobleme/mj_building_footprint.png){class="midjourney"}
+<!-- TODO MJ: Abstract site plan with building footprints as polygons, a road axis as polyline and a flood zone, blueprint style -->
 
-Midjourney: Gebäudekontur als abstrahierter Lageplan
+![](images/10b_Geometrieprobleme/mj_title.png){class="midjourney"}
+
+Midjourney: Sternennacht mit geometrischem Netz
 %%/scol
+
+%%book
+
+Geometrische Fragestellungen durchziehen viele Kernaufgaben des Bauingenieurwesens: Grundflächenanalyse, Hochwasserzonierung, Trassierung und Kollisionsprüfung sind geometrische Probleme, die mit denselben Grundoperationen lösbar sind. Am Gebäude selbst berechnen wir Grundflächen, prüfen, ob ein Sensor in einem Raum liegt, oder ob ein Rohr eine Decke durchstößt. Eine Straßenachse modellieren wir als Linienzug. Raumbezogene Analysen fragen, welche Gebäude in einer Überschwemmungszone liegen, welche Haltestelle am nächsten ist oder wo sich unterirdische Leitungen kreuzen.
+
+%%/book
+
 
 ## Gemeinsame Problemstruktur
 
@@ -141,10 +157,6 @@ Midjourney: Gebäudekontur als abstrahierter Lageplan
 **Problem 4:** Überlappen zwei Bauparzellen?
 → *Flächenschnitt*
 %%sep
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Muster erkennen
-%%/div
-
 Alle vier Fragen nutzen nur drei Grundoperationen:
 
 1. **contains / within** — Enthaltensein
@@ -154,24 +166,18 @@ Alle vier Fragen nutzen nur drei Grundoperationen:
 Dieselbe Bibliothek löst alle vier.
 %%/scol
 
-%%# Vektoralgebra
-
 %%book
-### TL;DR
 
-Geometrische Berechnungen basieren auf Vektoralgebra. Die Grundobjekte — Punkt, Liniensegment, Polygon — und ihre Operationen (Abstand, Kreuzprodukt) bilden die Basis jeder geometrischen Programmierbibliothek.
+Die vier Fragen klingen verschieden, haben aber dieselbe Struktur. Ob ein Sensor in einem Raum liegt, ist ein Point-in-Polygon-Test. Das nächste Krankenhaus finden wir über Distanzen. Eine Rohrkollision ist eine Schnittprüfung zweier Linien, die Überlappung zweier Bauparzellen ein Flächenschnitt. Damit genügen drei Grundoperationen — Enthaltensein, Abstand und Schnitt —, und eine einzige Bibliothek wie `shapely` deckt alle vier Fälle ab. Wer das Muster erkennt, muss nicht für jede Frage einen eigenen Algorithmus suchen.
+
 %%/book
 
-## Geometrische Grundobjekte
-%%div eyebrow
-{{< ai4sc-icon list-tree >}}
-%%/div
+
+%%# Vektoralgebra
+
+%%## Geometrische Grundobjekte
 
 %%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon list-tree >}} Datenstrukturen
-%%/div
-
 **Punkt:** `(x, y)` oder `(x, y, z)`
 
 **Liniensegment:** Liste von 2+ Punkten
@@ -197,12 +203,20 @@ polygon = [
 
 # shapely schließt das Polygon automatisch
 ```
+
+→ `11a_Raster_Simulation`: Raster sind die alternative räumliche Darstellung.
 %%/scol
 
+%%book
+
+Geometrische Berechnungen basieren auf Vektoralgebra. Die Grundobjekte — Punkt, Liniensegment, Polygon — und ihre Operationen wie Abstand und Kreuzprodukt bilden die Basis jeder geometrischen Programmierbibliothek.
+
+Ein Punkt ist ein Tupel aus zwei oder drei Koordinaten. Ein Liniensegment oder Linienzug ist eine Liste von mindestens zwei Punkten. Ein Polygon ist eine geordnete Punktliste, deren letzter Punkt gedanklich wieder mit dem ersten verbunden ist. Viele Datenformate wie GeoJSON wiederholen den ersten Punkt am Ende explizit; `shapely` ergänzt die Schlusskante selbst, wenn sie fehlt. Diese Darstellung beschreibt Objekte über ihre Umrisse und heißt Vektordarstellung. Die Alternative ist das Raster, das den Raum in gleich große Zellen teilt (→ `11a_Raster_Simulation`).
+
+%%/book
+
+
 ## Ein Beispiel von Punkt zu Operation
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
 
 %%scol 50 50
 **Mini-Beispiel:**
@@ -225,16 +239,16 @@ sensor = (3, 2)
 ```
 %%/scol
 
+%%book
+
+Das Mini-Beispiel trennt bewusst zwei Schritte. Zuerst beschreiben wir den Raum als Rechteck und den Sensor als Punkt — das ist die Repräsentation. Erst danach wählen wir die Operation, die die Frage „innen oder außen?“ beantwortet. Diese Trennung ist auch beim Prompten hilfreich: Wer die Repräsentation nicht festlegt, überlässt der KI die Entscheidung über Datenformat und Koordinatensystem.
+
+%%/book
+
+
 ## Vektor-Operationen
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
 
 %%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Algorithmen
-%%/div
-
 **Abstand zwischen zwei Punkten:**
 
 $$d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$$
@@ -253,27 +267,234 @@ $$\vec{u} \times \vec{v} = u_x v_y - u_y v_x$$
 - Orientierung von Polygonecken
 - Kollisionserkennung
 
-```python
+```{python}
+#| echo: true
 def kreuzprodukt_2d(u, v):
-    return u[0]*v[1] - u[1]*v[0]
+    return u[0] * v[1] - u[1] * v[0]
 
-# Liegt (3,2) links von (0,0)→(5,5)?
-u = (5-0, 5-0)  # Richtung
-v = (3-0, 2-0)  # zum Punkt
-k = kreuzprodukt_2d(u, v)
-# k > 0 → links
+# Liegt (3, 2) links oder rechts von (0, 0)→(5, 5)?
+u = (5 - 0, 5 - 0)  # Richtung der Linie
+v = (3 - 0, 2 - 0)  # zum Punkt
+```
+
+```{python}
+#| echo: true
+kreuzprodukt_2d(u, v)
+```
+
+Negativ → (3, 2) liegt rechts der Linie.
+%%/scol
+
+%%book
+
+Zwei Formeln tragen fast alle Algorithmen dieser Lektion. Der euklidische Abstand zweier Punkte folgt aus dem Satz des Pythagoras. Das zweidimensionale Kreuzprodukt $u_x v_y - u_y v_x$ zweier Vektoren ist eine Zahl, deren Vorzeichen die Orientierung angibt: Zeigt $\vec{u}$ entlang einer Linie und $\vec{v}$ vom Linienanfang zu einem Punkt, dann liegt der Punkt bei positivem Ergebnis links, bei negativem rechts und bei null genau auf der Linie.
+
+Im Beispiel läuft die Linie von (0, 0) nach (5, 5), also entlang der Winkelhalbierenden. Der Punkt (3, 2) liegt unterhalb davon. Das Kreuzprodukt ergibt $5 \cdot 2 - 5 \cdot 3 = -5$, der Punkt liegt also rechts der Linie. Auf diesem einen Vorzeichentest bauen Point-in-Polygon, die Orientierung von Polygonecken, der Streckenschnitt und die konvexe Hülle auf.
+
+%%/book
+
+
+## Polygonfläche mit der Gaußschen Flächenformel
+
+%%scol 45 55
+Die Fläche eines Polygons folgt allein aus seinen Eckpunkten — ein Durchlauf über alle Kanten:
+
+$$A = \frac{1}{2}\sum_{i=0}^{n-1} \left(x_i\,y_{i+1} - x_{i+1}\,y_i\right), \quad P_n = P_0$$
+
+- Jeder Summand ist ein Kreuzprodukt
+- Vorzeichen = Umlaufsinn: gegen den Uhrzeigersinn → $A > 0$
+- Erweiterbar auf Schwerpunkt und Flächenträgheitsmoment
+- In der Vermessung als Gaußsche Trapezformel für Flurstücksflächen
+%%sep
+![](images/10b_Geometrieprobleme/shoelace.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Die Gaußsche Flächenformel berechnet die Fläche eines beliebigen einfachen Polygons, also eines Polygons ohne sich kreuzende Kanten, allein aus den Koordinaten seiner Eckpunkte. Wir laufen einmal über alle Kanten, bilden für jede Kante das Kreuzprodukt ihrer beiden Endpunkte und halbieren die Summe. Die letzte Kante führt vom letzten Punkt zurück zum ersten.
+
+Das Vorzeichen des Ergebnisses verrät den Umlaufsinn: Sind die Ecken gegen den Uhrzeigersinn angeordnet, ist die Fläche positiv, sonst negativ. Viele Datenformate legen den Umlaufsinn fest, etwa für Außenringe und Löcher von Polygonen, und die Formel prüft ihn nebenbei. In der Vermessung ist dieselbe Rechnung als Gaußsche Trapezformel zur Flächenberechnung von Flurstücken aus Koordinaten im Einsatz. CAD-Programme nutzen sie, wenn sie Fläche, Schwerpunkt oder Trägheitsmomente einer geschlossenen Kontur ausgeben.
+
+%%/book
+
+
+## Beispiel – Fläche und Schwerpunkt eines Grundrisses
+
+%%scol 40 60
+L-förmiger Grundriss aus dem Diagramm, Maße in m.
+
+- `flaeche` setzt die Formel als Schleife um
+- `(i + 1) % n` schließt das Polygon
+- Umgekehrte Punktfolge → negatives Vorzeichen
+- `shapely` liefert dieselbe Fläche
+%%sep
+```{python}
+#| echo: true
+def flaeche(punkte):
+    summe = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        summe += x1 * y2 - x2 * y1
+    return summe / 2
+
+grundriss = [(0, 0), (12, 0), (12, 6), (5, 6), (5, 10), (0, 10)]
+```
+
+```{python}
+#| echo: true
+flaeche(grundriss)
+```
+
+```{python}
+#| echo: true
+flaeche(grundriss[::-1])
+```
+
+```{python}
+#| echo: true
+from shapely.geometry import Polygon
+Polygon(grundriss).area
 ```
 %%/scol
 
-%%# Grundoperationen
-
 %%book
-### TL;DR
 
-Die drei wichtigsten geometrischen Operationen für Ingenieure sind: Point-in-Polygon, Distanzberechnung und Schnittprüfung. Die Bibliothek `shapely` stellt alle drei als einfache Methodenaufrufe zur Verfügung.
+Die Funktion `flaeche` ist eine direkte Übersetzung der Formel. Der Ausdruck `(i + 1) % n` liefert für den letzten Punkt den Index 0 und schließt damit das Polygon, ohne dass der erste Punkt in der Liste wiederholt werden muss. Für den L-förmigen Grundriss ergeben sich 92 m². Kehren wir die Punktreihenfolge mit `grundriss[::-1]` um, erhalten wir −92: dieselbe Fläche, aber im Uhrzeigersinn umlaufen. `shapely` gibt immer den Betrag zurück.
+
+Mit derselben Schleife berechnen wir den Schwerpunkt. Jedes Kreuzprodukt wird dazu mit der Summe der Koordinaten seiner Kante gewichtet:
+
+```{python}
+#| echo: true
+def schwerpunkt(punkte):
+    a = flaeche(punkte)
+    sx = sy = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        k = x1 * y2 - x2 * y1
+        sx += (x1 + x2) * k
+        sy += (y1 + y2) * k
+    return sx / (6 * a), sy / (6 * a)
+
+sx, sy = schwerpunkt(grundriss)
+```
+
+```{python}
+#| echo: true
+round(sx, 2)
+```
+
+```{python}
+#| echo: true
+round(sy, 2)
+```
+
+Der Schwerpunkt liegt bei (5,24 m, 4,09 m), denselben Wert liefert `Polygon(grundriss).centroid`. Für die Statik ist die nächste Erweiterung das Flächenträgheitsmoment eines Querschnitts. Die Formel liefert es zunächst bezogen auf die x-Achse; mit dem Satz von Steiner verschieben wir es in den Schwerpunkt. Ein Rechteckquerschnitt von 30 cm × 50 cm dient als Probe, weil wir das Ergebnis $b h^3 / 12$ kennen:
+
+```{python}
+#| echo: true
+def traegheit_x(punkte):
+    summe = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        summe += (x1 * y2 - x2 * y1) * (y1**2 + y1 * y2 + y2**2)
+    return summe / 12
+
+querschnitt = [(0, 0), (30, 0), (30, 50), (0, 50)]
+_, sy_q = schwerpunkt(querschnitt)
+```
+
+```{python}
+#| echo: true
+traegheit_x(querschnitt) - flaeche(querschnitt) * sy_q**2
+```
+
+```{python}
+#| echo: true
+30 * 50**3 / 12
+```
+
+Beide Wege ergeben 312 500 cm⁴. Der Vorteil der Polygonformel: Sie funktioniert für jeden polygonalen Querschnitt, etwa ein L- oder T-Profil, für das es keine einfache Tabellenformel gibt.
+
 %%/book
 
-## Point-in-Polygon: Liegt ein Punkt in einer Zone?
+
+## Streckenschnitt mit Orientierungstests
+
+%%scol 45 55
+Zwei Strecken $p_1p_2$ und $q_1q_2$ kreuzen sich, wenn
+
+- $p_1$ und $p_2$ auf verschiedenen Seiten von $q_1 \to q_2$ liegen **und**
+- $q_1$ und $q_2$ auf verschiedenen Seiten von $p_1 \to p_2$ liegen
+
+Die Seite liefert das Kreuzprodukt:
+
+$$o(a,b,c) = (b_x-a_x)(c_y-a_y) - (b_y-a_y)(c_x-a_x)$$
+
+Vier Orientierungstests, keine Division, kein Winkel.
+%%sep
+![](images/10b_Geometrieprobleme/orientierung.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Ob sich zwei Strecken kreuzen, lässt sich ohne Geradengleichung und ohne Division entscheiden. Die Orientierung $o(a, b, c)$ ist das Kreuzprodukt der Vektoren von $a$ nach $b$ und von $a$ nach $c$; ihr Vorzeichen sagt, auf welcher Seite der Linie $a \to b$ der Punkt $c$ liegt. Zwei Strecken kreuzen sich genau dann, wenn die Endpunkte jeder Strecke auf verschiedenen Seiten der jeweils anderen liegen. Im Diagramm ergibt die Orientierung von $p_1$ bezüglich $q_1 \to q_2$ den Wert −100, die von $p_2$ den Wert +100. Die Vorzeichen sind verschieden, und dasselbe gilt umgekehrt für $q_1$ und $q_2$.
+
+Weil der Test nur Multiplikationen und Vergleiche braucht, ist er schnell und numerisch robust. CAD-Programme verwenden ihn für Befehle wie Stutzen und Dehnen und für den Fang „Schnittpunkt“; in `shapely` steckt er hinter `intersects()`.
+
+%%/book
+
+
+## Beispiel – Kreuzen sich zwei Rohre?
+
+%%scol 40 60
+
+- `orientierung` ist das Kreuzprodukt aus $b - a$ und $c - a$
+- `schneiden` prüft beide Vorzeichenpaare
+- Produkt $< 0$ ↔ verschiedene Seiten
+- Berührungen (Orientierung 0) lässt diese Kurzform aus; `shapely` behandelt sie
+%%sep
+```{python}
+#| echo: true
+def orientierung(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+def schneiden(p1, p2, q1, q2):
+    d1 = orientierung(q1, q2, p1)
+    d2 = orientierung(q1, q2, p2)
+    d3 = orientierung(p1, p2, q1)
+    d4 = orientierung(p1, p2, q2)
+    return d1 * d2 < 0 and d3 * d4 < 0
+```
+
+```{python}
+#| echo: true
+schneiden((0, 0), (10, 10), (0, 10), (10, 0))
+```
+
+```{python}
+#| echo: true
+schneiden((0, 0), (10, 10), (0, 12), (10, 11))
+```
+%%/scol
+
+%%book
+
+Die Funktion `orientierung` ist das Kreuzprodukt von der vorherigen Folie, nur direkt mit Punkten statt mit Vektoren aufgerufen. `schneiden` berechnet die vier Orientierungen und prüft, ob die Vorzeichen paarweise verschieden sind: Das Produkt zweier Zahlen ist genau dann negativ, wenn eine positiv und die andere negativ ist. Die beiden diagonalen Rohre aus dem Diagramm kreuzen sich. Das zweite Rohr im zweiten Aufruf verläuft von (0, 12) nach (10, 11) vollständig oberhalb der Diagonale und schneidet sie nicht.
+
+Diese Kurzform lässt Sonderfälle bewusst weg: Berührt eine Strecke die andere nur mit einem Endpunkt oder liegen beide auf einer Geraden, ist eine Orientierung null, und die Funktion meldet keinen Schnitt. Eine vollständige Implementierung behandelt diese Fälle getrennt. Genau deshalb greifen wir in der Praxis zu `shapely`, verstehen aber nun, was `intersects()` prüft.
+
+%%/book
+
+
+%%# Grundoperationen
+
+%%## Point-in-Polygon: Punkt in einer Zone
 
 %%scol 50 50
 **Problem:** Liegt Sensor in Gebäude?
@@ -289,77 +510,236 @@ Liegt Adresse in Überschwemmungszone?
 Ungerade = drinnen. Gerade = draußen.
 %%/tip
 %%sep
-```python
+```{python}
+#| echo: true
 from shapely.geometry import Point, Polygon
 
-zone = Polygon([
-    (0,0),(10,0),(10,5),(0,5)
-])
+zone = Polygon([(0, 0), (10, 0), (10, 5), (0, 5)])
 sensor = Point(3, 2)
+```
 
-# contains: Punkt vollständig innen?
-print(zone.contains(sensor))   # True
-print(zone.contains(Point(15, 2)))  # False
+```{python}
+#| echo: true
+zone.contains(sensor)   # Punkt vollständig innen?
+```
 
-# within ist die Umkehrung
-print(sensor.within(zone))     # True
+```{python}
+#| echo: true
+zone.contains(Point(15, 2))
+```
+
+```{python}
+#| echo: true
+sensor.within(zone)     # Umkehrung von contains
 ```
 %%/scol
+
+%%book
+
+Die drei wichtigsten geometrischen Operationen für Ingenieure sind Point-in-Polygon, Distanzberechnung und Schnittprüfung. Die Bibliothek `shapely` stellt alle drei als einfache Methodenaufrufe zur Verfügung.
+
+Der Point-in-Polygon-Test beantwortet Fragen wie „Liegt der Sensor im Gebäude?“ oder „Liegt diese Adresse in der Überschwemmungszone?“. Der klassische Algorithmus dahinter ist das Ray Casting: Wir schicken vom Punkt einen Strahl in eine feste Richtung, etwa nach rechts, und zählen, wie oft er die Kanten des Polygons schneidet. Jeder Schnitt wechselt zwischen innen und außen. Bei einer ungeraden Anzahl liegt der Punkt innen, bei einer geraden außen. Jede einzelne Kantenprüfung ist wieder ein Orientierungstest.
+
+In `shapely` heißt der Test `contains()`, aus Sicht des Polygons, oder `within()`, aus Sicht des Punkts. Der Sensor bei (3, 2) liegt im Rechteck, der Punkt (15, 2) nicht. Beide Methoden behandeln den Rand streng: Ein Punkt genau auf der Kante ist nicht „enthalten“. Wer Randpunkte mitzählen will, nutzt `covers()` beziehungsweise `covered_by()`.
+
+%%/book
+
+
+## Bounding Box als Vorfilter
+
+%%scol 45 55
+Exakte Schnitttests sind teuer, wenn tausende Bauteile paarweise geprüft werden.
+
+**Bounding Box** (achsparallele Hülle): kleinstes Rechteck `(xmin, ymin, xmax, ymax)` um ein Objekt.
+
+1. Überlappen sich die Boxen nicht → **sicher kein Schnitt**
+2. Überlappen sie sich → **vielleicht**, exakter Test nötig
+
+Zwei Boxen überlappen, wenn sie sich auf **beiden** Achsen überlappen: vier Vergleiche.
+%%sep
+![](images/10b_Geometrieprobleme/bounding_box.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Bei einer Kollisionsprüfung im BIM-Modell eines Gebäudes werden nicht zwei, sondern zehntausende Bauteile gegeneinander geprüft. Ein exakter Schnitttest für jedes Paar wäre zu langsam. Deshalb arbeiten Kollisionsprüfungen zweistufig. Zuerst vergleichen wir nur die Bounding Boxes, also die kleinsten achsparallelen Rechtecke um jedes Objekt. Das kostet vier Vergleiche pro Paar. Überlappen sich die Boxen nicht, können sich auch die Objekte nicht schneiden, und das Paar ist erledigt. Nur für die wenigen Paare mit überlappenden Boxen folgt der teure exakte Test.
+
+Wichtig ist die Asymmetrie: Eine getrennte Box beweist „kein Schnitt“, eine überlappende Box beweist nichts. Im Diagramm überlappen sich die Boxen von `rohr1` und `rohr3`, obwohl die beiden Rohre parallel verlaufen und sich nie berühren. CAD-Programme nutzen dasselbe Prinzip, um bei einem Mausklick schnell die Objekte in der Nähe zu finden.
+
+%%/book
+
+
+## Beispiel – Rohre per Bounding Box vorsortieren
+
+%%scol 40 60
+
+- `bounds` liefert `(xmin, ymin, xmax, ymax)`
+- Boxen überlappen ↔ auf x- **und** y-Achse überlappend
+- `rohr1`/`rohr3`: Boxen überlappen, Rohre nicht
+- `rohr4`: Box getrennt, kein exakter Test nötig
+%%sep
+```{python}
+#| echo: true
+from shapely.geometry import LineString
+
+def boxen_ueberlappen(a, b):
+    ax1, ay1, ax2, ay2 = a.bounds
+    bx1, by1, bx2, by2 = b.bounds
+    return ax1 <= bx2 and bx1 <= ax2 and ay1 <= by2 and by1 <= ay2
+
+rohr1 = LineString([(0, 0), (10, 10)])
+rohr3 = LineString([(0, 2), (8, 10)])
+rohr4 = LineString([(20, 0), (30, 5)])
+```
+
+```{python}
+#| echo: true
+boxen_ueberlappen(rohr1, rohr3)
+```
+
+```{python}
+#| echo: true
+rohr1.intersects(rohr3)   # exakter Test
+```
+
+```{python}
+#| echo: true
+boxen_ueberlappen(rohr1, rohr4)
+```
+%%/scol
+
+%%book
+
+Die Funktion `boxen_ueberlappen` liest die Bounding Box jeder Geometrie über das Attribut `bounds` aus und vergleicht die Intervalle: Zwei Intervalle überlappen, wenn jedes vor dem Ende des anderen beginnt. Für `rohr1` und `rohr3` meldet der Vorfilter eine Überlappung, der exakte Test mit `intersects()` aber keinen Schnitt — die Rohre verlaufen parallel im Abstand. Für `rohr4` entscheidet bereits der Vorfilter, und der exakte Test entfällt. `shapely` bietet für große Datenmengen einen räumlichen Index (`STRtree`), der genau diese Boxen in einer Baumstruktur organisiert.
+
+%%/book
+
 
 ## Distanz und Schnitt
 
 %%scol 50 50
 **Distanz** — kürzester Abstand zweier Geometrien:
 
-```python
+```{python}
+#| echo: true
 from shapely.geometry import Point
 
 krankenhaus = Point(5, 5)
-unfallort   = Point(12, 8)
+unfallort = Point(12, 8)
+```
 
-dist = krankenhaus.distance(unfallort)
-print(f"{dist:.2f}")  # 7.62
+```{python}
+#| echo: true
+round(krankenhaus.distance(unfallort), 2)
 ```
 
 **Anwendung:** Nächste Haltestelle, nächstes Krankenhaus, nächste Feuerwehr
 %%sep
 **Schnitt** — überlappen sich zwei Geometrien?
 
-```python
+```{python}
+#| echo: true
 from shapely.geometry import LineString
 
-rohr1 = LineString([(0,0),(10,10)])
-rohr2 = LineString([(0,10),(10,0)])
+rohr1 = LineString([(0, 0), (10, 10)])
+rohr2 = LineString([(0, 10), (10, 0)])
+```
 
-# Kreuzen sie sich?
-print(rohr1.intersects(rohr2))  # True
+```{python}
+#| echo: true
+rohr1.intersects(rohr2)   # Kreuzen sie sich?
+```
 
-# Wo genau?
-punkt = rohr1.intersection(rohr2)
-print(punkt)  # POINT (5 5)
+```{python}
+#| echo: true
+rohr1.intersection(rohr2).wkt   # Wo genau?
 ```
 
 **Anwendung:** Kollisionsprüfung in BIM
 %%/scol
 
-%%# shapely
-
 %%book
-### TL;DR
 
-Die Python-Bibliothek `shapely` implementiert alle gängigen 2D-Geometrieoperationen. KI kann aufgefordert werden, `shapely` für geometrische Probleme zu verwenden — Fachpersonen prüfen anschließend, ob Geometrietyp und Koordinatensystem korrekt repräsentiert sind [@shapelydocs].
+`distance()` liefert den kürzesten Abstand zwischen zwei Geometrien, bei zwei Punkten also den euklidischen Abstand $\sqrt{7^2 + 3^2} \approx 7{,}62$. Dieselbe Methode funktioniert zwischen Punkt und Linie oder zwischen zwei Polygonen; damit finden wir die nächste Haltestelle, das nächste Krankenhaus oder die nächste Feuerwache.
+
+`intersects()` beantwortet die Ja/Nein-Frage, ob sich zwei Geometrien berühren oder schneiden. `intersection()` berechnet die Schnittgeometrie selbst, hier den Punkt (5, 5), an dem sich die beiden Rohre kreuzen. Die Ausgabe über `.wkt` (Well-Known Text) zeigt die Geometrie als lesbaren Text. Bei zwei Polygonen ist das Ergebnis eine Schnittfläche, etwa der Teil einer Parzelle, der in einer Schutzzone liegt.
+
 %%/book
 
-## shapely — Die geometrische Standardbibliothek
-%%div eyebrow
-{{< ai4sc-icon list-tree >}}
-%%/div
+
+## Abstand Punkt–Strecke
+
+%%scol 45 55
+Der kürzeste Abstand zu einer **Strecke** ist nicht immer das Lot:
+
+1. Punkt auf die Gerade projizieren: $t = \dfrac{(p-a)\cdot(b-a)}{|b-a|^2}$
+2. $t$ auf $[0, 1]$ begrenzen — sonst liegt der Fußpunkt außerhalb der Strecke
+3. Abstand zum Fußpunkt $a + t\,(b-a)$
+
+Im CAD: Fang „Lot“ und „Nächster“.
+%%sep
+![](images/10b_Geometrieprobleme/punkt_strecke.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Der Abstand eines Punkts zu einer unendlich langen Geraden ist die Länge des Lots. Wände, Rohre und Achsen sind aber Strecken mit Anfang und Ende. Wir projizieren den Punkt deshalb zuerst auf die Gerade durch die Strecke. Der Parameter $t$ aus dem Skalarprodukt gibt an, wo der Lotfußpunkt liegt: $t = 0$ ist der Anfangspunkt $a$, $t = 1$ der Endpunkt $b$. Liegt $t$ außerhalb von $[0, 1]$, fällt das Lot neben die Strecke, und der nächste Punkt ist der nähere Endpunkt. Im Diagramm wäre der Abstand zur Geraden 8, der Abstand zur Strecke aber 8,25, weil der Lotfußpunkt hinter $b$ liegt.
+
+CAD-Programme verwenden genau diese Rechnung für die Objektfänge „Lot“ und „Nächster“.
+
+%%/book
+
+
+## Beispiel – Abstand eines Sensors zu einer Wand
+
+%%scol 40 60
+Wand von (0, 0) nach (10, 0), Sensoren bei (12, 8) und (4, 3).
+
+- `t` = relative Lage des Lotfußpunkts
+- `max(0, min(1, t))` begrenzt auf die Strecke
+- `math.hypot` = Abstand
+- Ergebnis gleich `LineString.distance`
+%%sep
+```{python}
+#| echo: true
+import math
+
+def abstand_punkt_strecke(p, a, b):
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / (abx**2 + aby**2)
+    t = max(0, min(1, t))
+    fx, fy = a[0] + t * abx, a[1] + t * aby
+    return math.hypot(p[0] - fx, p[1] - fy)
+```
+
+```{python}
+#| echo: true
+abstand_punkt_strecke((12, 8), (0, 0), (10, 0))
+```
+
+```{python}
+#| echo: true
+abstand_punkt_strecke((4, 3), (0, 0), (10, 0))
+```
+
+```{python}
+#| echo: true
+LineString([(0, 0), (10, 0)]).distance(Point(12, 8))
+```
+%%/scol
+
+%%book
+
+Die Funktion folgt den drei Schritten der vorherigen Folie. Für den Sensor bei (12, 8) ergibt die Projektion $t = 1{,}2$; der Fußpunkt läge also hinter dem Wandende. Nach dem Begrenzen auf $t = 1$ messen wir zum Endpunkt (10, 0) und erhalten $\sqrt{2^2 + 8^2} \approx 8{,}25$. Der Sensor bei (4, 3) liegt dagegen über der Wand, sein Lot trifft sie bei (4, 0), und der Abstand ist genau 3. `shapely` liefert für den ersten Sensor denselben Wert. Ohne das Begrenzen von $t$ hätte die Funktion für den ersten Sensor 8 gemeldet — einen Abstand zu einem Punkt, an dem keine Wand steht.
+
+%%/book
+
+
+%%# shapely
+
+%%## shapely — Die geometrische Standardbibliothek
 
 %%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon list-tree >}} Bibliothek
-%%/div
-
 **Kerntypen:**
 
 - `Point` — Koordinate
@@ -374,40 +754,252 @@ Die Python-Bibliothek `shapely` implementiert alle gängigen 2D-Geometrieoperati
 - `.distance()`, `.area`, `.length`
 - `.buffer()` — Pufferzone erzeugen
 %%sep
-```python
+```{python}
+#| echo: true
 from shapely.geometry import Point, Polygon
 
-gebaeude = Polygon([
-    (0, 0), (20, 0),
-    (20, 15), (0, 15)
-])
+gebaeude = Polygon([(0, 0), (20, 0), (20, 15), (0, 15)])
+puffer = gebaeude.buffer(5)   # 5-m-Pufferzone
+```
 
-print(f"Fläche: {gebaeude.area} m²")
-# Fläche: 300 m²
+```{python}
+#| echo: true
+gebaeude.area   # m²
+```
 
-# 5m Pufferzone
-puffer = gebaeude.buffer(5)
-print(f"Mit Puffer: {puffer.area:.0f} m²")
-# Mit Puffer: 729 m²
+```{python}
+#| echo: true
+round(puffer.area)   # m², inkl. Puffer
+```
 
-# Enthält ein Punkt die Zone?
-sensor = Point(10, 7)
-print(gebaeude.contains(sensor))  # True
+```{python}
+#| echo: true
+gebaeude.contains(Point(10, 7))   # Liegt der Punkt im Gebäude?
 ```
 %%/scol
 
-%%# Koordinatensysteme
-
 %%book
-### TL;DR
 
-Koordinatensysteme (KBS) und Projektionen sind eine der häufigsten Fehlerquellen bei geometrischen Problemen — und eine typische Auslassung in KI-generiertem Code. Jede Distanzberechnung setzt ein metrisches KBS voraus.
+Die Python-Bibliothek `shapely` implementiert alle gängigen 2D-Geometrieoperationen [@shapelydocs]. Ihre Kerntypen entsprechen den Grundobjekten: `Point`, `LineString` für Linienzüge, `Polygon` für Flächen und `MultiPolygon` für Gruppen von Flächen wie mehrere Parzellen eines Eigentümers. Die Operationen sind Methoden dieser Objekte: Enthaltensein mit `contains()` und `within()`, Schnitt mit `intersects()` und `intersection()`, Maße mit `distance()`, `area` und `length`.
+
+`buffer()` erzeugt eine Pufferzone, also alle Punkte bis zu einem Abstand um die Geometrie. Für das 20 m × 15 m große Gebäude mit 300 m² ergibt ein 5-m-Puffer rund 728 m²: die Gebäudefläche, vier Randstreifen mit zusammen $70 \cdot 5 = 350$ m² und vier Viertelkreise an den Ecken mit zusammen $\pi \cdot 5^2 \approx 78{,}5$ m². Dass `shapely` 728 statt 728,5 liefert, liegt daran, dass es Kreisbögen durch Polygone mit endlich vielen Ecken annähert. KI kann aufgefordert werden, `shapely` für geometrische Probleme zu verwenden; wir prüfen anschließend, ob Geometrietyp und Koordinatensystem korrekt repräsentiert sind.
+
 %%/book
 
+
+## Linienvereinfachung nach Douglas–Peucker
+
+%%scol 45 55
+Vermessene Achsen und Höhenlinien haben oft mehr Punkte als nötig.
+
+1. Erste und letzte Punkte verbinden
+2. Punkt mit **größtem Abstand** zu dieser Strecke suchen
+3. Abstand ≤ Toleranz → alle Zwischenpunkte weglassen
+4. Sonst Punkt behalten und **beide Hälften rekursiv** vereinfachen
+
+→ `09a_Rekursion`: Teilen und Herrschen
+%%sep
+![](images/10b_Geometrieprobleme/douglas_peucker.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Eine vermessene Straßenachse oder eine aus einem Geländemodell abgeleitete Höhenlinie enthält oft hunderte Punkte, von denen viele fast auf einer Geraden liegen. Der Douglas–Peucker-Algorithmus dünnt solche Linienzüge aus, ohne die Form stärker als um eine vorgegebene Toleranz zu verändern. Er verbindet zuerst Anfangs- und Endpunkt und sucht den Zwischenpunkt mit dem größten Abstand zu dieser Strecke. Ist selbst dieser Abstand kleiner als die Toleranz, ersetzt die Strecke den ganzen Abschnitt. Andernfalls bleibt der Punkt erhalten, und der Algorithmus wendet sich rekursiv auf die beiden Teilstücke links und rechts davon an.
+
+Das ist das Prinzip Teilen und Herrschen aus `09a_Rekursion`: Der Basisfall ist ein Abschnitt, der flach genug ist, der rekursive Fall teilt am markantesten Punkt.
+
+%%/book
+
+
+## Beispiel – Straßenachse vereinfachen
+
+%%scol 40 60
+Vermessene Achse mit 6 Punkten, Toleranz 1 m.
+
+- Nutzt `abstand_punkt_strecke` von vorhin
+- Basisfall: weniger als 3 Punkte oder flach genug
+- `links[:-1]` verhindert, dass der Teilungspunkt doppelt vorkommt
+- `shapely`: `simplify(toleranz)`
+%%sep
+```{python}
+#| echo: true
+def douglas_peucker(punkte, toleranz):
+    if len(punkte) < 3:
+        return punkte
+    a, b = punkte[0], punkte[-1]
+    abstaende = [abstand_punkt_strecke(p, a, b) for p in punkte[1:-1]]
+    d_max = max(abstaende)
+    i_max = abstaende.index(d_max) + 1
+    if d_max <= toleranz:
+        return [a, b]
+    links = douglas_peucker(punkte[:i_max + 1], toleranz)
+    rechts = douglas_peucker(punkte[i_max:], toleranz)
+    return links[:-1] + rechts
+
+achse = [(0, 0), (10, 0.4), (20, -0.3), (30, 0.2), (40, 8), (50, 15)]
+```
+
+```{python}
+#| echo: true
+douglas_peucker(achse, 1.0)
+```
+
+```{python}
+#| echo: true
+LineString(achse).simplify(1.0).wkt
+```
+%%/scol
+
+%%book
+
+Die Funktion `douglas_peucker` verwendet die Funktion `abstand_punkt_strecke` von der vorherigen Folie wieder. Für die sechs Punkte der Achse liegt der Punkt (30, 0,2) am weitesten von der Strecke zwischen Anfang und Ende entfernt und bleibt erhalten. Im linken Teilstück liegen alle Punkte weniger als 1 m von der Verbindung (0, 0)–(30, 0,2) entfernt und entfallen, im rechten ebenso der Punkt (40, 8). Übrig bleiben drei Punkte. Beim Zusammenfügen schneidet `links[:-1]` den letzten Punkt der linken Hälfte ab, weil er zugleich der erste der rechten Hälfte ist. `shapely` liefert mit `simplify()` dasselbe Ergebnis.
+
+%%/book
+
+
+## Konvexe Hülle
+
+%%scol 45 55
+Kleinstes konvexes Polygon, das alle Punkte enthält — wie ein Gummiband um Nägel.
+
+**Monotone Kette** (Andrew):
+
+1. Punkte nach x (dann y) sortieren
+2. Untere Kette aufbauen: Punkt anhängen, solange die letzten drei **nicht** links abbiegen, den mittleren entfernen
+3. Obere Kette genauso in umgekehrter Reihenfolge
+
+Abbiegen = Vorzeichen der Orientierung.
+%%sep
+![](images/10b_Geometrieprobleme/konvexe_huelle.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Die konvexe Hülle einer Punktmenge ist das kleinste konvexe Polygon, das alle Punkte enthält. Anschaulich legen wir ein Gummiband um Nägel, die an den Punkten eingeschlagen sind. Im Bauwesen liefert sie eine erste Umrandung einer Menge von Vermessungspunkten oder einer Punktwolke aus einem Laserscan, etwa um die überbaute Fläche abzuschätzen.
+
+Andrews Verfahren der monotonen Kette sortiert die Punkte zuerst von links nach rechts. Dann baut es die untere Kante der Hülle Punkt für Punkt auf: Bildet ein neuer Punkt mit den letzten beiden Hüllenpunkten keine Linkskurve, ist der mittlere Punkt nach innen eingeknickt und wird entfernt. Ob eine Linkskurve vorliegt, entscheidet wieder das Vorzeichen der Orientierung. Die obere Kante entsteht genauso mit den Punkten in umgekehrter Reihenfolge. Das Sortieren bestimmt den Aufwand, der Rest ist ein einziger Durchlauf.
+
+%%/book
+
+
+## Beispiel – Hülle von Vermessungspunkten
+
+%%scol 40 60
+Sieben Vermessungspunkte aus dem Diagramm.
+
+- `orientierung` vom Streckenschnitt
+- `<= 0` → keine Linkskurve → mittleren Punkt entfernen
+- `[:-1]` entfernt die doppelten Endpunkte der beiden Ketten
+- Ergebnis: 4 Punkte gegen den Uhrzeigersinn
+%%sep
+```{python}
+#| echo: true
+def konvexe_huelle(punkte):
+    punkte = sorted(set(punkte))
+
+    def kette(folge):
+        huelle = []
+        for p in folge:
+            while len(huelle) >= 2 and orientierung(huelle[-2], huelle[-1], p) <= 0:
+                huelle.pop()
+            huelle.append(p)
+        return huelle
+
+    unten = kette(punkte)
+    oben = kette(list(reversed(punkte)))
+    return unten[:-1] + oben[:-1]
+
+messpunkte = [(0, 0), (4, 1), (8, 0), (6, 4), (3, 3), (8, 6), (0, 5)]
+```
+
+```{python}
+#| echo: true
+konvexe_huelle(messpunkte)
+```
+
+```{python}
+#| echo: true
+from shapely.geometry import MultiPoint
+MultiPoint(messpunkte).convex_hull.wkt
+```
+%%/scol
+
+%%book
+
+Die Funktion `konvexe_huelle` entfernt mit `set` doppelte Punkte und sortiert die übrigen; Python sortiert Tupel zuerst nach dem ersten, dann nach dem zweiten Element. Die innere Funktion `kette` baut eine Teilkette auf und verwendet `orientierung` aus dem Streckenschnitt-Beispiel. Untere und obere Kette enthalten jeweils beide Endpunkte; `[:-1]` verhindert, dass diese doppelt in der Hülle landen. Von den sieben Punkten bilden vier die Hülle. `shapely` liefert dieselben Eckpunkte, nur im Uhrzeigersinn und mit wiederholtem Startpunkt, wie es das WKT-Format vorsieht.
+
+%%/book
+
+
+%%# Koordinatensysteme
+
+%%## Verschieben, Drehen, Skalieren
+
+%%scol 45 55
+Jede Koordinatentransformation in der Ebene setzt sich aus drei Grundbewegungen zusammen:
+
+- **Verschieben:** $x' = x + \Delta x,\; y' = y + \Delta y$
+- **Drehen** um den Ursprung um $\alpha$: $x' = x\cos\alpha - y\sin\alpha,\; y' = x\sin\alpha + y\cos\alpha$
+- **Skalieren:** $x' = s\,x,\; y' = s\,y$
+
+Im CAD: Schieben, Drehen, Skalieren. In der Vermessung: Helmert-Transformation (alle drei zusammen).
+%%sep
+![](images/10b_Geometrieprobleme/drehung.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Koordinatensysteme sind eine der häufigsten Fehlerquellen bei geometrischen Problemen — und eine typische Auslassung in KI-generiertem Code. Bevor wir zu Projektionen kommen, betrachten wir die einfachste Form des Koordinatenwechsels: das Bewegen von Geometrie in der Ebene.
+
+Verschieben addiert einen festen Vektor zu jedem Punkt. Drehen um den Ursprung kombiniert beide Koordinaten über Sinus und Kosinus des Drehwinkels, Skalieren multipliziert sie mit einem Faktor. Soll um einen anderen Punkt gedreht werden, verschieben wir diesen Punkt zuerst in den Ursprung, drehen und verschieben zurück. CAD-Befehle wie Schieben, Drehen und Skalieren sind genau diese Formeln. In der Vermessung fasst die ebene Helmert-Transformation Verschiebung, Drehung und Maßstab zusammen, um Koordinaten aus einem lokalen Messsystem in ein Landessystem zu überführen.
+
+%%/book
+
+
+## Beispiel – Grundriss drehen
+
+%%scol 40 60
+L-förmiger Grundriss von vorhin, um 90° gedreht.
+
+- `math.radians` — Python rechnet in Bogenmaß
+- Erwartet: (12, 0) → (0, 12)
+- Ergebnis: x = 7,3 · 10⁻¹⁶ statt 0
+- `cos(90°)` ist im Gleitkommaformat nicht exakt 0
+%%sep
+```{python}
+#| echo: true
+import math
+
+def drehen(punkte, winkel_grad):
+    w = math.radians(winkel_grad)
+    c, s = math.cos(w), math.sin(w)
+    return [(c * x - s * y, s * x + c * y) for x, y in punkte]
+
+gedreht = drehen(grundriss, 90)
+```
+
+```{python}
+#| echo: true
+gedreht[1][0]   # x von (12, 0) nach Drehung, erwartet 0
+```
+
+```{python}
+#| echo: true
+from shapely import affinity
+affinity.rotate(Polygon(grundriss), 90, origin=(0, 0)).equals_exact(Polygon(gedreht), 1e-9)
+```
+%%/scol
+
+%%book
+
+Die Funktion `drehen` wendet die Drehformel auf jeden Punkt an. Python rechnet trigonometrische Funktionen im Bogenmaß, daher die Umrechnung mit `math.radians`. Der Punkt (12, 0) sollte nach einer Vierteldrehung bei (0, 12) landen. Tatsächlich erhalten wir als x-Koordinate einen winzigen Wert in der Größenordnung $10^{-16}$, weil $\pi/2$ und damit $\cos(90°)$ im Gleitkommaformat nicht exakt darstellbar sind. Für das Bauwerk ist dieser Fehler bedeutungslos, für einen Vergleich mit `==` nicht: `gedreht[1] == (0, 12)` wäre `False`.
+
+Deshalb vergleichen wir mit einer Toleranz. `shapely.affinity.rotate` dreht die Geometrie ebenfalls, und `equals_exact(..., 1e-9)` bestätigt, dass beide Ergebnisse bis auf $10^{-9}$ übereinstimmen. Dasselbe Problem begegnet uns später beim Schnittpunkt von Linien wieder.
+
+%%/book
+
+
 ## Warum Projektionen wichtig sind
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
 
 %%scol 55 45
 **Problem:** Die Erde ist eine Kugel — Karten sind flach.
@@ -429,51 +1021,65 @@ KI-generierter Code berechnet Abstände direkt aus WGS84-Koordinaten. `shapely` 
 %%/note
 %%/scol
 
+%%book
+
+Die Erde ist annähernd eine Kugel, Karten und Pläne sind flach. Jede Abbildung von der Kugel in die Ebene ist eine Projektion und verzerrt Längen, Winkel oder Flächen. Das weltweit verbreitete System WGS84 (EPSG:4326) gibt Positionen als geographische Länge und Breite in Grad an. Es ist der Standard für GPS und GeoJSON. Für Abstände ist es ungeeignet, denn ein Grad hat keine feste Länge: Ein Breitengrad entspricht etwa 111 km, ein Längengrad in Rostock oder Berlin, also bei rund 52–54° Nord, nur etwa 66–69 km.
+
+Für Berechnungen in Metern verwenden wir ein projiziertes, metrisches System. In Ostdeutschland ist das ETRS89 / UTM Zone 33N (EPSG:25833). Innerhalb einer Zone sind die Verzerrungen für Bauvorhaben vernachlässigbar; über große Gebiete wachsen sie. `shapely` selbst kennt kein Koordinatensystem: Es rechnet mit den Zahlen, die es bekommt. Die Verantwortung für das richtige System liegt bei uns.
+
+%%/book
+
+
 ## Projektionen im Code
 
 %%scol 50 50
 **Falsch — typischer KI-Output:**
 
-```python
+```{python}
+#| echo: true
 from shapely.geometry import Point
 
 # Koordinaten in WGS84 (Grad)
-berlin  = Point(13.405, 52.520)
+berlin = Point(13.405, 52.520)
 potsdam = Point(13.064, 52.400)
-
-dist = berlin.distance(potsdam)
-# ≠ Meter! Einheit: Grad
-print(dist)  # 0.35 — bedeutungslos
 ```
 
-**Problem:** 0.35 Grad ≈ 35 km, aber `shapely` weiß das nicht.
+```{python}
+#| echo: true
+berlin.distance(potsdam)   # Einheit: Grad!
+```
+
+**Problem:** Ein Grad hat keine feste Länge — 1° Breite ≈ 111 km, 1° Länge in Berlin (52,5° N) ≈ 68 km. Die Zahl ist als Abstand bedeutungslos.
 %%sep
 **Richtig — mit Projektion:**
 
-```python
+```{python}
+#| echo: true
 from pyproj import Transformer
-from shapely.ops import transform
 
-# WGS84 → UTM Zone 33N
-t = Transformer.from_crs(4326, 25833,
-                          always_xy=True)
+# WGS84 → ETRS89 / UTM Zone 33N
+t = Transformer.from_crs(4326, 25833, always_xy=True)
 
-berlin_utm  = transform(t.transform, berlin)
-potsdam_utm = transform(t.transform, potsdam)
+berlin_utm = Point(t.transform(berlin.x, berlin.y))
+potsdam_utm = Point(t.transform(potsdam.x, potsdam.y))
+```
 
-dist_m = berlin_utm.distance(potsdam_utm)
-print(f"{dist_m:.0f} m")  # 28 422 m ✓
+```{python}
+#| echo: true
+round(berlin_utm.distance(potsdam_utm))   # Meter
 ```
 %%/scol
 
-## KI-Code mit shapely lesen — Aufgabe
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
+%%book
 
-%%div eyebrow
-{{< ai4sc-icon workflow >}} KI-Code lesen
-%%/div
+Der typische KI-Output setzt die WGS84-Koordinaten von Berlin und Potsdam direkt in `shapely` ein und ruft `distance()` auf. Das Ergebnis von rund 0,36 ist ein Abstand in Grad, in dem Längen- und Breitengrade mit unterschiedlicher Länge vermischt sind. Er lässt sich nicht sinnvoll in Meter umrechnen.
+
+Richtig ist es, die Koordinaten zuerst mit `pyproj` in ein metrisches System zu transformieren [@pyprojdocs]. `Transformer.from_crs(4326, 25833, always_xy=True)` erzeugt die Umrechnung von WGS84 nach UTM Zone 33N. Die Option `always_xy=True` legt die Reihenfolge (Länge, Breite) fest; ohne sie erwartet `pyproj` für EPSG:4326 die Reihenfolge (Breite, Länge), und vertauschte Koordinaten sind ein häufiger Fehler. Nach der Transformation liefert `distance()` rund 26,7 km Luftlinie zwischen den beiden Stadtzentren.
+
+%%/book
+
+
+## KI-Code mit shapely lesen
 
 ```python
 # KI-generiert: Gebäude im Radius finden
@@ -490,28 +1096,25 @@ def gebaeude_in_radius(gebaeude_liste, mittelpunkt_coords, radius_m):
     return treffer
 ```
 
-%%warning Versteht den Code — nach dem CRS-Block
+%%warning Lies den Code genau
+
 1. `buffer(radius_m)` erzeugt eine Suchzone in den Einheiten der Eingabekoordinaten.
 2. `intersects()` genügt hier, weil auch teilweise überdeckte Gebäude gezählt werden sollen.
 3. Bei WGS84 in Grad fehlt vor dem `buffer()` eine Projektion in ein metrisches KBS.
 %%/warning
 
-%%# KI-Prompt-Muster
-
 %%book
-### TL;DR
 
-Beim Einsatz von KI für geometrische Probleme müssen Geometrierepräsentation und Koordinatensystem im Prompt explizit angegeben werden. Ohne diese Angaben erzeugt KI häufig Code ohne KBS-Berücksichtigung.
+Die Funktion `gebaeude_in_radius` sieht korrekt aus und läuft ohne Fehler. Sie legt um den Mittelpunkt einen Kreis mit dem Radius `radius_m` und sammelt alle Gebäude, deren Polygon diesen Kreis schneidet. Die Wahl von `intersects()` statt `contains()` ist hier richtig, weil auch Gebäude zählen sollen, die nur teilweise im Suchkreis liegen.
+
+Der Fehler steckt im Namen des Parameters: `radius_m` verspricht Meter, aber `buffer()` arbeitet in den Einheiten der Koordinaten. Kommen die Gebäude als WGS84-Koordinaten an, ist ein Radius von 500 ein Kreis von 500 Grad und umfasst die ganze Erde. Es fehlt die Transformation in ein metrisches System vor dem `buffer()`. Solche Fehler fallen nur auf, wenn wir beim Lesen des Codes gezielt nach dem Koordinatensystem fragen.
+
 %%/book
 
-## Prompt-Muster für geometrische Probleme
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
 
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Agentic Cycle
-%%/div
+%%# KI-Prompt-Muster
+
+%%## Prompt-Muster für geometrische Probleme
 
 %%scol 50 50
 **Schlechter Prompt:**
@@ -539,6 +1142,15 @@ Beim Einsatz von KI für geometrische Probleme müssen Geometrierepräsentation 
 - Bibliothek benennen (`shapely`)
 %%/scol
 
+%%book
+
+Beim Einsatz von KI für geometrische Probleme müssen Geometrierepräsentation und Koordinatensystem im Prompt explizit angegeben werden. Ohne diese Angaben erzeugt KI häufig Code ohne Berücksichtigung des Koordinatensystems.
+
+Der schlechte Prompt lässt alles offen, was über die Korrektheit entscheidet: in welchem Koordinatensystem die Daten vorliegen, in welchem Format sie ankommen, was „in der Nähe“ in Metern bedeutet und welche Bibliothek zu verwenden ist. Die KI füllt diese Lücken mit Annahmen, und der Code aus dem vorherigen Beispiel ist das typische Ergebnis. Der gute Prompt nennt Eingabeformat und Koordinatensystem, die Aufgabe mit Einheit, die Bibliotheken und den Lösungsweg über die Transformation nach UTM Zone 33N. Er entspricht damit der Kette, die sich durch diese Lektion zieht: Geometrie erkennen, Repräsentation und Koordinatensystem festlegen, Geometrietyp prüfen und mit einer bekannten räumlichen Beziehung testen.
+
+%%/book
+
+
 ## KI-Fehler bei Geometrie erkennen
 
 %%scol 55 45
@@ -556,41 +1168,47 @@ Beim Einsatz von KI für geometrische Probleme müssen Geometrierepräsentation 
 - Einheit der Distanzberechnung prüfen
 - Polygonformat für die verwendete Bibliothek prüfen
 %%sep
-```python
-# Fließkomma-Toleranz
+**Fließkomma-Toleranz:**
 
-from shapely.geometry import Point, LineString
+```{python}
+#| echo: true
+from shapely.geometry import LineString
 
-p    = Point(1.0, 2.0)
-linie = LineString([(0,0),(2,4)])
+a = LineString([(0, 0), (10, 3)])
+b = LineString([(0, 7), (10, 0)])
+p = a.intersection(b)   # Schnittpunkt (7, 2.1)
+```
 
-# Falsch: exakter Vergleich
-if linie.distance(p) == 0:
-    print("auf der Linie")
+```{python}
+#| echo: true
+a.intersects(p)   # Falsch: exakter Test
+```
 
-# Richtig: Toleranz
-TOL = 1e-9
-if linie.distance(p) < TOL:
-    print("auf der Linie")
+```{python}
+#| echo: true
+a.dwithin(p, 1e-9)   # Richtig: mit Toleranz
 ```
 %%/scol
 
-%%# Verifikation
-
 %%book
-### TL;DR
 
-KI-generierter geometrischer Code muss systematisch überprüft werden. Die Checkliste stellt sicher, dass Geometrietyp, Koordinatensystem und Fließkomma-Präzision korrekt behandelt werden.
+Die häufigen Fehler in KI-generiertem Geometriecode haben fast alle mit fehlenden Angaben zu tun: Das Koordinatensystem fehlt, `distance()` wird auf Gradkoordinaten angewendet, die Reihenfolge von Länge und Breite ist vertauscht, oder es wird angenommen, dass eine Bibliothek Polygonringe schließt, obwohl sie das nicht tut. Beim Code-Review fragen wir deshalb zuerst, in welchem System die Eingabe vorliegt, in welcher Einheit Abstände herauskommen und welches Polygonformat die verwendete Bibliothek erwartet.
+
+Der letzte Fehler der Liste ist subtiler. Die beiden Linien schneiden sich im Punkt (7, 2,1), und `intersection()` liefert genau diesen Punkt. Trotzdem meldet `a.intersects(p)` den Wert `False`. Der Grund: 2,1 ist im Binärformat nicht exakt darstellbar. Lassen wir uns mehr Nachkommastellen ausgeben, sehen wir den tatsächlich gespeicherten Wert:
+
+```{python}
+#| echo: true
+f"{p.y:.20f}"
+```
+
+Der gespeicherte Schnittpunkt liegt also um etwa $10^{-16}$ neben der Linie, und der exakte Test von `shapely` erkennt diese Abweichung. Ein Punkt mit exakt darstellbaren Koordinaten wie (5, 1,5) liegt dagegen auch für `intersects()` auf der Linie. Ein exakter Test schlägt fehl, ein Test mit Toleranz wie `dwithin(p, 1e-9)` — „liegt `p` höchstens $10^{-9}$ von `a` entfernt?“ — liefert das erwartete Ergebnis. Dasselbe gilt für jeden Vergleich berechneter Koordinaten mit `==`, wie wir schon bei der Drehung gesehen haben.
+
 %%/book
 
-## Verifikations-Checkliste
-%%div eyebrow
-{{< ai4sc-icon test-tube >}}
-%%/div
 
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Agentic Cycle · Geometrie
-%%/div
+%%# Verifikation
+
+%%## Verifikations-Checkliste
 
 %%scol 55 45
 **Vor dem Ausführen:**
@@ -615,6 +1233,15 @@ KI-generierter geometrischer Code muss systematisch überprüft werden. Die Chec
 > 4. Distanzberechnung prüfen — Einheit plausibel?
 > 5. Fließkomma-Toleranz ergänzen wenn nötig
 %%/scol
+
+%%book
+
+KI-generierter geometrischer Code muss systematisch überprüft werden. Die Checkliste stellt sicher, dass Geometrietyp, Koordinatensystem und Fließkomma-Präzision korrekt behandelt werden.
+
+Vor dem Ausführen lesen wir den Code: Welche Geometrietypen werden erzeugt, in welchem Koordinatensystem liegen die Daten, erwartet die Bibliothek geschlossene Polygonringe, und in welcher Reihenfolge stehen Länge und Breite? Beim Testen beginnen wir mit Geometrien, deren Ergebnis wir kennen. Ein Einheitsquadrat muss die Fläche 1 haben, ein Punkt auf der Kante ist der kritische Grenzfall für `contains()`, und ein Abstand zwischen zwei Städten muss in einer plausiblen Größenordnung liegen. Die Algorithmen dieser Lektion liefern dafür selbst Prüfwerte: Die Gaußsche Flächenformel kontrolliert `area`, der Abstand zur Strecke kontrolliert `distance()`. Erst wenn diese einfachen Fälle stimmen, vertrauen wir dem Ergebnis für echte Daten.
+
+%%/book
+
 
 %%references
 %%final
