@@ -1075,11 +1075,11 @@ Deshalb liefert die Frage „Ist meine Straße betroffen?“ aus den Baustellen-
 
 %%col 40 60
 
-- `set` aus [Datentypen (S02)](02b_Datentypen.page.html): Menge ohne Wiederholungen
-- Eine Hashfunktion bildet jedes Element (z. B. 18 oder „Luisenstr.“) auf eine kurze Zahl fester Größe ab: den Hashwert
-- Verschiedene Elemente bekommen möglichst verschiedene Hashwerte
-- Der Hashwert bestimmt das Fach, in dem das Element liegt
-- Suchen: Fach des Suchwerts berechnen, nur dort vergleichen
+- `set` = Menge ohne Wiederholungen ([Datentypen (S02)](02b_Datentypen.page.html))
+- Hashwert = kurze Zahl, die aus jedem Element berechnet wird
+- Verschiedene Elemente → möglichst verschiedene Hashwerte
+- Hashwert → Fach, in dem das Element liegt
+- Suchen = nur dieses eine Fach prüfen
 - Meist 1 Vergleich, bei Kollisionen wenige mehr
 
 %%sep
@@ -1142,11 +1142,11 @@ Der Hashwert eines Texts ist eine große ganze Zahl, die sich bei jedem Programm
 
 %%col 40 60
 
-- Aufgebaut wie ein Set: Fach aus dem Hashwert des Schlüssels
-- Im Fach liegt der Schlüssel mit seinem Wert
-- `dauer[18]`: nur Fach der 18 ansehen → Wert 19
-- Schlüssel sind eindeutig: `dauer[15] = 2` ersetzt den Wert
-- Auch Texte haben einen Hashwert und können Schlüssel sein:
+- `dict` = Paare aus Schlüssel und Wert
+- Hashwert des Schlüssels → Fach (wie beim `set`)
+- Baustelle 18 nachschlagen: nur Fach 3 prüfen → 19 Tage
+- Gleicher Schlüssel erneut zugewiesen → alter Wert wird ersetzt
+- Auch Texte können Schlüssel sein:
 
 ```{python}
 #| echo: true
@@ -1202,6 +1202,14 @@ timeit.timeit(lambda: 15 in zahlenfolge, number=30)
 timeit.timeit(lambda: 15 in zahlenset, number=30)
 ```
 
+```{python}
+#| echo: true
+zahlenfolge_sortiert = sorted(zahlenfolge)
+timeit.timeit(lambda: binary_search(zahlenfolge_sortiert, 15), number=30)
+```
+
+Bei nur sieben Werten ist die direkte Suche in der unsortierten Liste schnell genug; die binäre Suche ist hier sogar langsamer, weil sie pro Schritt mehr rechnen muss, und müsste die Liste vorher erst sortiert werden, wäre sie noch einmal deutlich langsamer. Auch ein Set lohnt sich nur, wenn es schon existiert: Es für eine einzige Abfrage erst zu bauen, kostet mehr als die direkte Suche. Für kleine Datenmengen ist die einfache Lösung also die richtige.
+
 Bei 5.000 Elementen werden die Unterschiede deutlicher. Wir erzeugen die Zahlenfolge wieder mit `range()` und kehren sie mit `reverse()` um, sodass die gesuchte 15 weit hinten steht.
 
 ```{python}
@@ -1226,7 +1234,27 @@ timeit.timeit(lambda: 15 in zahlenfolge_gross, number=30)
 timeit.timeit(lambda: 15 in zahlenset_gross, number=30)
 ```
 
-Beide Suchen in der Liste müssen fast alle Elemente prüfen, weil die 15 weit hinten steht; ihre Laufzeit wächst mit der Länge der Liste. Die Abfrage im Set hängt nicht von der Anzahl der Elemente ab und ist hier um Größenordnungen schneller. Die Messungen für die binäre Suche und den Suchbaum stehen bei deren rekursiver Umsetzung in [Rekursion (S09)](09a_Rekursion.page.html).
+```{python}
+#| echo: true
+zahlenfolge_gross_sortiert = sorted(zahlenfolge_gross)
+timeit.timeit(lambda: binary_search(zahlenfolge_gross_sortiert, 15), number=30)
+```
+
+Beide Suchen in der Liste müssen fast alle Elemente prüfen, weil die 15 weit hinten steht; ihre Laufzeit wächst mit der Länge der Liste. Die binäre Suche auf der sortierten Liste und die Abfrage im Set sind hier um Größenordnungen schneller. Beides setzt aber Vorarbeit voraus: Die Liste muss einmal sortiert, das Set einmal gebaut werden. Für eine einzelne Suche ist diese Vorarbeit teurer als die direkte Suche; sie lohnt sich, wenn in denselben Daten viele Male gesucht wird. Die Messung für den Suchbaum steht bei seiner rekursiven Umsetzung in [Rekursion (S09)](09a_Rekursion.page.html).
+
+Für den Vergleich auf der Folie fassen wir die drei Messungen in einer Funktion zusammen. Sie baut die sortierte Liste und das Set einmal vorab und misst dann nur die Suche, in Mikrosekunden:
+
+```{python}
+#| echo: true
+def suchzeiten(liste, wert, n=1000):
+    sortiert = sorted(liste)
+    menge = set(liste)
+    zeiten = {"in Liste": lambda: wert in liste,
+              "binäre Suche": lambda: binary_search(sortiert, wert),
+              "in Set": lambda: wert in menge}
+    return {name: round(timeit.timeit(suche, number=n) / n * 1e6, 3)
+            for name, suche in zeiten.items()}
+```
 
 %%/book
 
@@ -1237,19 +1265,26 @@ Beide Suchen in der Liste müssen fast alle Elemente prüfen, weil die 15 weit h
 
 %%col 40 60
 
-- Suche nach der 15 in 5.000 Werten
-- Sie steht in der umgekehrten Liste fast ganz hinten
-- Mikrosekunden pro Suche
-- Liste: alle Werte prüfen, Set: ein Sprung ins Fach
+- Suche nach der 15, Zeiten in µs
+- Liste unsortiert, sortierte Kopie und Set vorab gebaut
+- Wenige Werte: direkte Suche reicht
+- Viele Werte: binäre Suche und Set um Größenordnungen schneller
+- Sortieren oder Set bauen lohnt sich erst bei vielen Suchen
 
 %%sep
 
+*Suche der Zahl 15 in 7 Werten:*
+
 ```{python}
 #| echo: true
-{name: round(timeit.timeit(suche, number=30) / 30 * 1e6, 2)
- for name, suche in [("contains()", lambda: contains(zahlenfolge_gross, 15)),
-                     ("in Liste", lambda: 15 in zahlenfolge_gross),
-                     ("in Set", lambda: 15 in zahlenset_gross)]}
+suchzeiten(zahlenfolge, 15)        # 7 Werte
+```
+
+*Suche der Zahl 15 in 5.000 Werten:*
+
+```{python}
+#| echo: true
+suchzeiten(zahlenfolge_gross, 15)  # 5.000 Werte
 ```
 
 %%/col

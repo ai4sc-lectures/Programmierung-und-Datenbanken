@@ -192,7 +192,7 @@ class DictKlein(RaggedScene):
         head = VGroup(*[VGroup(Square(0.3, stroke_width=0, fill_color=c, fill_opacity=1), T(t, 18, MUTED)).arrange(RIGHT, buff=0.1)
                         for c, t in [(BLUE, "Schlüssel: Baustellen-Nr."), ("#FFFFFF", "Wert: Dauer in Tagen")]]).arrange(RIGHT, buff=0.5)
         head.move_to([0, -3.3, 0])
-        self.play(FadeIn(buckets), FadeIn(rule), FadeIn(head), *caption("dauer = {}: Schlüssel und Wert im selben Fach"), run_time=0.9)
+        self.play(FadeIn(buckets), FadeIn(rule), FadeIn(head), *caption("Dictionary: Baustelle → Dauer in Tagen"), run_time=0.9)
         self.wait(0.8)
 
         for i, (key, val) in enumerate(DAUER.items()):
@@ -201,13 +201,13 @@ class DictKlein(RaggedScene):
             box = pair_box(key, val).move_to([0, 2.0, 0])
             if contents[k]:
                 other = contents[k][0][0]
-                self.play(FadeIn(box), *caption(f"dauer[{key}] = {val}: {key} % 5 = {k} → Fach {k} ist schon belegt"), run_time=0.6)
+                self.play(FadeIn(box), *caption(f"Baustelle {key} ({val} Tage): {key} % 5 = {k} → Fach {k} ist schon belegt"), run_time=0.6)
                 self.wait(0.6)
                 self.play(box.animate.move_to(slot(k, len(contents[k]))),
-                          *caption(f"Kollision: {key} kommt unter die {other} in Fach {k}"), run_time=0.9)
+                          *caption(f"Kollision: Baustelle {key} kommt unter Baustelle {other}"), run_time=0.9)
                 wait = 1.0
             else:
-                self.play(FadeIn(box), *caption(f"dauer[{key}] = {val}: {key} % 5 = {k} → Fach {k}"),
+                self.play(FadeIn(box), *caption(f"Baustelle {key} dauert {val} Tage: {key} % 5 = {k} → Fach {k}"),
                           run_time=0.3 if fast else 0.5)
                 self.play(box.animate.move_to(slot(k, len(contents[k]))), run_time=0.5 if fast else 0.8)
                 wait = 0.15 if fast else 0.5
@@ -220,7 +220,7 @@ class DictKlein(RaggedScene):
         key = 18
         k = key % M
         probe = value_box(key, ROSE).move_to([0, 2.0, 0])
-        self.play(FadeIn(probe), *caption(f"dauer[{key}]: {key} % 5 = {k} → nur Fach {k} ansehen"), *counter(0), run_time=0.6)
+        self.play(FadeIn(probe), *caption(f"Wie lange dauert Baustelle {key}? {key} % 5 = {k} → nur Fach {k} prüfen"), *counter(0), run_time=0.6)
         self.wait(0.6)
         n = 0
         for i, (kk, box) in enumerate(contents[k]):
@@ -229,10 +229,10 @@ class DictKlein(RaggedScene):
             self.play(probe.animate.move_to(spot), run_time=0.7)
             ring = Square(CELL + 0.16, color=SAGE, stroke_width=6).move_to(box[0])
             if kk == key:
-                self.play(Create(ring), *caption(f"{key} = {kk} → Wert {DAUER[key]}"), *counter(n), run_time=0.6)
+                self.play(Create(ring), *caption(f"Baustelle {key} gefunden → {DAUER[key]} Tage"), *counter(n), run_time=0.6)
                 self.play(box[1][0].animate.set_fill(SAGE), FadeOut(ring), run_time=0.4)
                 break
-            self.play(Create(ring), *caption(f"{key} ≠ {kk}"), *counter(n), run_time=0.6)
+            self.play(Create(ring), *caption(f"Baustelle {kk}, nicht {key} → weiter"), *counter(n), run_time=0.6)
             self.play(FadeOut(ring), run_time=0.3)
         self.wait(1.6)
         self.play(FadeOut(probe), box[1][0].animate.set_fill("#FFFFFF"), run_time=0.4)
@@ -241,14 +241,14 @@ class DictKlein(RaggedScene):
         key, new_val = 15, 2  # example: the site is extended by one day
         k = key % M
         probe = value_box(key, ROSE).move_to([0, 2.0, 0])
-        self.play(FadeIn(probe), *caption(f"dauer[{key}] = {new_val}: {key} % 5 = {k} → Fach {k}"), *counter(0), run_time=0.6)
+        self.play(FadeIn(probe), *caption(f"Baustelle {key} wird verlängert auf {new_val} Tage: {key} % 5 = {k} → Fach {k}"), *counter(0), run_time=0.6)
         self.play(probe.animate.move_to(slot(k, 0) + UP * 1.55), run_time=0.7)
         kk, box = contents[k][0]
         ring = Square(CELL + 0.16, color=SAGE, stroke_width=6).move_to(box[0])
-        self.play(Create(ring), *caption(f"Schlüssel {key} gibt es schon → nur der Wert wird ersetzt"), *counter(1), run_time=0.6)
+        self.play(Create(ring), *caption(f"Baustelle {key} gibt es schon → nur die Dauer wird ersetzt"), *counter(1), run_time=0.6)
         new_v = VGroup(box[1][0].copy().set_fill(SAGE), T(str(new_val), 28, INK).move_to(box[1][0]))
         self.play(Transform(box[1], new_v), FadeOut(ring), run_time=0.8)
         self.wait(1.6)
         self.play(FadeOut(probe), box[1][0].animate.set_fill("#FFFFFF"),
-                  *caption("Schlüssel finden wie im Set, dazu gehört ein Wert"), run_time=0.6)
+                  *caption("Schlüssel suchen wie im Set, der Wert steht direkt daneben"), run_time=0.6)
         self.wait(3)
