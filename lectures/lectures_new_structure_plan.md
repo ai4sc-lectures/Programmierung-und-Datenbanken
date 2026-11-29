@@ -1424,8 +1424,8 @@ how bubble sort works" to "how do I know which algorithm to ask for?"
 Moved to Block 5 and reframed as a divide-and-conquer strategy, not a Python
 language feature. Receives the stack/heap slides with the Manim videos from
 `01c_Computerhardware` (both use the recursion s(n)); the call stack itself is known
-from `06a_Funktionen` (S06). Engineering examples from BIM hierarchy traversal and
-spatial subdivision replace the canonical factorial.
+from `06a_Funktionen` (S06). Engineering examples from BIM hierarchy traversal replace
+the canonical factorial; spatial subdivision (quadtree) moved to `11a_Raster_Simulation`.
 
 #### Main topics
 
@@ -1433,12 +1433,12 @@ spatial subdivision replace the canonical factorial.
 - Preventing infinite recursion
 - **[RECEIVED from 01c_Computerhardware]** Stack grows with every recursive call; stack
   overflow and `RecursionError` (Manim videos `manim_stack_heap`, `manim_call_stack`)
-- **[ADDED]** BIM hierarchy traversal; spatial subdivision; recursion vs iteration
+- **[ADDED]** BIM hierarchy traversal; recursion vs iteration (spatial subdivision moved to `11a_Raster_Simulation`)
 
 #### Key takeaways
 
 - Recursion is a strategy for problems that decompose into smaller same-type instances.
-- BIM models and spatial trees are natural recursive structures in civil engineering.
+- BIM models and trees are natural recursive structures in civil engineering.
 - Every recursive call adds a frame; without a base case the stack overflows.
 
 #### Change Notes
@@ -1449,7 +1449,8 @@ spatial subdivision replace the canonical factorial.
 - BIM hierarchy traversal (~3 slides): Building → Floors → Rooms → Elements; each
   level delegates to the same function. AI generates; students verify base case and
   recursive step.
-- Spatial subdivision example (~2 slides): quadtree for geographic data.
+- **[MOVED to 11a_Raster_Simulation]** Spatial subdivision example (~2 slides): quadtree for
+  geographic data; it fits the raster resolution topic there.
 - Recursion vs iteration comparison (~2 slides): when each is appropriate; stack depth
   constraints.
 
@@ -1472,6 +1473,7 @@ spatial subdivision replace the canonical factorial.
 **Cross-references**:
 - → `06a_Funktionen` (S06): call stack and frames — reference, don't repeat
 - → `09b_Algorithmen` (S09): recursion as a divide-and-conquer algorithm strategy
+- → `11a_Raster_Simulation` (S11): quadtree as a raster with adaptive resolution (moved there)
 
 ---
 
@@ -1614,6 +1616,7 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - Raster problems: terrain, climate grids, land cover, remote sensing
 - Grid as data structure: 2D numpy array, cell size, extent, NoData
 - Grid analysis: overlay, reclassification, zonal statistics
+- **[RECEIVED from 09a_Rekursion]** Quadtree: raster with adaptive resolution, built recursively
 - `numpy` for grid operations; `matplotlib` for visualization
 - AI prompt pattern for raster problems
 
@@ -1622,12 +1625,16 @@ how grids are represented as arrays, and what grid-based analysis looks like.
 - A raster represents continuous spatial phenomena discretized to a grid — resolution
   is a modeling choice.
 - Most raster operations are element-wise or neighborhood operations on 2D arrays.
+- A quadtree adapts the resolution to the data: fine where points are dense, coarse elsewhere.
 - AI generates correct array operations but often ignores resolution, extent, or
   NoData handling — verify the metadata.
 
 #### Change Notes
 
 **Content to ADD** (new file — full content outline):
+- **[RECEIVED from 09a_Rekursion]** Quadtree as a raster with adaptive resolution
+  (2 slides after the NoData slide, Manim video `manim_quadtree`); recursion is
+  known from `09a_Rekursion`.
 - Slides 1–2: Problem class introduction — continuous field discretized to grid
 - Slides 3–4: Environmental examples — digital terrain model, land cover
   classification, precipitation grid, air pollution concentration
@@ -1652,6 +1659,7 @@ how grids are represented as arrays, and what grid-based analysis looks like.
   metadata → test on small synthetic array."
 
 **Cross-references**:
+- → `09a_Rekursion` (S09): recursion builds the quadtree (moved from there)
 - → `10b_Geometrieprobleme` (S10): vector and raster are complementary representations
 - → `11b_UIDesign` (S11): raster analysis results visualized in a dashboard
 

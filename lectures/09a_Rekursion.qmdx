@@ -27,7 +27,7 @@ resources:
 
 ### TL;DR
 
-In diesem Kapitel klären wir zuerst, was Rekursion ist: eine Funktion, die sich selbst aufruft. Dann betrachten wir sie als Lösungsstrategie für Probleme, die sich in kleinere Probleme desselben Typs zerlegen lassen (Divide-and-Conquer). Wir lernen Basisfall und rekursiven Fall an der Fakultät kennen und sehen, wie der Stack mit jedem rekursiven Aufruf wächst, bis ohne Basisfall ein `RecursionError` folgt. Danach wenden wir Rekursion auf hierarchische Daten aus dem Bauwesen an, auf ein BIM-Modell und auf einen Quadtree für räumliche Daten, und vergleichen sie zum Schluss mit der Iteration.
+In diesem Kapitel klären wir zuerst, was Rekursion ist: eine Funktion, die sich selbst aufruft. Wir lernen Basisfall und rekursiven Fall an der Fakultät kennen und sehen, wie der Stack mit jedem rekursiven Aufruf wächst, bis ohne Basisfall ein `RecursionError` folgt, und wann eine Schleife die bessere Wahl ist. Danach betrachten wir Rekursion als Lösungsstrategie für Probleme, die sich in kleinere Probleme desselben Typs zerlegen lassen (Teile und Herrsche), und wenden sie auf hierarchische Daten aus dem Bauwesen an, auf ein Gebäudemodell und auf Bäume.
 
 %%/book
 
@@ -120,11 +120,30 @@ So geschrieben hat die Funktion allerdings ein Problem: Sie ruft sich in jedem F
 
 %%col 40 60
 
-Die Fakultät einer Zahl ist definiert als Produkt der natürlichen Zahlen von 1 bis *n*
+Die Fakultät einer Zahl ist definiert als Produkt der natürlichen Zahlen von 1 bis *n*, rekursiv geschrieben:
 
-- Basisfall: `factorial(1)` ergibt `1`
-- Rekursiver Fall: *n*! = *n* · (*n* − 1)!
-- [`5 * (4 * (3 * (2 * 1)))`]{.fragment}
+$$
+n! = \begin{cases}
+1 & \text{für } n \le 1 \;\text{(Basisfall)}\\
+n \cdot (n-1)! & \text{für } n > 1 \;\text{(rekursiver Fall)}
+\end{cases}
+$$
+
+Beispiel:
+
+$$
+5! = 5 \cdot (4 \cdot (3 \cdot (2 \cdot 1))) = 120
+$$
+
+Wir können also auch schreiben:
+
+```python
+factorial(5) = 5 * factorial(4)
+factorial(4) = 4 * factorial(3)
+factorial(3) = 3 * factorial(2)
+factorial(2) = 2 * factorial(1)
+factorial(1) = 1
+```
 
 %%sep
 
@@ -168,41 +187,15 @@ def factorial(x):
 factorial(5)
 ```
 
-Beim Aufruf `factorial(5)` ruft sich die Funktion viermal selbst auf und zählt dabei von `x=5` herunter bis zum Basisfall `x=1`. Jeder Aufruf kann als Klammer gesehen werden, sodass Python am Ende `5 * (4 * (3 * (2 * 1)))` berechnet.
+Beim Aufruf `factorial(5)` ruft sich die Funktion viermal selbst auf und zählt dabei von `x=5` herunter bis zum Basisfall `x=1`. Jeder Aufruf kann als Klammer gesehen werden, sodass Python am Ende `5 * (4 * (3 * (2 * 1)))` berechnet. Schreiben wir die Aufrufe einzeln auf, ruft jeder den nächstkleineren auf, bis der Basisfall erreicht ist:
 
-%%/book
-
-%%slides
-
-
-## Achtung: Endlosrekursion
-
-- Bei rekursiven Funktionen gibt es dasselbe Problem wie bei while-Schleifen: Sie können sich (theoretisch) endlos verzweigen
-- Deshalb muss mindestens ein Pfad in der Funktion nicht rekursiv sein: der Basisfall
-- Jeder Aufruf muss dem Basisfall näher kommen
-
-%%warning Ohne Basisfall
-Python bricht beim Überschreiten der Rekursionsgrenze (Standard: 1000 Aufrufe) mit `RecursionError` ab.
-%%/warning
-
-%%/slides
-
-%%book
-
-### Endlosrekursion
-
-Da rekursive Funktionen den Schleifen konzeptionell ähneln, haben sie auch dasselbe Problem: Wie eine while-Schleife kann sich eine rekursive Funktion theoretisch endlos selbst aufrufen. Deshalb muss mindestens ein Pfad in der Funktion nicht rekursiv sein, und jeder rekursive Aufruf muss dem Basisfall näher kommen. Die folgende Funktion berechnet die Summe $s(n) = n + s(n-1)$, vergisst aber den Basisfall $s(0) = 0$:
-
-```{python}
-#| echo: true
-#| error: true
-def summe(n):
-    return n + summe(n - 1)     # kein Basisfall
-
-summe(4)
+```python
+factorial(5) = 5 * factorial(4)
+factorial(4) = 4 * factorial(3)
+factorial(3) = 3 * factorial(2)
+factorial(2) = 2 * factorial(1)
+factorial(1) = 1
 ```
-
-Praktisch läuft die Funktion nicht endlos: Python bricht nach einer festen Anzahl verschachtelter Aufrufe mit einem `RecursionError` ab. Warum es diese Grenze gibt, zeigt der Blick in den Speicher.
 
 %%/book
 
@@ -263,6 +256,10 @@ Der **Heap** ist ein größerer, dynamisch wachsender Bereich für Daten, die l�
 
 %%/col
 
+%%warning Achtung: Endlosrekursion
+Ohne Basisfall ruft sich eine Funktion endlos selbst auf. Mindestens ein Pfad muss ohne Selbstaufruf auskommen, und jeder Aufruf muss dem Basisfall näher kommen. Auch mit Basisfällen wachsen rekursive Funktionen oft sehr schnell und sind typische Gründe für Abstürze.
+%%/warning
+
 %%/slides
 
 %%book
@@ -270,6 +267,17 @@ Der **Heap** ist ein größerer, dynamisch wachsender Bereich für Daten, die l�
 ### Der Stack wächst mit jedem Aufruf
 
 Jeder Funktionsaufruf belegt auf dem Stack die nächsten freien Zellen für Argumente und Rücksprungadresse. Bei der Rekursion ruft sich eine Funktion selbst auf, etwa die Summe $s(n) = n + s(n-1)$ mit der Abbruchbedingung $s(0) = 0$. Fehlt die Abbruchbedingung oder ist die Rekursionstiefe sehr groß, füllt sich der Stack Frame für Frame, bis keine Zelle mehr frei ist. Ein echter Stack Overflow würde das Programm hart abstürzen lassen. Python verhindert das, indem es die Rekursionstiefe begrenzt und vorher einen `RecursionError` auslöst.
+
+Rekursive Funktionen haben damit dasselbe Problem wie while-Schleifen: Sie können sich theoretisch endlos selbst aufrufen. Deshalb muss mindestens ein Pfad in der Funktion nicht rekursiv sein, und jeder rekursive Aufruf muss dem Basisfall näher kommen. Auch mit Basisfällen wachsen rekursive Funktionen oft sehr schnell und sind typische Gründe für Abstürze. Die folgende Funktion berechnet die Summe $s(n) = n + s(n-1)$, vergisst aber den Basisfall $s(0) = 0$:
+
+```{python}
+#| echo: true
+#| error: true
+def summe(n):
+    return n + summe(n - 1)     # kein Basisfall
+
+summe(4)
+```
 
 %%video images/09a_Rekursion/manim_call_stack width=90% Der Stack füllt sich bei jedem Aufruf ohne Abbruchbedingung, bis er voll ist
 
@@ -349,7 +357,7 @@ Im Jupyter-Notebook erhalten wir 3000, weil Jupyter die Standardgrenze von Pytho
 
 ### Rekursion vs. Iteration – Vergleich
 
-Rekursion und Iteration sind gleich ausdrucksstark: Jede Schleife lässt sich als Rekursion formulieren und umgekehrt. Die Wahl hängt von der Struktur des Problems und den Rahmenbedingungen ab. Rekursion ist klar und kurz, wenn die Daten selbst hierarchisch sind, wie Gebäudemodelle oder räumliche Unterteilungen, die wir im letzten Abschnitt betrachten; der Code folgt dann direkt der Struktur der Daten. Dafür ist ihre Tiefe durch den Stack begrenzt, und das Debuggen ist schwerer, weil viele Aufrufe derselben Funktion gleichzeitig aktiv sind. Eine Schleife braucht keine zusätzlichen Frames und lässt sich Schritt für Schritt verfolgen. Für einen Baum muss sie sich aber selbst merken, welche Knoten noch zu besuchen sind.
+Rekursion und Iteration sind gleich ausdrucksstark: Jede Schleife lässt sich als Rekursion formulieren und umgekehrt. Die Wahl hängt von der Struktur des Problems und den Rahmenbedingungen ab. Rekursion ist klar und kurz, wenn die Daten selbst hierarchisch sind, wie Gebäudemodelle, die wir im letzten Abschnitt betrachten; der Code folgt dann direkt der Struktur der Daten. Dafür ist ihre Tiefe durch den Stack begrenzt, und das Debuggen ist schwerer, weil viele Aufrufe derselben Funktion gleichzeitig aktiv sind. Eine Schleife braucht keine zusätzlichen Frames und lässt sich Schritt für Schritt verfolgen. Für einen Baum muss sie sich aber selbst merken, welche Knoten noch zu besuchen sind.
 
 %%/book
 
@@ -358,13 +366,25 @@ Rekursion und Iteration sind gleich ausdrucksstark: Jede Schleife lässt sich al
 
 ## Rekursion oder Iteration – Auswahlkriterien
 
-%%col 40 60
+%%col 50 50
 
 **Rekursion**, wenn die Datenstruktur selbst rekursiv ist (Gebäudemodell, Verzeichnisbaum) und die Tiefe klein bleibt
 
-**Iteration**, wenn die Daten flach sind (lange Listen, Zeitreihen) oder die Tiefe mit der Eingabe wächst
+```python
+def factorial(x):
+    if x <= 1:                      # Basisfall
+        return 1
+    return x * factorial(x - 1)     # Selbstaufruf
+```
+
+```{python}
+#| echo: true
+factorial(5)
+```
 
 %%sep
+
+**Iteration**, wenn die Daten flach sind (lange Listen, Zeitreihen) oder die Tiefe mit der Eingabe wächst
 
 ```{python}
 #| echo: true
@@ -377,7 +397,7 @@ def factorial_iterativ(x):
 
 ```{python}
 #| echo: true
-factorial_iterativ(5) == factorial(5)
+factorial_iterativ(5)
 ```
 
 %%/col
@@ -423,21 +443,21 @@ factorial(5000)
 %%/book
 
 
-%%# Divide-and-Conquer
+%%# Teile und Herrsche
 
-%%## Rekursion – Divide-and-Conquer
+%%## Rekursion – Teile und Herrsche
 
 %%slides
 
 %%col 40 60
 
-%%def Divide-and-Conquer
-*Divide-and-Conquer* (teile und herrsche) zerlegt ein Problem in kleinere Probleme **desselben Typs**, bis diese direkt lösbar sind, und kombiniert deren Ergebnisse. Rekursion setzt diese Strategie im Code um.
+%%def Teile und Herrsche
+*Teile und Herrsche* (englisch *Divide-and-Conquer*) zerlegt ein Problem in kleinere Probleme **desselben Typs**, bis diese direkt lösbar sind, und kombiniert deren Ergebnisse. Rekursion setzt diese Strategie im Code um.
 %%/def
 
 - *Basisfall*: direkt lösbar
 - *Rekursiver Fall*: zerlegen, sich selbst aufrufen, kombinieren
-- Divide-and-Conquer als Algorithmenstrategie (→ `09b_Algorithmen`)
+- Teile und Herrsche als Algorithmenstrategie (→ `09b_Algorithmen`)
 
 %%sep
 
@@ -449,11 +469,11 @@ factorial(5000)
 
 %%book
 
-Wie inventarisieren wir alle Räume eines mehrstöckigen Gebäudes? Wir müssen nicht das ganze Gebäude auf einmal betrachten: Wir zählen die Räume jedes Stockwerks und addieren die Ergebnisse. Jedes Stockwerk ist dabei wieder ein Problem derselben Art, nur kleiner. Diese Idee heißt **Divide-and-Conquer** (teile und herrsche): Ein Problem wird in kleinere Teilprobleme gleicher Art zerlegt, bis ein Teilproblem direkt lösbar ist. Dieses direkt lösbare Kleinstproblem nennen wir den **Basisfall**. Die Ergebnisse der Teilprobleme werden anschließend zum Gesamtergebnis kombiniert.
+Wie inventarisieren wir alle Räume eines mehrstöckigen Gebäudes? Wir müssen nicht das ganze Gebäude auf einmal betrachten: Wir zählen die Räume jedes Stockwerks und addieren die Ergebnisse. Jedes Stockwerk ist dabei wieder ein Problem derselben Art, nur kleiner. Diese Idee heißt **Teile und Herrsche** (englisch *Divide-and-Conquer*): Ein Problem wird in kleinere Teilprobleme gleicher Art zerlegt, bis ein Teilproblem direkt lösbar ist. Dieses direkt lösbare Kleinstproblem nennen wir den **Basisfall**. Die Ergebnisse der Teilprobleme werden anschließend zum Gesamtergebnis kombiniert.
 
-Rekursion ist die Umsetzung dieser Strategie im Code: Eine Funktion ruft sich selbst für ein kleineres Teilproblem auf, und der Basisfall ist der Pfad ohne Selbstaufruf. Rekursion ist also nicht nur eine Python-Eigenschaft, sondern eine Lösungsstrategie. Sie eignet sich besonders für hierarchische Strukturen, wie sie uns im Bauwesen ständig begegnen: BIM-Modelle mit Gebäude, Stockwerken, Räumen und Elementen oder Geländedaten, die in immer kleinere Gebiete unterteilt werden. In `09b_Algorithmen` begegnet uns Divide-and-Conquer als allgemeine Algorithmenstrategie wieder, etwa bei Quick Sort und der binären Suche.
+Rekursion ist die Umsetzung dieser Strategie im Code: Eine Funktion ruft sich selbst für ein kleineres Teilproblem auf, und der Basisfall ist der Pfad ohne Selbstaufruf. Rekursion ist also nicht nur eine Python-Eigenschaft, sondern eine Lösungsstrategie. Sie eignet sich besonders für hierarchische Strukturen, wie sie uns im Bauwesen ständig begegnen: Gebäudemodelle mit Gebäude, Stockwerken, Räumen und Elementen oder Geländedaten, die in immer kleinere Gebiete unterteilt werden. In `09b_Algorithmen` begegnet uns Teile und Herrsche als allgemeine Algorithmenstrategie wieder, etwa bei Quick Sort und der binären Suche.
 
-![Divide-and-Conquer: Ein Problem wird in Teilprobleme gleicher Art zerlegt, bis Basisfälle erreicht sind; deren Ergebnisse werden wieder kombiniert](images/09a_Rekursion/divide_conquer.svg){.ragged fig-align="center" width="70%"}
+![Teile und Herrsche: Ein Problem wird in Teilprobleme gleicher Art zerlegt, bis Basisfälle erreicht sind; deren Ergebnisse werden wieder kombiniert](images/09a_Rekursion/divide_conquer.svg){.ragged fig-align="center" width="70%"}
 
 %%/book
 
@@ -496,21 +516,25 @@ def loese(problem):
     return kombiniere([loese(teil) for teil in teile])
 ```
 
+
+## Rekursive Datenstrukturen
+
 %%/book
 
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie durchläufst du alle Elemente eines BIM-Modells, ohne die Tiefe vorab zu kennen?" capR="DALL·E 2: Library of Babel" imgR="images/09a_Rekursion/dalle_library_of_babel.jpg"}
+# Rekursive Datenstrukturen
 
-<!-- TODO MJ: an exploded BIM model of a building, floors lifted apart, rooms and elements as nested boxes, watercolor, pastel colors -->
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie zählst du alle Fenster eines Gebäudes, wenn du nicht weißt, wie viele Stockwerke und Räume es hat?" capR="DALL·E 2: Library of Babel" imgR="images/09a_Rekursion/dalle_library_of_babel.jpg"}
+
+<!-- TODO MJ: an exploded model of a building, floors lifted apart, rooms and elements as nested boxes, watercolor, pastel colors -->
 
 %%/slides
 
 
-%%# Rekursive Datenstrukturen
-
-%%## BIM-Hierarchie – natürliche Rekursion
+%%## Gebäudehierarchie – natürliche Rekursion
 
 %%slides
 
@@ -524,7 +548,7 @@ def loese(problem):
 
 %%sep
 
-![](images/09a_Rekursion/bim_hierarchy.svg){.ragged .nostretch fig-align="center" width="100%"}
+![](images/09a_Rekursion/gebaeude_hierarchie.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
 
@@ -544,9 +568,9 @@ gebaeude = {"name": "Gebäude A", "typ": "Gebäude", "kinder": [
 
 %%book
 
-Gebäudemodelle (BIM) sind von Natur aus hierarchisch aufgebaut: Ein Gebäude enthält Stockwerke, Stockwerke enthalten Räume, Räume enthalten Elemente wie Türen und Fenster. Jede Ebene hat dieselbe Struktur, nämlich einen Namen und eine Liste von Kindern. Damit ist das Modell ein Baum, eine Datenstruktur, die wir in `09b_Algorithmen` genauer betrachten, und dieselbe Funktion kann jede Ebene bearbeiten. Der Basisfall ist ein Element ohne Kinder. Wie tief die Hierarchie ist, wissen wir vorab nicht; ein Gebäude kann Untergeschosse, Wohnungen innerhalb eines Stockwerks oder Bauteile mit Unterbauteilen enthalten. Eine Schleife mit fester Verschachtelungstiefe reicht deshalb nicht aus.
+Gebäudemodelle sind von Natur aus hierarchisch aufgebaut: Ein Gebäude enthält Stockwerke, Stockwerke enthalten Räume, Räume enthalten Elemente wie Türen und Fenster. Jede Ebene hat dieselbe Struktur, nämlich einen Namen und eine Liste von Kindern. Damit ist das Modell ein Baum, eine Datenstruktur, die wir in `09b_Algorithmen` genauer betrachten, und dieselbe Funktion kann jede Ebene bearbeiten. Der Basisfall ist ein Element ohne Kinder. Wie tief die Hierarchie ist, wissen wir vorab nicht; ein Gebäude kann Untergeschosse, Wohnungen innerhalb eines Stockwerks oder Bauteile mit Unterbauteilen enthalten. Eine Schleife mit fester Verschachtelungstiefe reicht deshalb nicht aus.
 
-![Ein BIM-Modell als Baum: Knoten mit Kindern sind rekursive Fälle, Knoten ohne Kinder Basisfälle](images/09a_Rekursion/bim_hierarchy.svg){.ragged fig-align="center" width="70%"}
+![Ein Gebäudemodell als Baum: Knoten mit Kindern sind rekursive Fälle, Knoten ohne Kinder Basisfälle](images/09a_Rekursion/gebaeude_hierarchie.svg){.ragged fig-align="center" width="70%"}
 
 Im Code bilden wir das Modell als verschachteltes Dictionary ab. Jedes Element hat einen Namen, einen Typ und eine Liste von Kindern:
 
@@ -567,31 +591,31 @@ gebaeude = {"name": "Gebäude A", "typ": "Gebäude", "kinder": [
 %%slides
 
 
-## Beispiel – KI-generierte BIM-Traversierung
+## Beispiel – KI-generierte Gebäudetraversierung
 
 %%col 40 60
 
 Vor dem Ausführen lesen:
 
-- [Wo ist der Basisfall? Ein Element mit leerer Kinderliste: die Schleife läuft nicht.]{.fragment}
-- [Was passiert beim ersten Aufruf? `bim_elemente(Stockwerk 1, 1)`]{.fragment}
-- [Wie tief wird es? Eine Ebene pro Hierarchiestufe.]{.fragment}
+- Wo ist der Basisfall? Ein Element mit leerer Kinderliste: die Schleife läuft nicht.
+- Was passiert beim ersten Aufruf? `gebaeude_elemente(Stockwerk 1, 1)`
+- Wie tief wird es? Eine Ebene pro Hierarchiestufe.
 
 %%sep
 
 ```{python}
 #| echo: true
 # KI-generiert
-def bim_elemente(element, tiefe=0):
+def gebaeude_elemente(element, tiefe=0):
     namen = ["  " * tiefe + element["name"]]
     for kind in element["kinder"]:      # rekursiver Fall
-        namen += bim_elemente(kind, tiefe + 1)
+        namen += gebaeude_elemente(kind, tiefe + 1)
     return namen                        # Basisfall: keine Kinder
 ```
 
 ```{python}
 #| echo: true
-bim_elemente(gebaeude)
+gebaeude_elemente(gebaeude)
 ```
 
 %%/col
@@ -600,17 +624,17 @@ bim_elemente(gebaeude)
 
 %%book
 
-### Beispiel – KI-generierte BIM-Traversierung
+### Beispiel – KI-generierte Gebäudetraversierung
 
 Eine KI hat für uns die folgende Funktion generiert. Sie liefert alle Elemente des Modells als Liste, eingerückt nach ihrer Tiefe in der Hierarchie. Bevor wir sie ausführen, lesen wir sie und suchen die beiden Bestandteile jeder Rekursion:
 
 ```{python}
 #| echo: true
 # KI-generiert
-def bim_elemente(element, tiefe=0):
+def gebaeude_elemente(element, tiefe=0):
     namen = ["  " * tiefe + element["name"]]
     for kind in element["kinder"]:      # rekursiver Fall
-        namen += bim_elemente(kind, tiefe + 1)
+        namen += gebaeude_elemente(kind, tiefe + 1)
     return namen                        # Basisfall: keine Kinder
 ```
 
@@ -618,7 +642,7 @@ Der Basisfall steht hier nicht in einem eigenen `if`: Hat ein Element keine Kind
 
 ```{python}
 #| echo: true
-bim_elemente(gebaeude)
+gebaeude_elemente(gebaeude)
 ```
 
 %%/book
@@ -626,7 +650,7 @@ bim_elemente(gebaeude)
 %%slides
 
 
-## BIM – Rekursion verifizieren
+## Gebäude – Rekursion verifizieren
 
 %%col 40 60
 
@@ -658,9 +682,9 @@ zaehle_raeume(gebaeude)
 
 %%book
 
-### BIM – Rekursion verifizieren
+### Gebäude – Rekursion verifizieren
 
-Damit sind wir zurück bei der Frage vom Anfang: Wie inventarisieren wir alle Räume eines Gebäudes? Die Funktion `zaehle_raeume` zeigt den Kombinationsschritt von Divide-and-Conquer: Jedes Element zählt sich selbst, falls es ein Raum ist, und addiert die Ergebnisse seiner Kinder.
+Damit sind wir zurück bei der Frage vom Anfang: Wie inventarisieren wir alle Räume eines Gebäudes? Die Funktion `zaehle_raeume` zeigt den Kombinationsschritt von Teile und Herrsche: Jedes Element zählt sich selbst, falls es ein Raum ist, und addiert die Ergebnisse seiner Kinder.
 
 ```{python}
 #| echo: true
@@ -677,11 +701,11 @@ Bevor wir dem Ergebnis trauen, verfolgen wir die ersten zwei Aufrufe von Hand. D
 zaehle_raeume(gebaeude)
 ```
 
-Wie eine Schleife denselben Baum durchläuft, zeigt die iterative Fassung von `bim_elemente`. Sie ersetzt den Call Stack durch eine eigene Liste `stapel`, in der sie sich die noch zu besuchenden Elemente merkt. Damit die Kinder in der ursprünglichen Reihenfolge herauskommen, legt sie sie umgekehrt auf den Stapel. Weil diese Liste im Heap liegt, gilt die Rekursionsgrenze hier nicht.
+Wie eine Schleife denselben Baum durchläuft, zeigt die iterative Fassung von `gebaeude_elemente`. Sie ersetzt den Call Stack durch eine eigene Liste `stapel`, in der sie sich die noch zu besuchenden Elemente merkt. Damit die Kinder in der ursprünglichen Reihenfolge herauskommen, legt sie sie umgekehrt auf den Stapel. Weil diese Liste im Heap liegt, gilt die Rekursionsgrenze hier nicht.
 
 ```{python}
 #| echo: true
-def bim_elemente_iterativ(wurzel):
+def gebaeude_elemente_iterativ(wurzel):
     namen = []
     stapel = [(wurzel, 0)]              # expliziter Stack
     while stapel:
@@ -696,133 +720,15 @@ Beide Fassungen liefern dieselbe Liste:
 
 ```{python}
 #| echo: true
-bim_elemente_iterativ(gebaeude) == bim_elemente(gebaeude)
+gebaeude_elemente_iterativ(gebaeude) == gebaeude_elemente(gebaeude)
 ```
 
 Die iterative Fassung ist länger und weniger direkt lesbar, dafür hängt sie nicht von der Stack-Größe ab.
 
-%%/book
-
-%%slides
-
-
-## Quadtree – rekursive Raumaufteilung
-
-%%col 40 60
-
-1. Enthält das Gebiet mehr als einen Punkt, teile es in vier Quadranten
-2. Unterteile jeden Quadranten auf dieselbe Weise
-3. Basisfall: höchstens ein Punkt oder Tiefenlimit erreicht
-
-Einsatz: Geländemodelle, Sensornetze, GIS-Nachbarschaftssuche
-
-%%sep
-
-%%video images/09a_Rekursion/manim_quadtree loop=false
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Quadtree – rekursive Raumaufteilung
-
-Ein zweites Beispiel für Rekursion auf räumlichen Daten ist der **Quadtree**. Ein Gebiet wird in vier gleich große Quadranten geteilt, solange es mehr als einen Messpunkt enthält. Jeder Quadrant wird auf dieselbe Weise weiter unterteilt, bis er höchstens einen Punkt enthält oder eine maximale Tiefe erreicht ist. Dort, wo viele Punkte liegen, entstehen kleine Gebiete, in leeren Regionen bleiben die Gebiete groß. So lassen sich Geländedaten, Sensornetze oder GIS-Abfragen wie die Suche nach dem nächsten Nachbarn effizient strukturieren, weil eine Abfrage nur die Quadranten in der Nähe betrachten muss.
-
-Die Animation zeigt die Unterteilung für 14 Sensorpunkte. Rechts sehen wir den Call Stack: Jeder Aufruf `q(tiefe, n)` legt einen Frame ab, jeder Rücksprung entfernt ihn wieder. Der Stack wird nie höher als die Rekursionstiefe plus eins, auch wenn insgesamt viele Aufrufe stattfinden.
-
-%%video images/09a_Rekursion/manim_quadtree loop=false width=90% Quadtree für 14 Sensorpunkte: Das Gebiet ist in 22 Teilgebiete mit höchstens einem Punkt unterteilt, der Call Stack ist nach dem letzten Rücksprung wieder leer
-
-%%/book
-
-%%slides
-
-
-## Beispiel – Quadtree in Python
-
-%%col 40 60
-
-- Basisfall: Tiefenlimit oder höchstens ein Punkt, das Teilgebiet zählt als ein Blatt
-- Rekursiver Fall: vier Aufrufe, einer je Quadrant
-- Kombinieren: Summe der Blätter
-
-[Für die 14 Punkte aus der Animation: 22 Teilgebiete]{.fragment}
-
-%%sep
-
-```{python}
-#| echo: true
-def quadtree(grenzen, punkte, max_tiefe=4, tiefe=0):
-    xmin, ymin, xmax, ymax = grenzen
-    if tiefe >= max_tiefe or len(punkte) <= 1:     # Basisfall
-        return 1
-    mx, my = (xmin + xmax) / 2, (ymin + ymax) / 2
-    teile = [
-        ((xmin, my, mx, ymax), [p for p in punkte if p[0] < mx and p[1] >= my]),
-        ((mx, my, xmax, ymax), [p for p in punkte if p[0] >= mx and p[1] >= my]),
-        ((xmin, ymin, mx, my), [p for p in punkte if p[0] < mx and p[1] < my]),
-        ((mx, ymin, xmax, my), [p for p in punkte if p[0] >= mx and p[1] < my]),
-    ]
-    return sum(quadtree(g, p, max_tiefe, tiefe + 1) for g, p in teile)
-```
-
-```{python}
-#| echo: false
-punkte = [(1.0, 7.0), (1.5, 5.2), (3.2, 6.6), (2.6, 7.4), (5.4, 6.1), (6.8, 7.2), (6.3, 5.4),
-          (1.2, 1.3), (5.2, 2.8), (6.6, 3.5), (7.4, 1.0), (5.7, 1.4), (6.2, 0.6), (3.0, 3.1)]
-```
-
-```{python}
-#| echo: true
-quadtree((0, 0, 8, 8), punkte)
-```
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Beispiel – Quadtree in Python
-
-Die Funktion `quadtree` setzt die Unterteilung um und zählt dabei die entstehenden Teilgebiete (die Blätter des Baums). Ein Gebiet wird durch seine Grenzen `(xmin, ymin, xmax, ymax)` beschrieben. Im Basisfall, also bei höchstens einem Punkt oder erreichter Maximaltiefe, ist das Gebiet ein einzelnes Blatt. Im rekursiven Fall berechnet die Funktion die Mitte des Gebiets, verteilt die Punkte auf die vier Quadranten (oben links, oben rechts, unten links, unten rechts) und ruft sich für jeden Quadranten selbst auf. Die Summe der vier Teilergebnisse ist der Kombinationsschritt.
-
-```{python}
-#| echo: true
-def quadtree(grenzen, punkte, max_tiefe=4, tiefe=0):
-    xmin, ymin, xmax, ymax = grenzen
-    if tiefe >= max_tiefe or len(punkte) <= 1:     # Basisfall
-        return 1
-    mx, my = (xmin + xmax) / 2, (ymin + ymax) / 2
-    teile = [
-        ((xmin, my, mx, ymax), [p for p in punkte if p[0] < mx and p[1] >= my]),
-        ((mx, my, xmax, ymax), [p for p in punkte if p[0] >= mx and p[1] >= my]),
-        ((xmin, ymin, mx, my), [p for p in punkte if p[0] < mx and p[1] < my]),
-        ((mx, ymin, xmax, my), [p for p in punkte if p[0] >= mx and p[1] < my]),
-    ]
-    return sum(quadtree(g, p, max_tiefe, tiefe + 1) for g, p in teile)
-```
-
-Wir wenden die Funktion auf die 14 Sensorpunkte aus der Animation an, in einem Gebiet von 8 × 8 Einheiten:
-
-```{python}
-#| echo: true
-punkte = [(1.0, 7.0), (1.5, 5.2), (3.2, 6.6), (2.6, 7.4), (5.4, 6.1), (6.8, 7.2), (6.3, 5.4),
-          (1.2, 1.3), (5.2, 2.8), (6.6, 3.5), (7.4, 1.0), (5.7, 1.4), (6.2, 0.6), (3.0, 3.1)]
-```
-
-```{python}
-#| echo: true
-quadtree((0, 0, 8, 8), punkte)
-```
-
-Das Ergebnis stimmt mit der Animation überein: 22 Teilgebiete. Die Maximaltiefe 4 wird bei diesen Punkten nicht erreicht; die tiefsten Quadranten liegen auf Ebene 3. Durch das Tiefenlimit bleibt die Rekursionstiefe höchstens 4, egal wie viele Punkte das Gebiet enthält, und damit weit unter der Grenze von Python.
-
 
 ### Rekursion in Algorithmen aus `09b_Algorithmen`
 
-Mehrere Verfahren aus [Algorithmen (S09)](09b_Algorithmen.page.html) arbeiten nach dem Divide-and-Conquer-Prinzip und lassen sich rekursiv besonders kompakt schreiben: das Durchlaufen eines Baums, Quick Sort, die binäre Suche sowie das Suchen und Einfügen in einem binären Suchbaum. Wir verwenden denselben Baum wie dort, als Dictionaries mit dem Wert unter `wert` und den Unterbäumen unter `links` und `rechts`.
+Mehrere Verfahren aus [Algorithmen (S09)](09b_Algorithmen.page.html) arbeiten nach dem Prinzip Teile und Herrsche und lassen sich rekursiv besonders kompakt schreiben: das Durchlaufen eines Baums, Quick Sort, die binäre Suche sowie das Suchen und Einfügen in einem binären Suchbaum. Wir verwenden denselben Baum wie dort, als Dictionaries mit dem Wert unter `wert` und den Unterbäumen unter `links` und `rechts`.
 
 ```{python}
 #| echo: true
@@ -863,52 +769,10 @@ traverse(baum)
 
 Wenn wir den Baum rekursiv durchlaufen, sehen wir die Reihenfolge von oben nach unten und von links nach rechts. Wir beginnen beim Wurzelknoten 12, gehen dann links zur 6, weiter zur 3 und danach zur 9.
 
-%%/book
-
-%%slides
-
-
-## Rekursion durchläuft den Baum schrittweise
-
-%%col 40 60
-
-- Traversierung = Baum systematisch durchlaufen
-- Typischer Einsatz: Elemente ausgeben oder suchen
-
-%%sep
-
-```{python}
-#| echo: true
-baumN = (12, [
-        (6,[
-            (3,[]),
-            (9,[])
-        ]),
-        (18,[
-            (15,[]),
-            (21,[])
-        ])
-])
-
-def traverse(tree):
-    wert = tree[0]  # der aktuelle Wert
-    print(wert)     # gebe den aktuellen Wert aus
-    if tree[1]:     # wenn Kinder definiert sind
-        for child in tree[1]:  # iteriere durch alle Kinder
-            traverse(child)    # und rufe die Funktion rekursiv auf
-
-traverse(baumN)
-```
-
-%%/col
-
-%%/slides
-
-%%book
 
 #### Quick Sort
 
-QuickSort ist ein Divide-and-Conquer-Algorithmus. Er wählt ein Element aus der Liste als zentrales Element und erzeugt dann jeweils eine Liste der Elemente, die kleiner als das zentrale Element sind, eine Liste mit gleichen Elementen und eine Liste mit größeren Elementen. Diese Teillisten werden dann wieder mit QuickSort sortiert, bis ihre Größe 1 erreicht. So wird das Sortierproblem sukzessive immer kleiner.
+QuickSort ist ein Algorithmus nach dem Prinzip Teile und Herrsche. Er wählt ein Element aus der Liste als zentrales Element und erzeugt dann jeweils eine Liste der Elemente, die kleiner als das zentrale Element sind, eine Liste mit gleichen Elementen und eine Liste mit größeren Elementen. Diese Teillisten werden dann wieder mit QuickSort sortiert, bis ihre Größe 1 erreicht. So wird das Sortierproblem sukzessive immer kleiner.
 
 ```{python}
 #| echo: true
@@ -944,7 +808,7 @@ zahlenfolge
 
 #### Binäre Suche
 
-Die binäre Suche ist ein Divide-and-Conquer-Algorithmus zum Suchen in einer *sortierten* Liste. Sie betrachtet immer das mittlere Element und entscheidet dann, ob das gesuchte Element links oder rechts weitergesucht werden muss.
+Die binäre Suche ist ein Algorithmus nach dem Prinzip Teile und Herrsche zum Suchen in einer *sortierten* Liste. Sie betrachtet immer das mittlere Element und entscheidet dann, ob das gesuchte Element links oder rechts weitergesucht werden muss.
 
 ```{python}
 #| echo: true
@@ -1058,7 +922,7 @@ baum2 == baum
 
 ### Agentischer Arbeitsablauf: Rekursion prüfen
 
-Wenn eine KI eine rekursive Funktion generiert, prüfen wir drei Dinge, bevor wir sie einsetzen. Zuerst suchen wir den Basisfall und klären, ob er bei jeder zulässigen Eingabe erreicht wird; bei `bim_elemente` ist das ein Element ohne Kinder. Dann verfolgen wir die ersten zwei Aufrufe von Hand, wie wir es bei `zaehle_raeume` getan haben, und vergleichen das Ergebnis mit unserer Erwartung. Zuletzt schätzen wir die Rekursionstiefe für die echte Eingabegröße ab: Ein Gebäudemodell hat wenige Ebenen, eine rekursiv verarbeitete Messreihe mit 10 000 Werten dagegen überschreitet die Grenze von Python.
+Wenn eine KI eine rekursive Funktion generiert, prüfen wir drei Dinge, bevor wir sie einsetzen. Zuerst suchen wir den Basisfall und klären, ob er bei jeder zulässigen Eingabe erreicht wird; bei `gebaeude_elemente` ist das ein Element ohne Kinder. Dann verfolgen wir die ersten zwei Aufrufe von Hand, wie wir es bei `zaehle_raeume` getan haben, und vergleichen das Ergebnis mit unserer Erwartung. Zuletzt schätzen wir die Rekursionstiefe für die echte Eingabegröße ab: Ein Gebäudemodell hat wenige Ebenen, eine rekursiv verarbeitete Messreihe mit 10 000 Werten dagegen überschreitet die Grenze von Python.
 
 
 ## Quiz
@@ -1076,7 +940,7 @@ Wenn eine KI eine rekursive Funktion generiert, prüfen wir drei Dinge, bevor wi
     - [ ] Die Zeile mit `return`
 
     ### Welche Strategie setzt Rekursion um?
-    - [x] Divide-and-Conquer: ein Problem in kleinere Teilprobleme gleicher Art zerlegen
+    - [x] Teile und Herrsche: ein Problem in kleinere Teilprobleme gleicher Art zerlegen
     - [ ] Alle Möglichkeiten nacheinander ausprobieren
     - [ ] Daten vor der Verarbeitung sortieren
     - [ ] Ergebnisse zufällig auswählen
@@ -1099,17 +963,11 @@ Wenn eine KI eine rekursive Funktion generiert, prüfen wir drei Dinge, bevor wi
     - [ ] Der Quellcode der Funktion
     - [ ] Nur der Rückgabewert
 
-    ### Was ist bei `bim_elemente` der Basisfall?
+    ### Was ist bei `gebaeude_elemente` der Basisfall?
     - [x] Ein Element ohne Kinder, für das die Schleife nicht läuft
     - [ ] Das Gebäude an der Wurzel
     - [ ] Ein Element vom Typ „Raum“
     - [ ] Ein Element mit `tiefe=0`
-
-    ### Wann teilt der Quadtree ein Gebiet nicht weiter?
-    - [x] Wenn es höchstens einen Punkt enthält oder die Maximaltiefe erreicht ist
-    - [ ] Wenn es genau vier Punkte enthält
-    - [ ] Wenn es kleiner als 1 × 1 ist
-    - [ ] Nie, er teilt immer bis zur Tiefe 4
 
     ### Wann ist eine iterative Lösung der Rekursion vorzuziehen?
     - [x] Wenn die Rekursionstiefe mit der Eingabegröße wächst, z. B. bei langen Messreihen
@@ -1162,7 +1020,7 @@ Wenn eine KI eine rekursive Funktion generiert, prüfen wir drei Dinge, bevor wi
 %%slides
 
 
-# Lesson Learned {background="#66ccffff" background-video-loop="true" background-video-muted="true" background-video="images/09a_Rekursion/mj_senses.mp4" credit="Midjourney: Six Sense" .fragment .scramble-auto}
+# Lesson Learned {background="#66ccffff" background-video-loop="true" background-video-muted="true" background-video="images/09a_Rekursion/mj_darwin_i_think.mp4" credit="cf. Charles Darwin, 'I think' (Notebook B, 1837)" .scramble-slide data-transition="none"}
 
 
 ## Mindmap {background="#66ccffff"}

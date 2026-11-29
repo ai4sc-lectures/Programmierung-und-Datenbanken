@@ -1,4 +1,4 @@
-"""Manim scene for the slide "Quadtree – rekursive Raumaufteilung" (09a_Rekursion.qmdx).
+"""Manim scene for the slide "Quadtree – rekursive Raumaufteilung" (11a_Raster_Simulation.qmdx; moved from 09a_Rekursion).
 
 A square area with 14 sensor points is split recursively into four quadrants until a quadrant
 holds at most one point (base case) or the depth limit 4 is reached. Next to the area a call
@@ -9,12 +9,12 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 
 Render, from the lectures/ directory:
 
-    manim/render.sh manim/quadtree.py Quadtree 1200,760 images/09a_Rekursion/manim_quadtree.mp4
+    manim/render.sh manim/quadtree.py Quadtree 1200,760 images/11a_Raster_Simulation/manim_quadtree.mp4
 
 Still for PDF/Typst (last frame):
 
     uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/quadtree.py Quadtree
-    cp <scratchpad>/images/quadtree/Quadtree_ManimCE_*.png images/09a_Rekursion/manim_quadtree_last.png
+    cp <scratchpad>/images/quadtree/Quadtree_ManimCE_*.png images/11a_Raster_Simulation/manim_quadtree_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
