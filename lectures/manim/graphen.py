@@ -198,7 +198,7 @@ class BFS(RaggedScene):
         net = Net(STADT_POS, STADT_KANTEN, STADT_NAME, weights=False)
         river, river_name, _ = warnow()
         self.add(river, river_name, *net.segs.values(), *net.nodes.values(), *net.names.values())
-        cap = caption(self, None, "Breitensuche ab „Stadthafen“", "Wie viele Straßenabschnitte bis zu jedem Ort?")
+        cap = caption(self, None, "Breitensuche ab „Stadthafen“", "Schwertransport: wie viele Abschnitte sperren?")
         layers = list(nx.bfs_layers(G, "Stadthafen"))
         layer_of = {n: i for i, l in enumerate(layers) for n in l}
         tree = list(nx.bfs_edges(G, "Stadthafen"))
@@ -216,15 +216,15 @@ class BFS(RaggedScene):
             foot = footer(self, foot, f"Schicht {i}: {names}")
             self.play(*anims, run_time=1.0)
             self.wait(1.2)
-        foot = footer(self, foot, "Zahl im Knoten = Abschnitte bis zum Stadthafen; das Ostufer nur über die Brücke")
+        foot = footer(self, foot, "Zahl im Knoten = zu sperrende Abschnitte; Ostufer nur über die Brücke")
         self.wait(3)
 
 
 class DFS(RaggedScene):
-    """Depth-first search in the Rostock network with the Petribrücke closed: from Neuer Markt, always the
-    shortest open street first; dead ends lead back; the east bank stays unreachable (two components)."""
+    """Depth-first search in the Rostock network with the Petribrücke closed: from the Petritor right at the
+    bridge, neighbours in alphabetical order; dead ends lead back; the east bank stays unreachable."""
 
-    START = "Neuer Markt"
+    START = "Petritor"
 
     def construct(self):
         G = stadt()
@@ -239,19 +239,19 @@ class DFS(RaggedScene):
                             color=ROSE, stroke_width=4, dash_length=0.12)
         mark = Cross(scale_factor=0.14, stroke_color=ROSE, stroke_width=6).move_to((a + b) / 2)
         closed_lab = T("gesperrt", 16, ROSE).next_to(mark, DOWN, buff=0.15).shift(RIGHT * 0.35)
-        cap = caption(self, None, "Tiefensuche ab „Neuer Markt“", "Petribrücke gesperrt: welche Orte sind erreichbar?")
+        cap = caption(self, None, "Tiefensuche ab „Petritor“", "Petribrücke gesperrt: welche Knoten sind erreichbar?")
         self.play(Create(closed), FadeIn(mark), FadeIn(closed_lab), run_time=0.8)
 
-        # depth-first search, neighbours in order of walking time (shortest street first)
+        # depth-first search with an explicit stack, neighbours in alphabetical order
         seen, events = {self.START}, []
-        stack = [(self.START, iter(sorted(G[self.START], key=lambda v: G[self.START][v]["zeit"])))]
+        stack = [(self.START, iter(sorted(G[self.START])))]
         while stack:
             u, it = stack[-1]
             for v in it:
                 if v not in seen:
                     seen.add(v)
                     events.append(("go", u, v))
-                    stack.append((v, iter(sorted(G[v], key=lambda w, v=v: G[v][w]["zeit"]))))
+                    stack.append((v, iter(sorted(G[v]))))
                     break
             else:
                 stack.pop()
@@ -263,7 +263,9 @@ class DFS(RaggedScene):
         order = 1
         self.play(Create(ring), net.nodes[self.START].animate.set_fill(SAGE, opacity=0.85).set_stroke(INK),
                   FadeIn(T("1", 18, INK, weight=BOLD).move_to(net.nodes[self.START])), run_time=0.6)
-        foot = footer(self, None, "Folge einer Straße, solange es einen unbesuchten Nachbarn gibt")
+        foot = footer(self, None, "Die Brücke ist gesperrt: Dierkow ist kein Nachbar mehr")
+        self.play(Indicate(mark, color=ROSE, scale_factor=1.6), run_time=0.8)
+        foot = footer(self, foot, "Folge einer Straße, solange es einen unbesuchten Nachbarn gibt")
         for kind, u, v in events:
             if kind == "go":
                 order += 1
@@ -275,17 +277,14 @@ class DFS(RaggedScene):
                     foot = footer(self, foot, f"Neuer Zweig ab {u}")
                     self.wait(0.6)
             else:
-                if u in BRUECKE:
-                    foot = footer(self, foot, f"{u}: die Brücke ist gesperrt, Sackgasse, zurück")
-                    self.play(Indicate(mark, color=ROSE, scale_factor=1.6), run_time=0.8)
-                elif "Sackgasse" not in foot.text:
-                    foot = footer(self, foot, f"Sackgasse in {u}: zurück zum letzten Ort mit offener Straße")
+                if "Sackgasse" not in foot.text:
+                    foot = footer(self, foot, f"Sackgasse in {u}: obersten Knoten wegnehmen, zurück zum vorigen")
                     self.wait(0.4)
                 self.play(ring.animate.move_to(net.pos[v]), run_time=0.45)
         self.play(FadeOut(ring), run_time=0.3)
         lost = [n for n in STADT_POS if n not in seen]
         self.play(*[net.nodes[n].animate.set_stroke(ROSE, width=4) for n in lost], run_time=0.6)
-        footer(self, foot, f"{len(seen)} Orte erreicht, {', '.join(lost)} nicht: das Netz zerfällt in zwei Teile")
+        footer(self, foot, f"{len(seen)} Knoten erreicht, {', '.join(lost)} nicht: zwei Teile")
         self.wait(3)
 
 
@@ -722,7 +721,7 @@ class Heuristik(RaggedScene):
         self.wait(0.6)
 
         # nearest neighbour
-        cap = caption(self, cap, "Heuristik: immer zur nächsten Baustelle", "Schnell, aber ohne Plan für später")
+        cap = caption(self, cap, "Nearest-Neighbor-Heuristik", "Immer zur nächsten Baustelle: schnell, aber ohne Plan für später")
         tour, left = [0], set(range(1, n))
         length, foot = 0.0, None
         segs = VGroup()
