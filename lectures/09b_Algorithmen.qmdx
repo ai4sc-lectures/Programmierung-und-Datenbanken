@@ -14,6 +14,7 @@ format:
 resources:
   - images/09b_Algorithmen/mj_title_poster.jpg
   - images/09b_Algorithmen/manim_*_last.png
+  - data/09b_Algorithmen
 ---
 
 %%book
@@ -1311,6 +1312,99 @@ Die eigentliche Berechnungszeit eines Algorithmus ergibt sich erst aus den genau
 %%/slides
 
 
+%%book
+
+### Wachstum des Aufwands
+
+Wie stark der Aufwand mit der Anzahl $n$ der Elemente wächst, entscheidet, ob ein Problem in der Praxis lösbar ist. Bei $O(\log n)$ und $O(n)$ bleibt der Aufwand auch für große $n$ überschaubar: Eine Verdopplung der Daten kostet bei $O(n)$ doppelt so viele Schritte und bei $O(\log n)$ nur einen Schritt mehr. Bei $O(n^2)$ vervierfacht sich der Aufwand bei doppelt so vielen Daten; das gilt noch als polynomiell lösbar (Klasse P), wird aber schnell teuer. Die Klasse P umfasst alle Probleme, die sich in polynomieller Zeit lösen lassen. Bei exponentiellem Wachstum $O(e^n)$, wie es bei NP-harten Problemen auftritt, explodiert der Aufwand schon bei kleinen $n$. Für diese NP-harten Probleme sind meist keine optimalen Verfahren bekannt, und ob sich solche Probleme doch schnell lösen lassen (P = NP), ist eine offene Frage.
+
+%%cache_plotly "data/09b_Algorithmen/wachstum_gut.json" 600x340
+
+%%cache_plotly "data/09b_Algorithmen/wachstum_schlecht.json" 600x340
+
+*Abbildung: Wachstum von $\log n$ und $n$ (links im Folienbild) sowie von $n^2$ und $e^n$ (rechts).*
+
+%%/book
+
+%%slides
+
+
+## Wachstum des Aufwands: gute und schlechte Probleme
+
+%%col 50 50
+
+**Gute Probleme:** $O(\log n)$ und $O(n)$
+
+```{python}
+#| echo: false
+#| output: false
+import numpy as np
+import plotly.graph_objects as go
+import plotly.io as pio
+from pathlib import Path
+from ai4sc_style.plotly_loader import load_ai4sc_theme
+
+load_ai4sc_theme("pastello", themes_dir=Path("_extensions/ai4sc-style/themes"))
+CW = pio.templates["ai4sc"].layout.colorway
+Path("data/09b_Algorithmen").mkdir(parents=True, exist_ok=True)
+
+def wachstum(n, kurven, ymax, dateiname):
+    fig = go.Figure()
+    for name, werte, farbe in kurven:
+        fig.add_trace(go.Scatter(x=n, y=werte, name=name, mode="lines",
+                                 line=dict(color=farbe, width=4)))
+    fig.update_xaxes(automargin=True, title_text="Anzahl der Elemente n")
+    fig.update_yaxes(automargin=True, title_text="Rechenschritte", range=[0, ymax])
+    fig.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10),
+                      legend_title_text="",
+                      legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="left", x=0),
+                      meta={"ai4sc_pastello": {"enabled": True, "ragged": True}})
+    fig.write_image(f"data/09b_Algorithmen/{dateiname}.png", width=600, height=340, scale=2)
+    return fig
+
+n_gut = np.linspace(1, 10, 100)
+fig = wachstum(n_gut,
+               [("n", n_gut, CW[2]), ("log n", np.log(n_gut), CW[0])],
+               5, "wachstum_gut")
+```
+
+%%cache_plotly "data/09b_Algorithmen/wachstum_gut.json" 600x340 write
+
+::: {.content-visible when-format="typst"}
+![](data/09b_Algorithmen/wachstum_gut.png)
+:::
+
+- $O(\log n)$: ideal – Aufwand steigt auch bei großen Problemen kaum
+- $O(n)$: akzeptabel – Aufwand wächst im gleichen Verhältnis wie die Datenmenge
+- Beide liegen in Klasse P (polynomiell): schnell lösbar
+
+%%sep
+
+**Schlechte Probleme:** $O(n^2)$ und $O(e^n)$
+
+```{python}
+#| echo: false
+#| output: false
+n_schlecht = np.linspace(1, 10, 100)
+fig = wachstum(n_schlecht,
+               [("n² (P)", n_schlecht**2, CW[3]), ("eⁿ (NP-hart)", np.exp(n_schlecht), CW[4])],
+               120, "wachstum_schlecht")
+```
+
+%%cache_plotly "data/09b_Algorithmen/wachstum_schlecht.json" 600x340 write
+
+::: {.content-visible when-format="typst"}
+![](data/09b_Algorithmen/wachstum_schlecht.png)
+:::
+
+- $O(n^2)$: unangenehm – doppelte Datenmenge, vierfacher Aufwand; immer noch in P, aber bei großem $n$ teuer
+- $O(e^n)$: kritisch – Aufwand explodiert schon bei kleinem $n$; diese Probleme heißen *NP-hart*, für sie sind meist keine optimalen Verfahren bekannt
+
+%%/col
+
+%%/slides
+
+
 
 %%book
 
@@ -1397,7 +1491,7 @@ Die folgende Tabelle fasst die Verfahren dieses Kapitels zusammen. Die O-Notatio
 | Suchbaum | $O(1)$ | $O(\log n)$ | $O(n)$ | 11 |
 | `in` auf einem Set | $O(1)$ | $O(1)$ | $O(n)$ | 1 (im Mittel 1,04) |
 
-Für den Suchbaum haben wir dieselben 100 Werte in ihrer zufälligen Ausgangsreihenfolge eingefügt; bis zum gesuchten Wert sind es 11 Vergleiche. Das sind mehr als bei der binären Suche, weil der Baum nicht perfekt balanciert ist: Er ist 12 Ebenen tief, im Mittel liegt ein Wert auf Ebene 7,7, während die binäre Suche nie mehr als 7 Vergleiche braucht. Einige Einträge brauchen eine Erklärung. Unsere Bubble-Sort-Umsetzung macht immer alle Durchläufe und braucht deshalb auch bei einer schon sortierten Liste $O(n^2)$ Vergleiche. Insertion Sort und `sorted()` erkennen eine sortierte Liste dagegen mit $n - 1$ Vergleichen. Quick Sort und der Suchbaum fallen auf $O(n^2)$ zurück, wenn die Teilung immer sehr ungleich ausfällt, etwa wenn ein Suchbaum aus bereits sortierten Werten aufgebaut wird und zu einer verketteten Liste entartet. Die Suche in einem Set berechnet aus dem Suchwert einen Hashwert, springt damit direkt an die passende Stelle und vergleicht dort einmal; das ist im Mittel unabhängig von der Anzahl der Elemente. Nur wenn sehr viele Werte denselben Hashwert haben, werden mehr Vergleiche nötig. Alle Verfahren dieses Kapitels lassen sich schnell lösen, ihr Aufwand wächst höchstens polynomiell mit der Anzahl der Elemente; sie gehören zur Klasse P. Probleme, für die man kein schnelles Verfahren kennt, und die offene Frage, ob P = NP gilt, behandeln wir in [Graphprobleme (S10)](10a_Graphprobleme.page.html).
+Für den Suchbaum haben wir dieselben 100 Werte in ihrer zufälligen Ausgangsreihenfolge eingefügt; bis zum gesuchten Wert sind es 11 Vergleiche. Das sind mehr als bei der binären Suche, weil der Baum nicht perfekt balanciert ist: Er ist 12 Ebenen tief, im Mittel liegt ein Wert auf Ebene 7,7, während die binäre Suche nie mehr als 7 Vergleiche braucht. Einige Einträge brauchen eine Erklärung. Unsere Bubble-Sort-Umsetzung macht immer alle Durchläufe und braucht deshalb auch bei einer schon sortierten Liste $O(n^2)$ Vergleiche. Insertion Sort und `sorted()` erkennen eine sortierte Liste dagegen mit $n - 1$ Vergleichen. Quick Sort und der Suchbaum fallen auf $O(n^2)$ zurück, wenn die Teilung immer sehr ungleich ausfällt, etwa wenn ein Suchbaum aus bereits sortierten Werten aufgebaut wird und zu einer verketteten Liste entartet. Die Suche in einem Set berechnet aus dem Suchwert einen Hashwert, springt damit direkt an die passende Stelle und vergleicht dort einmal; das ist im Mittel unabhängig von der Anzahl der Elemente. Nur wenn sehr viele Werte denselben Hashwert haben, werden mehr Vergleiche nötig. Alle Verfahren dieses Kapitels lassen sich schnell lösen, ihr Aufwand wächst höchstens polynomiell mit der Anzahl der Elemente; sie gehören zur Klasse P. Probleme, für die meist keine optimalen Verfahren bekannt sind, und die offene Frage, ob P = NP gilt, behandeln wir in [Graphprobleme (S10)](10a_Graphprobleme.page.html).
 
 %%/book
 
@@ -1421,7 +1515,7 @@ Für den Suchbaum haben wir dieselben 100 Werte in ihrer zufälligen Ausgangsrei
 | `in` auf einem Set | $O(1)$ | $O(1)$ | $O(n)$ | 1 (im Mittel 1,04) |
 
 
-*Alle Verfahren hier sind schnell lösbar (Klasse P). Probleme ohne bekanntes schnelles Verfahren: [Graphprobleme (S10)](10a_Graphprobleme.page.html)*
+*Alle Verfahren hier sind schnell lösbar (Klasse P). Probleme ohne bekanntes optimales Verfahren: [Graphprobleme (S10)](10a_Graphprobleme.page.html)*
 
 %%/slides
 
