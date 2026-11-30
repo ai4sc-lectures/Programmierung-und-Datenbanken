@@ -4,9 +4,10 @@ BstInsert: the list 12 6 18 15 3 21 9 is inserted into a binary search tree one 
 time. Each value starts at the root, is compared with every node on its way down
 (smaller: left, larger: right) and becomes a new leaf.
 
-BstRandom: the same 50 random values as in the large sorting videos are inserted into a search\ntree; the input values are shown as bars above the tree. The counters show the number of
-nodes N, the depth of the deepest node (max), the mean depth of all nodes (avg) and the mean
-depth of a perfectly balanced tree with N nodes (opt). Depth counts comparisons: the root
+BstRandom: the same 50 random values as in the large sorting videos are inserted into a search\ntree; the input values are shown as bars above the tree. The counters (German labels) show
+the number of nodes (Knoten), the depth of the deepest node (max. Tiefe), the mean depth of
+all nodes (Ø Tiefe) and the mean depth of a perfectly balanced tree with as many nodes
+(Ø balanciert). Depth counts comparisons: the root
 has depth 1.
 
 Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.css).
@@ -207,9 +208,10 @@ class BstRandom(Scene):  # thin bars and dots: no ragged filter (AGENTS.md)
 
         def counters():
             n = int(round(n_t.get_value()))
-            parts = [f"N = {n}", f"max = {stats['max']}",
-                     f"avg = {stats['sum'] / n:.1f}" if n else "avg = –",
-                     f"opt = {opt_depth(n):.1f}" if n else "opt = –",
+            de = lambda x: f"{x:.1f}".replace(".", ",")  # German decimal comma
+            parts = [f"Knoten: {n}", f"max. Tiefe: {stats['max']}",
+                     f"Ø Tiefe: {de(stats['sum'] / n)}" if n else "Ø Tiefe: –",
+                     f"Ø balanciert: {de(opt_depth(n))}" if n else "Ø balanciert: –",
                      f"Vergleiche: {stats['cmp']}"]
             return T("    ".join(parts), 22, INK).move_to([-5.7, 3.45, 0], aligned_edge=LEFT)
 

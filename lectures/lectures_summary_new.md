@@ -7,7 +7,7 @@ The core pedagogical thesis is a shift in the engineer's role: rather than writi
 The instructor **Prof. Dr. Jörn Plönnigs** presents the lecture portion, while **Dr. Markus Berger** leads the exercise sessions. Together they structure the course around Python fundamentals, databases, and AI-assisted development, with graded weekly exercises that must be completed individually.
 
 ## Main topics (What is the structure of the lecture)
-- **Agentischer Arbeitsablauf**: The five-step cycle of prompt → generate → understand → verify → iterate as the core working method
+- **Arbeitsablauf mit KI**: The five-step cycle of prompt → generate → understand → verify → iterate as the core working method
 - **Vorstellung der Dozierenden**: Introduction of Prof. Plönnigs (lecture) and Dr. Berger (exercises) with contact details
 - **Lernziele und Zielsetzung**: Shift from writing code to reading, modifying, and verifying AI-generated code
 - **Symbollegende**: Course-wide icon legend for concepts (variables, data types, objects, algorithms, tests, databases, etc.)
@@ -851,7 +851,7 @@ None
 ## Examples
 - **Quiz analogies:** Binary numbers linked to the Latin "binarius" (two-fold); binary code compared to natural language text and graphics representations
 - **AI code reading scenario:** Tracing `not x is None and x > 0.0` step-by-step — framed as a real-world task when reviewing AI-generated code
-- **Agentischer Arbeitsablauf (Agentic Cycle):** A structured 3-step workflow for analyzing AI-generated boolean expressions (identify precedence → evaluate inward → simplify)
+- **Arbeitsablauf mit KI (Agentic Cycle):** A structured 3-step workflow for analyzing AI-generated boolean expressions (identify precedence → evaluate inward → simplify)
 - **Cross-lecture reference:** Knowledge pyramid recap from lecture 03a (Wissenspyramide)
 - **Cross-language contrast:** Python's lack of `++`/`--` compared to other languages; Python's strict type equality vs. Java/JavaScript's implicit casting
 
