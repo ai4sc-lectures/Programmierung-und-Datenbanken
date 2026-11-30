@@ -1,6 +1,6 @@
 """Manim scenes for 11a_Raster_Simulation.qmdx (Rasterprobleme).
 
-All scenes use the small teaching DGM of the deck (8 x 10 cells, 25 m): river in column 0,
+All scenes except QuadtreeRaster use the small teaching DGM of the deck (8 x 10 cells, 25 m): river in column 0,
 floodplain in columns 1-3, dike in column 4, depression in columns 5-7, slope in columns 8-9.
 DGM, water level and all algorithms must stay identical to the {python} cells of the deck;
 results (layers, arrows, blocks, temperatures) are computed here, not hard-coded.
@@ -13,7 +13,7 @@ Render, from the lectures/ directory:
     manim/render.sh manim/raster.py Hangneigung 1200,760 images/11a_Raster_Simulation/manim_hangneigung.mp4
     manim/render.sh manim/raster.py Fliessrichtung 1200,760 images/11a_Raster_Simulation/manim_d8.mp4
     manim/render.sh manim/raster.py Waermeleitung 1200,760 images/11a_Raster_Simulation/manim_waerme.mp4
-    manim/render.sh manim/raster.py QuadtreeRaster 1200,760 images/11a_Raster_Simulation/manim_quadtree_raster.mp4
+    manim/render.sh manim/raster.py QuadtreeRaster 1200,760 images/11a_Raster_Simulation/manim_quadtree_raster.mp4  # needs data/11a_Raster_Simulation
 
 Still for PDF/Typst (last frame), e.g.:
 
@@ -96,19 +96,19 @@ def endpunkt(dgm, r, c):
     return (r, c)
 
 
-def bloecke(maske, r0, r1, c0, c1, tiefe=0, liste=None):
-    """Quadtree blocks (r0, r1, c0, c1, depth) of a mask; empty quarters are skipped."""
+def bloecke(dgm, r0, r1, c0, c1, toleranz, tiefe=0, liste=None):
+    """Quadtree blocks (r0, r1, c0, c1, depth) of a DGM: a block is done when its heights differ by at most toleranz."""
     if liste is None:
         liste = []
     if r0 >= r1 or c0 >= c1:
         return liste
-    erster = maske[r0][c0]
-    if all(maske[r][c] == erster for r in range(r0, r1) for c in range(c0, c1)):
+    werte = [dgm[r][c] for r in range(r0, r1) for c in range(c0, c1)]
+    if max(werte) - min(werte) <= toleranz:
         liste.append((r0, r1, c0, c1, tiefe))
         return liste
     rm, cm = (r0 + r1) // 2, (c0 + c1) // 2
     for t in [(r0, rm, c0, cm), (r0, rm, cm, c1), (rm, r1, c0, cm), (rm, r1, cm, c1)]:
-        bloecke(maske, *t, tiefe + 1, liste)
+        bloecke(dgm, *t, toleranz, tiefe + 1, liste)
     return liste
 
 
@@ -189,7 +189,7 @@ class Schwellenwert(RaggedScene):
     def construct(self):
         g = Gitter()
         self.add(g.alle(), spalten_namen(g))
-        cap = caption(self, None, "Schwellenwert: jede Zelle für sich", "nass, wenn Höhe < 4 m")
+        cap = caption(self, None, "Schwellenwertverfahren: jede Zelle für sich", "nass, wenn Höhe < 4 m")
         foot = None
         nass = 0
         for r in range(ROWS):
@@ -327,7 +327,7 @@ class Fliessrichtung(RaggedScene):
         for c in range(COLS):
             self.play(*[GrowArrow(pfeile[(r, c)]) for r in range(ROWS) if (r, c) in pfeile],
                       *[FadeIn(senken[(r, c)]) for r in range(ROWS) if (r, c) in senken], run_time=0.35)
-        foot = footer(self, None, "Punkte: Senken ohne tieferen Nachbarn (Flusszellen und die Senke)")
+        foot = footer(self, None, "Punkte: Tiefpunkte ohne tieferen Nachbarn (Flusszellen und die Senke)")
         self.wait(1.5)
 
         start = (7, 9)
@@ -469,32 +469,54 @@ class Waermeleitung(RaggedScene):
 
 
 class QuadtreeRaster(RaggedScene):
-    """Quadtree on the flood map: blocks are split only where wet and dry cells mix."""
+    """Quadtree on the Warnow DGM of the deck (32 x 32 cells of 20 m at the south bank, deck: ufer):
+    blocks are split only where heights differ by more than 1 m, so fine on the slope, coarse on the water."""
 
     def construct(self):
-        geflutet = [[False] * COLS for _ in range(ROWS)]
-        for schicht in bfs_schichten(DGM, FLUSS, WASSERSTAND):
-            for r, c in schicht:
-                geflutet[r][c] = True
-        g = Gitter(werte=False)
-        for (r, c), q in g.zellen.items():
-            q.set_fill(BLUE if geflutet[r][c] else LAND_LO, 1)
-        self.add(*g.zellen.values())
-        cap = caption(self, None, "Quadtree der Überflutungskarte", f"{ROWS * COLS} Zellen, gespeichert als Blöcke")
-        liste = bloecke(geflutet, 0, ROWS, 0, COLS)
+        import json
+        with open("data/11a_Raster_Simulation/warnow_dgm20.json") as f:
+            warnow = json.load(f)
+        kueste = [zeile[112:144] for zeile in warnow[106:138]]
+        n = len(kueste)
+        zelle = 0.17
+        x0, y0 = -n * zelle / 2 - 0.6, n * zelle / 2 - 0.25
+
+        def farbe(h):
+            if h <= 0.3:
+                return ManimColor(BLUE)
+            return interpolate_color(ManimColor(LAND_LO), ManimColor(LAND_HI), min(max(h / 15, 0), 1))
+
+        def rechteck(r0, r1, c0, c1, **kw):
+            return Rectangle(width=(c1 - c0) * zelle, height=(r1 - r0) * zelle, **kw).move_to(
+                [x0 + (c0 + c1) / 2 * zelle, y0 - (r0 + r1) / 2 * zelle, 0])
+
+        zellen = VGroup(*[rechteck(r, r + 1, c, c + 1, stroke_width=0, fill_color=farbe(kueste[r][c]), fill_opacity=1)
+                          for r in range(n) for c in range(n)])
+        self.add(zellen)
+        rand = rechteck(0, n, 0, n, stroke_color=INK, stroke_width=4, fill_opacity=0)
+        self.add(rand)
+        xr = x0 + n * zelle + 0.35
+        self.add(T("Warnow", 18, MUTED).move_to([xr, y0 - 5 * zelle, 0], aligned_edge=LEFT),
+                 T("Ufer", 18, MUTED).move_to([xr, y0 - 9 * zelle, 0], aligned_edge=LEFT),
+                 T("Hang", 18, MUTED).move_to([xr, y0 - 24 * zelle, 0], aligned_edge=LEFT))
+        cap = caption(self, None, "Quadtree an der Warnow",
+                      f"{n} × {n} Zellen à 20 m, ein Block hat höchstens 1 m Höhenunterschied")
+        self.add_foreground_mobjects(cap)
+        liste = bloecke(kueste, 0, n, 0, n, 1.0)
         foot = None
         for tiefe in range(max(b[4] for b in liste) + 1):
             neu = [b for b in liste if b[4] == tiefe]
-            if not neu:              # on this level every block is still mixed and gets split
+            if not neu:              # on this level every block is still too uneven and gets split
                 continue
-            rahmen = []
+            flaechen = []
             for r0, r1, c0, c1, _ in neu:
-                a, b = g.ecke(r0, c0), g.ecke(r1, c1)
-                rahmen.append(Rectangle(width=b[0] - a[0], height=a[1] - b[1], stroke_color=INK,
-                                        stroke_width=4, fill_opacity=0).move_to((a + b) / 2))
+                werte = [kueste[r][c] for r in range(r0, r1) for c in range(c0, c1)]
+                flaechen.append(rechteck(r0, r1, c0, c1, stroke_color=INK, stroke_width=1.5,
+                                         fill_color=farbe(sum(werte) / len(werte)), fill_opacity=1))
             fertig = sum(1 for b in liste if b[4] <= tiefe)
             foot = footer(self, foot, f"Ebene {tiefe}: {len(neu)} Blöcke fertig, insgesamt {fertig}")
-            self.play(*[Create(x) for x in rahmen], run_time=0.8)
+            self.play(*[FadeIn(x) for x in flaechen], run_time=0.8)
             self.wait(0.6)
-        foot = footer(self, foot, f"{ROWS * COLS} Zellen → {len(liste)} Blöcke: fein nur an der Wasserlinie")
+        self.bring_to_front(rand)
+        foot = footer(self, foot, f"{n * n:,} Zellen".replace(",", " ") + f" → {len(liste)} Blöcke: fein am Hang, grob auf dem Wasser")
         self.wait(3)

@@ -23,11 +23,11 @@ resources:
 
 > The whole is greater than the sum of its parts.
 >
-> — Aristotle
+> — nach Aristoteles, Metaphysik VIII
 
 ### TL;DR
 
-Rasterprobleme fragen nach einer Größe, die überall im Raum einen Wert hat: Höhe, Temperatur, Niederschlag. Ein Raster speichert sie als Matrix; die Orte der Zellen berechnen wir aus Ursprung, Index und Zellgröße, und die Nachbarn einer Zelle ergeben sich aus dem Index. An einem kleinen Tal mit Deich entwickeln wir sechs Rasteralgorithmen als Schleifen: Schwellenwert, Flood Fill, Hangneigung, D8 für Abfluss und Einzugsgebiet, die Diffusion als Simulation der Wärmeleitung in einer Hausecke und den Quadtree zum kompakten Speichern. Am Geländemodell der Warnow in Rostock zeigen wir, dass dieselben Funktionen auf 40 000 Zellen skalieren. Eine Checkliste fasst zusammen, was wir an Code für Rasterprobleme prüfen: Gitter, Werte und die Wahl des Algorithmus.
+Rasterprobleme fragen nach einer Größe, die überall im Raum einen Wert hat: Höhe, Temperatur, Niederschlag. Ein Raster speichert sie als Matrix; die Orte der Zellen berechnen wir aus Ursprung, Index und Zellgröße, und die Nachbarn einer Zelle ergeben sich aus dem Index. An einem kleinen Tal mit Deich entwickeln wir sechs Rasteralgorithmen als Schleifen: das Schwellenwertverfahren, den Flood Fill, den Differenzenquotienten für die Hangneigung, D8 für Abfluss und Einzugsgebiet, die Diffusion als Simulation der Wärmeleitung in einer Außenecke und den Quadtree, der die Auflösung an das Gelände anpasst. Am Geländemodell der Warnow in Rostock zeigen wir, dass dieselben Funktionen auf 40 000 Zellen skalieren, und eine Checkliste fasst zusammen, was wir an Code für Rasterprobleme prüfen.
 
 %%/book
 
@@ -41,66 +41,81 @@ Rasterprobleme fragen nach einer Größe, die überall im Raum einen Wert hat: H
 
 %%# Raster modellieren
 
-## Merkmale eines Rasterproblems
+%%## Merkmale eines Rasterproblems
+
+%%slides
 
 %%col 55 45
 Ein Problem ist ein *Rasterproblem*, wenn:
 
-- eine Größe **überall im Raum** einen Wert hat (Höhe, Temperatur, Niederschlag),
-- der Raum in ein regelmäßiges Gitter **gleich großer Zellen** geteilt wird, jede mit genau einem Wert,
-- nach **Flächen**, **Ausbreitung** oder **Abfluss** gefragt wird.
+- eine Größe überall im Raum einen Wert hat (Höhe, Temperatur, Niederschlag),
+- der Raum in ein regelmäßiges Gitter gleich großer Zellen geteilt wird, jede mit genau einem Wert,
+- nach Flächen, Ausbreitung oder Abfluss gefragt wird.
 
-Wenn man es als farbige Karte zeichnen kann, ist es ein Rasterproblem.
+Faustregel: Lässt sich die Größe als farbige Karte zeichnen, ist es ein Rasterproblem.
 
 Objekte mit klaren Grenzen (Gebäude, Flurstücke) sind dagegen Vektordaten (→ `10b_Geometrieprobleme`).
 %%sep
 ![Midjourney: Digitales Geländemodell eines Flusstals](images/11a_Raster_Simulation/mj_dgm.png){class="midjourney"}
 %%/col
 
+%%/slides
+
 %%book
 Viele Größen im Bau- und Umweltingenieurwesen haben überall im Raum einen Wert: die Höhe des Geländes, die Temperatur in einem Bauteil, der Niederschlag über einem Einzugsgebiet. Solche *kontinuierlichen Felder* speichern wir als **Raster**: Wir teilen den Raum in ein regelmäßiges Gitter gleich großer Zellen und geben jeder Zelle genau einen Wert, meist den Mittelwert des Feldes in der Zelle. Ein Problem ist ein Rasterproblem, wenn eine solche Größe gegeben ist und nach Flächen, Ausbreitung oder Abfluss gefragt wird. Eine Faustregel: Lässt sich die Größe als farbige Karte zeichnen, ist es ein Rasterproblem. Objekte mit klaren Grenzen wie Gebäude oder Flurstücke beschreiben wir dagegen als Vektordaten, also als Punkte, Linien und Polygone (→ `10b_Geometrieprobleme`). Beide Darstellungen ergänzen sich.
 %%/book
 
 
+%%slides
+
+
 ## Rasterprobleme im Bau- und Umweltingenieurwesen
 
 %%col 50 50
-**Geländemodell** — Hochwasser
+**Geländemodell:** Hochwasser
 
-Zelle: 1 m (DGM1)\
-Wert: Höhe in m über NHN\
-*Frage: Was steht bei 4 m unter Wasser?*
+Zelle: 1 m (Digitales Geländemodell DGM1)\
+Wert: Höhe in m über Normalhöhennull (NHN)\
+Frage: Was steht bei 4 m unter Wasser?
 
 ---
 
-**Niederschlagsradar** — Starkregen
+**Niederschlagsradar:** Starkregen
 
 Zelle: 1 km (RADOLAN), stündlich\
 Wert: Niederschlag in mm\
-*Frage: Wohin fließt der Regen?*
+Frage: Wo fällt wie viel Regen?
 %%sep
-**Bauteil** — Wärmeschutz
+**Bauteil:** Wärmeschutz
 
 Zelle: wenige cm\
 Wert: Temperatur in °C\
-*Frage: Wo ist eine Wärmebrücke?*
+Frage: Wo ist eine Wärmebrücke?
 
 ---
 
-**Klima-Reanalyse** — Planung
+**Klima-Reanalyse:** Planung
 
 Zelle: ≈ 31 km (ERA5)\
 Wert: Temperatur, Wind, Niederschlag\
-*Frage: Wie warm wird es am Standort?*
+Frage: Wie warm wird es am Standort?
 %%/col
 
 %%slide_ref @laiv_dgm1_mv LAIV M-V: DGM1, Gitterweite 1 m
 %%slide_ref @dwd_radolan DWD: RADOLAN, stündlich, 1 km × 1 km
 %%slide_ref @era5_hersbach2020 Hersbach et al.: The ERA5 global reanalysis, 2020
 
+%%/slides
+
 %%book
+
+### Rasterprobleme im Bau- und Umweltingenieurwesen
+
 Rasterprobleme begegnen uns im Bau- und Umweltingenieurwesen in sehr unterschiedlichen Maßstäben. Das Geländemodell DGM1 von Mecklenburg-Vorpommern hat 1 m Zellgröße [@laiv_dgm1_mv]; mit ihm fragen wir, welche Flächen bei einem bestimmten Wasserstand überflutet werden. Das Niederschlagsradar RADOLAN des Deutschen Wetterdienstes liefert stündlich Niederschlagsmengen auf einem Gitter von 1 km × 1 km [@dwd_radolan]; zusammen mit dem Geländemodell fragen wir, wohin Starkregen fließt. Im Bauteil rechnen wir mit Zellen von wenigen Zentimetern und fragen, wo die Wand innen so kalt wird, dass sich Schimmel bilden kann. Die Klima-Reanalyse ERA5 beschreibt Temperatur, Wind und Niederschlag weltweit auf einem Gitter von etwa 31 km [@era5_hersbach2020]. Die Algorithmen dieser Lektion sind in allen Fällen dieselben; nur Zellgröße und Bedeutung der Werte ändern sich.
 %%/book
+
+
+%%slides
 
 
 ## Auflösung ist eine Modellentscheidung
@@ -137,7 +152,12 @@ Wähle die gröbste Auflösung, die noch die geforderte räumliche Genauigkeit l
 %%slide_ref @dwd_radolan DWD: RADOLAN, stündlich, 1 km × 1 km
 %%slide_ref @era5_hersbach2020 Hersbach et al.: The ERA5 global reanalysis, 2020
 
+%%/slides
+
 %%book
+
+### Auflösung
+
 Die Wahl der Auflösung (Zellgröße) ist eine bewusste Modellierungsentscheidung:
 Feinere Gitter erfassen mehr räumliches Detail, erfordern aber quadratisch mehr
 Speicher und Rechenzeit. Halbieren wir die Zellgröße, vervierfacht sich die Zahl
@@ -154,7 +174,10 @@ ein 30-m-Raster nicht, für eine deutschlandweite Niederschlagsbilanz ist ein
 %%/book
 
 
-## Der Fall: Ein Tal mit Deich
+%%slides
+
+
+## Der Fall: ein Tal mit Deich
 
 %%col 45 55
 Ein Fluss steigt auf **4 m über NHN**. Für die Erklärung genügt ein kleines Raster mit 8 × 10 Zellen à 25 m:
@@ -165,7 +188,7 @@ Ein Fluss steigt auf **4 m über NHN**. Für die Erklärung genügt ein kleines 
 - Spalten 5–7: Senke
 - Spalten 8–9: Hang
 
-Welche Flächen stehen unter Wasser? Wohin fließt Starkregen?
+Welche Flächen stehen unter Wasser? Wo ist das Gelände steil? Wohin fließt Starkregen?
 %%sep
 ```{python}
 #| echo: false
@@ -197,9 +220,17 @@ plt.show()
 ```
 %%/col
 
+%%/slides
+
 %%book
+
+### Der Fall: ein Tal mit Deich
+
 Für die Erklärung der Algorithmen verwenden wir ein kleines, erfundenes Geländemodell, dessen Ergebnisse wir von Hand nachprüfen können. Es hat 8 Zeilen und 10 Spalten mit je 25 m Zellgröße und deckt damit 250 m × 200 m ab. In Spalte 0 liegt ein Fluss auf 1 m über Normalhöhennull (NHN). Daneben steigt das Vorland in den Spalten 1 bis 3 auf 2,4 m bis 4,4 m an. In Spalte 4 liegt ein Deich mit rund 6 m, dahinter in den Spalten 5 bis 7 eine Senke mit 2,5 m bis 4,4 m, und in den Spalten 8 und 9 steigt ein Hang auf über 7 m an. Der Wasserstand des Flusses steigt auf 4 m. Wir fragen, welche Flächen unter Wasser stehen, wo das Gelände steil ist und wohin das Wasser bei Starkregen fließt. Wie die Algorithmen auf einem echten Gelände skalieren, zeigen wir anschließend an einem Ausschnitt der Warnow in Rostock.
 %%/book
+
+
+%%slides
 
 
 ## Das Raster als Matrix
@@ -211,11 +242,11 @@ nördlichste Streifen, Spalte 0 der westlichste.
 In Python ist die Matrix eine Liste von Zeilen:
 `dgm[r][c]` ist die Zelle in Zeile `r`, Spalte `c`.
 
-Die Koordinaten der Zellen speichern wir **nicht**, wir berechnen sie
+Die Koordinaten der Zellen speichern wir nicht, wir berechnen sie
 aus *Ursprung + Index · Zellgröße*:
 
 - x = x₀ + (c + 0,5) · Zellgröße
-- y = y₀ + (r + 0,5) · Zellgröße
+- y = y₀ − (r + 0,5) · Zellgröße
 
 Gespeichert werden nur Matrix, Ursprung und Zellgröße.
 %%sep
@@ -232,21 +263,52 @@ dgm = [   # Höhe in m über NHN, eine Liste je Zeile
     [1.0, 3.2, 3.8, 4.4, 6.5, 4.3, 4.0, 4.4, 5.8, 7.5],
 ]
 cell_size = 25   # Meter je Zelle
-x0, y0 = 0, 0    # Ursprung: nordwestliche Ecke
+x0, y0 = 0, 200  # Ursprung: Nordwestecke, y zählt nach Norden
 ```
 
 ```{python}
 #| echo: true
 r, c = 2, 4      # eine Zelle auf dem Deich
-(x0 + (c + 0.5) * cell_size, y0 + (r + 0.5) * cell_size)   # Mitte in m
+(x0 + (c + 0.5) * cell_size, y0 - (r + 0.5) * cell_size)   # Mitte in m
 ```
 %%/col
 
-%%book
-Ein Raster ist eine **Matrix**: Jede Zelle enthält genau einen Wert, die Zeilen laufen von Nord nach Süd, die Spalten von West nach Ost. Die Matrix selbst kennt nur Zeilen- und Spaltennummern. Der Trick des Rasters: Wir müssen die Koordinaten der Zellen nicht abspeichern, weil alle Zellen gleich groß und lückenlos angeordnet sind. Aus dem Ursprung (x₀, y₀), hier der nordwestlichen Ecke, und der Zellgröße berechnen wir den Mittelpunkt jeder Zelle als x = x₀ + (c + 0,5) · Zellgröße und y = y₀ + (r + 0,5) · Zellgröße; y zählt dabei wie die Zeilennummer nach Süden. Das + 0,5 verschiebt den Punkt von der Ecke in die Mitte der Zelle. Gespeichert werden also nur die Matrix und drei Zahlen, statt zu jedem Wert zwei Koordinaten. Geodaten-Dateien wie GeoTIFF speichern deshalb neben der Matrix genau diese Angaben, dazu das Koordinatensystem des Ursprungs und einen Sonderwert für fehlende Messungen (NoData).
+%%/slides
 
-In Python schreiben wir die Matrix als Liste von Zeilen, jede Zeile ist selbst eine Liste von Zellwerten. Der erste Index wählt die Zeile, der zweite die Spalte: `dgm[2][4]` ist eine Deichzelle mit 6,0 m. Ihr Mittelpunkt liegt bei x = 0 + 4,5 · 25 m = 112,5 m und y = 0 + 2,5 · 25 m = 62,5 m.
+%%book
+
+### Das Raster als Matrix
+
+Ein Raster ist eine **Matrix**: Jede Zelle enthält genau einen Wert, die Zeilen laufen von Nord nach Süd, die Spalten von West nach Ost. Die Matrix selbst kennt nur Zeilen- und Spaltennummern. Der Trick des Rasters: Wir müssen die Koordinaten der Zellen nicht abspeichern, weil alle Zellen gleich groß und lückenlos angeordnet sind. Aus dem Ursprung (x₀, y₀), hier der nordwestlichen Ecke, und der Zellgröße berechnen wir den Mittelpunkt jeder Zelle als x = x₀ + (c + 0,5) · Zellgröße und y = y₀ − (r + 0,5) · Zellgröße. Das Minus kommt daher, dass die Zeilennummer nach Süden zählt, die y-Koordinate (der Hochwert) aber wie in jedem Koordinatensystem der Landesvermessung nach Norden. Das + 0,5 verschiebt den Punkt von der Ecke in die Mitte der Zelle. Gespeichert werden also nur die Matrix und drei Zahlen, statt zu jedem Wert zwei Koordinaten. Geodaten-Dateien wie GeoTIFF speichern deshalb neben der Matrix genau diese Angaben, dazu das Koordinatensystem des Ursprungs.
+
+In Python schreiben wir die Matrix als Liste von Zeilen, jede Zeile ist selbst eine Liste von Zellwerten. Der erste Index wählt die Zeile, der zweite die Spalte: `dgm[2][4]` ist eine Deichzelle mit 6,0 m. Mit dem Ursprung (0 m, 200 m) liegt ihr Mittelpunkt bei x = 0 + 4,5 · 25 m = 112,5 m und y = 200 − 2,5 · 25 m = 137,5 m.
+
+```{python}
+#| echo: true
+dgm = [   # Höhe in m über NHN, eine Liste je Zeile
+    [1.0, 2.6, 3.1, 3.6, 6.1, 3.5, 3.2, 3.6, 5.1, 6.8],
+    [1.0, 2.5, 3.0, 3.5, 6.2, 3.1, 2.8, 3.3, 5.0, 6.6],
+    [1.0, 2.4, 2.9, 3.4, 6.0, 2.8, 2.5, 3.1, 4.8, 6.5],
+    [1.0, 2.5, 3.0, 3.6, 6.3, 2.9, 2.6, 3.2, 4.9, 6.7],
+    [1.0, 2.7, 3.2, 3.7, 6.1, 3.2, 3.0, 3.4, 5.2, 6.9],
+    [1.0, 2.8, 3.3, 3.9, 6.2, 3.6, 3.4, 3.8, 5.4, 7.1],
+    [1.0, 3.0, 3.5, 4.2, 6.4, 3.9, 3.7, 4.1, 5.6, 7.3],
+    [1.0, 3.2, 3.8, 4.4, 6.5, 4.3, 4.0, 4.4, 5.8, 7.5],
+]
+cell_size = 25   # Meter je Zelle
+x0, y0 = 0, 200  # Ursprung: Nordwestecke, y zählt nach Norden
+```
+
+```{python}
+#| echo: true
+r, c = 2, 4      # eine Zelle auf dem Deich
+(x0 + (c + 0.5) * cell_size, y0 - (r + 0.5) * cell_size)   # Mitte in m
+```
+
 %%/book
+
+
+%%slides
 
 
 ## Nachbarn im Raster
@@ -283,7 +345,12 @@ nachbarn(0, 0, 8, 10)   # Ecke oben links
 ```
 %%/col
 
+%%/slides
+
 %%book
+
+### Nachbarn im Raster
+
 In `10a_Graphprobleme` haben wir die Nachbarn jedes Knotens in einem Dictionary gespeichert. Beim Raster ist das nicht nötig: Jede Zelle ist ein Knoten, und ihre Nachbarn ergeben sich aus dem Index. Bei der **4er-Nachbarschaft** sind es die Zellen im Norden (`r-1`), Süden (`r+1`), Westen (`c-1`) und Osten (`c+1`), bei der **8er-Nachbarschaft** kommen die vier Diagonalen hinzu. Das Raster ist damit ein Graph, dessen Kanten wir nicht speichern, sondern bei Bedarf berechnen.
 
 ![](images/11a_Raster_Simulation/nachbarschaft.svg){.ragged}
@@ -291,10 +358,31 @@ In `10a_Graphprobleme` haben wir die Nachbarn jedes Knotens in einem Dictionary 
 4er- und 8er-Nachbarschaft der Zelle (r, c): Die Nachbarn ergeben sich aus dem Index, indem wir 1 zur Zeile oder Spalte addieren oder abziehen.
 
 Die Funktion `nachbarn` liefert die 4er-Nachbarn einer Zelle und lässt Positionen außerhalb des Rasters weg. Die Deichzelle (2, 4) hat alle vier Nachbarn, die Eckzelle (0, 0) nur zwei, weil nördlich und westlich von ihr kein Raster mehr ist. Diese Funktion verwenden die Algorithmen der folgenden Abschnitte immer wieder.
+
+```{python}
+#| echo: true
+def nachbarn(r, c, rows, cols):
+    ergebnis = []
+    for nr, nc in [(r-1, c), (r+1, c), (r, c-1), (r, c+1)]:
+        if 0 <= nr < rows and 0 <= nc < cols:   # im Raster?
+            ergebnis.append((nr, nc))
+    return ergebnis
+```
+
+```{python}
+#| echo: true
+nachbarn(2, 4, 8, 10)   # Deichzelle
+```
+
+```{python}
+#| echo: true
+nachbarn(0, 0, 8, 10)   # Ecke oben links
+```
+
 %%/book
 
 
-%%# Rasteralgorithmen
+%%# Überflutung berechnen
 
 %%## Problemklassen auf Rastern
 
@@ -304,47 +392,47 @@ Erst die Frage, dann der Algorithmus (→ `09b_Algorithmen`):
 
 | Frage | Problemklasse | Algorithmus |
 |---|---|---|
-| Welche Zellen erfüllen eine Bedingung? | Reklassifizierung | Schwellenwert |
+| Welche Zellen erfüllen eine Bedingung? | Reklassifizierung | Schwellenwertverfahren |
 | Welche Zellen hängen mit einer Startzelle zusammen? | Ausbreitung, Zusammenhang | Flood Fill |
 | Wie stark ändert sich der Wert? | lokale Ableitung | Differenzenquotient |
 | Wohin fließt das Wasser? | Abfluss, Einzugsgebiet | D8 |
 | Wie entwickelt sich der Wert mit der Zeit? | Simulation | Diffusion |
-| Wie speichern wir gleiche Flächen kompakt? | adaptive Auflösung | Quadtree |
+| Wo brauchen wir welche Auflösung? | adaptive Auflösung | Quadtree |
 
 %%/slides
 
 %%book
 Auf ein und demselben Raster lassen sich ganz verschiedene Fragen stellen. Wie in `09b_Algorithmen` beginnen wir mit der Frage und ordnen sie einer **Problemklasse** zu, für die es bewährte Algorithmen gibt:
 
-- Welche Zellen erfüllen eine Bedingung, etwa „tiefer als der Wasserstand“? Das ist eine Reklassifizierung; sie löst ein Schwellenwert.
+- Welche Zellen erfüllen eine Bedingung, etwa „tiefer als der Wasserstand“? Das ist eine Reklassifizierung; sie löst das Schwellenwertverfahren.
 - Welche Zellen hängen mit einer Startzelle zusammen, etwa mit dem Fluss? Das ist eine Frage nach Ausbreitung und Zusammenhang; sie beantwortet der Flood Fill.
 - Wie stark ändert sich der Wert von Zelle zu Zelle, etwa die Höhe? Das ist eine lokale Ableitung; sie berechnet der Differenzenquotient, im Gelände als Hangneigung.
 - Wohin fließt das Wasser, und welche Fläche entwässert wohin? Das sind Abflusswege und Einzugsgebiete; sie bestimmt das D8-Verfahren.
 - Wie entwickelt sich ein Wert mit der Zeit, etwa die Temperatur in einer Wand? Das ist eine Simulation; die Diffusion rechnet sie Schritt für Schritt.
-- Wie speichern wir große gleiche Flächen kompakt? Das ist eine adaptive Auflösung; sie liefert der Quadtree.
+- Wo brauchen wir feine Zellen und wo reichen grobe, etwa am Hang und auf dem Wasser? Das ist eine adaptive Auflösung; sie liefert der Quadtree.
 
-Die folgenden Folien behandeln die Algorithmen in dieser Reihenfolge, jeweils zuerst die Idee und dann die Umsetzung als Schleife.
+Die folgenden Abschnitte behandeln die Algorithmen in dieser Reihenfolge, jeweils zuerst die Idee und dann die Umsetzung als Schleife.
 %%/book
 
 
 %%slides
 
 
-## Schwellenwert findet alle Zellen unter einer Grenze
+## Schwellenwertverfahren findet alle Zellen unter einer Grenze
 
 %%col 40 60
 
 **Problem:** Welche Zellen liegen unter dem Wasserstand?
 
-**Algorithmus:** Der **Schwellenwert** vergleicht jede Zelle für sich mit einer Grenze.
+**Algorithmus:** Das **Schwellenwertverfahren** vergleicht jede Zelle für sich mit einem Schwellenwert.
 
 1. Für jede Zeile r und jede Spalte c:
-2. Ist `dgm[r][c] < 4,0`, ist die Zelle nass.
+2. Ist die Höhe kleiner als 4,0 m, ist die Zelle nass.
 3. Ergebnis: eine *Maske* aus `True` und `False`.
 
-Er findet **alle** Zellen unter der Grenze, auch solche, die das Wasser nicht erreicht.
+Es findet alle Zellen unter der Grenze, auch solche, die vom Wasser nicht erreicht werden.
 
-Beispiel: Hangneigung in die Klassen flach, mittel, steil einteilen
+Beispiel: Höhenzonen für eine Karte, Frostgefahr unter 0 °C
 
 %%sep
 
@@ -356,20 +444,20 @@ Beispiel: Hangneigung in die Klassen flach, mittel, steil einteilen
 
 %%book
 
-### Schwellenwert
+### Schwellenwertverfahren
 
-Der einfachste Rasteralgorithmus ist der **Schwellenwert**: Er vergleicht jede Zelle für sich mit einer Grenze und ordnet ihr eine neue Klasse zu. Allgemein heißt das *Reklassifizierung*; mit mehreren Grenzen entstehen so etwa die Hangklassen flach, mittel und steil. Mit einer einzigen Grenze entsteht eine *binäre Maske*, eine Matrix derselben Größe aus `True` und `False`.
+Der einfachste Rasteralgorithmus ist das **Schwellenwertverfahren**: Es vergleicht jede Zelle für sich mit einer Grenze und ordnet ihr eine neue Klasse zu. Allgemein heißt das *Reklassifizierung*; mit mehreren Grenzen entstehen so etwa die Hangklassen flach, mittel und steil. Mit einer einzigen Grenze entsteht eine *binäre Maske*, eine Matrix derselben Größe aus `True` und `False`.
 
-Für unseren Fall ist die Maske ein erster Versuch: Jede Zelle unter 4 m gilt als nass. Die Animation geht die Zeilen von Nord nach Süd durch und färbt die nassen Zellen blau. Am Ende sind 50 Zellen nass: der Fluss, fast das ganze Vorland, aber auch 20 Zellen der Senke hinter dem Deich. Dort kommt das Wasser aber gar nicht hin, denn der Deich ist überall höher als 6 m. Der Schwellenwert kann das nicht erkennen, weil er jede Zelle für sich betrachtet.
+Für unseren Fall ist die Maske ein erster Versuch: Jede Zelle unter 4 m gilt als nass. Die Animation geht die Zeilen von Nord nach Süd durch und färbt die nassen Zellen blau. Am Ende sind 50 Zellen nass: der Fluss, fast das ganze Vorland, aber auch 20 Zellen der Senke hinter dem Deich. Dorthin gelangt das Wasser jedoch nicht, denn der Deich ist überall mindestens 6 m hoch. Das Schwellenwertverfahren kann das nicht erkennen, weil es jede Zelle für sich betrachtet.
 
-%%video images/11a_Raster_Simulation/manim_schwellenwert width=90% Schwellenwert: Alle Zellen unter 4 m sind nass, auch die 20 Zellen der Senke hinter dem Deich (rot umrandet)
+%%video images/11a_Raster_Simulation/manim_schwellenwert width=90% Schwellenwertverfahren: Alle Zellen unter 4 m sind nass, auch die 20 Zellen der Senke hinter dem Deich (rot umrandet)
 
 %%/book
 
 %%slides
 
 
-## Schwellenwert als Schleife
+## Schwellenwertverfahren als Schleife
 
 %%col 40 60
 
@@ -405,16 +493,37 @@ sum(sum(zeile) for zeile in schwelle_nass)   # nasse Zellen
 
 Die Funktion `unter_schwelle` läuft mit zwei geschachtelten Schleifen über alle Zellen. Die äußere Schleife geht über die Zeilen, die innere über die Werte einer Zeile. Der Vergleich `wert < schwelle` ergibt `True` oder `False`; diese Werte hängen wir an eine neue Zeile an und die Zeilen an die neue Matrix `maske`. Zum Zählen summieren wir die Maske; `True` zählt dabei als 1, `False` als 0. Für unser DGM ergeben sich 50 nasse Zellen. Der Aufwand wächst linear mit der Zahl der Zellen, jede Zelle wird genau einmal angesehen.
 
+```{python}
+#| echo: true
+def unter_schwelle(raster, schwelle):
+    maske = []
+    for zeile in raster:
+        neue_zeile = []
+        for wert in zeile:
+            neue_zeile.append(wert < schwelle)
+        maske.append(neue_zeile)
+    return maske
+
+wasserstand = 4.0   # m über NHN
+schwelle_nass = unter_schwelle(dgm, wasserstand)
+sum(sum(zeile) for zeile in schwelle_nass)   # nasse Zellen
+```
+
 %%/book
 
 
-## Beispiel – Schwellenwert an der Warnow
+%%slides
+
+
+## Beispiel – Schwellenwertverfahren an der Warnow
 
 %%col 45 55
 Echtes Geländemodell: Rostock, Unterwarnow mit Stadthafen und Gehlsdorf, 4 km × 4 km, 200 × 200 Zellen à 20 m. Wasserstand **1 m** über NHN.
 
+Blau ist auch das Hinterland, wo die Warnow gar nicht hinkommt.
+
 ```{python}
-#| echo: false
+#| include: false
 import json
 with open("data/11a_Raster_Simulation/warnow_dgm20.json") as f:
     warnow = json.load(f)
@@ -446,7 +555,7 @@ def _karte(ax, maske, titel):
     ax.set_xticks([])
     ax.set_yticks([])
 fig, ax = plt.subplots(figsize=(5, 5))
-_karte(ax, warnow_schwelle, "Schwellenwert 1 m")
+_karte(ax, warnow_schwelle, "Schwellenwertverfahren 1 m")
 plt.tight_layout()
 plt.show()
 ```
@@ -456,10 +565,30 @@ DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
 
 %%slide_ref @laiv_dgm1_mv LAIV M-V: DGM1, Gitterweite 1 m
 
-%%book
-Wie gut skaliert der Schwellenwert? Dafür verwenden wir einen Ausschnitt des amtlichen Geländemodells DGM1 von Mecklenburg-Vorpommern [@laiv_dgm1_mv]: 4 km × 4 km um die Unterwarnow in Rostock, mit dem Stadthafen und der Altstadt im Süden und Gehlsdorf im Norden. Das DGM1 hat 1 m Gitterweite; wir haben jeweils 20 × 20 m gemittelt und erhalten ein Raster mit 200 × 200 = 40 000 Zellen. Die Wasserfläche der Warnow liegt im DGM bei etwa 0 m über NHN. Die Datei lesen wir mit dem Modul `json` als Liste von Zeilen ein, genau in der Form, die unsere Funktionen erwarten.
+%%/slides
 
-Bei einem angenommenen Wasserstand von 1 m über NHN markiert `unter_schwelle` alle Zellen darunter. Die Funktion `land_km2` zählt davon die Zellen, die über 0 m liegen, also Land statt Wasserfläche, und rechnet sie mit der Zellfläche von 400 m² in Quadratkilometer um: 0,69 km². Auf der Karte fällt aber auf, dass auch tiefe Flächen im Hinterland blau sind, die keine Verbindung zur Warnow haben. Dasselbe Problem wie bei der Senke hinter dem Deich, nur in groß.
+%%book
+
+#### Beispiel: Schwellenwertverfahren an der Warnow
+
+Wie gut skaliert das Schwellenwertverfahren? Dafür verwenden wir einen Ausschnitt des amtlichen Geländemodells DGM1 von Mecklenburg-Vorpommern [@laiv_dgm1_mv]: 4 km × 4 km um die Unterwarnow in Rostock, mit dem Stadthafen und der Altstadt im Süden und Gehlsdorf im Norden. Das DGM1 hat 1 m Gitterweite; wir haben jeweils 20 m × 20 m gemittelt und erhalten ein Raster mit 200 × 200 = 40 000 Zellen. Die Wasserfläche der Warnow liegt im DGM bei etwa 0 m über NHN. Im Hintergrund lädt eine Zelle das Raster aus einer Datei, als Liste von Zeilen in genau der Form, die unsere Funktionen erwarten; wie Python Dateien liest, behandeln wir in `12a_Datenhaltung`.
+
+Bei einem angenommenen Wasserstand von 1 m über NHN markiert `unter_schwelle` alle Zellen darunter. Die Funktion `land_km2` zählt davon die Zellen, die über 0 m liegen, also Land statt Wasserfläche, und rechnet sie mit der Zellfläche von 400 m² in Quadratkilometer um: 0,69 km². Auf der Karte fällt aber auf, dass auch tiefe Flächen im Hinterland blau sind, die keine Verbindung zur Warnow haben. Es ist dasselbe Problem wie bei der Senke hinter dem Deich, nur auf einer größeren Fläche.
+
+```{python}
+#| echo: true
+def land_km2(nass, gelaende, zelle_m):
+    anzahl = 0
+    for r in range(len(gelaende)):
+        for c in range(len(gelaende[0])):
+            if nass[r][c] and gelaende[r][c] > 0:   # nur Land
+                anzahl += 1
+    return round(anzahl * zelle_m**2 / 1e6, 2)
+
+warnow_schwelle = unter_schwelle(warnow, 1.0)
+land_km2(warnow_schwelle, warnow, 20)      # km² Land unter 1 m
+```
+
 %%/book
 
 
@@ -546,7 +675,26 @@ def flood_fill(gelaende, start, wasserstand):
 
 %%book
 
-In Python schreiben wir den Flood Fill wie die Breitensuche in `10a_Graphprobleme` mit einer `while`-Schleife und zwei verschachtelten `for`-Schleifen. Die Maske `nass` legen wir mit `[[False] * cols for _ in range(rows)]` an: eine neue Zeile aus `cols` mal `False` für jede der `rows` Zeilen. Die Startzellen setzen wir auf `True`, sie bilden die erste Schicht. Jede Runde der `while`-Schleife bearbeitet eine Schicht: Die äußere `for`-Schleife geht über ihre Zellen, die innere über deren Nachbarn aus der Funktion `nachbarn`. Ein Nachbar, der noch trocken ist und tiefer liegt als der Wasserstand, wird nass und kommt in die Liste `naechste`, die am Ende der Runde zur aktuellen Schicht wird. Ist sie leer, endet die Schleife. Jede Zelle wird höchstens einmal nass und damit höchstens einmal bearbeitet; der Aufwand wächst linear mit der Zahl der Zellen. Für unser Tal liefert der Flood Fill ab den acht Flusszellen 30 nasse Zellen; mit 625 m² je Zelle sind das 18 750 m². Der Schwellenwert hatte 50 Zellen oder 31 250 m² markiert, weil er die Senke hinter dem Deich mitzählt. Erst die Zellgröße macht aus einer Anzahl von Zellen eine Fläche.
+In Python schreiben wir den Flood Fill wie die Breitensuche in `10a_Graphprobleme` mit einer `while`-Schleife und zwei geschachtelten `for`-Schleifen. Die Maske `nass` legen wir mit `[[False] * cols for _ in range(rows)]` an: eine neue Zeile aus `cols` mal `False` für jede der `rows` Zeilen. Die Startzellen setzen wir auf `True`, sie bilden die erste Schicht. Jede Runde der `while`-Schleife bearbeitet eine Schicht: Die äußere `for`-Schleife geht über ihre Zellen, die innere über deren Nachbarn aus der Funktion `nachbarn`. Ein Nachbar, der noch trocken ist und tiefer liegt als der Wasserstand, wird nass und kommt in die Liste `naechste`, die am Ende der Runde zur aktuellen Schicht wird. Ist sie leer, endet die Schleife. Jede Zelle wird höchstens einmal nass und damit höchstens einmal bearbeitet; der Aufwand wächst linear mit der Zahl der Zellen. Für unser Tal liefert der Flood Fill ab den acht Flusszellen 30 nasse Zellen; mit 625 m² je Zelle sind das 18 750 m². Das Schwellenwertverfahren hatte 50 Zellen oder 31 250 m² markiert, weil es die Senke hinter dem Deich mitzählt. Erst die Zellgröße macht aus einer Anzahl von Zellen eine Fläche.
+
+```{python}
+#| echo: true
+def flood_fill(gelaende, start, wasserstand):
+    rows, cols = len(gelaende), len(gelaende[0])
+    nass = [[False] * cols for _ in range(rows)]
+    for r, c in start:
+        nass[r][c] = True
+    schicht = list(start)
+    while schicht:                      # eine Runde pro Schicht
+        naechste = []
+        for r, c in schicht:
+            for nr, nc in nachbarn(r, c, rows, cols):
+                if not nass[nr][nc] and gelaende[nr][nc] < wasserstand:
+                    nass[nr][nc] = True
+                    naechste.append((nr, nc))
+        schicht = naechste
+    return nass
+```
 
 %%/book
 
@@ -556,6 +704,9 @@ In Python schreiben wir den Flood Fill wie die Breitensuche in `10a_Graphproblem
 fluss = [(r, 0) for r in range(len(dgm))]   # Flusszellen in Spalte 0
 geflutet = flood_fill(dgm, fluss, wasserstand)
 ```
+
+
+%%slides
 
 
 ## Beispiel – Flood Fill an der Warnow
@@ -570,21 +721,14 @@ warnow_ff = flood_fill(warnow, start, 1.0)
 land_km2(warnow_ff, warnow, 20)   # km²
 ```
 
-Der Schwellenwert hatte **0,69 km²** markiert, mehr als das Doppelte.
+Das Schwellenwertverfahren hatte **0,69 km²** markiert, mehr als das Doppelte.
 %%sep
 ```{python}
 #| echo: false
 #| fig-width: 10
 #| fig-height: 5.2
-def _karte(ax, maske, titel):
-    ax.imshow(warnow, cmap="terrain", vmin=-2, vmax=25)
-    ax.imshow([[1 if m else 0 for m in z] for z in maske], cmap="Blues",
-              alpha=[[0.75 if m else 0 for m in z] for z in maske], vmin=0, vmax=1)
-    ax.set_title(titel)
-    ax.set_xticks([])
-    ax.set_yticks([])
 fig, axes = plt.subplots(1, 2, figsize=(10, 5.2))
-_karte(axes[0], warnow_schwelle, "Schwellenwert 1 m")
+_karte(axes[0], warnow_schwelle, "Schwellenwertverfahren 1 m")
 _karte(axes[1], warnow_ff, "Flood Fill von der Warnow")
 plt.tight_layout()
 plt.show()
@@ -593,15 +737,29 @@ plt.show()
 DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
 %%/col
 
+%%/slides
+
 %%book
-Starten wir den Flood Fill in einer Zelle der Warnow, breitet sich das Wasser nur dorthin aus, wo eine Verbindung zum Fluss besteht. Er überflutet 0,29 km² Land, der Schwellenwert hatte 0,69 km² markiert, mehr als das Doppelte. Die Differenz sind tiefe Flächen im Hinterland, die vom Fluss aus nicht erreichbar sind. Dieselbe Funktion, die im Tal auf 80 Zellen 30 nasse fand, rechnet hier 40 000 Zellen in Sekundenbruchteilen; nur die Daten sind größer geworden.
+
+#### Beispiel: Flood Fill an der Warnow
+
+Starten wir den Flood Fill in einer Zelle der Warnow, breitet sich das Wasser nur dorthin aus, wo eine Verbindung zum Fluss besteht. Er überflutet 0,29 km² Land; das Schwellenwertverfahren hatte 0,69 km² markiert, mehr als das Doppelte. Die Differenz sind tiefe Flächen im Hinterland, die vom Fluss aus nicht erreichbar sind. Dieselbe Funktion, die im Tal auf 80 Zellen 30 nasse fand, rechnet hier 40 000 Zellen in Sekundenbruchteilen; nur die Daten sind größer geworden.
+
+```{python}
+#| echo: true
+start = [(100, 150)]   # in der Warnow
+warnow_ff = flood_fill(warnow, start, 1.0)
+land_km2(warnow_ff, warnow, 20)   # km²
+```
+
 %%/book
 
 
+%%# Gelände und Abfluss
+
+%%## Differenzenquotient findet die steilsten Stellen
+
 %%slides
-
-
-## Hangneigung findet die steilsten Stellen
 
 %%col 40 60
 
@@ -612,7 +770,7 @@ Starten wir den Flood Fill in einer Zelle der Warnow, breitet sich das Wasser nu
 1. Für jede innere Zelle:
 2. dz/dx = (rechts − links) / (2 · Zellgröße)
 3. dz/dy = (unten − oben) / (2 · Zellgröße)
-4. Neigung = √(dz/dx² + dz/dy²), mal 100 → %
+4. Neigung = √((dz/dx)² + (dz/dy)²), mal 100 → %
 
 Er findet die Stellen mit der größten Höhenänderung pro Meter.
 
@@ -628,11 +786,9 @@ Beispiel: Böschungen, Erosionsgefahr, Baustraßen
 
 %%book
 
-### Hangneigung
-
 Die **Hangneigung** gibt an, wie stark sich die Höhe pro Meter ändert. Mathematisch ist sie die Länge des Gradienten, also der Ableitungen der Höhe in x- und y-Richtung. Auf einem Raster kennen wir die Höhe nur in den Zellen; die Ableitung schätzen wir deshalb mit dem **Differenzenquotienten** aus den Nachbarzellen. In West-Ost-Richtung teilen wir die Höhendifferenz zwischen rechter und linker Nachbarzelle durch ihren Abstand, also zwei Zellgrößen; in Nord-Süd-Richtung ebenso mit der Zelle darunter und darüber. Die Neigung ist die Länge des Vektors aus beiden Richtungen. Das Ergebnis ist dimensionslos (m/m), mal 100 ergibt Prozent.
 
-Die Animation rechnet die Neigung zuerst an zwei Zellen vor: an der Zelle (3, 5) direkt östlich des Deichs, wo der Höhenunterschied zwischen linker und rechter Nachbarzelle 3,7 m beträgt und die Neigung 7,4 %, und an der Vorlandzelle (2, 2) mit 2,0 %. Danach berechnet sie alle Zellen. Am steilsten sind die Zellen direkt neben dem Deich, weil dort zwischen linker und rechter Nachbarzelle der größte Höhenunterschied liegt. Auf der Deichkrone selbst ist die Neigung klein, denn links und rechts von ihr liegen ähnlich hohe Zellen; der Differenzenquotient über zwei Zellen glättet so schmale Strukturen. Die Randzellen haben keine Nachbarn auf beiden Seiten; wir setzen sie hier vereinfachend auf 0.
+Die Animation rechnet die Neigung zuerst an zwei Zellen vor: an der Zelle (3, 5) direkt östlich des Deichs, wo der Höhenunterschied zwischen linker und rechter Nachbarzelle 3,7 m beträgt und die Neigung 7,4 %, und an der Vorlandzelle (2, 2) mit 2,0 %. Danach berechnet sie alle Zellen. Die steilste Zelle liegt direkt östlich des Deichs, weil dort zwischen linker und rechter Nachbarzelle der größte Höhenunterschied liegt; ähnlich steil ist der Hang in Spalte 8. Auf der Deichkrone selbst ist die Neigung klein, denn links und rechts von ihr liegen ähnlich hohe Zellen; der Differenzenquotient über zwei Zellen glättet so schmale Strukturen. Die Randzellen haben keine Nachbarn auf beiden Seiten; wir setzen sie hier vereinfachend auf 0.
 
 %%video images/11a_Raster_Simulation/manim_hangneigung width=90% Hangneigung mit dem Differenzenquotienten: vorgerechnet an der steilsten Zelle (3, 5) und an einer Vorlandzelle, danach für alle inneren Zellen
 
@@ -641,11 +797,11 @@ Die Animation rechnet die Neigung zuerst an zwei Zellen vor: an der Zelle (3, 5)
 %%slides
 
 
-## Hangneigung als Schleife
+## Differenzenquotient als Schleife
 
 %%col 40 60
 
-- Ergebnis-Matrix voller `0.0`, der Rand bleibt 0
+- Ergebnismatrix voller `0.0`, der Rand bleibt 0
 - Schleifen nur über die **inneren** Zellen: `range(1, rows - 1)`
 - Nachbarn über den Index: `r+1`, `r-1`, `c+1`, `c-1`
 - `cell_size` im Nenner: Meter statt Zellen
@@ -676,9 +832,87 @@ round(max(max(zeile) for zeile in neigung), 1)   # steilste Zelle in %
 
 %%book
 
-Die Funktion `hangneigung` legt eine Ergebnis-Matrix voller `0.0` an und läuft dann nur über die inneren Zellen, also von Zeile 1 bis `rows - 2` und von Spalte 1 bis `cols - 2`; die Randzellen behalten den Wert 0. Für jede innere Zelle greift sie über den Index auf die vier Nachbarn zu und berechnet die beiden Differenzenquotienten. Ohne `cell_size` im Nenner erhielten wir Höhenmeter pro Zelle statt Höhenmeter pro Meter, ein typischer Einheitenfehler. GIS-Programme behandeln den Rand genauer, etwa mit einseitigen Differenzen. Die steilste Zelle unseres DGM hat 7,4 %; sie liegt direkt östlich des Deichs.
+Die Funktion `hangneigung` legt eine Ergebnismatrix voller `0.0` an und läuft dann nur über die inneren Zellen, also von Zeile 1 bis `rows - 2` und von Spalte 1 bis `cols - 2`; die Randzellen behalten den Wert 0. Für jede innere Zelle greift sie über den Index auf die vier Nachbarn zu und berechnet die beiden Differenzenquotienten. Ohne `cell_size` im Nenner erhielten wir Höhenmeter pro Zelle statt Höhenmeter pro Meter, ein typischer Einheitenfehler. Geoinformationssysteme (GIS) behandeln den Rand genauer, etwa mit einseitigen Differenzen. Die steilste Zelle unseres DGM hat 7,4 %; sie liegt direkt östlich des Deichs.
+
+```{python}
+#| echo: true
+import math
+
+def hangneigung(gelaende, cell_size):
+    rows, cols = len(gelaende), len(gelaende[0])
+    neigung = [[0.0] * cols for _ in range(rows)]   # Rand bleibt 0
+    for r in range(1, rows - 1):
+        for c in range(1, cols - 1):
+            dz_dy = (gelaende[r+1][c] - gelaende[r-1][c]) / (2 * cell_size)
+            dz_dx = (gelaende[r][c+1] - gelaende[r][c-1]) / (2 * cell_size)
+            neigung[r][c] = math.sqrt(dz_dx**2 + dz_dy**2) * 100   # in %
+    return neigung
+
+neigung = hangneigung(dgm, cell_size)
+round(max(max(zeile) for zeile in neigung), 1)   # steilste Zelle in %
+```
 
 %%/book
+
+%%slides
+
+
+## Beispiel – Differenzenquotient an der Warnow
+
+%%col 40 60
+
+Dasselbe Geländemodell der Warnow wie beim Hochwasser, 200 × 200 Zellen à 20 m.
+
+```{python}
+#| echo: true
+neigung_w = hangneigung(warnow, 20)
+round(max(max(z) for z in neigung_w), 1)   # in %
+```
+
+Mit 1-m-Zellen wären es rund **475 %**: Im 20-m-Mittel verschwinden Böschungen und Mauern.
+
+%%sep
+
+```{python}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 5
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+axes[0].imshow(warnow, cmap="terrain", vmin=-2, vmax=25)
+axes[0].set_title("Geländehöhe")
+im = axes[1].imshow(neigung_w, cmap="Reds", vmin=0, vmax=30)
+axes[1].set_title("Neigung in %")
+axes[1].annotate("Altstadt", xy=(124, 152), xytext=(140, 185), arrowprops=dict(arrowstyle="->"))
+fig.colorbar(im, ax=axes[1], shrink=0.8)
+for ax in axes:
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
+
+%%/col
+
+%%/slides
+
+%%book
+
+#### Beispiel: Differenzenquotient an der Warnow
+
+Dieselbe Funktion `hangneigung` wenden wir auf das Geländemodell der Warnow an, das wir schon für das Hochwasser verwendet haben [@laiv_dgm1_mv]. Die Karte der Neigung zeigt Wasserflächen und Hafenbereiche als weiß, also flach. Steil wird es an den Ufern und vor allem am Hang zwischen Stadthafen und Altstadt; dort liegt mit 47,7 % die steilste Zelle des Ausschnitts.
+
+Hier zeigt sich, dass die Auflösung eine Modellentscheidung ist. Mit 20-m-Zellen mittelt jede Zelle eine Böschung mit dem flachen Gelände davor und dahinter, und der Differenzenquotient sieht nur eine sanfte Rampe. Rechnen wir denselben Ausschnitt mit dem DGM1 in 5 m oder 1 m Auflösung, steigt die größte Neigung auf rund 90 % beziehungsweise 475 % (vorab berechnet); bei 1 m werden einzelne Mauern und Böschungskanten sichtbar. Für die Frage, wo ein Weg zu steil ist, reicht das grobe Raster; für die Standsicherheit einer Böschung braucht es das feine.
+
+```{python}
+#| echo: true
+neigung_w = hangneigung(warnow, 20)
+round(max(max(z) for z in neigung_w), 1)   # in %
+```
+
+%%/book
+
 
 %%slides
 
@@ -691,12 +925,12 @@ Die Funktion `hangneigung` legt eine Ergebnis-Matrix voller `0.0` an und läuft 
 
 **Algorithmus:** **D8** (acht Richtungen) [@ocallaghan1984d8]:
 
-1. Jede Zelle gibt ihr Wasser an den Nachbarn mit dem **steilsten Gefälle** ab, einen von 8.
-2. Ohne tieferen Nachbarn ist sie eine **Senke**.
-3. Von einer Zelle den Pfeilen folgen, bis eine Senke erreicht ist.
-4. Einzugsgebiet: alle Zellen, deren Weg in derselben Senke endet.
+1. Jede Zelle gibt ihr Wasser an den Nachbarn mit dem **steilsten Gefälle** ab, einen der 8 Nachbarn.
+2. Ohne tieferen Nachbarn ist sie ein **Tiefpunkt**.
+3. Von einer Zelle den Pfeilen folgen, bis ein Tiefpunkt erreicht ist.
+4. Einzugsgebiet: alle Zellen, deren Weg im selben Tiefpunkt endet.
 
-Beispiel: Entwässerung von Baugebieten bei Starkregen
+Das Gefälle rechnen wir wie beim Differenzenquotienten, nur zu jedem einzelnen Nachbarn.
 
 %%sep
 
@@ -710,11 +944,11 @@ Beispiel: Entwässerung von Baugebieten bei Starkregen
 
 ### Fließrichtung und Einzugsgebiet
 
-Beim Flusshochwasser hat der Deich die Senke geschützt. Bei Starkregen fällt das Wasser aber auf jede Zelle und fließt bergab. Wohin, bestimmt das **D8-Verfahren** von O'Callaghan und Mark [@ocallaghan1984d8], benannt nach den acht möglichen Richtungen: Jede Zelle gibt ihr Wasser an den Nachbarn mit dem steilsten Gefälle ab. Dafür vergleicht sie sich mit allen acht Nachbarn und teilt den Höhenunterschied durch den Abstand; diagonal ist der Abstand √2-mal so groß wie zu den direkten Nachbarn. Hat eine Zelle keinen tieferen Nachbarn, ist sie eine *Senke*; dort sammelt sich das Wasser.
+Beim Flusshochwasser hat der Deich die Senke geschützt. Bei Starkregen fällt das Wasser aber auf jede Zelle und fließt bergab. Wohin, bestimmt das **D8-Verfahren** von O'Callaghan und Mark [@ocallaghan1984d8], benannt nach den acht möglichen Richtungen der 8er-Nachbarschaft: Jede Zelle gibt ihr Wasser an den Nachbarn mit dem steilsten Gefälle ab. Das Gefälle ist wie beim Differenzenquotienten ein Höhenunterschied geteilt durch einen Abstand, hier aber zu jedem einzelnen Nachbarn; diagonal ist der Abstand √2-mal so groß wie zu den direkten Nachbarn. Hat eine Zelle keinen tieferen Nachbarn, ist sie ein *Tiefpunkt*; dort sammelt sich das Wasser.
 
-Folgen wir den Pfeilen von einer Zelle aus, landen wir in einer Senke. Alle Zellen, deren Weg in derselben Senke endet, bilden ihr **Einzugsgebiet**. Die Animation zeigt die Pfeile im DGM, verfolgt einen Weg vom Hang bis in die Senke und färbt das Einzugsgebiet der Senke ein: Das Vorland entwässert in den Fluss, der Hang und der Deich dagegen in die Senke. Die Senke, die beim Flusshochwasser trocken blieb, ist bei Starkregen das Ziel für fast den ganzen Osten des Tals.
+Folgen wir den Pfeilen von einer Zelle aus, landen wir in einem Tiefpunkt. Alle Zellen, deren Weg im selben Tiefpunkt endet, bilden sein **Einzugsgebiet**. Die Animation zeigt die Pfeile im DGM, verfolgt einen Weg vom Hang bis in die Senke und färbt das Einzugsgebiet des Tiefpunkts in der Senke ein: Das Vorland entwässert in den Fluss, der Deich und der Hang dagegen in die Senke. Die Senke, die beim Flusshochwasser trocken blieb, ist bei Starkregen das Ziel für den ganzen Osten des Tals ab der Deichkrone.
 
-%%video images/11a_Raster_Simulation/manim_d8 width=90% D8: Pfeile zeigen zum steilsten Nachbarn, Punkte sind Senken; grün das Einzugsgebiet der Senke hinter dem Deich
+%%video images/11a_Raster_Simulation/manim_d8 width=90% D8: Pfeile zeigen zum steilsten Nachbarn, Punkte sind Tiefpunkte; grün das Einzugsgebiet der Senke hinter dem Deich
 
 %%/book
 
@@ -723,12 +957,20 @@ Folgen wir den Pfeilen von einer Zelle aus, landen wir in einer Senke. Alle Zell
 
 ## D8 als Schleife
 
-%%col 55 45
+%%col 40 60
+
+- zwei Schleifen über `dr`, `dc` ∈ {−1, 0, 1}: die 8er-Nachbarschaft
+- `(0, 0)` ist die Zelle selbst: überspringen
+- diagonal ist der Abstand √2
+- Gefälle = Höhenunterschied / Abstand, das größte gewinnt
+- kein tieferer Nachbar → `None`: Tiefpunkt
+
+%%sep
 
 ```{python}
 #| echo: true
 def abfluss(dgm, r, c):
-    """Nachbar mit dem steilsten Gefälle, None bei einer Senke."""
+    """Nachbar mit dem steilsten Gefälle, None bei einem Tiefpunkt."""
     ziel, steilstes = None, 0
     for dr in (-1, 0, 1):
         for dc in (-1, 0, 1):
@@ -741,7 +983,48 @@ def abfluss(dgm, r, c):
                     ziel, steilstes = (nr, nc), gefaelle
     return ziel
 ```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Die Funktion `abfluss` setzt die D8-Regel um. Zwei Schleifen über `dr` und `dc` mit den Werten −1, 0 und 1 erzeugen die acht Nachbarn der 8er-Nachbarschaft; die Kombination (0, 0) ist die Zelle selbst und wird übersprungen, ebenso Nachbarn außerhalb des Rasters. Für jeden Nachbarn berechnet die Funktion das Gefälle als Höhenunterschied geteilt durch den Abstand und merkt sich den Nachbarn mit dem größten positiven Gefälle. Gibt es keinen tieferen Nachbarn, bleibt `ziel` auf `None`: Die Zelle ist ein Tiefpunkt.
+
+```{python}
+#| echo: true
+def abfluss(dgm, r, c):
+    """Nachbar mit dem steilsten Gefälle, None bei einem Tiefpunkt."""
+    ziel, steilstes = None, 0
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            nr, nc = r + dr, c + dc
+            if ((dr, dc) != (0, 0)
+                    and 0 <= nr < len(dgm) and 0 <= nc < len(dgm[0])):
+                abstand = math.sqrt(dr**2 + dc**2)
+                gefaelle = (dgm[r][c] - dgm[nr][nc]) / abstand
+                if gefaelle > steilstes:
+                    ziel, steilstes = (nr, nc), gefaelle
+    return ziel
+```
+
+%%/book
+
+%%slides
+
+
+## Beispiel – Einzugsgebiet der Senke
+
+%%col 40 60
+
+- `endpunkt` folgt den Pfeilen, bis `abfluss` `None` liefert
+- jeder Schritt führt tiefer: die Schleife endet sicher
+- gezählt werden alle Zellen, deren Weg im Tiefpunkt (2, 6) endet
+- Zellen · 625 m² · 0,030 m → m³ bei 30 mm Regen
+
 %%sep
+
 ```{python}
 #| echo: true
 def endpunkt(dgm, r, c):
@@ -749,11 +1032,11 @@ def endpunkt(dgm, r, c):
         r, c = abfluss(dgm, r, c)
     return (r, c)
 
-senke = (2, 6)
+tiefpunkt = (2, 6)   # tiefste Zelle der Senke
 anzahl = 0
 for r in range(len(dgm)):
     for c in range(len(dgm[0])):
-        if endpunkt(dgm, r, c) == senke:
+        if endpunkt(dgm, r, c) == tiefpunkt:
             anzahl += 1
 anzahl   # Zellen im Einzugsgebiet
 ```
@@ -762,24 +1045,111 @@ anzahl   # Zellen im Einzugsgebiet
 #| echo: true
 anzahl * cell_size**2 * 0.030   # m³ bei 30 mm Regen
 ```
+
 %%/col
 
 %%/slides
 
 %%book
 
-Die Funktion `abfluss` setzt die D8-Regel um. Zwei Schleifen über `dr` und `dc` mit den Werten −1, 0 und 1 erzeugen die acht Nachbarn; die Kombination (0, 0) ist die Zelle selbst und wird übersprungen, ebenso Nachbarn außerhalb des Rasters. Für jeden Nachbarn berechnet die Funktion das Gefälle als Höhenunterschied geteilt durch den Abstand und merkt sich den Nachbarn mit dem größten positiven Gefälle. Gibt es keinen tieferen Nachbarn, bleibt `ziel` auf `None`: Die Zelle ist eine Senke.
+Die Funktion `endpunkt` folgt den Pfeilen: Solange die aktuelle Zelle einen Abfluss hat, springt sie zu diesem Nachbarn. Weil das Wasser bei jedem Schritt echt tiefer fließt, endet die Schleife sicher in einem Tiefpunkt. Für das Einzugsgebiet des Tiefpunkts in Zeile 2, Spalte 6, der tiefsten Zelle der Senke, zählen wir alle Zellen, deren Endpunkt dieser Tiefpunkt ist: 48 der 80 Zellen, also 30 000 m². Fallen darauf 30 mm Regen, das sind 30 Liter je Quadratmeter, fließen bis zu 900 m³ Wasser in die Senke. Das ist eine obere Abschätzung: In Wirklichkeit versickert und verdunstet ein Teil des Regens, das berücksichtigt in der Hydrologie der Abflussbeiwert. In echten Geländemodellen gibt es zudem viele kleine Tiefpunkte durch Messrauschen; Geoinformationssysteme (GIS) füllen sie vorher auf, sonst endet fast jeder Weg nach wenigen Zellen.
 
-Die Funktion `endpunkt` folgt den Pfeilen: Solange die aktuelle Zelle einen Abfluss hat, springt sie zu diesem Nachbarn. Weil das Wasser bei jedem Schritt echt tiefer fließt, endet die Schleife sicher in einer Senke. Für das Einzugsgebiet der Senke in Zeile 2, Spalte 6 zählen wir alle Zellen, deren Endpunkt diese Senke ist: 48 der 80 Zellen, also 30 000 m². Fallen darauf 30 mm Regen, das sind 30 Liter je Quadratmeter, fließen 900 m³ Wasser in die Senke. In echten Geländemodellen gibt es viele kleine Senken durch Messrauschen; GIS-Programme füllen sie vorher auf, sonst endet fast jeder Weg nach wenigen Zellen.
+```{python}
+#| echo: true
+def endpunkt(dgm, r, c):
+    while abfluss(dgm, r, c) is not None:   # den Pfeilen folgen
+        r, c = abfluss(dgm, r, c)
+    return (r, c)
+
+tiefpunkt = (2, 6)   # tiefste Zelle der Senke
+anzahl = 0
+for r in range(len(dgm)):
+    for c in range(len(dgm[0])):
+        if endpunkt(dgm, r, c) == tiefpunkt:
+            anzahl += 1
+anzahl   # Zellen im Einzugsgebiet
+```
+
+```{python}
+#| echo: true
+anzahl * cell_size**2 * 0.030   # m³ bei 30 mm Regen
+```
 
 %%/book
+
 
 %%slides
 
 
-## Diffusion simuliert den Temperaturverlauf
+## Beispiel – D8 an der Warnow
 
 %%col 40 60
+
+```{python}
+#| echo: true
+tiefpunkte = set()
+for r in range(len(warnow)):
+    for c in range(len(warnow[0])):
+        tiefpunkte.add(endpunkt(warnow, r, c))
+len(tiefpunkte)   # verschiedene Tiefpunkte
+```
+
+Über **8 000 Tiefpunkte** auf 40 000 Zellen: Auf dem Wasser und auf flachem Land hat eine Zelle oft keinen tieferen Nachbarn.
+
+Vor D8 füllen Geoinformationssysteme deshalb Senken auf.
+
+%%sep
+
+```{python}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 6.4
+from collections import Counter
+import math as _m
+_ziel = [[endpunkt(warnow, r, c) for c in range(200)] for r in range(200)]
+_groesse = Counter(z for zeile in _ziel for z in zeile)
+fig, ax = plt.subplots(figsize=(7, 6.4))
+im = ax.imshow([[_m.log10(_groesse[z]) for z in zeile] for zeile in _ziel], cmap="viridis")
+ax.set_title("Größe des Einzugsgebiets jeder Zelle (log10 Zellen)")
+fig.colorbar(im, ax=ax, shrink=0.8)
+ax.set_xticks([])
+ax.set_yticks([])
+plt.show()
+```
+
+DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
+
+%%/col
+
+%%/slides
+
+%%book
+
+#### Beispiel: D8 an der Warnow
+
+Auf dem echten Gelände der Warnow verhält sich D8 ganz anders als im Tal. Wir bestimmen für jede der 40 000 Zellen ihren Endpunkt und sammeln die verschiedenen Tiefpunkte in einer Menge (`set`): Es sind 8 307. Auf der Wasserfläche und auf flachem Land hat eine Zelle oft keinen Nachbarn, der echt tiefer liegt, und ist damit selbst ein Tiefpunkt. Dazu kommen kleine Mulden durch Messrauschen und das Mitteln auf 20 m. Die Karte färbt jede Zelle nach der Größe ihres Einzugsgebiets: Statt weniger großer Einzugsgebiete entsteht ein Flickenteppich aus Tausenden kleiner Gebiete, nur an den Hängen fließt Wasser über längere Strecken. Geoinformationssysteme füllen solche Senken deshalb vor dem D8-Verfahren auf und leiten das Wasser über flache Bereiche weiter; erst danach ergeben sich zusammenhängende Abflusswege bis zur Warnow.
+
+```{python}
+#| echo: true
+tiefpunkte = set()
+for r in range(len(warnow)):
+    for c in range(len(warnow[0])):
+        tiefpunkte.add(endpunkt(warnow, r, c))
+len(tiefpunkte)   # verschiedene Tiefpunkte
+```
+
+%%/book
+
+
+%%# Simulation und Auflösung
+
+%%## Diffusion simuliert den Temperaturverlauf
+
+%%slides
+
+%%col 40 60
+
+Raster beschreiben nicht nur Gelände, sondern zum Beispiel auch die Temperatur in einem Bauteil.
 
 **Problem:** Wo wird eine Außenwand innen am kältesten?
 
@@ -802,8 +1172,6 @@ Beispiel: Wärmebrücken, Schadstoffausbreitung im Grundwasser
 %%/slides
 
 %%book
-
-### Diffusion als Simulation
 
 Raster beschreiben nicht nur Gelände. Jede Größe, die auf einem regelmäßigen Gitter verteilt ist und sich mit ihren Nachbarn ausgleicht, lässt sich mit denselben Werkzeugen berechnen. Ein Beispiel aus der Bauphysik ist die **Wärmeleitung** in einer Außenecke. Wir legen ein Raster mit Zellen von 5 cm über einen Ausschnitt des Grundrisses von 1 m × 1 m. Oben und links liegt die Außenluft mit −5 °C, unten rechts der Raum mit 20 °C, dazwischen eine 30 cm dicke Wand, die um die Ecke läuft.
 
@@ -863,8 +1231,12 @@ round(T[7][7], 1)    # innen an der Ecke, °C
 round(T[7][19], 1)   # innen, gerade Wand, °C
 ```
 
-Innen an der Ecke ist die Wand gut **5 K kälter**: eine *Wärmebrücke*.
-Dort bildet sich zuerst Kondensat und Schimmel.
+`T[7][7]`: innerste Wandzelle an der Ecke,
+`T[7][19]`: innerste Wandzelle der geraden Wand.
+Nach 300 Schritten ändert sich nichts mehr.
+
+Innen an der Ecke ist die Wand gut 5 K kälter: eine *Wärmebrücke*.
+Dort bilden sich zuerst Kondensat und Schimmel.
 %%/col
 
 %%/slides
@@ -875,26 +1247,51 @@ Die Matrix `wand` markiert die Wandzellen, die Matrix `T` enthält die Temperatu
 
 Nach 300 Schritten hat die innerste Wandzelle an der geraden Wand, `T[7][19]`, 16,4 °C, an der Ecke, `T[7][7]`, nur 10,8 °C. Der Grund ist geometrisch: Die Ecke hat innen wenig warme Fläche, aber außen viel kalte Fläche, über die Wärme abfließt. Das nennt man eine *geometrische Wärmebrücke*. An so kalten Stellen kondensiert zuerst Feuchtigkeit aus der Raumluft, und es bildet sich Schimmel. Das Modell ist stark vereinfacht: Es kennt weder die Wärmeübergangswiderstände an den Oberflächen noch unterschiedliche Baustoffe und rechnet in Zeitschritten ohne Sekundenangabe. Die Aussage, dass die Innenecke deutlich kälter ist als die gerade Wand, trägt es aber; Programme für den Wärmeschutznachweis rechnen nach demselben Prinzip auf feineren Gittern.
 
+```{python}
+#| echo: true
+def zeitschritt(T, wand):
+    rows, cols = len(T), len(T[0])
+    neu = [zeile.copy() for zeile in T]   # neue Werte in eine Kopie
+    for r in range(rows):
+        for c in range(cols):
+            if wand[r][c]:                # Luft bleibt fest
+                summe, anzahl = 0, 0
+                for nr, nc in nachbarn(r, c, rows, cols):
+                    summe += T[nr][nc]
+                    anzahl += 1
+                neu[r][c] = summe / anzahl
+    return neu
+
+for schritt in range(300):
+    T = zeitschritt(T, wand)
+round(T[7][7], 1)    # innen an der Ecke, °C
+```
+
+```{python}
+#| echo: true
+round(T[7][19], 1)   # innen, gerade Wand, °C
+```
+
 %%/book
 
 %%slides
 
 
-## Quadtree findet gleiche Blöcke
+## Quadtree passt die Auflösung an das Gelände an
 
 %%col 40 60
 
-**Problem:** Die Überflutungskarte soll an die Leitstelle (→ `11b_UIDesign`). Bei 1 m Auflösung hat 1 km² **eine Million Zellen**, fast alle nur nass oder trocken.
+**Problem:** Am Hang braucht die Neigung 1-m-Zellen. Für 4 km × 4 km sind das 16 Mio. Zellen, auf dem Wasser fast alle gleich hoch.
 
 **Algorithmus:** Der **Quadtree** [@samet1984quadtree] teilt rekursiv (→ `09a_Rekursion`):
 
-1. Sind alle Zellen eines Blocks gleich, ist er fertig (Basisfall).
+1. Liegen alle Höhen eines Blocks höchstens 1 m auseinander, ist er fertig (Basisfall).
 2. Sonst teile ihn in vier Viertel.
 3. Behandle jedes Viertel genauso.
 
-Er ist fein nur dort, wo sich Werte ändern.
+Er unterteilt nur dort fein, wo sich das Gelände ändert.
 
-Beispiel: Karten kompakt speichern und übertragen
+Beispiel: Geländemodelle kompakt speichern
 
 %%sep
 
@@ -908,11 +1305,11 @@ Beispiel: Karten kompakt speichern und übertragen
 
 ### Quadtree
 
-Das Ergebnis unseres Falls ist eine Überflutungskarte, die etwa an eine Leitstelle geht und dort in einem Dashboard angezeigt wird (→ `11b_UIDesign`). Ein Raster speichert jede Zelle einzeln. Bei der Auflösung des DGM1 von 1 m hat schon ein Quadratkilometer eine Million Zellen. Fast alle davon sind entweder trocken oder nass; Information steckt nur an der Wasserlinie, wo sich die Werte ändern.
+Die Hangneigung an der Warnow hat gezeigt, dass die Auflösung das Ergebnis bestimmt: Mit 20-m-Zellen erreicht die steilste Stelle 47,7 %, mit 1-m-Zellen rund 475 %. Wer Böschungen beurteilen will, braucht das feine Raster. Für den Ausschnitt von 4 km × 4 km hat es 16 Millionen Zellen, und die meisten davon tragen kaum Information: Auf der Wasserfläche und auf ebenem Gelände haben benachbarte Zellen fast dieselbe Höhe. Fein brauchen wir das Raster nur dort, wo sich das Gelände ändert.
 
-Ein **Quadtree** [@samet1984quadtree] nutzt das aus und passt die Auflösung an die Daten an. Er beginnt mit dem ganzen Raster als einem Block. Sind alle Zellen des Blocks gleich, ist er fertig und wird als ein Block gespeichert, das ist der Basisfall. Sonst teilt er ihn in vier Viertel und wendet dieselbe Regel auf jedes Viertel an, rekursiv, wie wir es aus `09a_Rekursion` kennen. Die Animation zeigt das für die Überflutungskarte des Tals: Ebene für Ebene werden Blöcke fertig, große im trockenen Osten, kleine an der Wasserlinie im Vorland.
+Ein **Quadtree** [@samet1984quadtree] passt die Auflösung genau so an das Gelände an. Er beginnt mit dem ganzen Raster als einem Block. Liegen alle Höhen des Blocks höchstens um eine Toleranz auseinander, hier 1 m, ist er fertig und wird als ein Block mit einer Höhe gespeichert, das ist der Basisfall. Sonst teilt er ihn in vier Viertel und wendet dieselbe Regel auf jedes Viertel an, rekursiv, wie wir es aus `09a_Rekursion` kennen. Die Animation zeigt das für einen Ausschnitt von 32 × 32 Zellen am Südufer der Warnow: Ebene für Ebene werden Blöcke fertig, große auf dem Wasser, kleine am Hang.
 
-%%video images/11a_Raster_Simulation/manim_quadtree_raster width=90% Quadtree der Überflutungskarte: Aus 80 Zellen werden 28 Blöcke, fein nur an der Wasserlinie
+%%video images/11a_Raster_Simulation/manim_quadtree_raster width=90% Quadtree am Südufer der Warnow: Aus 1 024 Zellen werden 355 Blöcke, fein nur am Hang
 
 %%/book
 
@@ -925,41 +1322,74 @@ Ein **Quadtree** [@samet1984quadtree] nutzt das aus und passt die Auflösung an 
 
 ```{python}
 #| echo: true
-def quadtree(maske, r0, r1, c0, c1):
-    if r0 >= r1 or c0 >= c1:            # leerer Bereich
+def quadtree(dgm, r0, r1, c0, c1, tol):
+    if r0 >= r1 or c0 >= c1:        # leerer Bereich
         return 0
-    erster = maske[r0][c0]
+    tief = hoch = dgm[r0][c0]
     for r in range(r0, r1):
         for c in range(c0, c1):
-            if maske[r][c] != erster:   # verschieden: teilen
-                rm, cm = (r0 + r1) // 2, (c0 + c1) // 2
-                return (quadtree(maske, r0, rm, c0, cm)
-                        + quadtree(maske, r0, rm, cm, c1)
-                        + quadtree(maske, rm, r1, c0, cm)
-                        + quadtree(maske, rm, r1, cm, c1))
-    return 1                            # alle gleich: ein Block
+            tief = min(tief, dgm[r][c])
+            hoch = max(hoch, dgm[r][c])
+    if hoch - tief <= tol:          # eben genug: ein Block
+        return 1
+    rm, cm = (r0 + r1) // 2, (c0 + c1) // 2
+    return (quadtree(dgm, r0, rm, c0, cm, tol)
+            + quadtree(dgm, r0, rm, cm, c1, tol)
+            + quadtree(dgm, rm, r1, c0, cm, tol)
+            + quadtree(dgm, rm, r1, cm, c1, tol))
 ```
 %%sep
 ```{python}
 #| echo: true
-quadtree(geflutet, 0, 8, 0, 10)          # Tal: statt 80 Zellen
+ufer = [zeile[112:144] for zeile in warnow[106:138]]
+quadtree(ufer, 0, 32, 0, 32, 1.0)        # statt 1 024 Zellen
 ```
 
 ```{python}
 #| echo: true
-quadtree(warnow_ff, 0, 200, 0, 200)      # Warnow: statt 40 000 Zellen
+quadtree(warnow, 0, 200, 0, 200, 1.0)    # statt 40 000 Zellen
 ```
 
-Der Gewinn wächst mit der Größe: Zellen wachsen mit der **Fläche**, Blöcke nur mit der Länge der **Wasserlinie**.
+Mit 1-m-Zellen: rund 300 000 Blöcke statt 16 Mio. Zellen. Gezählt sind Blöcke, nicht Bytes: Jeder Block speichert zusätzlich Lage und Größe.
 %%/col
 
 %%/slides
 
 %%book
 
-Die Funktion `quadtree` setzt die Regel um und zählt dabei die Blöcke. Ein Block wird durch seine Grenzen beschrieben: die Zeilen von `r0` bis ausschließlich `r1` und die Spalten von `c0` bis ausschließlich `c1`. Zuerst merkt sich die Funktion den Wert der ersten Zelle und vergleicht in zwei geschachtelten Schleifen alle anderen Zellen damit. Findet sie eine abweichende Zelle, berechnet sie die Mitte `rm`, `cm` des Blocks, ruft sich für die vier Viertel selbst auf und addiert deren Blockzahlen. Sind alle Zellen gleich, laufen die Schleifen durch, und die Funktion gibt 1 zurück. Weil 8 Zeilen und 10 Spalten nicht immer glatt durch 2 teilbar sind, können beim Halbieren leere Viertel entstehen; sie zählen nicht, dafür sorgt die Prüfung am Anfang.
+Die Funktion `quadtree` setzt die Regel um und zählt dabei die Blöcke. Ein Block wird durch seine Grenzen beschrieben: die Zeilen von `r0` bis ausschließlich `r1` und die Spalten von `c0` bis ausschließlich `c1`. In zwei geschachtelten Schleifen bestimmt die Funktion die tiefste und die höchste Zelle des Blocks. Liegen beide höchstens `tol` auseinander, ist der Block eben genug, und die Funktion gibt 1 zurück. Sonst berechnet sie die Mitte `rm`, `cm` des Blocks, ruft sich für die vier Viertel selbst auf und addiert deren Blockzahlen. Wenn eine Seitenlänge nicht glatt durch 2 teilbar ist, etwa bei 25 Zeilen, können beim Halbieren leere Viertel entstehen; sie zählen nicht, dafür sorgt die Prüfung am Anfang.
 
-Für die Überflutungskarte des Tals ergeben sich 28 Blöcke statt 80 Zellen. Bei der Warnow sind es 1 518 Blöcke statt 40 000 Zellen, also weniger als 4 %. Der Gewinn wächst mit der Größe des Rasters, denn die Zahl der Zellen wächst mit der Fläche, die Zahl der Blöcke im Wesentlichen nur mit der Länge der Wasserlinie.
+Für den Ausschnitt am Ufer aus der Animation ergeben sich 355 Blöcke statt 1 024 Zellen, für das ganze Raster der Warnow 13 997 Blöcke statt 40 000 Zellen, also gut ein Drittel. Der Gewinn wächst mit der Auflösung: Auf das DGM1 mit 1-m-Zellen angewandt, ergeben sich rund 300 000 Blöcke statt 16 Millionen Zellen, also unter 2 % (vorab berechnet). Denn je feiner das Raster, desto mehr Zellen fallen in ebene Flächen und lassen sich zu großen Blöcken zusammenfassen. Jeder Block speichert zusätzlich zu seiner Höhe auch Lage und Größe; der Speicher schrumpft also etwas weniger als die Zahl der Blöcke.
+
+```{python}
+#| echo: true
+def quadtree(dgm, r0, r1, c0, c1, tol):
+    if r0 >= r1 or c0 >= c1:        # leerer Bereich
+        return 0
+    tief = hoch = dgm[r0][c0]
+    for r in range(r0, r1):
+        for c in range(c0, c1):
+            tief = min(tief, dgm[r][c])
+            hoch = max(hoch, dgm[r][c])
+    if hoch - tief <= tol:          # eben genug: ein Block
+        return 1
+    rm, cm = (r0 + r1) // 2, (c0 + c1) // 2
+    return (quadtree(dgm, r0, rm, c0, cm, tol)
+            + quadtree(dgm, r0, rm, cm, c1, tol)
+            + quadtree(dgm, rm, r1, c0, cm, tol)
+            + quadtree(dgm, rm, r1, cm, c1, tol))
+```
+
+```{python}
+#| echo: true
+ufer = [zeile[112:144] for zeile in warnow[106:138]]
+quadtree(ufer, 0, 32, 0, 32, 1.0)        # statt 1 024 Zellen
+```
+
+```{python}
+#| echo: true
+quadtree(warnow, 0, 200, 0, 200, 1.0)    # statt 40 000 Zellen
+```
 
 %%/book
 
@@ -970,20 +1400,34 @@ Für die Überflutungskarte des Tals ergeben sich 28 Blöcke statt 80 Zellen. Be
 
 | Algorithmus | Findet | Nachbarn | Aufwand |
 |---|---|---|---|
-| Schwellenwert | alle Zellen unter einer Grenze | keine | jede Zelle einmal |
+| Schwellenwertverfahren | alle Zellen unter einer Grenze | keine | jede Zelle einmal |
 | Flood Fill | zusammenhängende Fläche ab einem Start | 4 | jede Zelle höchstens einmal |
 | Differenzenquotient | Neigung, Ableitung | 4 | jede Zelle einmal |
-| D8 | Abflusswege, Einzugsgebiete | 8 | je Zelle ein Weg bis zur Senke |
+| D8 | Abflusswege, Einzugsgebiete | 8 | je Zelle ein Weg bis zum Tiefpunkt |
 | Diffusion | zeitlichen Verlauf, Endzustand | 4 | jede Zelle je Zeitschritt |
-| Quadtree | Blöcke gleicher Werte | Block | rekursiv, fein nur an Grenzen |
+| Quadtree | Blöcke ähnlicher Höhe | Block | rekursiv, fein nur wo sich Werte ändern |
 
 %%/slides
 
 %%book
 
-Die Tabelle fasst die Algorithmen zusammen. Alle sind Schleifen über Zeilen und Spalten; sie unterscheiden sich darin, welche Zellen in die Berechnung einer Zelle eingehen. Der Schwellenwert braucht nur die Zelle selbst, Flood Fill, Differenzenquotient und Diffusion ihre vier Nachbarn, D8 alle acht, der Quadtree ganze Blöcke. Beim Aufwand gilt: Schwellenwert, Flood Fill und Differenzenquotient sehen jede Zelle höchstens einmal an, der Aufwand wächst linear mit der Zahl der Zellen. D8 folgt von jeder Zelle einem Weg bis zur Senke, die Diffusion rechnet jede Zelle in jedem Zeitschritt neu; hier wachsen Weglänge und Schrittzahl als Faktor hinzu.
+### Rasteralgorithmen im Überblick
+
+| Algorithmus | Findet | Nachbarn | Aufwand |
+|---|---|---|---|
+| Schwellenwertverfahren | alle Zellen unter einer Grenze | keine | jede Zelle einmal |
+| Flood Fill | zusammenhängende Fläche ab einem Start | 4 | jede Zelle höchstens einmal |
+| Differenzenquotient | Neigung, Ableitung | 4 | jede Zelle einmal |
+| D8 | Abflusswege, Einzugsgebiete | 8 | je Zelle ein Weg bis zum Tiefpunkt |
+| Diffusion | zeitlichen Verlauf, Endzustand | 4 | jede Zelle je Zeitschritt |
+| Quadtree | Blöcke ähnlicher Höhe | Block | rekursiv, fein nur wo sich Werte ändern |
+
+Die Tabelle fasst die Algorithmen zusammen. Alle sind Schleifen über Zeilen und Spalten; sie unterscheiden sich darin, welche Zellen in die Berechnung einer Zelle eingehen. Das Schwellenwertverfahren braucht nur die Zelle selbst, Flood Fill, Differenzenquotient und Diffusion ihre vier Nachbarn, D8 alle acht, der Quadtree ganze Blöcke. Beim Aufwand gilt: Schwellenwertverfahren, Flood Fill und Differenzenquotient sehen jede Zelle höchstens einmal an, der Aufwand wächst linear mit der Zahl der Zellen. D8 folgt von jeder Zelle einem Weg bis zum Tiefpunkt; die Diffusion rechnet jede Zelle in jedem Zeitschritt neu; hier wachsen Weglänge und Schrittzahl als Faktor hinzu.
 
 %%/book
+
+
+%%slides
 
 
 ## Checkliste für Code zu Rasterproblemen
@@ -1000,29 +1444,28 @@ Die Tabelle fasst die Algorithmen zusammen. Alle sind Schleifen über Zeilen und
 
 **2. Werte**
 
-- NoData vor jeder Rechnung ausgenommen?
 - Ergebnis mit Einheit (m, m², %)?
-- Werte plausibel? Im Tal ist keine Wassertiefe größer als 3 m.
+- Werte plausibel? Flood Fill flutet nie mehr als das Schwellenwertverfahren.
 
 %%sep
 
 **3. Algorithmus**
 
 - Frage → welche Problemklasse?
-- Zusammenhang gefragt → Flood Fill, nicht Schwellenwert
-- Testraster mit Deich und NoData-Zelle, Ergebnis von Hand gezählt
+- Zusammenhang gefragt → Flood Fill, nicht Schwellenwertverfahren
+- Testraster mit Deich, Ergebnis von Hand gezählt
 
 %%/col
 
-%%book
+%%/slides
 
-### Checkliste
+%%book
 
 Bevor wir Code für ein Rasterproblem verwenden, ob selbst geschrieben oder generiert, prüfen wir drei Dinge:
 
 1. Gitter: Sind Zellgröße und Ursprung bekannt, und passt die Zahl der Zeilen und Spalten zur Ausdehnung? Werden mehrere Raster verknüpft, müssen sie dasselbe Gitter und dasselbe Koordinatensystem haben, sonst verknüpft die Rechnung Zellen an verschiedenen Orten.
-2. Werte: Sind NoData-Zellen vor jeder Rechnung ausgenommen? Hat das Ergebnis eine Einheit, also m, m² oder %, und nicht nur eine Anzahl von Zellen? Sind die Werte plausibel? Im Tal kann keine Wassertiefe größer sein als 3 m, der Abstand zwischen Wasserstand und Flusssohle.
-3. Algorithmus: Welche Problemklasse liegt vor, und passt der Algorithmus dazu? Ist nach dem Zusammenhang mit dem Gewässer gefragt, reicht ein Schwellenwert nicht, es braucht einen Flood Fill. Pflicht ist ein kleines Testraster, dessen Ergebnis wir von Hand zählen können und das die typischen Fehler enthält: eine Senke hinter einem Deich, eine NoData-Zelle und eine Zellgröße ungleich 1.
+2. Werte: Hat das Ergebnis eine Einheit, also m, m² oder %, und nicht nur eine Anzahl von Zellen? Sind die Werte plausibel? Der Flood Fill kann nie mehr Zellen fluten als das Schwellenwertverfahren mit demselben Wasserstand, denn er flutet nur Zellen unter dem Wasserstand und davon nur die erreichbaren.
+3. Algorithmus: Welche Problemklasse liegt vor, und passt der Algorithmus dazu? Ist nach dem Zusammenhang mit dem Gewässer gefragt, reicht das Schwellenwertverfahren nicht; dafür ist ein Flood Fill nötig. Pflicht ist ein kleines Testraster, dessen Ergebnis wir von Hand zählen können und das die typischen Fehler aufdeckt: eine Senke hinter einem Deich und eine Zellgröße ungleich 1.
 
 
 ## Quiz
@@ -1039,16 +1482,16 @@ Bevor wir Code für ein Rasterproblem verwenden, ob selbst geschrieben oder gene
     - [ ] Eine Liste der Nachbarzellen
     - [ ] Ein Polygon mit den Eckpunkten der Zelle
 
-    ### Warum markiert ein Schwellenwert auch die Senke hinter dem Deich als nass?
-    - [x] Er betrachtet jede Zelle für sich und prüft nicht, ob das Wasser sie erreicht
+    ### Warum markiert das Schwellenwertverfahren auch die Senke hinter dem Deich als nass?
+    - [x] Weil es jede Zelle für sich betrachtet und nicht prüft, ob das Wasser sie erreicht
     - [ ] Weil die Senke höher liegt als der Wasserstand
     - [ ] Weil er nur die 4er-Nachbarschaft kennt
-    - [ ] Weil der Deich als NoData gespeichert ist
+    - [ ] Weil der Deich niedriger ist als der Wasserstand
 
     ### Welchem Graphalgorithmus entspricht der Flood Fill?
     - [x] Der Breitensuche
-    - [ ] Dijkstra
-    - [ ] Kruskal
+    - [ ] Dem Dijkstra-Algorithmus
+    - [ ] Dem Kruskal-Algorithmus
     - [ ] Der Nearest-Neighbor-Heuristik
 
     ### Warum steht die Zellgröße im Nenner der Hangneigung?
@@ -1057,11 +1500,11 @@ Bevor wir Code für ein Rasterproblem verwenden, ob selbst geschrieben oder gene
     - [ ] Weil die Randzellen sonst fehlen
     - [ ] Damit das Ergebnis immer kleiner als 100 % ist
 
-    ### Was ist beim D8-Verfahren eine Senke?
+    ### Was ist beim D8-Verfahren ein Tiefpunkt?
     - [x] Eine Zelle ohne tieferen Nachbarn
     - [ ] Die tiefste Zelle des ganzen Rasters
     - [ ] Eine Zelle unter dem Wasserstand
-    - [ ] Eine NoData-Zelle
+    - [ ] Eine Zelle am Rand des Rasters
 
     ### Warum schreibt `zeitschritt` die neuen Temperaturen in eine Kopie?
     - [x] Damit alle Zellen eines Schritts mit den alten Werten ihrer Nachbarn rechnen
@@ -1070,7 +1513,7 @@ Bevor wir Code für ein Rasterproblem verwenden, ob selbst geschrieben oder gene
     - [ ] Um Speicher zu sparen
 
     ### Wann teilt der Quadtree einen Block nicht weiter?
-    - [x] Wenn alle Zellen des Blocks denselben Wert haben
+    - [x] Wenn die Höhen im Block höchstens um die Toleranz auseinanderliegen
     - [ ] Wenn der Block kleiner als 4 Zellen ist
     - [ ] Wenn der Block am Rand liegt
     - [ ] Nach genau drei Ebenen
