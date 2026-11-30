@@ -1497,9 +1497,9 @@ import numpy as np
 import plotly.graph_objects as go
 import plotly.io as pio
 from pathlib import Path
-from ai4sc_style.plotly_loader import load_ai4sc_theme
+from ai4sc_style.plotly_loader import apply_line_colors, load_ai4sc_theme
 
-load_ai4sc_theme("pastello", themes_dir=Path("_extensions/ai4sc-style/themes"))
+load_ai4sc_theme("pastello")
 CW = pio.templates["ai4sc"].layout.colorway
 Path("data/09b_Algorithmen").mkdir(parents=True, exist_ok=True)
 
@@ -1514,12 +1514,13 @@ def wachstum(n, kurven, ymax, dateiname):
                       legend_title_text="",
                       legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="left", x=0),
                       meta={"ai4sc_pastello": {"enabled": True, "ragged": True}})
+    apply_line_colors(fig)
     fig.write_image(f"data/09b_Algorithmen/{dateiname}.png", width=600, height=340, scale=2)
     return fig
 
 n_gut = np.linspace(1, 10, 100)
 fig = wachstum(n_gut,
-               [("n", n_gut, CW[2]), ("log n", np.log(n_gut), CW[0])],
+               [("n", n_gut, CW[0]), ("log n", np.log(n_gut), CW[3])],
                5, "wachstum_gut")
 ```
 
@@ -1542,7 +1543,7 @@ fig = wachstum(n_gut,
 #| output: false
 n_schlecht = np.linspace(1, 10, 100)
 fig = wachstum(n_schlecht,
-               [("n² (P)", n_schlecht**2, CW[3]), ("eⁿ (NP-hart)", np.exp(n_schlecht), CW[4])],
+               [("n² (P)", n_schlecht**2, CW[2]), ("eⁿ (NP-hart)", np.exp(n_schlecht), CW[1])],
                120, "wachstum_schlecht")
 ```
 
