@@ -1,5 +1,5 @@
 ---
-title: "Geometrieprobleme"
+title: "Geometriealgorithmen"
 image-credit: "cf. 'The Starry Night' by Vincent van Gogh, 1889"
 format:
   ai4sc-style-html:
@@ -13,6 +13,8 @@ format:
     output-file: 10b_Geometrieprobleme.page.pdf
 resources:
   - images/10b_Geometrieprobleme/mj_title_poster.jpg
+  - data/10b_Geometrieprobleme
+  - images/10b_Geometrieprobleme/manim_*_last.png
 ---
 
 %%book
@@ -21,600 +23,1171 @@ resources:
 
 > God eternally geometrizes.
 >
-> — Plato
+> — Plato, überliefert von Plutarch
+
+### TL;DR
+
+Geometrische Probleme fragen nach Lage, Abstand, Schnitt oder Fläche räumlicher Objekte. Zwei Grundrechnungen auf Punkten, der Abstand nach Pythagoras und die Orientierung eines Punkts zu einer Linie, tragen alle Algorithmen dieser Lektion. Am Beispiel einer Baustelle im Weltnaturerbe-Gebiet „Alte Buchenwälder“ auf Jasmund (Rügen) entwerfen wir daraus Schritt für Schritt den Punkt-in-Polygon-Test und lösen weitere geometrische Fragen mit denselben Bausteinen. Dabei zeigt sich: Ein Algorithmus liefert nur dann richtige Ergebnisse, wenn Repräsentation und Koordinatensystem der Eingabe stimmen.
 
 %%/book
+
+
+%%# Problem und Abstand
+
+%%## Geometrische Fragen am Weltnaturerbe
+
+%%scol 55 45
+Auf Jasmund (Rügen) schützt die UNESCO alte Buchenwälder als **Weltnaturerbe**. Dort darf nicht gebaut werden. An diesem Beispiel wollen wir verschiedene **geometrische** Problemklassen diskutieren.
+
+Eine Aufgabe ist geometrisch, wenn die Antwort von Lage, Form oder Abstand abhängt.
+
+| Frage | Problemklasse |
+|-------|---------------|
+| Liegt die Baustelle im Gebiet? | Enthaltensein („liegt in“) |
+| Wie weit ist sie von der Grenze entfernt? | Abstand („wie weit“) |
+| Kreuzt die Zufahrt die Grenze? | Schnitt („kreuzt“) |
+| Wie groß ist das Gebiet? | Fläche („wie groß“) |
+
+::: {.content-visible when-format="revealjs"}
+→ `09b_Algorithmen`: Baustellen als Punkte
+
+→ `10a_Graphprobleme`: Netze
+:::
+%%sep
+![](images/10b_Geometrieprobleme/jasmund_osm.jpg){.nostretch fig-align="center" width="55%"}
+
+Weltnaturerbe auf Jasmund (dunkelgrün) mit den Baustellen A und B; Karte © OpenStreetMap-Mitwirkende
+%%/scol
+
+%%book
+
+Das Gebiet ist die Stubnitz, ein Buchenwald im Nordosten von Rügen und Teil des Weltnaturerbes „Alte Buchenwälder Deutschlands“. Wie in `09b_Algorithmen`, wo Baustellen in Rostock schon als Punkte vorkamen, beginnt die Lösung mit der Problemklasse, denn sie bestimmt die Algorithmenfamilie. Für jede der vier Klassen entwickeln wir in dieser Lektion einen Algorithmus, aufgebaut aus wenigen Grundrechnungen auf Punkten. Dieselben Fragen stellen sich im CAD beim Konstruieren und im BIM bei der Kollisionsprüfung von Bauteilen; Netze aus Straßen oder Leitungen verbinden Geometrie mit Graphen (→ `10a_Graphprobleme`).
+
+%%/book
+
+
+%%## Abstand zweier Punkte
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+Punkte sind **Ortsvektoren** $\vec p$ und $\vec q$ vom Ursprung aus.
+
+Der **Differenzvektor** zeigt von P nach Q:
+
+$$\vec q - \vec p = \begin{pmatrix} \Delta x \\ \Delta y \end{pmatrix} = \begin{pmatrix} q_x - p_x \\ q_y - p_y \end{pmatrix}$$
+
+- Komponenten $\Delta x$, $\Delta y$ = Katheten
+- Abstand = **Länge** des Differenzvektors = Hypotenuse
+
+$$d = |\vec q - \vec p| = \sqrt{\Delta x^2 + \Delta y^2}$$
+
+Voraussetzung: Beide Achsen haben **dieselbe Einheit**.
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/pythagoras.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Die erste Grundrechnung ist der Abstand zweier Punkte. Im Koordinatensystem beschreiben wir jeden Punkt durch seinen Ortsvektor, den Pfeil vom Ursprung zum Punkt. Ziehen wir den Ortsvektor $\vec p$ von $\vec q$ ab, erhalten wir den Differenzvektor $\vec q - \vec p$, der von P nach Q zeigt. Seine Komponenten sind die Koordinatendifferenzen $\Delta x$ und $\Delta y$:
+
+$$\vec q - \vec p = \begin{pmatrix} \Delta x \\ \Delta y \end{pmatrix} = \begin{pmatrix} q_x - p_x \\ q_y - p_y \end{pmatrix}$$
+
+Zeichnen wir sie als Strecken ein, entsteht ein rechtwinkliges Dreieck: Die waagrechte Kathete hat die Länge $\Delta x$, die senkrechte die Länge $\Delta y$, und der Differenzvektor selbst ist die Hypotenuse. Der Abstand der Punkte ist also die Länge dieses Vektors. Nach dem Satz des Pythagoras ist ihr Quadrat die Summe der Kathetenquadrate, der Abstand also
+
+$$d = |\vec q - \vec p| = \sqrt{\Delta x^2 + \Delta y^2}.$$
+
+Dieser Abstand heißt euklidischer Abstand.
+
+Die Herleitung setzt stillschweigend voraus, dass beide Achsen dieselbe Einheit haben. Nur dann sind die beiden Katheten vergleichbare Längen. Für Koordinaten in Grad ist diese Voraussetzung verletzt, wie der nächste Abschnitt zeigt.
+
+%%/book
+
+
+%%## Beispiel – Abstand zweier Baustellen
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Baustellen in einem ebenen Koordinatensystem in Metern.
+
+- `dx`, `dy`: Komponenten des Differenzvektors
+- `math.sqrt` zieht die Wurzel
+- `math.dist` berechnet dasselbe
+- 180 / 240 / 300 ist ein vergrößertes 3-4-5-Dreieck
+
+:::
+%%sep
+```{python}
+#| echo: true
+import math
+
+def abstand(p, q):
+    dx = q[0] - p[0]
+    dy = q[1] - p[1]
+    return math.sqrt(dx**2 + dy**2)
+```
+
+```{python}
+#| echo: true
+abstand((240, 80), (420, 320))
+```
+
+```{python}
+#| echo: true
+math.dist((240, 80), (420, 320))
+```
+%%/scol
+
+%%book
+
+Die Funktion `abstand` setzt die Formel direkt um. Für die Punkte P (240, 80) und Q (420, 320) aus dem Diagramm hat der Differenzvektor die Komponenten 180 m und 240 m, der Abstand beträgt 300 m. Die Zahlen sind ein auf das Sechzigfache vergrößertes 3-4-5-Dreieck, deshalb ist das Ergebnis glatt und leicht von Hand nachzuprüfen. Python bringt mit `math.dist` eine fertige Funktion für denselben Zweck mit.
+
+%%/book
+
+
+%%## Pythagoras braucht ebene Koordinaten in Metern
+
+%%scol 55 45
+::: {.content-visible when-format="revealjs"}
+GPS liefert Länge und Breite in **Grad**.
+
+- 1° Breite ≈ 111 km
+- 1° Länge auf Jasmund (54,6° N) ≈ 65 km
+- Pythagoras auf Grad mischt zwei Maßstäbe
+
+Vorher in **ebene Koordinaten in Metern** umrechnen (Kartenprojektion).
+
+:::
+%%sep
+::: {.content-visible when-format="revealjs"}
+
+%%note Repräsentation festlegen
+Zu jeder Geometrie gehört ihre Einheit. Ein korrekter Algorithmus liefert mit Koordinaten in Grad ein falsches Ergebnis, und zwar ohne Fehlermeldung.
+%%/note
+
+:::
+%%/scol
+
+%%book
+
+Grenzen und Baustellen liegen meist als GPS-Koordinaten vor: geographische Länge und Breite in Grad. Für Pythagoras sind diese Koordinaten ungeeignet, weil die beiden Achsen unterschiedliche Maßstäbe haben. Ein Grad Breite entspricht überall etwa 111 km. Ein Grad Länge wird zu den Polen hin kürzer, weil die Längenkreise dort zusammenlaufen; auf Jasmund, bei etwa 54,6° nördlicher Breite, ist er nur noch rund 65 km lang. Die Voraussetzung „gleiche Einheit auf beiden Achsen“ ist verletzt.
+
+Deshalb rechnen wir die Koordinaten vorher mit einer Kartenprojektion in ebene Koordinaten in Metern um. Damit gehört zur Repräsentation einer Geometrie nicht nur ihre Form (Punkt oder Polygon), sondern auch ihre Einheit. Ein korrekter Algorithmus liefert mit Koordinaten in Grad ein falsches Ergebnis, ohne dass eine Fehlermeldung darauf hinweist.
+
+%%/book
+
+
+```{python}
+#| include: false
+from pyproj import Transformer
+
+_nach_metern = Transformer.from_crs(4326, 25833, always_xy=True)
+
+def nach_metern(punkt):
+    return _nach_metern.transform(punkt[0], punkt[1])
+```
+
+
+%%## Beispiel – Ausdehnung des Weltnaturerbes
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Westlichster und östlichster Grenzpunkt des Gebiets auf Jasmund.
+
+- Pythagoras auf Grad × 111 km: **6,5 km**
+- In Metern umgerechnet: **5,2 km**
+- `nach_metern`: rechnet (Länge, Breite) in ebene Meter um
+- Der Algorithmus ist derselbe, nur die Eingabe ist richtig
+
+:::
+%%sep
+```{python}
+#| echo: true
+west = (13.63890, 54.58278)   # (Länge, Breite) in Grad
+ost = (13.68127, 54.54295)
+```
+
+```{python}
+#| echo: true
+round(abstand(west, ost) * 111.32, 1)   # km, falsch
+```
+
+```{python}
+#| echo: true
+round(abstand(nach_metern(west), nach_metern(ost)) / 1000, 1)   # km
+```
+%%/scol
+
+%%book
+
+Der westlichste Grenzpunkt liegt im Norden des Gebiets, der östlichste im Süden; sie liegen 0,042° Länge und 0,040° Breite auseinander. Wenden wir `abstand` direkt auf die Gradwerte an und rechnen mit 111,32 km pro Grad um, erhalten wir 6,5 km. Rechnen wir die Punkte vorher in ebene Meter um, liefert dieselbe Funktion 5,2 km. Der Fehler von 25 % kommt nicht aus dem Algorithmus, sondern aus der Eingabe: Ein Grad Länge ist hier nur rund 65 km lang.
+
+Die Umrechnung übernimmt die Funktion `nach_metern`. Sie nutzt die Bibliothek `pyproj` mit der Kartenprojektion, die für Mecklenburg-Vorpommern üblich ist [@pyprojdocs]; die Einzelheiten der Projektion brauchen wir für die Algorithmen nicht. Wichtig ist nur, dass die Koordinaten vor jeder Abstands- oder Flächenrechnung in Metern vorliegen und die Reihenfolge (Länge, Breite) stimmt. Alle weiteren Rechnungen am Weltnaturerbe verwenden ebene Koordinaten in Metern.
+
+%%/book
+
 
 %%slides
 
-## Geometrische Probleme treten im Bauwesen in vielen Aufgaben auf {background="#FFD966" cols40x60 txtL="Wo habt ihr bereits mit Koordinaten, Vektoren oder Polygonen gearbeitet?" capR="Midjourney: Engineer analyzing a 3D city model blueprint" imgR="images/10b_Geometrieprobleme/mj_hoersaalfrage_geometrie.png"}
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie entscheidet ein Programm, ob die Baustelle im Weltnaturerbe liegt?" imgR="images/10b_Geometrieprobleme/frage_baustelle.svg"}
 
 %%/slides
 
-%%# Geometrische Probleme
+
+%%# Punkt im Polygon
+
+%%## Baustelle im Weltnaturerbe: Ein- und Ausgabe
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+**Eingaben:**
+
+- Baustelle als Punkt mit Koordinaten `(x, y)`
+- Gebiet als **Polygon**: geordnete Liste seiner Eckpunkte, die letzte Kante führt zurück zum ersten Punkt
+
+**Ausgabe:**
+
+- `True` oder `False`
+
+:::
+```python
+baustelle = (x, y)
+gebiet = [(x0, y0), (x1, y1), ..., (xn, yn)]
+
+def im_polygon(baustelle, gebiet) -> bool:
+    ...
+```
+%%sep
+![](images/10b_Geometrieprobleme/gebiet_daten.svg){.ragged .nostretch fig-align="center" width="36%"}
+
+```{python}
+#| echo: true
+def nach_lokal(punkt_grad):   # Meter ab der Südwestecke
+    x, y = nach_metern(punkt_grad)
+    return round(x - 412_000), round(y - 6_043_900)
+```
+
+```{python}
+#| echo: true
+nach_lokal((13.667189, 54.553284))   # Baustelle A in Grad
+```
+%%/scol
+
+%%slide_ref @osmjasmund Grenze: © OpenStreetMap-Mitwirkende, ODbL
 
 %%book
-### TL;DR
 
-Geometrische Probleme sind überall im Bauingenieurwesen zu finden — von CAD-Modellen über BIM bis GIS. Diese Lektion startet mit einem konkreten Fehlerszenario, erläutert typische Datenstrukturen und zeigt, wie die Python-Bibliotheken `shapely` und `pyproj` geometrische Aufgaben lösen [@shapelydocs; @pyprojdocs].
+Wie entscheidet ein Programm, ob die Baustelle im Weltnaturerbe liegt? Auf der Karte sieht man es sofort. Ein Programm sieht aber keine Karte, sondern nur Zahlen: Koordinaten eines Punkts und die Eckpunkte eines Vielecks. Wie es aus diesen Zahlen die Antwort berechnet, entwickeln wir in diesem Abschnitt.
 
-Zum Einstieg lohnt sich die Rückfrage: Wo sind euch bereits Koordinaten, Vektoren oder Polygone begegnet? Wenn diese Begriffe nicht mehr präsent sind, ist das kein Problem — genau diese Repräsentationen werden in der Lektion systematisch wieder aufgebaut.
+Bevor wir einen Algorithmus entwerfen, legen wir Ein- und Ausgabe fest. Die Baustelle ist ein Punkt mit zwei Koordinaten. Das Weltnaturerbe-Gebiet ist ein Polygon, also ein Vieleck, das wir als geordnete Liste seiner Eckpunkte speichern; die letzte Kante führt vom letzten Punkt zurück zum ersten. Die Ausgabe ist ein Wahrheitswert. Diese Darstellung von Objekten durch ihre Umrisse heißt Vektordarstellung; die Alternative, den Raum in gleich große Zellen zu teilen, behandeln wir in `11a_Raster_Simulation`.
+
+Für alle Rechnungen verwenden wir das Teilgebiet Jasmund des UNESCO-Weltnaturerbes „Alte Buchenwälder Deutschlands“ auf Rügen, den Buchenwald der Stubnitz. Seine Grenze stammt aus OpenStreetMap [@osmjasmund]. Sie umschließt nur Land, ohne Löcher, und ist deshalb ein einfaches Polygon. Das Diagramm zeigt genau diese Eingabedaten: 238 Eckpunkte und die Baustelle A bei (1800, 2000). Die Eckpunkte sind in ebene Koordinaten in Metern umgerechnet und auf einen Ursprung nahe der Südwestecke des Gebiets verschoben, damit die Zahlen handlich bleiben. Die Funktion `nach_lokal` macht beides für einen einzelnen Punkt: Sie rechnet ihn mit `nach_metern` in Meter um und zieht den Ursprung ab. Die Baustelle A bei 13,667189° Länge und 54,553284° Breite liegt damit bei (1800, 2000), also 1800 m östlich und 2000 m nördlich des Ursprungs. Alle Koordinaten in diesem Abschnitt sind solche Meterangaben.
+
+Die Signatur `im_polygon(baustelle, gebiet) -> bool` ist zunächst nur eine Schablone. Wie die Funktion arbeitet, entwickeln wir jetzt Schritt für Schritt.
+
 %%/book
 
-## Was macht ein Problem geometrisch?
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
 
-%%scol 50 50
-Ein typischer Fehler aus der Praxis: Eine Leitung wirkt im Modell kollisionsfrei oder ein Gebäude scheint "nah genug", obwohl Distanz oder Lage im falschen Koordinatensystem berechnet wurden.
+%%## Erste Idee: links von allen Kanten
 
-**Geometrische Probleme** drehen sich um:
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Die Ecken des Gebiets laufen **gegen den Uhrzeigersinn**. Die Idee: Dann liegt das Innere links der Kanten.
 
-- Räumliche Objekte: Punkte, Linien, Flächen
-- {{< ai4sc-icon arrow-left-right >}} Räumliche Beziehungen: enthält, schneidet, nächster
-- Koordinaten, Maße, Orientierungen
+**Algorithmus:**
 
-**Problemklassen-Signatur:**
+1. Für jede Kante $P_i \to P_{i+1}$ die Orientierung der Baustelle bestimmen
+2. Ist sie einmal $\le 0$ → außen
+3. Sonst → innen
 
-- *Eingabe:* Koordinaten, Formen, Abstände
-- *Frage:* Liegt A in B? Wie weit? Überlappen sie?
-- *Ausgabe:* Bool, Zahl oder neue Geometrie
+Strategie: **vollständige Suche** über alle $n$ Kanten.
+
+:::
 %%sep
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}} Problemklasse
-%%/div
-
-**Geometrische Domänen:**
-
-| Domäne | Beispiel |
-|--------|---------|
-| CAD | Gebäudegrundriss prüfen |
-| BIM | Bauteilkollision erkennen |
-| GIS | Gebäude in Überschwemmungszone |
-| Netze | Trassierung einer Straße |
+![](images/10b_Geometrieprobleme/gebiet_kanten.svg){.ragged .nostretch fig-align="center" width="41%"}
 %%/scol
-
-## Typische Daten und Fragen im Bauwesen
-
-%%scol 33 33 33
-#### CAD
-
-- Daten: Punkte, Linien, Polygone
-- Frage: Passt ein Bauteil in den Grundriss?
-- Ziel: Geometrie korrekt konstruieren
-%%sep
-#### BIM
-
-- Daten: Bauteile mit Lage und Ausdehnung
-- Frage: Schneiden sich zwei Elemente?
-- Ziel: Kollisionen und Mengen prüfen
-%%sep
-#### GIS
-
-- Daten: Flächen, Netze, Zonen
-- Frage: Liegt ein Objekt in einer Risikozone?
-- Ziel: räumliche Analyse und Bewertung
-%%/scol
-
-%%# Ingenieursanwendungen
 
 %%book
-### TL;DR
 
-Geometrische Fragestellungen durchziehen viele Kernaufgaben des Bauingenieurwesens: Grundflächenanalyse, Hochwasserzonierung, Trassierung und Kollisionsprüfung sind alle geometrische Probleme, die mit denselben Grundoperationen lösbar sind.
+Eine erste Idee für den Test: Laufen die Ecken des Gebiets gegen den Uhrzeigersinn, liegt das Innere links der Kante, wenn wir in Laufrichtung blicken. Eine Baustelle läge also im Gebiet, wenn sie links von allen Kanten liegt. Wie wir „links“ berechnen, zeigt der nächste Abschnitt. Der Algorithmus prüft jede Kante einmal und bricht ab, sobald eine Kante die Baustelle rechts von sich hat. Das ist eine vollständige Suche im Sinne von `09b_Algorithmen`; der Aufwand wächst linear mit der Zahl $n$ der Kanten.
+
 %%/book
 
-## Geometrie im Bauwesen — Beispiele
 
-%%scol 55 45
-**Gebäude und Infrastruktur:**
+%%## Orientierung: links, rechts oder auf der Linie
 
-- Grundfläche eines Gebäudes berechnen
-- Sensor innerhalb eines Raums prüfen
-- Rohr mit Decke auf Kollision prüfen
-- Straßenachse als Linienzug modellieren
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Auf welcher Seite der Linie $a \to b$ liegt der Punkt $c$?
 
-**Raumbezogene Analyse:**
+1. Richtung der Linie: $\vec u = b - a$
+2. **Normale**: $\vec u$ um 90° nach links drehen, $\vec n = (-u_y,\; u_x)$
+3. Vektor zum Punkt: $\vec v = c - a$
+4. Skalarprodukt $\vec n \cdot \vec v$: $> 0$ links, $< 0$ rechts, $= 0$ auf der Linie
 
-- Gebäude in Überschwemmungszone ermitteln
-- Nächste Haltestelle bestimmen
-- Kreuzung unterirdischer Leitungen erkennen
+Ausmultipliziert:
+
+$$o(a, b, c) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x)$$
+
+Nur Multiplikationen, kein Winkel, keine Division.
+
+:::
 %%sep
-![](images/10b_Geometrieprobleme/mj_building_footprint.png){class="midjourney"}
-
-Midjourney: Gebäudekontur als abstrahierter Lageplan
+%%video images/10b_Geometrieprobleme/manim_orientierung_normale loop=false Herleitung der Orientierung über die Normale der Linie
 %%/scol
-
-## Gemeinsame Problemstruktur
-
-%%scol 50 50
-**Problem 1:** Sensor im Raum?
-→ *Point-in-Polygon*
-
-**Problem 2:** Nächstes Krankenhaus?
-→ *Distanzberechnung*
-
-**Problem 3:** Rohrkollision?
-→ *Schnittprüfung*
-
-**Problem 4:** Überlappen zwei Bauparzellen?
-→ *Flächenschnitt*
-%%sep
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Muster erkennen
-%%/div
-
-Alle vier Fragen nutzen nur drei Grundoperationen:
-
-1. **contains / within** — Enthaltensein
-2. **distance** — Abstand
-3. **intersects / intersection** — Schnitt
-
-Dieselbe Bibliothek löst alle vier.
-%%/scol
-
-%%# Vektoralgebra
 
 %%book
-### TL;DR
 
-Geometrische Berechnungen basieren auf Vektoralgebra. Die Grundobjekte — Punkt, Liniensegment, Polygon — und ihre Operationen (Abstand, Kreuzprodukt) bilden die Basis jeder geometrischen Programmierbibliothek.
+Für die Idee brauchen wir eine Rechnung, die beantwortet, auf welcher Seite einer Linie ein Punkt liegt. Das ist die zweite Grundrechnung neben dem Abstand. Die Linie hat die Richtung $\vec u = b - a$. Drehen wir diesen Vektor um 90° nach links, erhalten wir die Normale $\vec n = (-u_y, u_x)$: Sie steht senkrecht auf der Linie und zeigt auf deren linke Seite, in Blickrichtung von $a$ nach $b$. Für die Linie von $a = (1, 1)$ nach $b = (5, 2)$ ist $\vec u = (4, 1)$ und $\vec n = (-1, 4)$.
+
+Den Punkt $c$ beschreiben wir durch den Vektor $\vec v = c - a$ vom Linienanfang zum Punkt. Das Skalarprodukt $\vec n \cdot \vec v$ misst, wie weit $\vec v$ in Richtung der Normalen zeigt. Ist es positiv, liegt $c$ auf der Seite, in die die Normale zeigt, also links. Ist es negativ, liegt $c$ rechts, und ist es null, steht $\vec v$ senkrecht auf der Normalen, und $c$ liegt genau auf der Geraden durch $a$ und $b$. Für $c = (2, 4)$ ist $\vec v = (1, 3)$ und $\vec n \cdot \vec v = -1 \cdot 1 + 4 \cdot 3 = 11$; der Punkt liegt links.
+
+Schreiben wir das Skalarprodukt aus, entsteht die Formel der Orientierung:
+
+$$\vec n \cdot \vec v = -u_y\,v_x + u_x\,v_y = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x) = o(a, b, c)$$
+
+Dieselbe Zahl heißt auch zweidimensionales Kreuzprodukt der Vektoren $\vec u$ und $\vec v$. Die Rechnung braucht nur Multiplikationen und Subtraktionen, keinen Winkel und keine Division. Sie ist deshalb schnell und hat keine Sonderfälle wie senkrechte Linien. Alle folgenden Algorithmen bauen auf ihr auf.
+
 %%/book
 
-## Geometrische Grundobjekte
-%%div eyebrow
-{{< ai4sc-icon list-tree >}}
-%%/div
 
-%%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon list-tree >}} Datenstrukturen
-%%/div
+%%## Beispiel – Orientierung
 
-**Punkt:** `(x, y)` oder `(x, y, z)`
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Linie von $a = (0, 0)$ nach $b = (4, 0)$.
 
-**Liniensegment:** Liste von 2+ Punkten
+- (2, 3) liegt oberhalb → links
+- (2, −1) liegt unterhalb → rechts
+- (6, 0) liegt auf der Verlängerung → 0
 
-**Polygon:** Geordnete Punktliste, konzeptuell geschlossen
+Der Betrag ist die doppelte Fläche des Dreiecks $a, b, c$.
 
-In vielen Datenformaten wird der erste Punkt am Ende wiederholt. In `shapely` darf die Schlusskante meist weggelassen werden, weil `Polygon(...)` sie automatisch ergänzt.
+:::
+![](images/10b_Geometrieprobleme/seite.svg){.ragged .nostretch fig-align="center" width="100%"}
 %%sep
-```python
-# Punkt
-p = (3.0, 2.5)
+```{python}
+#| echo: true
+def orientierung(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+```
 
-# Liniensegment
-linie = [(0, 0), (10, 5)]
+```{python}
+#| echo: true
+orientierung((0, 0), (4, 0), (2, 3))
+```
 
-# Polygon (Rechteck)
-polygon = [
-    (0, 0),
-    (10, 0),
-    (10, 5),
-    (0, 5)
-]
+```{python}
+#| echo: true
+orientierung((0, 0), (4, 0), (2, -1))
+```
 
-# shapely schließt das Polygon automatisch
+```{python}
+#| echo: true
+orientierung((0, 0), (4, 0), (6, 0))
 ```
 %%/scol
-
-## Ein Beispiel von Punkt zu Operation
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
-
-%%scol 50 50
-**Mini-Beispiel:**
-
-- Raum als Rechteck modellieren
-- Sensor als Punkt modellieren
-- Danach erst die Frage "innen oder außen?" stellen
-
-So trennen wir Repräsentation und Operation:
-
-1. Objekt als Datenstruktur beschreiben
-2. Passende geometrische Operation wählen
-%%sep
-```python
-raum = [(0, 0), (10, 0), (10, 5), (0, 5)]
-sensor = (3, 2)
-
-# Noch keine Antwort auf die Frage:
-# Wir haben nur die Geometrie modelliert.
-```
-%%/scol
-
-## Vektor-Operationen
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
-
-%%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Algorithmen
-%%/div
-
-**Abstand zwischen zwei Punkten:**
-
-$$d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$$
-
-**Kreuzprodukt (Orientierung):**
-
-$$\vec{u} \times \vec{v} = u_x v_y - u_y v_x$$
-
-- Positiv → Punkt liegt links der Linie
-- Negativ → Punkt liegt rechts der Linie
-- Null → Punkt liegt auf der Linie
-%%sep
-**Anwendung des Kreuzprodukts:**
-
-- Grundlage für Point-in-Polygon
-- Orientierung von Polygonecken
-- Kollisionserkennung
-
-```python
-def kreuzprodukt_2d(u, v):
-    return u[0]*v[1] - u[1]*v[0]
-
-# Liegt (3,2) links von (0,0)→(5,5)?
-u = (5-0, 5-0)  # Richtung
-v = (3-0, 2-0)  # zum Punkt
-k = kreuzprodukt_2d(u, v)
-# k > 0 → links
-```
-%%/scol
-
-%%# Grundoperationen
 
 %%book
-### TL;DR
 
-Die drei wichtigsten geometrischen Operationen für Ingenieure sind: Point-in-Polygon, Distanzberechnung und Schnittprüfung. Die Bibliothek `shapely` stellt alle drei als einfache Methodenaufrufe zur Verfügung.
+Für die waagrechte Linie von (0, 0) nach (4, 0) liegt der Punkt (2, 3) oberhalb, in Blickrichtung also links; die Orientierung ist +12. Der Punkt (2, −1) liegt rechts, die Orientierung ist −4. Der Punkt (6, 0) liegt auf der Verlängerung der Linie, die Orientierung ist 0. Der Betrag hat eine anschauliche Bedeutung: Er ist die doppelte Fläche des Dreiecks aus den drei Punkten. Für (2, 3) ist das Dreieck 4 breit und 3 hoch, also 6 groß, und das Doppelte ist 12. Diese Eigenschaft nutzen wir später für die Flächenberechnung.
+
 %%/book
 
-## Point-in-Polygon: Liegt ein Punkt in einer Zone?
+
+%%## Beispiel – Die Idee scheitert an der Einbuchtung
+
+```{python}
+#| include: false
+import json
+
+with open("data/10b_Geometrieprobleme/jasmund_weltnaturerbe.json") as datei:
+    gebiet = [tuple(p) for p in json.load(datei)]
+```
 
 %%scol 50 50
-**Problem:** Liegt Sensor in Gebäude?
-Liegt Adresse in Überschwemmungszone?
+::: {.content-visible when-format="revealjs"}
+`gebiet`: Liste der Eckpunkte des Weltnaturerbes, in Metern.
 
-**Ray-Casting-Algorithmus:**
+:::
+```{python}
+#| echo: true
+def links_von_allen(p, polygon):
+    n = len(polygon)
+    for i in range(n):
+        if orientierung(polygon[i], polygon[(i + 1) % n], p) <= 0:
+            return False
+    return True
+```
 
-1. Strahl vom Punkt nach rechts
-2. Zähle Schnitte mit Polygon-Kanten
-3. Ungerade Anzahl → Punkt liegt innen
+```{python}
+#| echo: true
+len(gebiet)   # Eckpunkte
+```
 
-%%tip Merksatz
-Ungerade = drinnen. Gerade = draußen.
-%%/tip
+```{python}
+#| echo: true
+links_von_allen((1800, 2000), gebiet)   # A
+```
+
+::: {.content-visible when-format="revealjs"}
+A liegt im Gebiet, aber rechts einer Kante der Einbuchtung → falsches Ergebnis.
+
+:::
 %%sep
-```python
-from shapely.geometry import Point, Polygon
-
-zone = Polygon([
-    (0,0),(10,0),(10,5),(0,5)
-])
-sensor = Point(3, 2)
-
-# contains: Punkt vollständig innen?
-print(zone.contains(sensor))   # True
-print(zone.contains(Point(15, 2)))  # False
-
-# within ist die Umkehrung
-print(sensor.within(zone))     # True
-```
+![](images/10b_Geometrieprobleme/gebiet_konvex.svg){.ragged .nostretch fig-align="center" width="50%"}
 %%/scol
-
-## Distanz und Schnitt
-
-%%scol 50 50
-**Distanz** — kürzester Abstand zweier Geometrien:
-
-```python
-from shapely.geometry import Point
-
-krankenhaus = Point(5, 5)
-unfallort   = Point(12, 8)
-
-dist = krankenhaus.distance(unfallort)
-print(f"{dist:.2f}")  # 7.62
-```
-
-**Anwendung:** Nächste Haltestelle, nächstes Krankenhaus, nächste Feuerwehr
-%%sep
-**Schnitt** — überlappen sich zwei Geometrien?
-
-```python
-from shapely.geometry import LineString
-
-rohr1 = LineString([(0,0),(10,10)])
-rohr2 = LineString([(0,10),(10,0)])
-
-# Kreuzen sie sich?
-print(rohr1.intersects(rohr2))  # True
-
-# Wo genau?
-punkt = rohr1.intersection(rohr2)
-print(punkt)  # POINT (5 5)
-```
-
-**Anwendung:** Kollisionsprüfung in BIM
-%%/scol
-
-%%# shapely
 
 %%book
-### TL;DR
 
-Die Python-Bibliothek `shapely` implementiert alle gängigen 2D-Geometrieoperationen. KI kann aufgefordert werden, `shapely` für geometrische Probleme zu verwenden — Fachpersonen prüfen anschließend, ob Geometrietyp und Koordinatensystem korrekt repräsentiert sind [@shapelydocs].
+Die Grenze liegt als Liste `gebiet` von Punkten vor; sie hat 238 Eckpunkte. Im Hintergrund wird sie aus einer Datei geladen; wie Python Dateien liest und schreibt, behandeln wir in `12a_Datenhaltung`. Die Funktion `links_von_allen` läuft über alle Kanten. Der Ausdruck `(i + 1) % n` liefert für die letzte Ecke den Index 0 und schließt damit das Polygon, ohne dass der erste Punkt in der Liste wiederholt werden muss.
+
+Die Baustelle A bei (1800, 2000) liegt mitten im Hauptteil des Gebiets. Trotzdem meldet `links_von_allen` den Wert `False`. Im Westen hat das Gebiet eine große Einbuchtung. Die Kante an deren Südende läuft nach Westen, das Gebiet liegt südlich von ihr; A liegt nördlich und damit rechts dieser Kante, ebenso rechts weiterer Kanten am Nordwestarm. Die Idee setzt stillschweigend voraus, dass das Polygon keine Einbuchtungen hat. Wir brauchen einen Algorithmus, der für jedes Polygon gilt.
+
 %%/book
 
-## shapely — Die geometrische Standardbibliothek
-%%div eyebrow
-{{< ai4sc-icon list-tree >}}
-%%/div
+
+%%## Konvex und konkav
 
 %%scol 50 50
-%%div eyebrow
-{{< ai4sc-icon list-tree >}} Bibliothek
-%%/div
+::: {.content-visible when-format="revealjs"}
+**Konvex:** Die Verbindung zweier beliebiger Punkte im Polygon bleibt ganz im Polygon.
 
-**Kerntypen:**
+**Konkav:** Mindestens eine Verbindung verlässt das Polygon. Es gibt eine **eingeknickte Ecke** mit Innenwinkel über 180°.
 
-- `Point` — Koordinate
-- `LineString` — Linienzug
-- `Polygon` — Fläche mit Grenze
-- `MultiPolygon` — z.B. Parzellengruppe
+Test mit der Orientierung, Ecken gegen den Uhrzeigersinn:
 
-**Kernoperationen:**
+- An jeder Ecke knicken die Kanten nach links → **konvex**
+- An einer Ecke knicken sie nach rechts → **konkav**
 
-- `.contains()`, `.within()`
-- `.intersects()`, `.intersection()`
-- `.distance()`, `.area`, `.length`
-- `.buffer()` — Pufferzone erzeugen
+„Links von allen Kanten“ funktioniert nur bei konvexen Polygonen.
+
+:::
 %%sep
-```python
-from shapely.geometry import Point, Polygon
-
-gebaeude = Polygon([
-    (0, 0), (20, 0),
-    (20, 15), (0, 15)
-])
-
-print(f"Fläche: {gebaeude.area} m²")
-# Fläche: 300 m²
-
-# 5m Pufferzone
-puffer = gebaeude.buffer(5)
-print(f"Mit Puffer: {puffer.area:.0f} m²")
-# Mit Puffer: 729 m²
-
-# Enthält ein Punkt die Zone?
-sensor = Point(10, 7)
-print(gebaeude.contains(sensor))  # True
-```
+![](images/10b_Geometrieprobleme/konvex_konkav.svg){.ragged .nostretch fig-align="center" width="82%"}
 %%/scol
-
-%%# Koordinatensysteme
 
 %%book
-### TL;DR
 
-Koordinatensysteme (KBS) und Projektionen sind eine der häufigsten Fehlerquellen bei geometrischen Problemen — und eine typische Auslassung in KI-generiertem Code. Jede Distanzberechnung setzt ein metrisches KBS voraus.
+Woran ist die erste Idee gescheitert? Ein Polygon heißt konvex, wenn die Verbindungsstrecke zweier beliebiger Punkte im Polygon vollständig im Polygon bleibt. Ein Fünfeck ohne Einbuchtungen ist konvex. Das Gebiet auf Jasmund ist es nicht: Die Verbindung von einem Punkt im Nordwestarm zu einem Punkt im Süden führt über die westliche Einbuchtung und damit aus dem Gebiet hinaus. Solche Polygone heißen konkav. Sie haben mindestens eine eingeknickte Ecke (Fachbegriff: einspringende Ecke), an der der Innenwinkel größer als 180° ist.
+
+Auch diese Eigenschaft prüfen wir mit der Orientierung. Laufen die Ecken gegen den Uhrzeigersinn, knicken die Kanten bei einem konvexen Polygon an jeder Ecke nach links ab; die Orientierung aus drei aufeinanderfolgenden Ecken ist überall positiv. An einer eingeknickten Ecke knicken sie nach rechts ab, und die Orientierung wird negativ:
+
+```{python}
+#| echo: true
+def eingeknickte_ecken(polygon):
+    n = len(polygon)
+    return [polygon[(i + 1) % n] for i in range(n)
+            if orientierung(polygon[i], polygon[(i + 1) % n], polygon[(i + 2) % n]) <= 0]
+```
+
+```{python}
+#| echo: true
+len(eingeknickte_ecken(gebiet))
+```
+
+Mehr als die Hälfte der 238 Ecken ist eingeknickt. Natürliche Grenzen wie diese sind in der Regel stark konkav. Die Idee „links von allen Kanten“ ist deshalb nur für konvexe Polygone ein korrekter Algorithmus.
+
 %%/book
 
-## Warum Projektionen wichtig sind
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
 
-%%scol 55 45
-**Problem:** Die Erde ist eine Kugel — Karten sind flach.
-
-**WGS84 (EPSG:4326):**
-
-- Koordinaten in Grad (Länge/Breite)
-- Standard für GPS, Google Maps, GeoJSON
-- 1 Grad ≠ 1 Meter!
-
-**Lokale Systeme (z.B. UTM, EPSG:25833):**
-
-- Koordinaten in Metern
-- Geeignet für lokale Distanzberechnungen
-- Verzerrt über große Gebiete
-%%sep
-%%note Häufiger KI-Fehler
-KI-generierter Code berechnet Abstände direkt aus WGS84-Koordinaten. `shapely` kennt kein KBS — `distance()` liefert Werte in den Einheiten der Koordinaten, also hier in Grad und nicht automatisch in Metern.
-%%/note
-%%/scol
-
-## Projektionen im Code
+%%## Strahltest: Schnitte zählen
 
 %%scol 50 50
-**Falsch — typischer KI-Output:**
+::: {.content-visible when-format="revealjs"}
+**Idee:** Vom Punkt einen Strahl nach rechts schicken und die Schnitte mit den Kanten zählen.
 
-```python
-from shapely.geometry import Point
+- Jeder Schnitt wechselt zwischen innen und außen
+- **Ungerade** Anzahl → innen, **gerade** → außen
+- Gilt für konvexe und konkave Polygone
+- Aufwand wieder linear in $n$
 
-# Koordinaten in WGS84 (Grad)
-berlin  = Point(13.405, 52.520)
-potsdam = Point(13.064, 52.400)
+Dafür brauchen wir für jede Kante einen Test: Schneidet der Strahl die Kante? → **Streckenschnitt**
 
-dist = berlin.distance(potsdam)
-# ≠ Meter! Einheit: Grad
-print(dist)  # 0.35 — bedeutungslos
+:::
+%%sep
+![](images/10b_Geometrieprobleme/strahl_idee.svg){.ragged .nostretch fig-align="center" width="50%"}
+%%/scol
+
+%%slide_ref @shimrat1962pip Shimrat 1962; Sonderfälle: Hormann & Agathos 2001
+
+%%book
+
+Der Strahltest (en. *ray casting*) löst das Problem für jedes Polygon [@shimrat1962pip]. Wir schicken vom Punkt einen Strahl in eine feste Richtung, etwa nach rechts, und zählen, wie oft er die Kanten des Polygons schneidet. Jeder Schnitt wechselt zwischen innen und außen. Ein Punkt außerhalb des Polygons kreuzt die Grenze auf dem Weg nach rechts gleich oft hinein wie hinaus, also geradzahlig oft. Ein Punkt innerhalb kreuzt sie einmal mehr hinaus als hinein. Für die Baustelle A liefern drei Strahlen in verschiedene Richtungen 1, 3 und 3 Schnittpunkte, also immer eine ungerade Zahl: A liegt innen.
+
+Für jede Kante brauchen wir also einen Test, ob der Strahl sie schneidet. Wie wir für zwei Strecken entscheiden, ob sie sich schneiden, zeigt der folgende Abschnitt. Wie bei der ersten Idee prüfen wir jede Kante einmal; der Aufwand bleibt linear.
+
+%%/book
+
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie bestimme ich, ob sich zwei Strecken schneiden?" imgR="images/10b_Geometrieprobleme/strecken_frage.svg"}
+
+%%/slides
+
+
+%%## Streckenschnitt aus vier Orientierungen
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+Baustein: die **Orientierung** $o(a, b, c)$. Ihr Vorzeichen sagt, auf welcher Seite der Linie $a \to b$ der Punkt $c$ liegt.
+
+Zwei Strecken $p_1p_2$ und $q_1q_2$ schneiden sich, wenn
+
+- $o(q_1, q_2, p_1)$ und $o(q_1, q_2, p_2)$ **verschiedene Vorzeichen** haben, also $p_1$ und $p_2$ auf verschiedenen Seiten von $q_1 \to q_2$ liegen, **und**
+- $o(p_1, p_2, q_1)$ und $o(p_1, p_2, q_2)$ **verschiedene Vorzeichen** haben
+
+Verschiedene Vorzeichen ↔ Produkt $< 0$.
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/orientierung.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Wie entscheiden wir, ob sich zwei Strecken schneiden? Endet die eine Strecke knapp neben der anderen, ist das mit bloßem Auge kaum zu erkennen; ein Programm braucht ohnehin eine Rechnung. Die Antwort liefert die Orientierung aus dem vorigen Abschnitt: Sie ist der Baustein, aus dem sich der Streckenschnitt zusammensetzt. Der Strahltest braucht ihn für jede Kante des Gebiets. Zwei Strecken kreuzen sich genau dann, wenn die beiden Endpunkte jeder Strecke auf verschiedenen Seiten der jeweils anderen liegen. Verschiedene Seiten bedeuten Orientierungen mit verschiedenem Vorzeichen, und das erkennen wir daran, dass ihr Produkt negativ ist. Im Diagramm hat $p_1$ bezüglich $q_1 \to q_2$ die Orientierung −100, $p_2$ die Orientierung +100. Vier Orientierungen genügen also, ohne Geradengleichung und ohne Division.
+
+%%/book
+
+
+%%## Beispiel – Streckenschnitt
+
+%%scol 40 60
+
+::: {.content-visible when-format="revealjs"}
+
+- `d1`, `d2`: Seiten von $p_1$, $p_2$ bezüglich $q_1 \to q_2$
+- `d3`, `d4`: Seiten von $q_1$, $q_2$ bezüglich $p_1 \to p_2$
+- Berührungen (Orientierung 0) lässt diese Kurzform aus
+
+:::
+%%sep
+```{python}
+#| echo: true
+def schneiden(p1, p2, q1, q2):
+    d1 = orientierung(q1, q2, p1)
+    d2 = orientierung(q1, q2, p2)
+    d3 = orientierung(p1, p2, q1)
+    d4 = orientierung(p1, p2, q2)
+    return d1 * d2 < 0 and d3 * d4 < 0
 ```
 
-**Problem:** 0.35 Grad ≈ 35 km, aber `shapely` weiß das nicht.
-%%sep
-**Richtig — mit Projektion:**
+```{python}
+#| echo: true
+schneiden((0, 0), (10, 10), (0, 10), (10, 0))
+```
 
-```python
-from pyproj import Transformer
-from shapely.ops import transform
-
-# WGS84 → UTM Zone 33N
-t = Transformer.from_crs(4326, 25833,
-                          always_xy=True)
-
-berlin_utm  = transform(t.transform, berlin)
-potsdam_utm = transform(t.transform, potsdam)
-
-dist_m = berlin_utm.distance(potsdam_utm)
-print(f"{dist_m:.0f} m")  # 28 422 m ✓
+```{python}
+#| echo: true
+schneiden((0, 0), (10, 10), (0, 12), (10, 11))
 ```
 %%/scol
 
-## KI-Code mit shapely lesen — Aufgabe
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
-
-%%div eyebrow
-{{< ai4sc-icon workflow >}} KI-Code lesen
-%%/div
-
-```python
-# KI-generiert: Gebäude im Radius finden
-from shapely.geometry import Point, Polygon
-
-def gebaeude_in_radius(gebaeude_liste, mittelpunkt_coords, radius_m):
-    mittelpunkt = Point(mittelpunkt_coords)
-    suchzone = mittelpunkt.buffer(radius_m)
-    treffer = []
-    for geb in gebaeude_liste:
-        polygon = Polygon(geb['koordinaten'])
-        if suchzone.intersects(polygon):
-            treffer.append(geb)
-    return treffer
-```
-
-%%warning Versteht den Code — nach dem CRS-Block
-1. `buffer(radius_m)` erzeugt eine Suchzone in den Einheiten der Eingabekoordinaten.
-2. `intersects()` genügt hier, weil auch teilweise überdeckte Gebäude gezählt werden sollen.
-3. Bei WGS84 in Grad fehlt vor dem `buffer()` eine Projektion in ein metrisches KBS.
-%%/warning
-
-%%# KI-Prompt-Muster
-
 %%book
-### TL;DR
 
-Beim Einsatz von KI für geometrische Probleme müssen Geometrierepräsentation und Koordinatensystem im Prompt explizit angegeben werden. Ohne diese Angaben erzeugt KI häufig Code ohne KBS-Berücksichtigung.
+Die beiden Diagonalen aus dem Diagramm kreuzen sich, die Funktion liefert `True`. Die Strecke von (0, 12) nach (10, 11) verläuft vollständig oberhalb der Diagonale von (0, 0) nach (10, 10); beide Endpunkte liegen auf derselben Seite, das Produkt `d1 * d2` ist positiv, und die Funktion liefert `False`. Berührt eine Strecke die andere nur mit einem Endpunkt, ist eine Orientierung null; diese Kurzform meldet dann keinen Schnitt. Eine vollständige Implementierung behandelt diesen Fall gesondert.
+
 %%/book
 
-## Prompt-Muster für geometrische Probleme
-%%div eyebrow
-{{< ai4sc-icon workflow >}}
-%%/div
 
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Agentic Cycle
-%%/div
+%%## Beispiel – Strahltest am Weltnaturerbe
+
+%%scol 40 60
+![](images/10b_Geometrieprobleme/gebiet_strahl.svg){.ragged .nostretch fig-align="center" width="45%"}
+
+::: {.content-visible when-format="revealjs"}
+
+- Waagrechter Strahl: Der Streckenschnitt wird zu zwei Vergleichen
+- `(y1 > y) != (y2 > y)`: Kante überspannt die Höhe der Baustelle
+- `xs`: x-Koordinate des Schnittpunkts
+- `innen = not innen`: Wechsel bei jedem Schnitt
+
+:::
+%%sep
+```{python}
+#| echo: true
+def im_polygon(p, polygon):
+    x, y = p
+    innen = False
+    n = len(polygon)
+    for i in range(n):
+        x1, y1 = polygon[i]
+        x2, y2 = polygon[(i + 1) % n]
+        if (y1 > y) != (y2 > y):
+            xs = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if xs > x:
+                innen = not innen
+    return innen
+```
+
+```{python}
+#| echo: true
+im_polygon((1800, 2000), gebiet)   # A
+```
+
+```{python}
+#| echo: true
+im_polygon((700, 2000), gebiet)    # B in der Einbuchtung
+```
+%%/scol
+
+%%book
+
+Die Funktion `im_polygon` läuft wie `links_von_allen` einmal über alle 238 Kanten. Für jede Kante braucht sie einen Streckenschnitt mit dem Strahl. Weil der Strahl waagrecht verläuft, vereinfacht sich der Test aus `schneiden`: Eine Kante schneidet den Strahl, wenn ihre beiden Endpunkte auf verschiedenen Seiten der Höhe $y$ liegen und der Schnittpunkt rechts vom Punkt liegt. Die Bedingung `(y1 > y) != (y2 > y)` ist wahr, wenn genau ein Endpunkt der Kante oberhalb der Baustelle liegt; dann überspannt die Kante die Höhe des Strahls. Die Variable `xs` ist die x-Koordinate, an der die Kante diese Höhe erreicht. Liegt sie rechts der Baustelle, trifft der Strahl die Kante, und `innen` wechselt seinen Wert.
+
+Der Strahl von A trifft die Grenze einmal, an der Ostseite des Gebiets. Ein Schnitt ist eine ungerade Anzahl, A liegt also innen; anders als bei der ersten Idee stimmt das Ergebnis. Die Baustelle B liegt in der westlichen Einbuchtung, auf derselben Höhe; ihr Strahl tritt an der Westgrenze in das Gebiet ein und an der Ostgrenze wieder aus, also zweimal, und B liegt außen.
+
+%%/book
+
+
+%%## Sonderfälle: Strahl durch Ecken, Baustelle auf der Grenze
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+**Strahl durch Ecken:** Bei $y = 1520{,}2$ läuft der Strahl genau durch eine Ecke der Ostgrenze. Die Bedingung mit `>` zählt eine Ecke auf Strahlhöhe als „unterhalb“: Durchgang einmal, Berührung null- oder zweimal.
+
+**Baustelle auf der Grenze:** Das Ergebnis hängt davon ab, welche Ecke es ist: im Westen „innen“, im Osten „außen“.
+
+→ Grenze vorher mit dem Abstand prüfen (nächster Abschnitt).
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/sonderfall_ecke.svg){.ragged .nostretch fig-align="center" width="80%"}
+
+![](images/10b_Geometrieprobleme/sonderfall_grenze.svg){.ragged .nostretch fig-align="center" width="80%"}
+%%/scol
+
+%%book
+
+Ein Algorithmus ist erst fertig, wenn seine Sonderfälle geklärt sind; eine ausführliche Behandlung für beliebige Polygone geben Hormann und Agathos [@hormann2001pip]. Der erste Sonderfall entsteht, wenn der Strahl genau durch eine Ecke läuft. Bei einer Baustelle auf der Höhe $y = 1520{,}2$ verläuft der Strahl durch die Ecke (2510,8; 1520,2) der Ostgrenze. Würden wir die Ecke für beide angrenzenden Kanten zählen, wäre das Ergebnis falsch. Die Bedingung `(y1 > y) != (y2 > y)` vermeidet das: Ein Endpunkt genau auf der Höhe $y$ zählt als „unterhalb“. Läuft die Grenze durch die Ecke hindurch, liegt der eine Nachbar oberhalb und der andere unterhalb, und genau eine der beiden Kanten zählt. Berührt der Strahl die Ecke nur, weil die Grenze dort umkehrt, zählen beide Kanten oder keine; die Anzahl bleibt gerade, wie es für eine bloße Berührung richtig ist. Im Beispiel läuft die Grenze hindurch, und das Ergebnis ist richtig: Die Baustelle liegt innen.
+
+```{python}
+#| echo: true
+im_polygon((1500, 1520.2), gebiet)   # Strahl durch eine Ecke
+```
+
+Der zweite Sonderfall ist eine Baustelle genau auf der Grenze. Hier hängt das Ergebnis davon ab, wo sie liegt: Für die westlichste Ecke, an der Spitze des Nordwestarms, meldet der Test „innen“, für die östlichste Ecke „außen“:
+
+```{python}
+#| echo: true
+im_polygon((34.0, 5316.7), gebiet)   # Grenzpunkt im Westen
+```
+
+```{python}
+#| echo: true
+im_polygon((2688.9, 832.9), gebiet)   # Grenzpunkt im Osten
+```
+
+Der Grund liegt in der Richtung des Strahls. Vom westlichsten Punkt läuft er durch das Gebiet und tritt im Osten einmal aus; eine ungerade Anzahl bedeutet „innen“. Vom östlichsten Punkt läuft er sofort ins Freie und schneidet keine Kante; null ist gerade, also „außen“. Das ist kein Programmierfehler, sondern eine Frage, die der Algorithmus nicht entscheiden kann: Gehört die Grenze zum Gebiet oder nicht? Diese Entscheidung treffen wir fachlich und prüfen die Grenze vorher eigens, mit dem Abstand zur Grenze aus dem nächsten Abschnitt.
+
+%%/book
+
+
+%%# Messen am Polygon
+
+%%## Abstand zur Gebietsgrenze
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+Abstand einer Baustelle zu **einer Kante** $a \to b$:
+
+1. Lotfußpunkt (kurz Fußpunkt): $t = \dfrac{(p - a) \cdot (b - a)}{|b - a|^2}$
+2. $t$ auf $[0, 1]$ begrenzen, sonst liegt der Fußpunkt neben der Kante
+3. Abstand zum Fußpunkt $a + t\,(b - a)$ nach Pythagoras
+
+Abstand zum **Gebiet**: Minimum über alle Kanten → vollständige Suche.
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/punkt_strecke.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Liegt eine Baustelle außerhalb, ist die nächste Frage: Wie weit ist sie vom Gebiet entfernt? Der Abstand zu einer Kante ist nicht einfach das Lot, denn eine Kante hat Anfang und Ende. Wir projizieren den Punkt zuerst auf die Gerade durch die Kante. Der Parameter
+
+$$t = \frac{(p - a) \cdot (b - a)}{|b - a|^2}$$
+
+aus dem Skalarprodukt gibt an, wo der Lotfußpunkt $a + t\,(b - a)$ liegt: $t = 0$ ist der Anfangspunkt $a$, $t = 1$ der Endpunkt $b$. Liegt $t$ außerhalb von $[0, 1]$, fällt das Lot neben die Kante, und der nächste Punkt ist der nähere Endpunkt. Im Diagramm liegt das Lot von $p_1$ auf der Kante, der Abstand ist 4. Das Lot von $p_2$ läge hinter $b$; der nächste Punkt ist $b$ selbst, und der Abstand ist $\sqrt{2^2 + 3^2} \approx 3{,}61$, wieder nach Pythagoras.
+
+Der Abstand zum ganzen Gebiet ist das Minimum der Abstände zu allen Kanten. Auch das ist eine vollständige Suche über alle Kanten.
+
+%%/book
+
+
+%%## Beispiel – Abstand der Baustellen zum Gebiet
+
+%%scol 40 60
+
+::: {.content-visible when-format="revealjs"}
+
+- `fusspunkt`: Projektion und Begrenzung
+- `abstand_zur_grenze`: Minimum über alle 238 Kanten
+- B in der Einbuchtung: 287,5 m bis zur Grenze
+- Grenzpunkt im Osten: Abstand 0 → **auf der Grenze**, unabhängig vom Strahltest
+
+:::
+%%sep
+```{python}
+#| echo: true
+def fusspunkt(p, a, b):
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / (abx**2 + aby**2)
+    t = max(0, min(1, t))
+    return (a[0] + t * abx, a[1] + t * aby)
+
+def abstand_zur_grenze(p, polygon):
+    n = len(polygon)
+    return min(abstand(p, fusspunkt(p, polygon[i], polygon[(i + 1) % n]))
+               for i in range(n))
+```
+
+```{python}
+#| echo: true
+round(abstand_zur_grenze((700, 2000), gebiet), 1)   # B, Meter
+```
+
+```{python}
+#| echo: true
+abstand_zur_grenze((2688.9, 832.9), gebiet)
+```
+%%/scol
+
+%%book
+
+Die Funktion `fusspunkt` berechnet $t$, begrenzt es mit `max(0, min(1, t))` auf die Kante und gibt den Fußpunkt zurück. `abstand_zur_grenze` misst mit unserer Funktion `abstand` zu den Fußpunkten aller 238 Kanten und nimmt das Minimum. Die Baustelle B in der westlichen Einbuchtung liegt 287,5 m von der Grenze des Weltnaturerbes entfernt.
+
+Damit lösen wir auch den offenen Sonderfall aus dem Strahltest. Bevor wir `im_polygon` aufrufen, prüfen wir, ob der Abstand zur Grenze null ist; bei gemessenen Daten genügt es, wenn er kleiner als die Messgenauigkeit ist. Für den Grenzpunkt im Osten ist er null; wir melden „auf der Grenze“ und überlassen die Entscheidung, ob die Grenze zum Gebiet gehört, der fachlichen Regel statt dem Zufall der Kantenlage.
+
+%%/book
+
+
+%%## Fläche des Gebiets: Gaußsche Flächenformel
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Die Orientierung ist die **doppelte Dreiecksfläche**. Summiert über alle Kanten ergibt sie die Polygonfläche:
+
+$$A = \frac{1}{2}\sum_{i=0}^{n-1} \left(x_i\,y_{i+1} - x_{i+1}\,y_i\right), \quad P_n = P_0$$
+
+- Ein Durchlauf über alle Kanten
+- Vorzeichen = Umlaufsinn: gegen den Uhrzeigersinn → $A > 0$
+- In der Vermessung: Flächen von Flurstücken aus Koordinaten
+
+:::
+%%sep
+%%video images/10b_Geometrieprobleme/manim_gauss_flaeche loop=false Gaußsche Flächenformel: Dreiecke vom Ursprung zu jeder Kante, mit Vorzeichen summiert
+%%/scol
+
+%%book
+
+Beim Orientierungsbeispiel haben wir gesehen, dass der Betrag der Orientierung die doppelte Fläche des Dreiecks aus drei Punkten ist. Die Gaußsche Flächenformel nutzt das:
+
+$$A = \frac{1}{2}\sum_{i=0}^{n-1} \left(x_i\,y_{i+1} - x_{i+1}\,y_i\right), \quad P_n = P_0$$
+
+Jeder Summand $x_i\,y_{i+1} - x_{i+1}\,y_i$ ist die Orientierung des Dreiecks aus dem Ursprung und der Kante $P_i \to P_{i+1}$. Summieren wir diese vorzeichenbehafteten Dreiecksflächen über alle Kanten, heben sich die Teile außerhalb des Polygons auf, und es bleibt die doppelte Polygonfläche. Die letzte Kante führt vom letzten Punkt zurück zum ersten.
+
+Die Animation zeigt das an einem Fünfeck $P_0$ bis $P_4$, gegen den Uhrzeigersinn umlaufen. Die Kanten auf der vom Ursprung abgewandten Seite, $P_1 \to P_2$, $P_2 \to P_3$ und $P_3 \to P_4$, liefern positive Dreiecke mit den Werten 17, 26 und 10. Sie überdecken das Fünfeck und zusätzlich den Bereich zwischen Ursprung und Fünfeck. Die beiden Kanten auf der zugewandten Seite, $P_0 \to P_1$ und $P_4 \to P_0$, laufen aus Sicht des Ursprungs rückwärts und liefern negative Dreiecke mit −4 und −7. Sie ziehen genau diesen zusätzlichen Bereich wieder ab. Die Summe ist 42, die Fläche des Fünfecks also 21.
+
+Das Vorzeichen verrät den Umlaufsinn: Laufen die Ecken gegen den Uhrzeigersinn, ist die Fläche positiv, sonst negativ. In der Vermessung berechnet man so die Flächen von Flurstücken aus ihren Koordinaten, neben dieser Dreiecksform auch in der gleichwertigen Gaußschen Trapezformel.
+
+%%/book
+
+
+%%## Beispiel – Fläche des Weltnaturerbes
+
+%%scol 40 60
+
+::: {.content-visible when-format="revealjs"}
+
+- `(i + 1) % n` schließt das Polygon wieder
+- 238 Ecken, ein Durchlauf
+- Umgekehrte Eckenfolge → negatives Vorzeichen
+- Koordinaten in Metern → Fläche in m², geteilt durch 10 000 → Hektar
+
+:::
+%%sep
+```{python}
+#| echo: true
+def flaeche(punkte):
+    summe = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        summe += x1 * y2 - x2 * y1
+    return summe / 2
+```
+
+```{python}
+#| echo: true
+round(flaeche(gebiet) / 10_000, 1)   # Hektar
+```
+
+```{python}
+#| echo: true
+round(flaeche(gebiet[::-1]) / 10_000, 1)
+```
+%%/scol
+
+%%book
+
+Die Funktion `flaeche` ist eine direkte Übersetzung der Formel. Für die Grenze des Gebiets aus OpenStreetMap ergibt sie 509,6 ha; die amtlich ausgewiesene Fläche kann davon abweichen. Kehren wir die Eckenfolge mit `gebiet[::-1]` um, erhalten wir −509,6 ha: dieselbe Fläche, im Uhrzeigersinn umlaufen. Die Formel prüft damit nebenbei den Umlaufsinn, auf den sich `links_von_allen` verlassen hatte. Weil die Koordinaten in Metern vorliegen, ist das Ergebnis eine Fläche in Quadratmetern; mit Gradkoordinaten wäre es eine Zahl ohne Bedeutung.
+
+%%/book
+
+
+%%# Hüllen und Vereinfachen
+
+%%## Viele Baustellen, viele Gebiete: Bounding Box
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+$m$ Baustellen × Gebiete mit zusammen $n$ Kanten → $m \cdot n$ Kantentests.
+
+**Vorfilter:** kleinstes achsparalleles Rechteck um jedes Gebiet.
+
+1. Baustelle außerhalb der Box → **sicher außen**, 4 Vergleiche
+2. Baustelle in der Box → **vielleicht**, exakter Strahltest
+
+→ `11a_Raster_Simulation`: Quadtree als räumlicher Index
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/bounding_box.svg){.ragged .nostretch fig-align="center" width="50%"}
+%%/scol
+
+%%book
+
+Bisher haben wir eine Baustelle gegen ein Gebiet geprüft. In der Praxis sind es tausende Baustellen gegen viele Gebiete. Der Strahltest kostet für jede Baustelle einen Durchlauf über alle Kanten aller Gebiete, der Aufwand wächst also mit dem Produkt $m \cdot n$, wie bei den quadratischen Verfahren in `09b_Algorithmen`, wenn $m$ und $n$ ähnlich groß sind.
+
+Ein einfacher Vorfilter spart den größten Teil davon. Für jedes Gebiet berechnen wir einmal das kleinste achsparallele Rechteck um alle Ecken, das umschließende Rechteck (en. *bounding box*). Liegt eine Baustelle außerhalb der Box, liegt sie sicher außerhalb des Gebiets; das kostet vier Vergleiche statt eines Durchlaufs über alle 238 Kanten. Nur für Baustellen innerhalb der Box folgt der exakte Strahltest. Wichtig ist die Asymmetrie: Eine Baustelle außerhalb der Box ist sicher außen, eine Baustelle in der Box ist nur vielleicht innen, wie B in der Einbuchtung zeigt. Bei einem stark eingebuchteten Gebiet ist ein großer Teil der Box gar nicht Gebiet. Wie wir die Boxen selbst noch geschickter organisiert, zeigt der Quadtree in `11a_Raster_Simulation`.
+
+%%/book
+
+
+%%## Beispiel – Vorfilter mit der Bounding Box
+
+%%scol 60 40
+```{python}
+#| echo: true
+def box(polygon):
+    xs = [p[0] for p in polygon]
+    ys = [p[1] for p in polygon]
+    return min(xs), min(ys), max(xs), max(ys)
+
+def in_box(p, b):
+    return b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]
+
+gebiet_box = box(gebiet)
+```
+%%sep
+::: {.content-visible when-format="revealjs"}
+
+- `box`: kleinste und größte Koordinate je Achse
+- D bei (3500, 2500): außerhalb der Box → kein Strahltest nötig
+- B bei (700, 2000): in der Box → Strahltest entscheidet: außen
+
+:::
+
+```{python}
+#| echo: true
+in_box((3500, 2500), gebiet_box)   # D
+```
+
+```{python}
+#| echo: true
+in_box((700, 2000), gebiet_box)    # B
+```
+
+```{python}
+#| echo: true
+im_polygon((700, 2000), gebiet)    # B, exakter Test
+```
+%%/scol
+
+%%book
+
+Die Funktion `box` sucht die kleinste und größte Koordinate je Achse; die Box wird einmal pro Gebiet berechnet und dann für alle Baustellen wiederverwendet. `in_box` braucht vier Vergleiche. Die Baustelle D bei (3500, 2500) liegt östlich der Box und ist damit erledigt. Die Baustelle B liegt in der Box, aber in der westlichen Einbuchtung; erst der Strahltest über alle 238 Kanten zeigt, dass sie außen liegt.
+
+%%/book
+
+
+%%## Konvexe Hülle des Gebiets
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+**Wie stark ist das Gebiet eingebuchtet?** Vergleich mit der konvexen Hülle: kleinstes konvexes Polygon um alle Eckpunkte, wie ein Gummiband um Nägel.
+
+**Monotone Kette** (Andrew):
+
+1. Punkte nach x, dann y sortieren
+2. Untere Kette: Punkt anhängen; solange die letzten drei **keine** Linkskurve bilden, den mittleren entfernen
+3. Obere Kette genauso, rückwärts
+
+Strategie: **schrittweise**, die Hülle wächst Punkt für Punkt.
+
+:::
+%%sep
+![](images/10b_Geometrieprobleme/konvexe_huelle.svg){.ragged .nostretch fig-align="center" width="50%"}
+%%/scol
+
+%%slide_ref @andrew1979convexhull Andrew 1979, monotone Kette
+
+%%book
+
+Wie stark ist das Gebiet eingebuchtet? Um das zu messen, vergleichen wir es mit seiner konvexen Hülle: dem kleinsten konvexen Polygon, das alle Eckpunkte enthält. Hätte das Gebiet keine Einbuchtungen, wäre es seine eigene Hülle; je mehr Fläche zwischen Gebiet und Hülle liegt, desto stärker ist es eingebuchtet. Anschaulich legen wir ein Gummiband um Nägel, die an den Eckpunkten eingeschlagen sind. Dieselbe Rechnung liefert für ein Netz von Messstellen die Fläche, die das Netz überspannt, oder für eine Punktwolke aus einem Laserscan eine erste Umrandung.
+
+Andrews Verfahren der monotonen Kette [@andrew1979convexhull] sortiert die Punkte zuerst von links nach rechts. Dann baut es die untere Kette der Hülle Punkt für Punkt auf. Bildet ein neuer Punkt mit den letzten beiden Hüllenpunkten keine Linkskurve, ist der mittlere Punkt nach innen eingeknickt und wird entfernt. Ob eine Linkskurve vorliegt, entscheidet wieder das Vorzeichen der Orientierung. Die obere Kette entsteht genauso mit den Punkten in umgekehrter Reihenfolge. Das ist ein schrittweises Verfahren wie Insertion Sort in `09b_Algorithmen`: Eine Teillösung wird Element für Element erweitert. Den größten Aufwand verursacht das Sortieren.
+
+%%/book
+
+
+%%## Beispiel – Hülle des Weltnaturerbes
+
+%%scol 60 40
+```{python}
+#| echo: true
+def konvexe_huelle(punkte):
+    punkte = sorted(set(punkte))
+
+    def kette(folge):
+        huelle = []
+        for p in folge:
+            while len(huelle) >= 2 and orientierung(huelle[-2], huelle[-1], p) <= 0:
+                huelle.pop()
+            huelle.append(p)
+        return huelle
+
+    return kette(punkte)[:-1] + kette(punkte[::-1])[:-1]
+
+huelle = konvexe_huelle(gebiet)
+```
+%%sep
+::: {.content-visible when-format="revealjs"}
+
+- `orientierung(...) <= 0`: keine Linkskurve → mittleren Punkt entfernen
+- `[:-1]` entfernt die doppelten Endpunkte der beiden Ketten
+- Von 238 Ecken bleiben 12
+- Füllgrad 56 %: stark eingebuchtet (konvex wäre 100 %)
+
+:::
+
+```{python}
+#| echo: true
+len(huelle)
+```
+
+```{python}
+#| echo: true
+round(flaeche(gebiet) / flaeche(huelle), 2)
+```
+%%/scol
+
+%%book
+
+Die Funktion `konvexe_huelle` entfernt mit `set` doppelte Punkte und sortiert die übrigen; Python sortiert Tupel zuerst nach dem ersten, dann nach dem zweiten Element. Die innere Funktion `kette` baut eine Teilkette auf. Untere und obere Kette enthalten jeweils beide Endpunkte; `[:-1]` verhindert, dass diese doppelt in der Hülle landen. Von den 238 Ecken der Grenze bilden 12 die Hülle. Weil die Hülle wieder ein Polygon ist, liefert `flaeche` ihre Fläche von rund 908 ha. Das Gebiet selbst füllt mit 510 ha nur 56 % davon. Der Rest sind die westliche Einbuchtung und der Raum neben dem Nordwestarm. Ein konvexes Polygon hätte hier den Wert 1.
+
+%%/book
+
+
+%%## Grenze vereinfachen: Douglas-Peucker
+
+%%scol 40 60
+::: {.content-visible when-format="revealjs"}
+Eingemessene Grenzen haben oft mehr Punkte als nötig.
+
+1. Ersten und letzten Punkt verbinden
+2. Zwischenpunkt mit **größtem Abstand** zu dieser Strecke suchen
+3. Abstand ≤ Toleranz → alle Zwischenpunkte weglassen
+4. Sonst Punkt behalten und **beide Hälften rekursiv** vereinfachen
+
+Strategie: **Divide-and-Conquer** (→ `09a_Rekursion`)
+
+:::
+%%sep
+%%video images/10b_Geometrieprobleme/manim_douglas_peucker loop=false Douglas-Peucker an einer Linie mit 9 Punkten und 5 m Toleranz
+%%/scol
+
+%%slide_ref @douglas1973peucker Douglas & Peucker 1973
+
+%%book
+
+Die Grenze des Gebiets hat 238 Punkte, viele davon entlang der Steilküste dicht beieinander. Jede zusätzliche Kante macht den Strahltest und die Abstandsberechnung langsamer. Der Douglas-Peucker-Algorithmus [@douglas1973peucker] dünnt einen solchen Linienzug aus, ohne die Form stärker als um eine vorgegebene Toleranz zu verändern.
+
+Er verbindet zuerst Anfangs- und Endpunkt und sucht den Zwischenpunkt mit dem größten Abstand zu dieser Strecke, berechnet mit dem Abstand Punkt-Strecke aus dem Abstandsbeispiel. Ist selbst dieser Abstand kleiner als die Toleranz, ersetzt die Strecke den ganzen Abschnitt. Andernfalls bleibt der Punkt erhalten, und der Algorithmus ruft sich rekursiv für die beiden Teilstücke links und rechts davon auf. Das ist das Prinzip Divide-and-Conquer aus `09b_Algorithmen`, umgesetzt mit Rekursion wie in `09a_Rekursion`.
+
+Die Animation zeigt den Ablauf an einer Linie mit neun Punkten P0 bis P8 und 5 m Toleranz. Der erste Aufruf verbindet P0 mit P8; am weitesten entfernt ist P3 mit 40,5 m, also bleibt P3, und die Linie wird dort geteilt. Im linken Teil P0 bis P3 beträgt der größte Abstand nur 4,3 m, P1 und P2 entfallen. Im rechten Teil P3 bis P8 liegt P6 mit 43,9 m am weitesten weg und bleibt. Die Teile P3 bis P6 und P6 bis P8 sind flach genug, ihre Zwischenpunkte entfallen. Übrig bleiben P0, P3, P6 und P8: vier statt neun Punkte, und keiner der weggelassenen Punkte liegt mehr als 5 m von der vereinfachten Linie entfernt.
+
+%%/book
+
+
+%%## Beispiel – Grenze des Weltnaturerbes vereinfachen
+
+%%scol 60 40
+```{python}
+#| echo: true
+def douglas_peucker(punkte, toleranz):
+    if len(punkte) < 3:
+        return punkte
+    a, b = punkte[0], punkte[-1]
+    d = [abstand(p, fusspunkt(p, a, b)) for p in punkte[1:-1]]
+    d_max = max(d)
+    i = d.index(d_max) + 1
+    if d_max <= toleranz:
+        return [a, b]
+    links = douglas_peucker(punkte[:i + 1], toleranz)
+    rechts = douglas_peucker(punkte[i:], toleranz)
+    return links[:-1] + rechts
+
+einfach = douglas_peucker(gebiet, 10)
+```
+%%sep
+::: {.content-visible when-format="revealjs"}
+Toleranz 10 m.
+
+- Nutzt `fusspunkt` und `abstand` aus dem Abstandsbeispiel
+- Basisfall: weniger als 3 Punkte oder flach genug
+- `[:-1]` verhindert, dass der Teilungspunkt doppelt vorkommt
+- 238 → 105 Punkte, Fläche ändert sich um 0,1 %
+
+:::
+
+```{python}
+#| echo: true
+len(einfach)
+```
+
+```{python}
+#| echo: true
+round(flaeche(einfach) / 10_000, 1)   # Hektar
+```
+%%/scol
+
+%%book
+
+Die Funktion `douglas_peucker` verwendet `fusspunkt` und `abstand` aus dem Abstandsbeispiel wieder. Die Rekursion endet, wenn ein Teilstück weniger als drei Punkte hat oder flach genug ist; dann bleiben nur seine beiden Endpunkte. Wir übergeben die Liste der Eckpunkte als Linienzug vom ersten zum letzten Punkt; die Schlusskante bleibt dabei unverändert. Bei einer Toleranz von 10 m bleiben von 238 Punkten 105 übrig, und die Fläche ändert sich von 509,6 ha auf 510,1 ha, also um 0,1 %. Alle weggelassenen Punkte liegen höchstens 10 m von der vereinfachten Grenze entfernt. Beim Zusammenfügen schneidet `[:-1]` den letzten Punkt der linken Hälfte ab, weil er zugleich der erste der rechten Hälfte ist. Die Toleranz ist eine fachliche Entscheidung: Sie sollte nicht größer sein als die Genauigkeit, mit der wir die Grenze brauchen.
+
+Das Verfahren hat eine Grenze: Es achtet nur auf Abstände, nicht darauf, ob die Linie gültig bleibt. Eine Abkürzung kann deshalb eine andere Kante derselben Grenze oder eine benachbarte Grenze schneiden, und das Polygon ist dann nicht mehr einfach. Für die Grenze von Jasmund tritt bei 10 m kein solcher Schnitt auf; prüfen lässt sich das mit `schneiden` für alle Kantenpaare.
+
+%%/book
+
+
+%%## Ergebnis – Grenze vor und nach der Vereinfachung
+
+![](images/10b_Geometrieprobleme/douglas_peucker.svg){.ragged .nostretch fig-align="center" width="45%"}
+
+::: {.content-visible when-format="revealjs"}
+Mehr als die Hälfte der Punkte entfällt; die Form bleibt auf 10 m genau erhalten.
+
+:::
+%%book
+
+Der Vergleich zeigt, wo die Punkte wegfallen: vor allem entlang der Steilküste im Osten und an der Südspitze, wo die Grenze in kurzen, fast geraden Abschnitten verläuft. Die Ecken der Einbuchtung im Westen und die Knicke am Nordwestarm bleiben erhalten, weil sie weiter als 10 m von jeder Abkürzung entfernt liegen. Für den Strahltest bedeutet das weniger als halb so viele Kanten pro Baustelle.
+
+%%/book
+
+
+%%# Geometrische Algorithmen mit KI
+
+%%## KI und Geometrie – das Problem
+
+%%scol 50 50
+::: {.content-visible when-format="revealjs"}
+Was der Prompt offen lässt, entscheidet die KI. In dieser Lektion waren das genau die kritischen Stellen:
+
+- Koordinaten in Grad statt Metern → falsche Abstände und Flächen
+- „links von allen Kanten“ → nur für konvexe Gebiete richtig
+- Baustelle auf der Grenze → Ergebnis hängt von der Kante ab
+- Toleranz beim Vereinfachen → Form verändert sich
+
+:::
+%%sep
+::: {.content-visible when-format="revealjs"}
+*Warum?*
+
+Generierter Code läuft auch mit einer falschen Annahme, ohne Fehlermeldung. Ob die Annahme stimmt, zeigt nur ein Fall, dessen Ergebnis wir kennen.
+
+Erkenne die Problemklasse → lege Repräsentation und Einheit fest → verifiziere mit bekannten Fällen.
+
+:::
+%%/scol
+
+%%book
+
+KI-Werkzeuge schreiben für geometrische Fragen schnell lauffähigen Code. Was der Prompt offen lässt, entscheidet dabei die KI, und genau an diesen Stellen lagen in dieser Lektion die Fallen: Koordinaten in Grad statt in Metern verfälschen Abstände und Flächen; die naheliegende Idee „links von allen Kanten“ funktioniert nur für konvexe Gebiete; für eine Baustelle genau auf der Grenze hängt das Ergebnis des Strahltests von der Kante ab; und eine zu große Toleranz beim Vereinfachen verändert die Form. Keiner dieser Fehler löst eine Fehlermeldung aus. Wir erkennen sie nur, wenn wir die Problemklasse kennen, Repräsentation und Einheit im Prompt festlegen und das Ergebnis an Fällen prüfen, deren Antwort wir kennen.
+
+%%/book
+
+
+%%## KI und Geometrie – Prompting-Strategie
 
 %%scol 50 50
 **Schlechter Prompt:**
 
-> "Schreibe Python-Code, um Gebäude in der Nähe eines Punktes zu finden."
+> „Schreibe Python-Code, der alle Baustellen in der Nähe eines Schutzgebiets findet.“
 
-**Fehlende Angaben:**
+::: {.content-visible when-format="revealjs"}
+**Es fehlen:**
 
-- Kein Koordinatensystem
-- Kein Datenformat
-- Keine Einheit für "Nähe"
-- Keine Bibliotheksvorgabe
+- Einheit der Koordinaten (Grad oder Meter)
+- Datenformat von Baustellen und Gebiet
+- Einheit für „in der Nähe“
+- Behandlung der Grenze
+
+:::
 %%sep
 **Guter Prompt:**
 
-> "Gegeben: Gebäudepolygone als Liste von WGS84-Koordinaten (Länge, Breite).
-> Aufgabe: Alle Gebäude zurückgeben, die innerhalb von 500 m eines gegebenen Punktes liegen.
-> Verwende `shapely` und `pyproj`.
-> Transformiere alle Geometrien zuerst nach UTM Zone 33N (EPSG:25833)."
-
-**Checkliste Prompt Geometrie:**
-
-- Koordinatensystem angeben
-- Einheit angeben (Meter, Grad)
-- Bibliothek benennen (`shapely`)
+> „Gegeben: Baustellen als Liste von (Länge, Breite) in Grad und ein Schutzgebiet als Polygon, ebenfalls in Grad.
+> Aufgabe: Gib alle Baustellen zurück, die im Gebiet oder höchstens 500 m davon entfernt liegen.
+> Rechne vorher in ebene Koordinaten in Metern um.
+> Baustellen auf der Grenze zählen mit.“
 %%/scol
-
-## KI-Fehler bei Geometrie erkennen
-
-%%scol 55 45
-**Häufige KI-Fehler:**
-
-- Kein KBS angegeben oder verwendet
-- `distance()` auf WGS84-Koordinaten (Grad)
-- Bibliotheksverhalten zu Polygonringen falsch angenommen
-- Koordinatenreihenfolge vertauscht (lat/lon statt lon/lat)
-- Gleichheitsvergleich ohne Fließkomma-Toleranz
-
-**Prüffragen beim Code-Review:**
-
-- Eingabe-KBS bestimmen
-- Einheit der Distanzberechnung prüfen
-- Polygonformat für die verwendete Bibliothek prüfen
-%%sep
-```python
-# Fließkomma-Toleranz
-
-from shapely.geometry import Point, LineString
-
-p    = Point(1.0, 2.0)
-linie = LineString([(0,0),(2,4)])
-
-# Falsch: exakter Vergleich
-if linie.distance(p) == 0:
-    print("auf der Linie")
-
-# Richtig: Toleranz
-TOL = 1e-9
-if linie.distance(p) < TOL:
-    print("auf der Linie")
-```
-%%/scol
-
-%%# Verifikation
 
 %%book
-### TL;DR
 
-KI-generierter geometrischer Code muss systematisch überprüft werden. Die Checkliste stellt sicher, dass Geometrietyp, Koordinatensystem und Fließkomma-Präzision korrekt behandelt werden.
+Beim Einsatz von KI für geometrische Probleme gehören Repräsentation und Koordinatensystem in den Prompt. Der schlechte Prompt lässt alles offen, was über die Korrektheit entscheidet: in welchem Koordinatensystem die Daten vorliegen, in welchem Format sie ankommen, was „in der Nähe“ in Metern bedeutet und wie Baustellen auf der Grenze zu behandeln sind. Die KI füllt diese Lücken mit Annahmen. Der gute Prompt nennt Eingabeformat und Koordinatensystem, die Aufgabe mit Einheit, den Weg über die Projektion und die Regel für die Grenze. Das sind genau die Punkte, an denen in dieser Lektion etwas schiefgehen konnte.
+
 %%/book
 
-## Verifikations-Checkliste
-%%div eyebrow
-{{< ai4sc-icon test-tube >}}
-%%/div
 
-%%div eyebrow
-{{< ai4sc-icon workflow >}} Agentic Cycle · Geometrie
-%%/div
+%%## Agentischer Arbeitsablauf: Geometrie
 
-%%scol 55 45
-**Vor dem Ausführen:**
+%%scol 50 50
 
-- Geometrietyp bestimmen: Punkt, Linie oder Polygon
-- KBS prüfen: WGS84 oder metrisches System
-- Polygonformat für die Bibliothek prüfen
-- Koordinatenreihenfolge prüfen: `(lon, lat)` oder `(lat, lon)`
+::: {.content-visible when-format="revealjs"}
 
-**Beim Testen:**
+1. **Problemklasse erkennen:** Enthaltensein, Abstand, Schnitt oder Fläche?
+2. **Repräsentation in den Prompt:** Polygon als Eckpunkte gegen den Uhrzeigersinn, Koordinaten in Metern, Regel für die Grenze
+3. **Generierten Code verifizieren**
 
-- Mit bekannter Geometrie testen: Einheitsquadrat
-- Grenzfälle prüfen: Punkt auf Kante, Punkt im Eckpunkt
-- Numerische Ergebnisse mit Handrechnung vergleichen
-- Distanzwerte auf Plausibilität prüfen
+:::
 %%sep
-> **Agentic workflow:** Bei KI-generiertem Geometriecode:
->
-> 1. KBS prüfen — steht es im Code oder fehlt es?
-> 2. Geometrietyp prüfen — `.geom_type` ausgeben lassen
-> 3. Einfachen Testfall ausführen (Einheitsquadrat: Fläche = 1?)
-> 4. Distanzberechnung prüfen — Einheit plausibel?
-> 5. Fließkomma-Toleranz ergänzen wenn nötig
+::: {.content-visible when-format="revealjs"}
+*Prüffragen zu Schritt 3, mit Fällen aus dieser Lektion:*
+
+- Baustelle A im Gebiet → innen
+- Baustelle B in der Einbuchtung → außen
+- Strahl durch eine Ecke → innen
+- Grenzpunkt → Abstand 0
+- Fläche: 509,6 ha, umgekehrte Ecken → negativ
+- Ausdehnung in Grad gegen Meter: 6,5 km gegen 5,2 km
+
+:::
 %%/scol
+
+%%book
+
+Vor dem Prompten bestimmen wir die Problemklasse: Geht es um Enthaltensein, Abstand, Schnitt oder Fläche? Dann legen wir im Prompt die Repräsentation fest: das Gebiet als Liste von Eckpunkten mit bekanntem Umlaufsinn, die Koordinaten in Metern und eine Regel, ob die Grenze zum Gebiet gehört. Den generierten Code prüfen wir mit den Fällen aus dieser Lektion, weil wir ihre Ergebnisse kennen. Die Baustelle A im konkaven Gebiet entlarvt einen Algorithmus, der nur für konvexe Polygone funktioniert. Die Baustelle B in der Einbuchtung prüft die Gegenrichtung, eine Baustelle auf der Höhe einer Ecke den Strahl durch Ecken, und ein Grenzpunkt die fachliche Regel. Die Fläche mit umgekehrter Eckenfolge prüft das Vorzeichen, und die Ausdehnung des Gebiets in Grad und in Metern prüft die Einheit. Erst wenn diese Fälle stimmen, vertrauen wir dem Ergebnis für weitere Gebiete und Baustellen.
+
+%%/book
+
 
 %%references
 %%final
