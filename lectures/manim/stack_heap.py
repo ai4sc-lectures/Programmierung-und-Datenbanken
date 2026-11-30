@@ -160,7 +160,7 @@ class CallStack(RaggedScene):
         lab = T("Stack-Größe", 28, INK, weight=BOLD).move_to([cx - 8 * cell, 1.55, 0], aligned_edge=LEFT)
         title = T("Berechnung Kleiner Gauß", 24, INK, weight=BOLD).move_to([0, 3.5, 0])
         f1 = T("s(n) = n + s(n − 1)", 32, INK).move_to([0, 2.95, 0])
-        f2 = T("ohne Abbruchbedingung s(0) = 0", 24, RED).move_to([0, 2.35, 0])
+        f2 = T("ohne Basisfall s(0) = 0", 24, RED).move_to([0, 2.35, 0])
         self.play(FadeIn(stack.group), FadeIn(lab), FadeIn(title), FadeIn(f1), FadeIn(f2), run_time=1.2)
         sp = Square(cell, color=YELLOW, stroke_width=5).move_to(stack.cells[0])
         self.add(sp)
