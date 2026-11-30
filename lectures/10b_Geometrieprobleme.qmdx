@@ -47,16 +47,16 @@ Eine Aufgabe ist geometrisch, wenn die Antwort von Lage, Form oder Abstand abhä
 | Wie weit ist sie von der Grenze entfernt? | Abstand („wie weit“) |
 | Kreuzt die Zufahrt die Grenze? | Schnitt („kreuzt“) |
 | Wie groß ist das Gebiet? | Fläche („wie groß“) |
-%%sep
-![](images/10b_Geometrieprobleme/np_jasmund_karte.jpg){.nostretch fig-align="center" width="65%"}
-
-Nationalpark Jasmund mit UNESCO-Weltnaturerbe (dunkelgrün), © 2018 Nationalparkamt Vorpommern
 
 ::: {.content-visible when-format="revealjs"}
 → `09b_Algorithmen`: Baustellen als Punkte
 
 → `10a_Graphprobleme`: Netze
 :::
+%%sep
+![](images/10b_Geometrieprobleme/jasmund_osm.jpg){.nostretch fig-align="center" width="55%"}
+
+Weltnaturerbe auf Jasmund (dunkelgrün) mit den Baustellen A und B; Karte © OpenStreetMap-Mitwirkende
 %%/scol
 
 %%book
@@ -260,7 +260,7 @@ def im_polygon(baustelle, gebiet) -> bool:
     ...
 ```
 %%sep
-![](images/10b_Geometrieprobleme/gebiet_daten.svg){.ragged .nostretch fig-align="center" width="50%"}
+![](images/10b_Geometrieprobleme/gebiet_daten.svg){.ragged .nostretch fig-align="center" width="36%"}
 
 ```{python}
 #| echo: true
@@ -275,7 +275,7 @@ nach_lokal((13.667189, 54.553284))   # Baustelle A in Grad
 ```
 %%/scol
 
-%%slide_ref @osmjasmund Grenze UNESCO-Weltnaturerbe, Teilgebiet Jasmund: © OpenStreetMap-Mitwirkende, ODbL
+%%slide_ref @osmjasmund Grenze: © OpenStreetMap-Mitwirkende, ODbL
 
 %%book
 
@@ -873,16 +873,7 @@ Ein einfacher Vorfilter spart den größten Teil davon. Für jedes Gebiet berech
 
 %%## Beispiel – Vorfilter mit der Bounding Box
 
-%%scol 40 60
-
-::: {.content-visible when-format="revealjs"}
-
-- `box`: kleinste und größte Koordinate je Achse
-- D bei (3500, 2500): außerhalb der Box → kein Strahltest nötig
-- B bei (700, 2000): in der Box → Strahltest entscheidet: außen
-
-:::
-%%sep
+%%scol 60 40
 ```{python}
 #| echo: true
 def box(polygon):
@@ -895,6 +886,14 @@ def in_box(p, b):
 
 gebiet_box = box(gebiet)
 ```
+%%sep
+::: {.content-visible when-format="revealjs"}
+
+- `box`: kleinste und größte Koordinate je Achse
+- D bei (3500, 2500): außerhalb der Box → kein Strahltest nötig
+- B bei (700, 2000): in der Box → Strahltest entscheidet: außen
+
+:::
 
 ```{python}
 #| echo: true
@@ -951,17 +950,7 @@ Andrews Verfahren der monotonen Kette [@andrew1979convexhull] sortiert die Punkt
 
 %%## Beispiel – Hülle des Weltnaturerbes
 
-%%scol 40 60
-
-::: {.content-visible when-format="revealjs"}
-
-- `orientierung(...) <= 0`: keine Linkskurve → mittleren Punkt entfernen
-- `[:-1]` entfernt die doppelten Endpunkte der beiden Ketten
-- Von 238 Ecken bleiben 12
-- Füllgrad 56 %: stark eingebuchtet (konvex wäre 100 %)
-
-:::
-%%sep
+%%scol 60 40
 ```{python}
 #| echo: true
 def konvexe_huelle(punkte):
@@ -979,6 +968,15 @@ def konvexe_huelle(punkte):
 
 huelle = konvexe_huelle(gebiet)
 ```
+%%sep
+::: {.content-visible when-format="revealjs"}
+
+- `orientierung(...) <= 0`: keine Linkskurve → mittleren Punkt entfernen
+- `[:-1]` entfernt die doppelten Endpunkte der beiden Ketten
+- Von 238 Ecken bleiben 12
+- Füllgrad 56 %: stark eingebuchtet (konvex wäre 100 %)
+
+:::
 
 ```{python}
 #| echo: true
@@ -1031,17 +1029,7 @@ Die Animation zeigt den Ablauf an einer Linie mit neun Punkten P0 bis P8 und 5 m
 
 %%## Beispiel – Grenze des Weltnaturerbes vereinfachen
 
-%%scol 40 60
-::: {.content-visible when-format="revealjs"}
-Toleranz 10 m.
-
-- Nutzt `fusspunkt` und `abstand` aus dem Abstandsbeispiel
-- Basisfall: weniger als 3 Punkte oder flach genug
-- `[:-1]` verhindert, dass der Teilungspunkt doppelt vorkommt
-- 238 → 105 Punkte, Fläche ändert sich um 0,1 %
-
-:::
-%%sep
+%%scol 60 40
 ```{python}
 #| echo: true
 def douglas_peucker(punkte, toleranz):
@@ -1059,6 +1047,16 @@ def douglas_peucker(punkte, toleranz):
 
 einfach = douglas_peucker(gebiet, 10)
 ```
+%%sep
+::: {.content-visible when-format="revealjs"}
+Toleranz 10 m.
+
+- Nutzt `fusspunkt` und `abstand` aus dem Abstandsbeispiel
+- Basisfall: weniger als 3 Punkte oder flach genug
+- `[:-1]` verhindert, dass der Teilungspunkt doppelt vorkommt
+- 238 → 105 Punkte, Fläche ändert sich um 0,1 %
+
+:::
 
 ```{python}
 #| echo: true
