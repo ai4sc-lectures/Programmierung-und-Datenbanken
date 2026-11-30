@@ -10,6 +10,7 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/raster.py Schwellenwert 1200,760 images/11a_Raster_Simulation/manim_schwellenwert.mp4
     manim/render.sh manim/raster.py FloodFill 1200,760 images/11a_Raster_Simulation/manim_floodfill.mp4
+    manim/render.sh manim/raster.py Hangneigung 1200,760 images/11a_Raster_Simulation/manim_hangneigung.mp4
     manim/render.sh manim/raster.py Fliessrichtung 1200,760 images/11a_Raster_Simulation/manim_d8.mp4
     manim/render.sh manim/raster.py Waermeleitung 1200,760 images/11a_Raster_Simulation/manim_waerme.mp4
     manim/render.sh manim/raster.py QuadtreeRaster 1200,760 images/11a_Raster_Simulation/manim_quadtree_raster.mp4
@@ -234,6 +235,74 @@ class FloodFill(RaggedScene):
         self.wait(3)
 
 
+def neigung_prozent(dgm, r, c, cell_size=25):
+    """Slope in % by central differences, 0 on the border (as in the deck)."""
+    rows, cols = len(dgm), len(dgm[0])
+    if r in (0, rows - 1) or c in (0, cols - 1):
+        return 0.0
+    dz_dy = (dgm[r + 1][c] - dgm[r - 1][c]) / (2 * cell_size)
+    dz_dx = (dgm[r][c + 1] - dgm[r][c - 1]) / (2 * cell_size)
+    return math.sqrt(dz_dx ** 2 + dz_dy ** 2) * 100
+
+
+def de(x, nach=1):
+    return f"{x:.{nach}f}".replace(".", ",").replace("-", "−")
+
+
+class Hangneigung(RaggedScene):
+    """Slope by central differences: worked example at the steepest cell and a flat one, then all cells."""
+
+    def construct(self):
+        g = Gitter(center=(-2.3, -0.15), size=13)
+        self.add(g.alle(), spalten_namen(g))
+        cap = caption(self, None, "Hangneigung: Differenzenquotient",
+                      "Höhenänderung zu den Nachbarn, geteilt durch den Abstand")
+        panel = None
+        for (r, c) in [(3, 5), (2, 2)]:
+            h = DGM
+            mitte = g.zellen[(r, c)].copy().set_fill(opacity=0).set_stroke(INK, 5)
+            x_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(ROSE, 5) for k in [(r, c - 1), (r, c + 1)]])
+            y_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(BLUE, 5) for k in [(r - 1, c), (r + 1, c)]])
+            dx = (h[r][c + 1] - h[r][c - 1]) / 50
+            dy = (h[r + 1][c] - h[r - 1][c]) / 50
+            n = neigung_prozent(h, r, c)
+            zeilen = VGroup(
+                T(f"Zelle ({r}, {c})", 22, INK, weight=BOLD),
+                T(f"dz/dx = ({de(h[r][c + 1])} − {de(h[r][c - 1])}) / 50 m = {de(dx, 3)}", 19, ROSE),
+                T(f"dz/dy = ({de(h[r + 1][c])} − {de(h[r - 1][c])}) / 50 m = {de(dy, 3)}", 19, MUTED),
+                T(f"Neigung = √(dx² + dy²) · 100 = {de(n)} %", 21, INK, weight=BOLD),
+            ).arrange(DOWN, aligned_edge=LEFT, buff=0.32).move_to([3.4, 0.4, 0])
+            alt = [FadeOut(panel)] if panel else []
+            self.play(*alt, Create(mitte), run_time=0.6)
+            self.play(Create(x_nb), FadeIn(zeilen[0]), FadeIn(zeilen[1]), run_time=0.9)
+            self.wait(0.6)
+            self.play(Create(y_nb), FadeIn(zeilen[2]), run_time=0.9)
+            self.wait(0.6)
+            self.play(FadeIn(zeilen[3]), run_time=0.7)
+            self.wait(1.5)
+            panel = VGroup(zeilen, mitte, x_nb, y_nb)
+
+        cap = caption(self, cap, "Für alle inneren Zellen", "der Rand hat keine Nachbarn auf beiden Seiten: 0")
+        self.play(FadeOut(panel), run_time=0.4)
+        werte = {(r, c): neigung_prozent(DGM, r, c) for r in range(ROWS) for c in range(COLS)}
+        hoechst = max(werte.values())
+        for c in range(COLS):
+            anims = []
+            for r in range(ROWS):
+                v = werte[(r, c)]
+                farbe = interpolate_color(ManimColor(BUBBLE), ManimColor(ROSE), v / hoechst)
+                anims.append(g.zellen[(r, c)].animate.set_fill(farbe, 1))
+                anims.append(Transform(g.texte[(r, c)], T(de(v), 13, INK).move_to(g.mitte(r, c))))
+            self.play(*anims, run_time=0.3)
+        steil = max(werte, key=werte.get)
+        ring = g.zellen[steil].copy().set_fill(opacity=0).set_stroke(INK, 6)
+        self.play(Create(ring), run_time=0.6)
+        legende_t = T("Neigung in %", 18, MUTED).move_to([3.4, 0.6, 0])
+        self.play(FadeIn(legende_t), run_time=0.3)
+        footer(self, None, f"Am steilsten direkt neben dem Deich: {de(hoechst)} %")
+        self.wait(3)
+
+
 class Fliessrichtung(RaggedScene):
     """D8: each cell drains to its steepest neighbour; following the arrows gives the catchment of the depression."""
 
@@ -296,33 +365,89 @@ class Waermeleitung(RaggedScene):
                         neu[r][c] = sum(t[a][b] for a, b in nb) / len(nb)
             return neu
 
+        KALT, WARM = "#5E8DB3", "#B5625B"     # deeper ends of BLUE / ROSE, so the gradient reads clearly
+
         def farbe(t):
-            x = (t - aussen) / (innen - aussen)
+            x = min(max((t - aussen) / (innen - aussen), 0), 1)
             if x < 0.5:
-                return interpolate_color(ManimColor(BLUE), ManimColor(BUBBLE), x * 2)
-            return interpolate_color(ManimColor(BUBBLE), ManimColor(ROSE), (x - 0.5) * 2)
+                return interpolate_color(ManimColor(KALT), ManimColor(BUBBLE), x * 2)
+            return interpolate_color(ManimColor(BUBBLE), ManimColor(WARM), (x - 0.5) * 2)
 
         cell = 0.245
-        x0, y0 = -1.4 - n * cell / 2, -0.4 + n * cell / 2
+        x0, y0 = -2.2 - n * cell / 2, -0.4 + n * cell / 2
         quads = {}
         for r in range(n):
             for c in range(n):
                 q = Square(cell, stroke_width=0, fill_color=farbe(T0[r][c]), fill_opacity=1)
                 q.move_to([x0 + (c + 0.5) * cell, y0 - (r + 0.5) * cell, 0])
                 quads[(r, c)] = q
-        rand = VGroup(*[Square(cell, stroke_color=INK, stroke_width=1.2, fill_opacity=0).move_to(quads[(r, c)])
-                        for r in range(n) for c in range(n) if wand[r][c]])
-        self.add(*quads.values())
-        labels = VGroup(T("außen −5 °C", 16, INK).move_to((quads[(0, 13)].get_center() + quads[(1, 13)].get_center()) / 2),
-                        T("Raum 20 °C", 18, INK).move_to(quads[(14, 14)]),
-                        T("Wand 30 cm", 16, INK).move_to((quads[(4, 14)].get_center() + quads[(5, 14)].get_center()) / 2))
-        self.add(labels)
-        cap = caption(self, None, "Simulation: Wärmeleitung in einer Außenecke",
-                      "jede Wandzelle wird zum Mittel ihrer Nachbarn")
-        self.play(FadeIn(rand), run_time=0.5)
-        self.play(FadeOut(rand), run_time=0.5)
 
-        zaehler = T("Schritt 0", 22, INK, weight=BOLD).move_to([3.6, 1.2, 0])
+        def pkt(r, c):            # grid corner (r, c) in scene coordinates
+            return np.array([x0 + c * cell, y0 - r * cell, 0])
+
+        # L-shaped wall: rows 2-7 across, columns 2-7 down; stays visible the whole time
+        wand_umriss = Polygon(pkt(2, 2), pkt(2, n), pkt(8, n), pkt(8, 8), pkt(n, 8), pkt(n, 2),
+                              stroke_color=INK, stroke_width=4, fill_opacity=0)
+        labels = VGroup(
+            T("außen −5 °C", 16, BUBBLE, weight=BOLD).move_to((pkt(0, 12) + pkt(2, 14)) / 2),
+            T("Wand", 18, INK, weight=BOLD).move_to((pkt(2, 13) + pkt(8, 15)) / 2),
+            T("Raum 20 °C", 18, BUBBLE, weight=BOLD).move_to((pkt(10, 10) + pkt(n, n)) / 2),
+        )
+        # floor plan of a room, then zoom into the outer corner that the grid covers
+        m = 0.75                                   # scene units per metre
+        innen_b, innen_h, dicke = 5.0, 3.5, 0.3
+        mitte = np.array([-1.2, -0.45, 0])
+        aussen_b, aussen_h = (innen_b + 2 * dicke) * m, (innen_h + 2 * dicke) * m
+        ecke = mitte + np.array([-aussen_b / 2, aussen_h / 2, 0])      # outer corner, top left
+        luft = Rectangle(width=aussen_b + 1.4, height=aussen_h + 1.2, stroke_width=0,
+                         fill_color=KALT, fill_opacity=0.55).move_to(mitte)
+        mauer = Rectangle(width=aussen_b, height=aussen_h, stroke_width=0, fill_color=RIM,
+                          fill_opacity=1).move_to(mitte)
+        raum = Rectangle(width=innen_b * m, height=innen_h * m, stroke_width=0, fill_color=WARM,
+                         fill_opacity=0.75).move_to(mitte)
+        plan_text = VGroup(T("Raum 20 °C", 20, BUBBLE, weight=BOLD).move_to(mitte),
+                           T("außen −5 °C", 18, INK).next_to(mauer, UP, buff=0.12),
+                           T("Außenwand 30 cm", 16, INK).next_to(mauer, DOWN, buff=0.1))
+        ausschnitt = Square(1.0 * m, stroke_color=INK, stroke_width=4, fill_opacity=0)
+        ausschnitt.move_to(ecke + np.array([-0.1 * m + 0.5 * m, 0.1 * m - 0.5 * m, 0]))
+        plan = VGroup(luft, mauer, raum, ausschnitt)
+
+        cap = caption(self, None, "Grundriss: ein Raum mit Außenwänden", "innen 20 °C, außen −5 °C")
+        self.play(FadeIn(VGroup(luft, mauer, raum, plan_text)), run_time=1.0)
+        self.wait(1.2)
+        cap = caption(self, cap, "Ausschnitt: eine Außenecke", "1 m × 1 m, Raster aus Zellen à 5 cm")
+        self.play(Create(ausschnitt), run_time=0.8)
+        self.wait(0.8)
+        a = ausschnitt.get_corner(UL)
+        k = n * cell / (1.0 * m)
+        self.play(FadeOut(plan_text), run_time=0.3)
+        self.add_foreground_mobjects(cap)
+        self.play(plan.animate.scale(k, about_point=a).shift(pkt(0, 0) - a), run_time=2.0)
+        for (r, c), q in quads.items():            # wall first in the plan's grey, so the cut is seamless
+            if wand[r][c]:
+                q.set_fill(RIM)
+        self.play(FadeIn(VGroup(*quads.values())), FadeOut(plan), run_time=0.8)
+        self.remove_foreground_mobjects(cap)
+        cap = caption(self, cap, "Raster: Zellen à 5 cm", "Luft fest: außen −5 °C, Raum 20 °C")
+        self.play(Create(wand_umriss), FadeIn(labels), run_time=1.0)
+        self.wait(0.8)
+        cap = caption(self, cap, "Simulation: Wärmeleitung in der Ecke",
+                      "Start: Wand so kalt wie außen; dann wird jede Wandzelle zum Mittel ihrer Nachbarn")
+        self.play(*[q.animate.set_fill(farbe(aussen)) for (r, c), q in quads.items() if wand[r][c]], run_time=0.8)
+        self.bring_to_front(wand_umriss, labels)
+
+        # colour scale
+        skala = VGroup()
+        stufen = 25
+        for i in range(stufen):
+            t_i = aussen + (innen - aussen) * i / (stufen - 1)
+            skala.add(Rectangle(width=0.3, height=4.0 / stufen, stroke_width=0, fill_color=farbe(t_i),
+                                fill_opacity=1).move_to([0.9, -2.3 + (i + 0.5) * 4.0 / stufen, 0]))
+        striche = VGroup(*[T(f"{v} °C".replace("-", "−"), 15, MUTED).move_to([1.55, -2.3 + 4.0 * (v - aussen) / (innen - aussen), 0])
+                           for v in (-5, 0, 5, 10, 15, 20)])
+        self.play(FadeIn(skala), FadeIn(striche), run_time=0.5)
+
+        zaehler = T("Schritt 0", 22, INK, weight=BOLD).move_to([3.9, 1.2, 0])
         self.add(zaehler)
         t, k = T0, 0
         for ziel in [1, 2, 5, 10, 20, 40, 80, 150, 300]:
@@ -332,10 +457,11 @@ class Waermeleitung(RaggedScene):
             neu_z = T(f"Schritt {k}", 22, INK, weight=BOLD).move_to(zaehler)
             self.play(*[quads[(r, c)].animate.set_fill(farbe(t[r][c])) for r in range(n) for c in range(n)
                         if wand[r][c]], Transform(zaehler, neu_z), run_time=0.6)
+            self.bring_to_front(wand_umriss, labels)
         ecke, gerade = quads[(7, 7)], quads[(7, 19)]
         m1 = Circle(0.2, color=INK, stroke_width=4).move_to(ecke)
         m2 = Circle(0.2, color=INK, stroke_width=4).move_to(gerade)
-        w1 = T(f"Ecke: {t[7][7]:.1f} °C".replace(".", ","), 22, INK).move_to([3.6, 0.2, 0])
+        w1 = T(f"Ecke: {t[7][7]:.1f} °C".replace(".", ","), 22, INK).move_to([3.9, 0.2, 0])
         w2 = T(f"gerade Wand: {t[7][19]:.1f} °C".replace(".", ","), 22, INK).next_to(w1, DOWN, buff=0.25)
         self.play(Create(m1), Create(m2), FadeIn(w1), FadeIn(w2), run_time=0.8)
         footer(self, None, "Stationär: Innen ist die Ecke gut 5 K kälter, eine Wärmebrücke")

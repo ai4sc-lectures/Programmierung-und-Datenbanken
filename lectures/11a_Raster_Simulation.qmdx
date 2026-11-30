@@ -27,7 +27,7 @@ resources:
 
 ### TL;DR
 
-Rasterprobleme fragen nach einer Größe, die überall im Raum einen Wert hat: Höhe, Temperatur, Niederschlag. Ein Raster speichert sie als Matrix; die Orte der Zellen berechnen wir aus Ursprung, Index und Zellgröße, und die Nachbarn einer Zelle ergeben sich aus dem Index. An einem kleinen Tal mit Deich entwickeln wir sechs Rasteralgorithmen als Schleifen: Schwellenwert, Flood Fill, Hangneigung, D8 für Abfluss und Einzugsgebiet, die Diffusion als Simulation der Wärmeleitung in einer Hausecke und den Quadtree zum kompakten Speichern. Am Geländemodell der Warnow in Rostock zeigen wir, dass dieselben Funktionen auf 40 000 Zellen skalieren. Generierter Code für Raster rechnet meist korrekt, vergisst aber Zellgröße, NoData und die Verbindung zum Gewässer; genau das prüfen wir.
+Rasterprobleme fragen nach einer Größe, die überall im Raum einen Wert hat: Höhe, Temperatur, Niederschlag. Ein Raster speichert sie als Matrix; die Orte der Zellen berechnen wir aus Ursprung, Index und Zellgröße, und die Nachbarn einer Zelle ergeben sich aus dem Index. An einem kleinen Tal mit Deich entwickeln wir sechs Rasteralgorithmen als Schleifen: Schwellenwert, Flood Fill, Hangneigung, D8 für Abfluss und Einzugsgebiet, die Diffusion als Simulation der Wärmeleitung in einer Hausecke und den Quadtree zum kompakten Speichern. Am Geländemodell der Warnow in Rostock zeigen wir, dass dieselben Funktionen auf 40 000 Zellen skalieren. Eine Checkliste fasst zusammen, was wir an Code für Rasterprobleme prüfen: Gitter, Werte und die Wahl des Algorithmus.
 
 %%/book
 
@@ -258,6 +258,8 @@ Jede Zelle ist ein Knoten, ihre Nachbarn ergeben sich aus dem Index.
 - *4er-Nachbarschaft*: Nord, Süd, West, Ost
 - *8er-Nachbarschaft*: zusätzlich die vier Diagonalen
 
+![](images/11a_Raster_Simulation/nachbarschaft.svg){.ragged .nostretch fig-align="center" width="100%"}
+
 Am Rand fehlen Nachbarn: Eine Eckzelle hat nur 2 von 4.
 %%sep
 ```{python}
@@ -283,6 +285,10 @@ nachbarn(0, 0, 8, 10)   # Ecke oben links
 
 %%book
 In `10a_Graphprobleme` haben wir die Nachbarn jedes Knotens in einem Dictionary gespeichert. Beim Raster ist das nicht nötig: Jede Zelle ist ein Knoten, und ihre Nachbarn ergeben sich aus dem Index. Bei der **4er-Nachbarschaft** sind es die Zellen im Norden (`r-1`), Süden (`r+1`), Westen (`c-1`) und Osten (`c+1`), bei der **8er-Nachbarschaft** kommen die vier Diagonalen hinzu. Das Raster ist damit ein Graph, dessen Kanten wir nicht speichern, sondern bei Bedarf berechnen.
+
+![](images/11a_Raster_Simulation/nachbarschaft.svg){.ragged}
+
+4er- und 8er-Nachbarschaft der Zelle (r, c): Die Nachbarn ergeben sich aus dem Index, indem wir 1 zur Zeile oder Spalte addieren oder abziehen.
 
 Die Funktion `nachbarn` liefert die 4er-Nachbarn einer Zelle und lässt Positionen außerhalb des Rasters weg. Die Deichzelle (2, 4) hat alle vier Nachbarn, die Eckzelle (0, 0) nur zwei, weil nördlich und westlich von ihr kein Raster mehr ist. Diese Funktion verwenden die Algorithmen der folgenden Abschnitte immer wieder.
 %%/book
@@ -401,6 +407,62 @@ Die Funktion `unter_schwelle` läuft mit zwei geschachtelten Schleifen über all
 
 %%/book
 
+
+## Beispiel – Schwellenwert an der Warnow
+
+%%col 45 55
+Echtes Geländemodell: Rostock, Unterwarnow mit Stadthafen und Gehlsdorf, 4 km × 4 km, 200 × 200 Zellen à 20 m. Wasserstand **1 m** über NHN.
+
+```{python}
+#| echo: false
+import json
+with open("data/11a_Raster_Simulation/warnow_dgm20.json") as f:
+    warnow = json.load(f)
+```
+
+```{python}
+#| echo: true
+def land_km2(nass, gelaende, zelle_m):
+    anzahl = 0
+    for r in range(len(gelaende)):
+        for c in range(len(gelaende[0])):
+            if nass[r][c] and gelaende[r][c] > 0:   # nur Land
+                anzahl += 1
+    return round(anzahl * zelle_m**2 / 1e6, 2)
+
+warnow_schwelle = unter_schwelle(warnow, 1.0)
+land_km2(warnow_schwelle, warnow, 20)      # km² Land unter 1 m
+```
+%%sep
+```{python}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 5
+def _karte(ax, maske, titel):
+    ax.imshow(warnow, cmap="terrain", vmin=-2, vmax=25)
+    ax.imshow([[1 if m else 0 for m in z] for z in maske], cmap="Blues",
+              alpha=[[0.75 if m else 0 for m in z] for z in maske], vmin=0, vmax=1)
+    ax.set_title(titel)
+    ax.set_xticks([])
+    ax.set_yticks([])
+fig, ax = plt.subplots(figsize=(5, 5))
+_karte(ax, warnow_schwelle, "Schwellenwert 1 m")
+plt.tight_layout()
+plt.show()
+```
+
+DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
+%%/col
+
+%%slide_ref @laiv_dgm1_mv LAIV M-V: DGM1, Gitterweite 1 m
+
+%%book
+Wie gut skaliert der Schwellenwert? Dafür verwenden wir einen Ausschnitt des amtlichen Geländemodells DGM1 von Mecklenburg-Vorpommern [@laiv_dgm1_mv]: 4 km × 4 km um die Unterwarnow in Rostock, mit dem Stadthafen und der Altstadt im Süden und Gehlsdorf im Norden. Das DGM1 hat 1 m Gitterweite; wir haben jeweils 20 × 20 m gemittelt und erhalten ein Raster mit 200 × 200 = 40 000 Zellen. Die Wasserfläche der Warnow liegt im DGM bei etwa 0 m über NHN. Die Datei lesen wir mit dem Modul `json` als Liste von Zeilen ein, genau in der Form, die unsere Funktionen erwarten.
+
+Bei einem angenommenen Wasserstand von 1 m über NHN markiert `unter_schwelle` alle Zellen darunter. Die Funktion `land_km2` zählt davon die Zellen, die über 0 m liegen, also Land statt Wasserfläche, und rechnet sie mit der Zellfläche von 400 m² in Quadratkilometer um: 0,69 km². Auf der Karte fällt aber auf, dass auch tiefe Flächen im Hinterland blau sind, die keine Verbindung zur Warnow haben. Dasselbe Problem wie bei der Senke hinter dem Deich, nur in groß.
+%%/book
+
+
 %%slides
 
 
@@ -484,104 +546,46 @@ def flood_fill(gelaende, start, wasserstand):
 
 %%book
 
-In Python schreiben wir den Flood Fill wie die Breitensuche in `10a_Graphprobleme` mit einer `while`-Schleife und zwei verschachtelten `for`-Schleifen. Die Maske `nass` legen wir mit `[[False] * cols for _ in range(rows)]` an: eine neue Zeile aus `cols` mal `False` für jede der `rows` Zeilen. Die Startzellen setzen wir auf `True`, sie bilden die erste Schicht. Jede Runde der `while`-Schleife bearbeitet eine Schicht: Die äußere `for`-Schleife geht über ihre Zellen, die innere über deren Nachbarn aus der Funktion `nachbarn`. Ein Nachbar, der noch trocken ist und tiefer liegt als der Wasserstand, wird nass und kommt in die Liste `naechste`, die am Ende der Runde zur aktuellen Schicht wird. Ist sie leer, endet die Schleife. Jede Zelle wird höchstens einmal nass und damit höchstens einmal bearbeitet; der Aufwand wächst linear mit der Zahl der Zellen.
+In Python schreiben wir den Flood Fill wie die Breitensuche in `10a_Graphprobleme` mit einer `while`-Schleife und zwei verschachtelten `for`-Schleifen. Die Maske `nass` legen wir mit `[[False] * cols for _ in range(rows)]` an: eine neue Zeile aus `cols` mal `False` für jede der `rows` Zeilen. Die Startzellen setzen wir auf `True`, sie bilden die erste Schicht. Jede Runde der `while`-Schleife bearbeitet eine Schicht: Die äußere `for`-Schleife geht über ihre Zellen, die innere über deren Nachbarn aus der Funktion `nachbarn`. Ein Nachbar, der noch trocken ist und tiefer liegt als der Wasserstand, wird nass und kommt in die Liste `naechste`, die am Ende der Runde zur aktuellen Schicht wird. Ist sie leer, endet die Schleife. Jede Zelle wird höchstens einmal nass und damit höchstens einmal bearbeitet; der Aufwand wächst linear mit der Zahl der Zellen. Für unser Tal liefert der Flood Fill ab den acht Flusszellen 30 nasse Zellen; mit 625 m² je Zelle sind das 18 750 m². Der Schwellenwert hatte 50 Zellen oder 31 250 m² markiert, weil er die Senke hinter dem Deich mitzählt. Erst die Zellgröße macht aus einer Anzahl von Zellen eine Fläche.
 
 %%/book
 
 
-## Beispiel – Überflutete Fläche im Tal
-
-%%col 50 50
 ```{python}
-#| echo: true
-fluss = [(r, 0) for r in range(len(dgm))]   # Spalte 0
+#| echo: false
+fluss = [(r, 0) for r in range(len(dgm))]   # Flusszellen in Spalte 0
 geflutet = flood_fill(dgm, fluss, wasserstand)
-anzahl = sum(sum(zeile) for zeile in geflutet)
-anzahl * cell_size**2                       # Fläche in m²
 ```
+
+
+## Beispiel – Flood Fill an der Warnow
+
+%%col 35 65
+Dasselbe Gelände, derselbe Wasserstand, jetzt mit `flood_fill` von einer Zelle in der Warnow aus.
 
 ```{python}
 #| echo: true
-def max_tiefe(gelaende, nass, wasserstand):
-    tiefste = 0
-    for r in range(len(gelaende)):
-        for c in range(len(gelaende[0])):
-            if nass[r][c]:
-                tiefste = max(tiefste, wasserstand - gelaende[r][c])
-    return tiefste
-
-max_tiefe(dgm, geflutet, wasserstand)       # in m
-```
-%%sep
-```{python}
-#| echo: false
-#| fig-width: 6
-#| fig-height: 5.5
-fig, axes = plt.subplots(2, 1, figsize=(6, 5.5))
-axes[0].imshow(schwelle_nass, cmap="Blues", vmin=0, vmax=1.6)
-axes[0].set_title("Schwellenwert: 50 Zellen, 31 250 m²")
-axes[1].imshow(geflutet, cmap="Blues", vmin=0, vmax=1.6)
-axes[1].set_title("Flood Fill: 30 Zellen, 18 750 m²")
-for ax in axes:
-    ax.axvline(4, color="black", linewidth=8, alpha=0.35)
-    ax.set_xticks([])
-    ax.set_yticks([])
-plt.tight_layout()
-plt.show()
-```
-%%/col
-
-%%book
-Wir starten den Flood Fill bei den acht Zellen des Flusses in Spalte 0. Er erreicht 30 Zellen: den Fluss und das Vorland bis auf die beiden Zellen im Süden, die höher als 4 m liegen. Mal der Zellfläche `cell_size**2` = 625 m² ergibt sich eine überflutete Fläche von 18 750 m². Der Schwellenwert hätte 50 Zellen oder 31 250 m² geliefert, weil er die Senke hinter dem Deich mitzählt. Die Abbildung zeigt beide Masken, der graue Balken markiert den Deich.
-
-Die Funktion `max_tiefe` geht über alle nassen Zellen und merkt sich die größte Differenz zwischen Wasserstand und Geländehöhe. Die größte Wassertiefe ist 3,0 m, im Fluss selbst. Erst die Zellgröße macht aus einer Anzahl von Zellen eine Fläche; ohne sie bliebe das Ergebnis eine Zahl ohne Einheit.
-%%/book
-
-
-## Beispiel – Hochwasser an der Warnow
-
-%%col 45 55
-Dasselbe `flood_fill` auf einem echten Geländemodell: Rostock, Unterwarnow mit Stadthafen und Gehlsdorf, 4 km × 4 km, 200 × 200 Zellen à 20 m.
-
-```{python}
-#| echo: false
-import json
-with open("data/11a_Raster_Simulation/warnow_dgm20.json") as f:
-    warnow = json.load(f)
-```
-
-```{python}
-#| echo: true
-def land_km2(nass, gelaende, zelle_m):
-    anzahl = 0
-    for r in range(len(gelaende)):
-        for c in range(len(gelaende[0])):
-            if nass[r][c] and gelaende[r][c] > 0:   # nur Land
-                anzahl += 1
-    return round(anzahl * zelle_m**2 / 1e6, 2)
-
-start = [(100, 150)]                       # Zelle in der Warnow
+start = [(100, 150)]   # in der Warnow
 warnow_ff = flood_fill(warnow, start, 1.0)
-land_km2(warnow_ff, warnow, 20)            # Flood Fill
+land_km2(warnow_ff, warnow, 20)   # km²
 ```
 
-```{python}
-#| echo: true
-land_km2(unter_schwelle(warnow, 1.0), warnow, 20)
-```
+Der Schwellenwert hatte **0,69 km²** markiert, mehr als das Doppelte.
 %%sep
 ```{python}
 #| echo: false
-#| fig-width: 7
-#| fig-height: 3.8
-fig, axes = plt.subplots(1, 2, figsize=(7, 3.8))
-for ax, maske, titel in [(axes[0], unter_schwelle(warnow, 1.0), "Schwellenwert 1 m"),
-                         (axes[1], warnow_ff, "Flood Fill von der Warnow")]:
+#| fig-width: 10
+#| fig-height: 5.2
+def _karte(ax, maske, titel):
     ax.imshow(warnow, cmap="terrain", vmin=-2, vmax=25)
-    ax.imshow([[1 if m else 0 for m in z] for z in maske], cmap="Blues", alpha=[[0.75 if m else 0 for m in z] for z in maske], vmin=0, vmax=1)
+    ax.imshow([[1 if m else 0 for m in z] for z in maske], cmap="Blues",
+              alpha=[[0.75 if m else 0 for m in z] for z in maske], vmin=0, vmax=1)
     ax.set_title(titel)
     ax.set_xticks([])
     ax.set_yticks([])
+fig, axes = plt.subplots(1, 2, figsize=(10, 5.2))
+_karte(axes[0], warnow_schwelle, "Schwellenwert 1 m")
+_karte(axes[1], warnow_ff, "Flood Fill von der Warnow")
 plt.tight_layout()
 plt.show()
 ```
@@ -589,12 +593,8 @@ plt.show()
 DGM1 © GeoBasis-DE/M-V 2025, auf 20 m gemittelt
 %%/col
 
-%%slide_ref @laiv_dgm1_mv LAIV M-V: DGM1, Gitterweite 1 m
-
 %%book
-Wie gut skalieren die Algorithmen? Dafür verwenden wir einen Ausschnitt des amtlichen Geländemodells DGM1 von Mecklenburg-Vorpommern [@laiv_dgm1_mv]: 4 km × 4 km um die Unterwarnow in Rostock, mit dem Stadthafen und der Altstadt im Süden und Gehlsdorf im Norden. Das DGM1 hat 1 m Gitterweite; wir haben jeweils 20 × 20 m gemittelt und erhalten ein Raster mit 200 × 200 = 40 000 Zellen. Die Wasserfläche der Warnow liegt im DGM bei etwa 0 m über NHN. Die Datei lesen wir mit dem Modul `json` als Liste von Zeilen ein, genau in der Form, die unsere Funktionen erwarten.
-
-Bei einem angenommenen Wasserstand von 1 m über NHN starten wir den Flood Fill in einer Zelle der Warnow. Die Funktion `land_km2` zählt die nassen Zellen, die über 0 m liegen, also Land statt Wasserfläche, und rechnet sie mit der Zellfläche von 400 m² in Quadratkilometer um. Der Flood Fill überflutet 0,29 km² Land. Der Schwellenwert markiert 0,69 km², mehr als das Doppelte, weil er auch tiefe Flächen im Hinterland zählt, die keine Verbindung zur Warnow haben. Dieselbe Funktion, die auf 80 Zellen 30 nasse fand, rechnet hier 40 000 Zellen in Sekundenbruchteilen; nur die Daten sind größer geworden.
+Starten wir den Flood Fill in einer Zelle der Warnow, breitet sich das Wasser nur dorthin aus, wo eine Verbindung zum Fluss besteht. Er überflutet 0,29 km² Land, der Schwellenwert hatte 0,69 km² markiert, mehr als das Doppelte. Die Differenz sind tiefe Flächen im Hinterland, die vom Fluss aus nicht erreichbar sind. Dieselbe Funktion, die im Tal auf 80 Zellen 30 nasse fand, rechnet hier 40 000 Zellen in Sekundenbruchteilen; nur die Daten sind größer geworden.
 %%/book
 
 
@@ -620,30 +620,7 @@ Beispiel: Böschungen, Erosionsgefahr, Baustraßen
 
 %%sep
 
-```{python}
-#| echo: false
-#| fig-width: 6
-#| fig-height: 4.4
-import math
-
-def _neigung(g, cs):
-    rows, cols = len(g), len(g[0])
-    n = [[0.0] * cols for _ in range(rows)]
-    for r in range(1, rows - 1):
-        for c in range(1, cols - 1):
-            dy = (g[r+1][c] - g[r-1][c]) / (2 * cs)
-            dx = (g[r][c+1] - g[r][c-1]) / (2 * cs)
-            n[r][c] = math.sqrt(dx**2 + dy**2) * 100
-    return n
-
-fig, ax = plt.subplots(figsize=(6, 4.4))
-im = ax.imshow(_neigung(dgm, cell_size), cmap="Reds", vmin=0, vmax=8)
-ax.set_xticks(range(10))
-ax.set_yticks(range(8))
-ax.set_title("Hangneigung in %, Rand = 0")
-fig.colorbar(im, ax=ax)
-plt.show()
-```
+%%video images/11a_Raster_Simulation/manim_hangneigung
 
 %%/col
 
@@ -655,7 +632,9 @@ plt.show()
 
 Die **Hangneigung** gibt an, wie stark sich die Höhe pro Meter ändert. Mathematisch ist sie die Länge des Gradienten, also der Ableitungen der Höhe in x- und y-Richtung. Auf einem Raster kennen wir die Höhe nur in den Zellen; die Ableitung schätzen wir deshalb mit dem **Differenzenquotienten** aus den Nachbarzellen. In West-Ost-Richtung teilen wir die Höhendifferenz zwischen rechter und linker Nachbarzelle durch ihren Abstand, also zwei Zellgrößen; in Nord-Süd-Richtung ebenso mit der Zelle darunter und darüber. Die Neigung ist die Länge des Vektors aus beiden Richtungen. Das Ergebnis ist dimensionslos (m/m), mal 100 ergibt Prozent.
 
-Die Abbildung zeigt die Neigung in unserem DGM. Am steilsten sind die Zellen direkt neben dem Deich, weil dort zwischen linker und rechter Nachbarzelle der größte Höhenunterschied liegt. Auf der Deichkrone selbst ist die Neigung klein, denn links und rechts von ihr liegen ähnlich hohe Zellen; der Differenzenquotient über zwei Zellen glättet so schmale Strukturen. Die Randzellen haben keine Nachbarn auf beiden Seiten; wir setzen sie hier vereinfachend auf 0.
+Die Animation rechnet die Neigung zuerst an zwei Zellen vor: an der Zelle (3, 5) direkt östlich des Deichs, wo der Höhenunterschied zwischen linker und rechter Nachbarzelle 3,7 m beträgt und die Neigung 7,4 %, und an der Vorlandzelle (2, 2) mit 2,0 %. Danach berechnet sie alle Zellen. Am steilsten sind die Zellen direkt neben dem Deich, weil dort zwischen linker und rechter Nachbarzelle der größte Höhenunterschied liegt. Auf der Deichkrone selbst ist die Neigung klein, denn links und rechts von ihr liegen ähnlich hohe Zellen; der Differenzenquotient über zwei Zellen glättet so schmale Strukturen. Die Randzellen haben keine Nachbarn auf beiden Seiten; wir setzen sie hier vereinfachend auf 0.
+
+%%video images/11a_Raster_Simulation/manim_hangneigung width=90% Hangneigung mit dem Differenzenquotienten: vorgerechnet an der steilsten Zelle (3, 5) und an einer Vorlandzelle, danach für alle inneren Zellen
 
 %%/book
 
@@ -830,7 +809,9 @@ Raster beschreiben nicht nur Gelände. Jede Größe, die auf einem regelmäßige
 
 Die **Diffusion** rechnet den Zustand in Zeitschritten fort: In jedem Schritt wird jede Wandzelle zum Mittelwert ihrer Nachbarn, die Luftzellen bleiben fest. Wiederholen wir den Schritt, breitet sich die Wärme von innen in die Wand aus, bis sich nichts mehr ändert; der Zustand ist dann *stationär*. Genau das ist eine **Simulation**: Ein Zustand wird mit einer lokalen Regel immer wieder fortgeschrieben. Nach demselben Prinzip lassen sich die Ausbreitung eines Schadstoffs im Grundwasser oder die Verteilung von Feuchte in einem Bauteil berechnen.
 
-%%video images/11a_Raster_Simulation/manim_waerme width=90% Wärmeleitung in einer Außenecke: Nach 300 Schritten ist die Wand innen an der Ecke deutlich kälter als an der geraden Wand
+Die Animation zeigt zuerst den Grundriss eines Raums mit Außenwänden und zoomt dann in eine Außenecke. Über diesen Ausschnitt legt sie das Raster: Die Luftzellen außen und im Raum behalten ihre Temperatur, die Wandzellen beginnen so kalt wie die Außenluft. Mit jedem Zeitschritt dringt die Wärme weiter in die Wand ein; die Farbskala ordnet den Farben die Temperaturen zu.
+
+%%video images/11a_Raster_Simulation/manim_waerme width=90% Wärmeleitung in einer Außenecke: vom Grundriss in die Ecke gezoomt; nach 300 Schritten ist die Wand innen an der Ecke deutlich kälter als an der geraden Wand
 
 %%/book
 
@@ -1005,237 +986,6 @@ Die Tabelle fasst die Algorithmen zusammen. Alle sind Schleifen über Zeilen und
 %%/book
 
 
-%%# Rasteralgorithmen mit KI
-
-## KI und Raster – das Problem
-
-%%col 50 50
-### KI rechnet korrekt …
-
-- Schleifen über Zeilen und Spalten
-- Summen, Mittelwerte, Maxima
-- Schwellenwert-Masken
-
-### … aber prüft nicht:
-
-- [Zellgröße — Anzahl statt m²]{.con}
-- [Verbindung — Schwellenwert statt Flood Fill]{.con}
-- [NoData — Fehlwerte gehen in die Rechnung ein]{.con}
-- [Ursprung und Koordinatensystem — Raster gegeneinander verschoben]{.con}
-%%sep
-%%warning Typischer KI-Code
-```python
-# Prompt: „Wie viel Fläche steht
-#          bei 4 m unter Wasser?“
-def ueberflutete_flaeche(dgm, wasserstand):
-    anzahl = 0
-    for zeile in dgm:
-        for hoehe in zeile:
-            if hoehe < wasserstand:
-                anzahl += 1
-    return anzahl
-```
-
-Drei Fehler: Zellen statt m², Senke mitgezählt, NoData mitgezählt.
-%%/warning
-%%/col
-
-%%book
-Generierter Code für Rasteraufgaben ist bei der eigentlichen Rechnung meist
-korrekt: Schleifen über Zeilen und Spalten, Summen, Mittelwerte und Maxima,
-Schwellenwert-Masken. Was fehlt, ist das, was nicht in der Matrix steht. Fehlt
-die Zellgröße, ist das Ergebnis eine Anzahl von Zellen statt einer Fläche.
-Fehlt die Verbindung zum Gewässer, rechnet der Code mit dem Schwellenwert statt
-mit dem Flood Fill. Wird NoData nicht geprüft, gehen Fehlwerte in die
-Rechnung ein. Passen Ursprung oder Koordinatensystem zweier Raster nicht
-zusammen, liegen sie gegeneinander verschoben, und die Rechnung verknüpft Zellen
-an verschiedenen Orten.
-
-Der Code im Kasten ist eine typische Antwort auf die knappe Frage „Wie viel
-Fläche steht bei 4 m unter Wasser?“. Er enthält drei dieser Fehler auf
-einmal: Er gibt die Zahl der Zellen zurück statt einer Fläche in m², er zählt
-die Senke hinter dem Deich mit, und eine NoData-Zelle mit `-9999` liegt immer
-unter dem Wasserstand und zählt als nass. Keiner der Fehler erzeugt eine
-Fehlermeldung.
-%%/book
-
-
-## Fehlerbeispiel: Messlücke im Vorland
-
-%%col 50 50
-```{python}
-#| echo: true
-nodata = -9999
-dgm_nd = [zeile.copy() for zeile in dgm]
-dgm_nd[2][2] = nodata          # Messlücke im Vorland
-
-geflutet_nd = flood_fill(dgm_nd, fluss, wasserstand)
-max_tiefe(dgm_nd, geflutet_nd, wasserstand)   # ❌ in m
-```
-%%sep
-```{python}
-#| echo: true
-# ✅ NoData-Zellen ausnehmen
-for r in range(len(dgm_nd)):
-    for c in range(len(dgm_nd[0])):
-        if dgm_nd[r][c] == nodata:
-            geflutet_nd[r][c] = False
-max_tiefe(dgm_nd, geflutet_nd, wasserstand)
-```
-
-%%div lead
-Immer zuerst prüfen: `wert != nodata`
-%%/div
-%%/col
-
-Verifikation: Prüfe, ob der Code `nodata` berücksichtigt, teste mit einem Raster,
-das `-9999` enthält, und präzisiere sonst den Prompt.
-
-%%book
-Echte Geländemodelle haben Lücken, etwa unter Wasserflächen oder dort, wo die
-Befliegung keine Bodenpunkte erfasst hat. Solche Zellen tragen einen
-Sonderwert, meist `-9999` (*NoData*). Im Beispiel setzen wir eine Zelle im Vorland
-auf `-9999`. Für den Flood Fill liegt sie unter dem Wasserstand und wird
-geflutet; die Wassertiefe ist dort 4 m − (−9 999 m) = 10 003 m. Die größte
-Wassertiefe im Fall wäre damit über 10 km, ein Wert, der jede weitere
-Auswertung unbrauchbar macht.
-
-Die korrigierte Fassung nimmt NoData-Zellen vor der Berechnung aus: Sie setzt
-sie in der Flutungsmaske auf `False`, weil ihre Höhe unbekannt ist. Danach ist
-die größte Wassertiefe wieder 3,0 m, die Tiefe im Fluss. Genau genommen müsste
-auch der Flood Fill NoData-Zellen überspringen, sonst könnte das Wasser durch
-eine Messlücke im Deich in die Senke gelangen. Die Regel lautet deshalb: Vor
-jeder Rechnung prüfen wir `wert != nodata`, testen mit einem Raster, das
-`-9999` enthält, und präzisieren bei einem Fehler den Prompt um den
-NoData-Wert.
-%%/book
-
-
-## KI und Raster – Prompting-Strategie
-
-%%col 50 50
-### Allgemeines Muster
-
-```text
-Gegeben ein Raster als Liste von Zeilen,
-das [Phänomen] repräsentiert —
-Ursprung [x0, y0], Zellgröße [X m],
-NoData-Wert [-9999]:
-
-1. [Operation beschreiben]
-2. Schließe NoData-Zellen aus
-3. Gib [Ergebnis mit Einheit] zurück
-4. Teste auf kleinem Raster mit
-   bekanntem Ergebnis
-```
-
-### Vollständiges Beispiel
-
-```text
-Gegeben ein DGM als Liste von Zeilen,
-Zellgröße 25 m, NoData-Wert -9999,
-Flusszellen als Liste (r, c):
-
-Schreibe ueberflutete_flaeche(...), die die
-mit dem Fluss verbundene Fläche unter dem
-Wasserstand in m² zurückgibt.
-Teste mit einem 3×4-Raster mit Deich.
-```
-%%sep
-%%note Muster-Elemente
-Ein vollständiger Prompt enthält immer:
-
-- **Phänomen** — was misst das Raster?
-- **Ursprung, Zellgröße** — damit Orte und Einheiten stimmen
-- **NoData-Wert** — damit Lücken gefiltert werden
-- **Bedingung** — z. B. mit dem Fluss verbunden
-- **Ergebnis mit Einheit** — m², m, %, Maske?
-- **Testfall** — KI soll Verifikation einbauen
-
-Je präziser die Metadaten im Prompt,
-desto seltener muss man iterieren.
-%%/note
-%%/col
-
-%%book
-Ein guter Prompt für ein Rasterproblem nennt ausdrücklich, was nicht in der
-Matrix steht. Das Muster besteht aus sechs Teilen: das Phänomen (was misst das
-Raster?), Ursprung und Zellgröße (damit Orte und Einheiten stimmen), der
-NoData-Wert (damit Lücken gefiltert werden), die fachliche Bedingung (etwa:
-nur mit dem Fluss verbundene Zellen), das Ergebnis mit Einheit und ein
-Testfall, den das Modell gleich mitliefern soll. Im vollständigen Beispiel
-fragen wir nach einer Funktion `ueberflutete_flaeche`, die die mit dem Fluss
-verbundene Fläche unter dem Wasserstand in m² zurückgibt, und verlangen einen
-Test mit einem kleinen Raster, das einen Deich enthält. Je vollständiger die
-Angaben im Prompt stehen, desto seltener müssen wir nachbessern.
-%%/book
-
-
-## Prompt-Ergebnis: KI-Code lesen und verifizieren
-
-%%col 55 45
-```{python}
-#| echo: true
-from collections import deque   # KI-generierter Code
-
-def ueberflutete_flaeche(dgm, fluss, wasserstand, cell_size, nodata):
-    rows, cols = len(dgm), len(dgm[0])
-    geflutet = set(fluss)
-    warteschlange = deque(fluss)
-    while warteschlange:
-        r, c = warteschlange.popleft()
-        for nr, nc in [(r-1, c), (r+1, c), (r, c-1), (r, c+1)]:
-            if (0 <= nr < rows and 0 <= nc < cols
-                    and (nr, nc) not in geflutet
-                    and dgm[nr][nc] != nodata
-                    and dgm[nr][nc] < wasserstand):
-                geflutet.add((nr, nc))
-                warteschlange.append((nr, nc))
-    return len(geflutet) * cell_size**2
-```
-%%sep
-```{python}
-#| echo: true
-# Integrierter Testfall (von KI generiert)
-test = [[1.0,   2.0, 9.0, 2.0],   # Fluss | Vorland
-        [1.0,   3.0, 9.0, 2.0],   # | Deich | Senke
-        [1.0, -9999, 9.0, 1.5]]
-fluss_test = [(0, 0), (1, 0), (2, 0)]
-ergebnis = ueberflutete_flaeche(test, fluss_test, 4.0, 25, -9999)
-assert ergebnis == 5 * 25**2   # 3 Fluss + 2 Vorland
-ergebnis
-```
-
-Prüfe den Code:
-
-- Stimmen die 5 Zellen? Zähle selbst nach.
-- Warum zählt die Zelle `-9999` nicht?
-- Was gäbe der Schwellenwert-Ansatz?
-%%/col
-
-%%book
-Der Code, den das Modell nach dem vollständigen Prompt liefert, setzt die
-Anforderungen um. Er ist ein Flood Fill vom Fluss aus wie auf den vorherigen
-Folien, arbeitet aber mit einer Warteschlange (`deque`) statt mit Schichten und
-speichert die gefluteten Zellen als Menge (`set`) von Positionen statt als
-Maske. Beides ist eine gültige Umsetzung der Breitensuche. Ein Nachbar wird nur geflutet, wenn er im Raster
-liegt, noch nicht geflutet ist, keine NoData-Zelle ist und unter dem
-Wasserstand liegt. Am Ende multipliziert die Funktion die Zahl der gefluteten
-Zellen mit der Zellfläche und gibt eine Fläche in m² zurück.
-
-Auch den mitgelieferten Test prüfen wir, statt ihm blind zu vertrauen. Das
-Testraster hat 3 × 4 Zellen: links der Fluss, daneben ein Vorland mit einer
-NoData-Zelle, in Spalte 2 ein Deich mit 9 m und rechts eine Senke. Geflutet
-werden die drei Flusszellen und die zwei gültigen Vorlandzellen, also 5 Zellen
-oder 5 · 625 m² = 3 125 m². Die NoData-Zelle zählt nicht, die Senke hinter dem
-Deich auch nicht. Ein Schwellenwert-Ansatz hätte 9 Zellen gezählt, darunter die
-NoData-Zelle und die drei Senkenzellen. Der Test ist also so gebaut, dass er
-genau die Fehler aufdeckt, die wir auf den vorherigen Folien gesehen haben.
-Auf unser DGM angewandt liefert die Funktion 18 750 m², die 30 gefluteten
-Zellen des Flood Fills.
-%%/book
-
-
 ## Checkliste für Code zu Rasterproblemen
 
 %%col 33 33 33
@@ -1273,56 +1023,6 @@ Bevor wir Code für ein Rasterproblem verwenden, ob selbst geschrieben oder gene
 1. Gitter: Sind Zellgröße und Ursprung bekannt, und passt die Zahl der Zeilen und Spalten zur Ausdehnung? Werden mehrere Raster verknüpft, müssen sie dasselbe Gitter und dasselbe Koordinatensystem haben, sonst verknüpft die Rechnung Zellen an verschiedenen Orten.
 2. Werte: Sind NoData-Zellen vor jeder Rechnung ausgenommen? Hat das Ergebnis eine Einheit, also m, m² oder %, und nicht nur eine Anzahl von Zellen? Sind die Werte plausibel? Im Tal kann keine Wassertiefe größer sein als 3 m, der Abstand zwischen Wasserstand und Flusssohle.
 3. Algorithmus: Welche Problemklasse liegt vor, und passt der Algorithmus dazu? Ist nach dem Zusammenhang mit dem Gewässer gefragt, reicht ein Schwellenwert nicht, es braucht einen Flood Fill. Pflicht ist ein kleines Testraster, dessen Ergebnis wir von Hand zählen können und das die typischen Fehler enthält: eine Senke hinter einem Deich, eine NoData-Zelle und eine Zellgröße ungleich 1.
-
-%%/book
-
-
-## Agentischer Arbeitsablauf: Raster
-
-%%col 50 50
-Sechs Schritte für eine Rasteranalyse mit generiertem Code:
-
-1. **Erkennen** — Rasterproblem? Welche Problemklasse, welcher Algorithmus?
-2. **Spezifizieren** — Ursprung, Zellgröße, NoData-Wert, Einheit in den Prompt
-3. **Generieren** — Ergebnis mit Einheit und Testfall anfordern
-4. **Verstehen** — Code lesen: NoData geprüft? Verbindung zum Gewässer geprüft?
-5. **Verifizieren** — Checkliste und Testraster mit Deich und NoData
-6. **Iterieren** — Prompt mit fehlenden Angaben präzisieren
-%%sep
-%%note Verbindungen
-**Vorgänger:**
-
-→ `10a_Graphprobleme` (S10): Flood Fill ist eine Breitensuche auf dem Raster.
-
-→ `10b_Geometrieprobleme` (S10): Vektor- und Rasterdaten
-ergänzen sich.
-
-→ `09a_Rekursion` (S09): Der Quadtree teilt rekursiv.
-
-**Nachfolger:**
-
-→ `11b_UIDesign` (S11): Rasterergebnisse wie Überflutungskarten
-werden in einem Dashboard dargestellt.
-%%/note
-%%/col
-
-%%book
-Zusammengefasst folgt eine Rasteranalyse mit generiertem Code sechs Schritten.
-Zuerst erkennen wir, ob ein Rasterproblem vorliegt, welche Problemklasse
-gefragt ist und welcher Algorithmus dazu passt. Dann spezifizieren
-wir im Prompt alle Angaben, die nicht in der Matrix stehen (Ursprung,
-Zellgröße, NoData-Wert, Einheit), und verlangen ein Ergebnis mit Einheit und
-einen Testfall. Den erzeugten Code lesen wir, statt ihn nur auszuführen: Wo
-wird NoData geprüft, und wird bei einer Überflutung die Verbindung zum
-Gewässer geprüft? Anschließend verifizieren wir mit der Checkliste und einem
-kleinen Testraster mit Deich und NoData-Zelle. Fehlt etwas, präzisieren wir den
-Prompt und beginnen eine neue Iteration.
-
-Die Vorlesung knüpft an beide Vorgänger an. Der Flood Fill ist die
-Breitensuche aus → `10a_Graphprobleme`, angewandt auf das Raster als Graph,
-und der Quadtree die Rekursion aus → `09a_Rekursion`. Vektordaten aus
-→ `10b_Geometrieprobleme` und Rasterdaten ergänzen sich. In → `11b_UIDesign` stellen wir
-Ergebnisse wie Überflutungskarten in einem Dashboard dar.
 
 
 ## Quiz
@@ -1375,11 +1075,6 @@ Ergebnisse wie Überflutungskarten in einem Dashboard dar.
     - [ ] Wenn der Block am Rand liegt
     - [ ] Nach genau drei Ebenen
 
-    ### Eine NoData-Zelle hat den Wert −9999. Was passiert ohne Prüfung beim Flood Fill bei 4 m Wasserstand?
-    - [x] Sie gilt als nass und hat eine Wassertiefe von 10 003 m
-    - [ ] Sie wird automatisch übersprungen
-    - [ ] Der Code bricht mit einer Fehlermeldung ab
-    - [ ] Sie gilt als trocken
 ```
 
 %%/book
