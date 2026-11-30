@@ -1,4 +1,4 @@
-"""Manim scene for the slide "Grenze vereinfachen: Douglas–Peucker" (10b_Geometrieprobleme.qmdx).
+"""Manim scene for the slide "Grenze vereinfachen: Douglas-Peucker" (10b_Geometrieprobleme.qmdx).
 
 A boundary line with 9 points P0 … P8 (metres) is simplified with tolerance 5 m. Every recursive
 call draws the chord from its first to its last point with the tolerance band, measures the
@@ -63,7 +63,7 @@ def fuss(p, a, b):
 
 class DouglasPeucker(RaggedScene):
     def construct(self):
-        titel = T("Douglas–Peucker, Toleranz 5 m", 26, INK, weight=BOLD).to_edge(UP, buff=0.35)
+        titel = T("Douglas-Peucker, Toleranz 5 m", 26, INK, weight=BOLD).to_edge(UP, buff=0.35)
         linie = VMobject(color=MUTED, stroke_width=4).set_points_as_corners([P(p) for p in PUNKTE])
         dots = [Dot(P(p), radius=0.07, color=INK) for p in PUNKTE]
         labs = [T(f"P{i}", 17, MUTED).next_to(dots[i], DOWN if i in (0, 2, 8) else UP, buff=0.12)
