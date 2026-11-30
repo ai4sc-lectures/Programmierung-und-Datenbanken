@@ -30,8 +30,8 @@ mkdir -p lectures/.quarto.nosync _build.nosync          # per-render state, per 
 [ -e _build ] || ln -s _build.nosync _build
 
 # --- single gitignored file: can't be a shared directory, link it
-if [ "$ROOT" != "$MAIN" ] && [ -e "$MAIN/lectures/CLAUDE.md" ]; then
-    ln -sfn "$MAIN/lectures/CLAUDE.md" lectures/CLAUDE.md
+if [ "$ROOT" != "$MAIN" ] && [ -e "$MAIN/lectures/AGENTS.md" ]; then
+    ln -sfn "$MAIN/lectures/AGENTS.md" lectures/AGENTS.md
 fi
 
 # --- shared dirs from orca.yaml should exist ---
