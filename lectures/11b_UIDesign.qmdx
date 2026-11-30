@@ -9,7 +9,6 @@ format:
       data-background-video: images/11b_UIDesign/mj_title.mp4
       data-background-video-poster: images/11b_UIDesign/mj_title_poster.jpg
     output-file: 11b_UIDesign.slide.html
-    code-block-height: 720px
   typst:
     output-file: 11b_UIDesign.page.pdf
 resources:
@@ -22,11 +21,11 @@ resources:
 
 > Design is not just what it looks like and feels like. Design is how it works.
 >
-> — Steve Jobs
+> — Steve Jobs [@walker2003]
 
 ### TL;DR
 
-Ein Berechnungsergebnis wird erst durch seine Darstellung zur Entscheidungsgrundlage, deshalb ist die Benutzungsoberfläche (UI) Teil der Ingenieurlösung. Damit eine KI eine brauchbare UI generieren kann, muss der Prompt den Nutzungskontext und den passenden Interaktionsstil festlegen. Die generierte UI prüfen wir anschließend gegen die Dialogprinzipien nach ISO 9241-110, gegen Regeln der Informationsdarstellung und gegen die Barrierefreiheit. Am Beispiel eines Streamlit-Dashboards für Sensordaten und eines Gradio-Formulars wenden wir beides an.
+Ein Berechnungsergebnis wird erst durch seine Darstellung zur Entscheidungsgrundlage, deshalb ist die Benutzungsoberfläche (UI) Teil der Ingenieurlösung. Damit eine KI eine brauchbare UI generieren kann, muss der Prompt den Nutzungskontext und den passenden Interaktionsstil festlegen. Die generierte UI prüfen wir anschließend gegen die Interaktionsprinzipien nach ISO 9241-110, gegen Regeln der Informationsdarstellung und gegen die Barrierefreiheit. Als durchgehendes Beispiel dient ein Dashboard, mit dem eine Standortleitung die Feinstaubbelastung an ihren Messstellen überwacht.
 
 %%/book
 
@@ -34,7 +33,112 @@ Ein Berechnungsergebnis wird erst durch seine Darstellung zur Entscheidungsgrund
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Du willst die Schadstoffbelastung an deinen Messstellen visualisieren. Was musst du zeigen?" capR="Midjourney: Stadtrat vor einer endlosen Messwerttabelle" imgR="images/11b_UIDesign/mj_council_spreadsheet.png"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Was unterscheidet Wasserfallmodell und agile Softwareentwicklung?" capR="Midjourney: Software Waterfall" imgR="images/03c_Softwareentwurf/waterfall.png"}
+
+
+## Wiederholung: Wasserfallmethode
+
+%%col 50 50
+
+- Traditionelles Modell das häufig noch in der Ausschreibung großer Systeme gefordert wird
+
+- Entwicklung ist in mehrere sequenzielle Schritte aufgeteilt und jeder Schritt muss vor dem nächsten beendet werden
+
+- Benutzerbeteiligung nur in der Anforderungsdefinition
+
+- Jeder Aktivität wird dokumentiert → Gut geeignet für Ausschreibungen (nach der Anforderungsdefinition oder dem Entwurf, ISO 9000)
+
+%%sep
+
+![](images/03c_Softwareentwurf/waterflow.svg){.ragged}
+
+%%/col
+
+
+## Wiederholung: Agile Methode
+
+%%col 50 50
+
+- Moderne Methode um mit sich an ständig ändernden Anforderungen anpassen
+
+- Ziel der schrittweisen Entwicklung der Lösung, um Aufwand und Komplexität einzelner Schritte in Grenzen zu halten
+
+- Startet mit einer einfachen und ausbaufähigen Implementierung (MVP – Minimal Viable Produkt)
+
+- Schrittweise Erweiterung und Verbesserung des Produktes mit regelmäßigen Releases (meist alle 3 Monate)
+
+- Entwurfsfehler der ersten Iterationen können zu kompletten Neuentwurf führen
+
+%%sep
+
+![](images/03c_Softwareentwurf/agile.svg){.ragged}
+
+%%/col
+
+%%/slides
+
+
+## Von agiler Entwicklung zu nutzerzentrierter Entwicklung
+
+%%slides
+%%col 50 50
+
+- Gleicher Kreislauf wie bei der agilen Methode, aber Ausgangspunkt ist der Nutzer, nicht das lauffähige Inkrement
+- Startet mit dem Nutzungskontext: wer nutzt das System, wofür, womit und wo
+- Jede Lösung wird aus Nutzersicht bewertet, auch Skizzen und Prototypen
+- Wiederholung, bis die Nutzungsanforderungen erfüllt sind
+- Genormt als menschzentrierte Gestaltung (ISO 9241-210)
+%%sep
+![](images/11b_UIDesign/hcd_circle.svg){.ragged}
+%%/col
+
+%%slide_ref @iso9241_210 ISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme
+%%/slides+book
+
+Die agile Methode aus `03c_Softwareentwurf` entwickelt in Zyklen: Anforderungen definieren, entwerfen, implementieren, testen, bewerten und mit dem nächsten Inkrement von vorn beginnen. Jeder Zyklus endet mit einer lauffähigen Version, zu der die Nutzer Feedback geben.
+
+Die nutzerzentrierte Entwicklung, in ISO 9241-210 als menschzentrierte Gestaltung genormt, verwendet denselben Kreislauf, setzt aber einen anderen Ausgangspunkt [@iso9241_210]. Sie beginnt nicht mit den Anforderungen an das System, sondern mit dem Nutzungskontext: wer das System nutzt, wofür, mit welchen Mitteln und in welcher Umgebung. Daraus werden die Nutzungsanforderungen abgeleitet, dann wird eine Lösung gestaltet und aus Nutzersicht bewertet. Bewertet wird nicht erst ein lauffähiges Inkrement, sondern schon eine Skizze oder ein Prototyp. Der Kreislauf wird wiederholt, bis die Lösung die Nutzungsanforderungen erfüllt.
+
+![](images/11b_UIDesign/hcd_circle.svg){.ragged}
+
+%%/book
+
+
+## Wasserfall, Agil und User Centered Design
+
+%%slides
+| | Wasserfall | Agil | User Centered Design |
+|---|---|---|---|
+| Leitfrage | Ist umgesetzt, was spezifiziert ist? | Was ist als Nächstes lauffähig? | Was brauchen die Nutzer für ihre Aufgabe? |
+| Nutzer beteiligt | nur bei der Anforderungsdefinition | Feedback zu jeder lauffähigen Version | von Anfang an: Nutzungskontext erheben, jede Lösung aus Nutzersicht bewerten |
+| Iteration | keine, Phasen nacheinander | Releases in kurzen Zyklen | Gestaltung wiederholen, bis die Nutzungsanforderungen erfüllt sind |
+| Geprüft gegen | Spezifikation | Feedback zum Produkt | Nutzungskontext und Nutzungsanforderungen |
+
+User Centered Design ersetzt kein Vorgehensmodell, sondern legt fest, wogegen jede Iteration geprüft wird: gegen die Aufgabe der Nutzer.
+
+%%slide_ref @iso9241_210 ISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme
+%%/slides+book
+
+Wasserfallmodell und agile Entwicklung kennen wir aus `03c_Softwareentwurf`. Das Wasserfallmodell arbeitet die Phasen nacheinander ab und beteiligt die Nutzer nur bei der Anforderungsdefinition; geprüft wird am Ende gegen die Spezifikation. Die agile Entwicklung liefert in kurzen Zyklen lauffähige Versionen und holt zu jeder Version Feedback ein.
+
+Das **User Centered Design** (nutzerzentrierte Gestaltung, in ISO 9241-210 menschzentrierte Gestaltung) setzt an einer anderen Stelle an [@iso9241_210]. Es fragt nicht zuerst, was spezifiziert oder als Nächstes lauffähig ist, sondern was die Nutzer für ihre Aufgabe brauchen. Die Nutzer sind deshalb von Anfang an beteiligt: Ihr Nutzungskontext wird erhoben, bevor gestaltet wird, und jede Lösung wird aus ihrer Sicht bewertet. Die Gestaltung wird so lange wiederholt, bis die Nutzungsanforderungen erfüllt sind.
+
+User Centered Design ist damit kein Gegenmodell zu Wasserfall oder Agil, sondern ergänzt sie. Es legt fest, wogegen jede Phase oder Iteration geprüft wird: nicht nur gegen eine Spezifikation oder gegen Feedback zum Produkt, sondern gegen die Aufgabe der Nutzer. Für Benutzungsoberflächen ist das der Maßstab, den diese Einheit verwendet.
+
+| | Wasserfall | Agil | User Centered Design |
+|---|---|---|---|
+| Leitfrage | Ist umgesetzt, was spezifiziert ist? | Was ist als Nächstes lauffähig? | Was brauchen die Nutzer für ihre Aufgabe? |
+| Nutzer beteiligt | nur bei der Anforderungsdefinition | Feedback zu jeder lauffähigen Version | von Anfang an: Nutzungskontext erheben, jede Lösung aus Nutzersicht bewerten |
+| Iteration | keine, Phasen nacheinander | Releases in kurzen Zyklen | Gestaltung wiederholen, bis die Nutzungsanforderungen erfüllt sind |
+| Geprüft gegen | Spezifikation | Feedback zum Produkt | Nutzungskontext und Nutzungsanforderungen |
+
+%%/book
+
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Du willst die Schadstoffbelastung an deinen Messstellen visualisieren. Was musst du zeigen?" capR="Midjourney: Besprechung vor einer endlosen Messwerttabelle" imgR="images/11b_UIDesign/mj_council_spreadsheet.png"}
 
 %%/slides
 
@@ -45,16 +149,20 @@ Am Anfang steht die Frage, was eine Visualisierung der Schadstoffbelastung an me
 %%/book
 
 
-## Das Ausgabeformat ist Teil der Lösung
+%%# Nutzungskontext und Interaktion
 
-%%scol 50 50
+
+%%## Das Ausgabeformat ist Teil der Lösung
+
+%%slides
+%%col 50 50
 **Das Ergebnis liegt vor:**
 
-- eine CSV-Datei mit Messwerten je Standort und Zeitpunkt
-- Grenzwertüberschreitungen stecken irgendwo in den Zeilen
+- eine Messwerttabelle mit einer Zeile je Messstelle und Zeitpunkt
+- Überschreitungen nicht auf einen Blick erkennbar
 - die Standortleitung muss entscheiden, wo sie zuerst handelt
 
-**Erst die Darstellung macht die Berechnung zur Entscheidungsgrundlage.**
+Erst die Benutzungsoberfläche (UI) macht die Berechnung zur Entscheidungsgrundlage, auch für Rasterergebnisse aus `11a_Raster_Simulation`.
 %%sep
 **Wer braucht das Ergebnis?**
 
@@ -63,32 +171,28 @@ Am Anfang steht die Frage, was eine Visualisierung der Schadstoffbelastung an me
 - Fachkollegen: das Rechenmodell mit eigenen Parametern
 
 Drei Nutzergruppen, drei verschiedene Oberflächen.
-%%/scol
+%%/col
+%%/slides+book
 
-%%book
+Die Berechnung ist in der Praxis ein Zwischenschritt. Ihr Ergebnis liegt zunächst als Messwerttabelle mit einer Zeile je Messstelle und Zeitpunkt vor, in der Überschreitungen nicht auf einen Blick erkennbar sind. Es muss für die jeweilige Zielgruppe aufbereitet werden: Die Standortleitung braucht eine tägliche Übersicht, eine Behörde einen nachvollziehbaren Bericht, Fachkollegen wollen das Rechenmodell mit eigenen Parametern ausführen. Dieselben Daten führen so zu drei verschiedenen Benutzungsoberflächen. Die Wahl der Oberfläche ist deshalb eine Ingenieurentscheidung und keine nachgelagerte Nebensache.
 
-Die Berechnung ist in der Praxis ein Zwischenschritt. Ihr Ergebnis muss für die jeweilige Zielgruppe aufbereitet werden: Die Standortleitung braucht eine tägliche Übersicht, eine Behörde einen nachvollziehbaren Bericht, Fachkollegen wollen das Rechenmodell mit eigenen Parametern ausführen. Dieselben Daten führen so zu drei verschiedenen Benutzungsoberflächen. Die Wahl der Oberfläche ist deshalb eine Ingenieurentscheidung und keine nachgelagerte Nebensache.
-
-Die Rasterberechnungen aus `11a_Raster_Simulation` sind ein typisches Beispiel: Ein numpy-Array ist noch kein Ergebnis, mit dem ein Stadtrat entscheiden kann.
+Die Rasterberechnungen aus `11a_Raster_Simulation` sind ein typisches Beispiel: Ein NumPy-Array ist noch kein Ergebnis, mit dem eine Standortleitung entscheiden kann. Im Folgenden begleiten wir die Standortleitung.
 
 %%/book
-
-
-%%# Nutzungskontext und Interaktion
 
 
 %%## Nutzungskontext
 
 %%slides
-%%col 45 55
+%%col 40 60
 **Nutzungskontext** nach ISO 9241-210:
 
 - **Nutzer:** Standortleitung, keine Programmierkenntnisse
-- **Ziel und Aufgabe:** täglich entscheiden, wo der PM2.5-Grenzwert überschritten ist
-- **Ressourcen:** wenige Minuten, Messdaten als CSV
+- **Ziel und Aufgabe:** täglich entscheiden, an welchen Messstellen Feinstaub (PM2.5) über dem Schwellenwert liegt
+- **Ressourcen:** wenige Minuten, Messdaten als Tabelle
 - **Umgebung:** Büro-PC, Besprechung, Tablet vor Ort
 
-Diese vier Angaben gehören in jeden Prompt für eine UI.
+Der Nutzungskontext ist Schritt 1 des Zyklus. Die Bewertung entspricht „Verifizieren“ im agentischen Zyklus (→ `03d_AgentischesProgrammieren`).
 %%sep
 ![](images/11b_UIDesign/hcd_cycle.svg){.ragged .nostretch fig-align="center" width="100%"}
 %%/col
@@ -96,13 +200,15 @@ Diese vier Angaben gehören in jeden Prompt für eine UI.
 %%slide_ref @iso9241_210 ISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme
 %%/slides+book
 
-Die Norm ISO 9241-210 beschreibt die menschzentrierte Gestaltung interaktiver Systeme. Ihr Ausgangspunkt ist der **Nutzungskontext**: wer das System nutzt, mit welchem Ziel und für welche Aufgabe, mit welchen Ressourcen und in welcher Umgebung. Für das Beispiel dieser Einheit heißt das: Die Standortleitung hat keine Programmierkenntnisse, sie entscheidet täglich in wenigen Minuten, an welchen Standorten der PM2.5-Grenzwert überschritten ist, und sie öffnet die Anwendung am Büro-PC, in einer Besprechung oder auf dem Tablet vor Ort.
+Die Norm ISO 9241-210 beschreibt die menschzentrierte Gestaltung interaktiver Systeme. Ihr Ausgangspunkt ist der **Nutzungskontext**: wer das System nutzt, mit welchem Ziel und für welche Aufgabe, mit welchen Ressourcen und in welcher Umgebung. Für das Beispiel dieser Einheit heißt das: Die Standortleitung hat keine Programmierkenntnisse, sie entscheidet täglich in wenigen Minuten, an welchen Messstellen die Belastung mit Feinstaub der Partikelgröße bis 2,5 µm (PM2.5) über einem Schwellenwert liegt, und sie öffnet die Anwendung am Büro-PC, in einer Besprechung oder auf dem Tablet vor Ort.
+
+Der Schwellenwert ist hier ein betrieblicher Wert, den die Standortleitung festlegt, kein gesetzlicher Grenzwert. Gesetzliche Grenzwerte beziehen sich auf einen Mittelungszeitraum: Für PM2.5 gilt nach der 39. BImSchV ein Jahresmittelwert von 25 µg/m³, der Tagesgrenzwert von 50 µg/m³ gilt für die gröbere Fraktion PM10 [@bimschv39]. Eine UI, die Messwerte mit einem Grenzwert vergleicht, muss die Werte deshalb zuerst über denselben Zeitraum mitteln.
 
 ![](images/11b_UIDesign/hcd_cycle.svg){.ragged}
 
-Die Norm ordnet die Gestaltung in vier Aktivitäten, die so lange wiederholt werden, bis die Anforderungen erfüllt sind: den Nutzungskontext verstehen und beschreiben, die Nutzungsanforderungen festlegen, Gestaltungslösungen entwickeln und die Lösung aus Nutzersicht bewerten. Design Thinking folgt demselben Muster mit den Schritten Empathize, Define, Ideate, Prototype und Test.
+Die Norm ordnet die Gestaltung in vier Aktivitäten, die so lange wiederholt werden, bis die Anforderungen erfüllt sind: den Nutzungskontext verstehen und beschreiben, die Nutzungsanforderungen festlegen, Gestaltungslösungen entwickeln und die Lösung aus Nutzersicht bewerten.
 
-Für die KI-gestützte Entwicklung ist der erste Schritt der wichtigste. Eine KI kennt weder die Nutzer noch deren Entscheidung. Was der Prompt nicht über den Nutzungskontext sagt, ersetzt sie durch Annahmen. Die Bewertung am Ende entspricht dem Schritt „Verifizieren“ im agentischen Zyklus.
+Für die KI-gestützte Entwicklung ist der erste Schritt der wichtigste. Eine KI kennt weder die Nutzer noch deren Entscheidung. Was der Prompt nicht über den Nutzungskontext sagt, ersetzt sie durch Annahmen. Die Bewertung am Ende entspricht dem Schritt „Verifizieren“ im agentischen Zyklus aus `03d_AgentischesProgrammieren`.
 
 %%/book
 
@@ -111,21 +217,48 @@ Für die KI-gestützte Entwicklung ist der erste Schritt der wichtigste. Eine KI
 
 | Stil | Nutzer handelt durch | Beispiel aus der Ingenieurpraxis |
 |------|----------------------|----------------------------------|
-| Kommandosprache | Befehle und Parameter | Auswerteskript mit Standort als Parameter |
-| Menüauswahl | Auswahl aus einer Liste | Standort aus einer Liste wählen |
+| Kommandosprache | Befehle und Parameter | Auswerteskript mit Messstelle als Parameter |
+| Menüauswahl | Auswahl aus einer Liste | Messstelle aus einer Liste wählen |
 | Formular | Felder ausfüllen, absenden | Parameter einer Bemessung eingeben |
-| Direkte Manipulation | Objekte sichtbar verändern | Grenzwert per Slider verschieben, Karte zoomen |
-| Natürliche Sprache | Fragen in Alltagssprache | „Welche Standorte lagen gestern über dem Grenzwert?“ |
+| Direkte Manipulation | Objekte sichtbar verändern | Schwellenwert per Slider verschieben, Karte zoomen |
+| Natürliche Sprache | Fragen in Alltagssprache | „Welche Messstellen lagen gestern über dem Schwellenwert?“ |
 
-Der Stil folgt aus Nutzer und Aufgabe. Lege ihn im Prompt fest, sonst wählt ihn die KI.
+%%slides
+Der Stil folgt aus Nutzer und Aufgabe. Lege ihn im Prompt fest, sonst wählt ihn die KI. Im Beispiel: Menüauswahl und direkte Manipulation im Dashboard.
+%%/slides
 
 %%slide_ref @shneiderman2016 Shneiderman et al.: Designing the User Interface, 6. Aufl., 2016
 
 %%book
 
-Shneiderman unterscheidet fünf grundlegende **Interaktionsstile**, also Arten, wie Nutzer einem System mitteilen, was es tun soll. Bei der Kommandosprache tippen Nutzer Befehle mit Parametern, etwa ein Auswerteskript mit dem Standort als Argument. Das ist schnell und automatisierbar, setzt aber voraus, dass man die Befehle kennt. Bei der Menüauswahl wählen Nutzer aus einer vorgegebenen Liste. Das ist leicht zu erlernen und verhindert ungültige Eingaben. Ein Formular sammelt mehrere Eingaben, bevor sie gemeinsam verarbeitet werden, typisch für die Parameter einer Bemessung. Bei der direkten Manipulation verändern Nutzer sichtbare Objekte unmittelbar und sehen die Wirkung sofort, etwa beim Verschieben eines Grenzwerts mit einem Slider oder beim Zoomen in einer Karte. Natürliche Sprache erlaubt Fragen in Alltagssprache. Sie ist flexibel, aber mehrdeutig.
+Shneiderman unterscheidet fünf grundlegende **Interaktionsstile**, also Arten, wie Nutzer einem System mitteilen, was es tun soll. Bei der Kommandosprache tippen Nutzer Befehle mit Parametern, etwa ein Auswerteskript mit der Messstelle als Argument. Das ist schnell und automatisierbar, setzt aber voraus, dass man die Befehle kennt. Bei der Menüauswahl wählen Nutzer aus einer vorgegebenen Liste. Das ist leicht zu erlernen und verhindert ungültige Eingaben. Ein Formular sammelt mehrere Eingaben, bevor sie gemeinsam verarbeitet werden; das ist typisch für die Parameter einer Bemessung. Bei der direkten Manipulation verändern Nutzer sichtbare Objekte unmittelbar und sehen die Wirkung sofort, etwa beim Verschieben eines Schwellenwerts mit einem Slider oder beim Zoomen in einer Karte. Natürliche Sprache erlaubt Fragen in Alltagssprache. Sie ist flexibel, aber mehrdeutig.
 
-Reale Oberflächen kombinieren meist mehrere Stile. Ein Dashboard nutzt Menüauswahl für den Standort und direkte Manipulation für den Grenzwert. Welche Stile passen, folgt aus dem Nutzungskontext: Wer täglich dieselbe Übersicht braucht, profitiert von Menüs und direkter Manipulation; wer eine Bemessung durchführt, braucht ein Formular. Streamlit, Gradio oder Jupyter sind dagegen keine Interaktionsstile, sondern Werkzeuge, mit denen sich diese Stile umsetzen lassen.
+Reale Oberflächen kombinieren meist mehrere Stile. Welche passen, folgt aus dem Nutzungskontext: Wer täglich dieselbe Übersicht braucht, profitiert von Menüs und direkter Manipulation; wer eine Bemessung durchführt, braucht ein Formular. Deshalb legt der Prompt den Stil fest, sonst wählt ihn die KI. Das Dashboard dieser Einheit nutzt Menüauswahl für die Messstelle und direkte Manipulation für den Schwellenwert. Streamlit, Gradio oder Jupyter sind dagegen keine Interaktionsstile, sondern Werkzeuge, mit denen sich diese Stile umsetzen lassen.
+
+%%/book
+
+
+%%## Nutzungskontext im Prompt
+
+%%slides
+%%col 45 55
+**Ohne Nutzungskontext:**
+
+> „Generiere eine Streamlit-App, die Sensorzeitreihen aus einer Messwerttabelle lädt, nach Standort filtert, mit einem einstellbaren Schwellenwert als Linie im Plotly-Diagramm anzeigt und die gefilterten Daten zum Download anbietet.“
+%%sep
+**Mit Nutzungskontext:**
+
+> „Erstelle eine Streamlit-App für die Standortleitung. Sie entscheidet täglich, an welchen Messstellen das Tagesmittel von Feinstaub PM2.5 über einem einstellbaren Schwellenwert liegt. Die Messwerttabelle hat die Spalten `messstelle`, `zeit` und `pm25` (in µg/m³). Zeige zuerst eine Übersicht aller Messstellen mit Überschreitung, darunter die Zeitreihe einer gewählten Messstelle mit beschrifteter Schwellenwertlinie. Achsen und Slider tragen Größe und Einheit. Fehlt eine Spalte, zeige eine verständliche Meldung.“
+%%/col
+
+Was der Prompt offenlässt, ersetzt die KI durch Annahmen.
+%%/slides+book
+
+Der erste Prompt beschreibt nur die Funktionen der App: laden, filtern, darstellen, herunterladen. Damit legt er bereits die Interaktionsstile fest, nämlich Menüauswahl für den Standort und direkte Manipulation für den Schwellenwert. Über den Nutzungskontext sagt er dagegen nichts. Die KI weiß nicht, wer die App nutzt, welche Entscheidung damit getroffen wird, wie die Spalten der Messwerttabelle heißen und in welcher Einheit gemessen wird. Diese Lücken füllt sie mit plausiblen Annahmen: mit erfundenen Spaltennamen, mit Achsen und Slidern ohne Einheit und mit einer Ansicht, in der man jede Messstelle einzeln aufrufen muss.
+
+Der zweite Prompt nennt den Nutzungskontext, und jede Angabe schließt eine dieser Lücken. Nutzer und Entscheidung führen zu einer Startansicht mit der Übersicht aller Messstellen mit Überschreitung. Die Spaltennamen `messstelle`, `zeit` und `pm25` ersetzen die geratenen Namen. Die Messgröße PM2.5 mit der Einheit µg/m³ gibt Achsen und Slider eine Beschriftung, und das Tagesmittel legt den Mittelungszeitraum fest, mit dem der Schwellenwert verglichen wird. Die verlangte Meldung bei fehlenden Spalten ersetzt den Python-Traceback, den die Standortleitung nicht lesen könnte.
+
+Ob die KI das alles umsetzt, ist damit nicht gesagt. Das Ergebnis prüfen wir mit den Kriterien des nächsten Teils. Streamlit ist dabei nur das Werkzeug, mit dem die App gebaut wird; Gradio, Dash oder Jupyter erfüllen dieselbe Rolle für andere Zwecke.
 
 %%/book
 
@@ -133,40 +266,109 @@ Reale Oberflächen kombinieren meist mehrere Stile. Ein Dashboard nutzt Menüaus
 %%# Kriterien für gute UIs
 
 
-%%## Dialogprinzipien
+%%## Interaktionsprinzipien
 
 %%slides
-%%col 60 40
-| Prinzip (ISO 9241-110) | Prüffrage an die generierte UI |
+%%col 40 60
+Die Norm beschreibt, was eine gute Interaktion ausmacht, unabhängig vom Werkzeug.
+
+Jedes Prinzip wird zu einer Frage, die du an der generierten UI mit Ja oder Nein beantwortest.
+%%sep
+| Prinzip (ISO 9241-110, 5 von 7) | Prüffrage an die generierte UI |
 |---|---|
 | Aufgabenangemessenheit | Beantwortet die Startansicht die Entscheidungsfrage? |
 | Selbstbeschreibungsfähigkeit | Haben alle Achsen, Slider und Felder Größe und Einheit? |
 | Erwartungskonformität | Verwendet die UI Fachbegriffe statt Spaltennamen? |
 | Steuerbarkeit | Kann der Nutzer Filter zurücksetzen und Ansichten wechseln? |
 | Robustheit gegen Benutzungsfehler | Führt eine falsche Datei zu einer verständlichen Meldung? |
-%%sep
-Die Norm beschreibt, was eine gute Interaktion ausmacht, unabhängig vom Werkzeug.
-
-Jedes Prinzip wird zu einer Frage, die du an der generierten UI mit Ja oder Nein beantwortest.
 %%/col
 
 %%slide_ref @iso9241_110 ISO 9241-110:2020, Interaktionsprinzipien
 %%/slides+book
 
-Die Norm ISO 9241-110 (in Deutschland DIN EN ISO 9241-110) legt sieben Interaktionsprinzipien fest: Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Erwartungskonformität, Erlernbarkeit, Steuerbarkeit, Robustheit gegen Benutzungsfehler und Benutzerbindung. Für das Prüfen einer generierten UI sind fünf davon direkt nutzbar, weil sie sich als Ja-Nein-Frage an die Oberfläche stellen lassen.
+Die Norm ISO 9241-110 (in Deutschland DIN EN ISO 9241-110) legt sieben Interaktionsprinzipien fest; die Ausgabe von 2006 sprach noch von Grundsätzen der Dialoggestaltung. Die sieben Prinzipien sind Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Erwartungskonformität, Erlernbarkeit, Steuerbarkeit, Robustheit gegen Benutzungsfehler und Benutzerbindung. Für das Prüfen einer generierten UI sind fünf davon direkt nutzbar, weil sie sich als Ja-Nein-Frage an die Oberfläche stellen lassen.
 
-Aufgabenangemessenheit bedeutet, dass die UI die Aufgabe unterstützt, ohne unnötige Schritte: Die Standortleitung soll die Überschreitungen sehen, ohne jeden Standort einzeln aufzurufen. Selbstbeschreibungsfähigkeit heißt, dass jederzeit klar ist, was angezeigt wird. Eine Achse „value“ erfüllt das nicht, eine Achse „PM2.5 [µg/m³]“ schon. Erwartungskonformität heißt, dass die UI die Begriffe und Konventionen der Nutzer verwendet, also Fachbegriffe statt Spaltennamen aus dem Code. Steuerbarkeit bedeutet, dass Nutzer den Ablauf selbst bestimmen, etwa Filter zurücksetzen. Robustheit gegen Benutzungsfehler heißt, dass eine falsche Eingabe nicht zum Absturz führt, sondern zu einer Meldung, die erklärt, was zu tun ist.
+Aufgabenangemessenheit bedeutet, dass die UI die Aufgabe unterstützt, ohne unnötige Schritte: Die Standortleitung soll die Überschreitungen sehen, ohne jede Messstelle einzeln aufzurufen. Selbstbeschreibungsfähigkeit heißt, dass jederzeit klar ist, was angezeigt wird. Eine Achse „value“ erfüllt das nicht, eine Achse „PM2.5 [µg/m³]“ schon. Erwartungskonformität heißt, dass die UI die Begriffe und Konventionen der Nutzer verwendet, also Fachbegriffe statt Spaltennamen aus dem Code. Steuerbarkeit bedeutet, dass Nutzer den Ablauf selbst bestimmen, etwa Filter zurücksetzen. Robustheit gegen Benutzungsfehler heißt, dass eine falsche Eingabe nicht zum Absturz führt, sondern zu einer Meldung, die erklärt, was zu tun ist.
 
-Die Usability-Heuristiken von Nielsen beschreiben dieselben Ideen aus der Praxis der Usability-Prüfung. Die Sichtbarkeit des Systemstatus entspricht der Selbstbeschreibungsfähigkeit, die Übereinstimmung mit der realen Welt und die Konsistenz entsprechen der Erwartungskonformität, Nutzerkontrolle und Freiheit der Steuerbarkeit, Fehlervermeidung und verständliche Fehlermeldungen der Robustheit gegen Benutzungsfehler [@nielsen1994].
+Die Usability-Heuristiken von Nielsen beschreiben dieselben Ideen aus der Praxis der Usability-Prüfung [@nielsen1994]. „Sichtbarkeit des Systemstatus“ entspricht der Selbstbeschreibungsfähigkeit, „Übereinstimmung mit der realen Welt“ und „Konsistenz“ entsprechen der Erwartungskonformität. „Nutzerkontrolle und Freiheit“ entspricht der Steuerbarkeit. „Fehlervermeidung“ und verständliche Fehlermeldungen entsprechen der Robustheit gegen Benutzungsfehler.
 
-Eine verwandte Idee stammt von Norman: Bedienelemente sollen ihre Funktion selbst erkennen lassen (*Affordances*). Ein Slider soll wie ein Slider aussehen, ein Button wie ein Button. Frameworks wie Streamlit und Gradio liefern dafür Standard-Bedienelemente; die Beschriftung bleibt Aufgabe des Ingenieurs.
+Eine verwandte Idee stammt von Norman: Ein Bedienelement bietet eine Handlung an (*Affordance*), und sichtbare Hinweise (*Signifier*) zeigen, wie es zu bedienen ist [@norman2013]. Ein Slider soll wie ein Slider aussehen, ein Button wie ein Button. Frameworks wie Streamlit und Gradio liefern dafür Standard-Bedienelemente; die Beschriftung bleibt Aufgabe des Ingenieurs.
+
+%%/book
+
+
+%%## Gute und schlechte Dashboards vergleichen
+
+%%slides
+%%col 50 50
+**Schlechtes Dashboard**
+
+![](images/11b_UIDesign/dashboard_bad.svg)
+
+- Aufgabenangemessenheit: viele gleichzeitige Signale, keine Kernaussage
+- Selbstbeschreibungsfähigkeit: keine Einheiten, keine Legende
+- Erwartungskonformität: `value_1` statt Fachbegriff
+- Steuerbarkeit: keine Bedienelemente
+- Robustheit: ungeprüfte Rohwerte wie „status: critical??“
+%%sep
+**Besseres Dashboard**
+
+![](images/11b_UIDesign/dashboard_good.svg)
+
+- Aufgabenangemessenheit: Startansicht beantwortet die Entscheidungsfrage
+- Selbstbeschreibungsfähigkeit: Schwellenwert und Einheiten sichtbar
+- Erwartungskonformität: „PM2.5“ und „Messstelle“ statt Spaltennamen
+- Steuerbarkeit: Filter für Messstelle und Schwellenwert
+- Robustheit: Liste und Slider verhindern ungültige Eingaben
+%%/col
+%%/slides+book
+
+Der Vergleich wendet die Interaktionsprinzipien auf ein Beispiel an. Beide Dashboards könnten dieselben Daten enthalten, aber nur das rechte unterstützt eine belastbare Entscheidung.
+
+![](images/11b_UIDesign/dashboard_bad.svg)
+
+Das linke verletzt alle fünf Prinzipien: Die Überladung mit gleichzeitigen Signalen ohne Kernaussage verletzt die Aufgabenangemessenheit, fehlende Einheiten und Legenden die Selbstbeschreibungsfähigkeit, Bezeichnungen wie `value_1` statt Fachbegriffen die Erwartungskonformität. Ohne Bedienelemente kann die Standortleitung weder filtern noch die Ansicht wechseln, was die Steuerbarkeit verletzt. Ungeprüfte Rohwerte wie „status: critical??“ zeigen, dass unklare oder fehlerhafte Daten ungefiltert durchgereicht werden; das widerspricht der Robustheit gegen Benutzungsfehler.
+
+![](images/11b_UIDesign/dashboard_good.svg)
+
+Das rechte erfüllt dieselben fünf Prinzipien: Die Startansicht beantwortet zuerst die Frage der Standortleitung, an welchen Messstellen gehandelt werden muss. Schwellenwert und Einheiten sind sichtbar, und die Beschriftungen verwenden Fachbegriffe wie „PM2.5“ und „Messstelle“. Ein Filter für Messstelle und Schwellenwert macht die Ansicht steuerbar. Weil Messstelle und Schwellenwert über eine Liste und einen Slider gewählt werden, sind ungültige Eingaben gar nicht erst möglich.
+
+%%/book
+
+
+%%## Diagrammtyp nach Fachfrage
+
+%%slides
+%%col 55 45
+| Fachfrage | Beziehung | Diagramm |
+|---|---|---|
+| Wie entwickelt sich PM2.5 an einer Messstelle? | Zeitreihe | Linie |
+| Welche Messstelle ist am stärksten belastet? | Rangfolge | sortierte Balken |
+| Wo liegen die belasteten Messstellen? | Ort | Karte |
+| Hängt PM2.5 von der Windgeschwindigkeit ab? | Zusammenhang | Streudiagramm |
+| Welcher Wert genau an welchem Tag? | Einzelwert | Tabelle |
+%%sep
+![](images/11b_UIDesign/chart_types.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/col
+
+Nenne den Diagrammtyp im Prompt, sonst wählt ihn die KI.
+
+%%slide_ref @few2012 Few: Show Me the Numbers, 2. Aufl., 2012
+%%/slides+book
+
+Welches Diagramm passt, folgt aus der Fachfrage, genauer aus der Beziehung in den Daten, die das Diagramm zeigen soll. Few ordnet Diagramme nach solchen Beziehungen, etwa Zeitreihe, Rangfolge, räumliche Verteilung und Zusammenhang zweier Größen [@few2012]. Wie sich PM2.5 an einer Messstelle über den Tag entwickelt, ist eine Zeitreihe; eine Linie zeigt den Verlauf und lässt Anstiege sofort erkennen. Welche Messstelle am stärksten belastet ist, ist eine Rangfolge; nach Größe sortierte Balken beantworten das schneller als eine unsortierte Liste. Wo die belasteten Messstellen liegen, zeigt nur eine Karte. Ob PM2.5 von der Windgeschwindigkeit abhängt, ist ein Zusammenhang zweier Größen und gehört in ein Streudiagramm. Wer dagegen einen Wert genau nachschlagen will, ist mit einer Tabelle besser bedient als mit jedem Diagramm.
+
+![](images/11b_UIDesign/chart_types.svg){.ragged}
+
+Nennt der Prompt den Diagrammtyp nicht, entscheidet die KI ihn selbst. Deshalb gehört die Fachfrage mit dem passenden Diagrammtyp in den Prompt.
 
 %%/book
 
 
 %%## Informationsdarstellung
 
-%%scol 50 50
+%%slides
+%%col 50 50
 **Klarheit**
 
 - ein Diagramm, eine Aussage
@@ -176,261 +378,113 @@ Eine verwandte Idee stammt von Norman: Bedienelemente sollen ihre Funktion selbs
 **Präzision**
 
 - Größe und Einheit: „PM2.5 [µg/m³]“ statt „value_1“
-- sinnvolle Stellen: 2,34 mg/l statt 2,3400000
-- Achsenbereiche aus der Fachfrage, nicht aus der Automatik
+- sinnvolle Stellen: 23,4 µg/m³ statt 23,4000000
+- Achsenbereiche aus der Fachfrage, nicht aus der automatischen Skalierung
 %%sep
-**Data-Ink-Ratio**
+**Data-Ink-Ratio nach Tufte**
 
 - jedes Element trägt Information
 - Gitter, Rahmen und Schatten nur, wenn sie beim Ablesen helfen
-- Referenzwerte wie Grenzwerte gehören ins Diagramm
-%%/scol
+- Referenzwerte wie Schwellenwerte gehören ins Diagramm
+%%/col
 
-%%slide_ref @tufte2001 Tufte: The Visual Display of Quantitative Information, 2. Aufl., 2001
+%%slide_ref @tufte2001 Data-Ink-Ratio: Tufte, The Visual Display of Quantitative Information, 2. Aufl., 2001
+%%/slides+book
 
-%%book
+Für Diagramme und Kennzahlen gelten in dieser Vorlesung zwei Faustregeln. Klarheit heißt: Ein Diagramm transportiert eine Aussage. Zehn Kurven in einem Diagramm zeigen alles und damit nichts. Präzision heißt: Jede Zahl steht mit Größe und Einheit da und mit so vielen Stellen, wie die Messgenauigkeit erlaubt. Ein Messwert von 23,4000000 µg/m³ täuscht eine Genauigkeit vor, die kein Sensor liefert. Achsenbereiche folgen aus der Fachfrage. Die automatische Skalierung eines Diagrammwerkzeugs kann kleine Schwankungen dramatisch und große Überschreitungen harmlos aussehen lassen.
 
-Für Diagramme und Kennzahlen gelten drei einfache Regeln. Klarheit heißt: Ein Diagramm transportiert eine Aussage. Zehn Kurven in einem Diagramm zeigen alles und damit nichts. Präzision heißt: Jede Zahl steht mit Größe und Einheit da und mit so vielen Stellen, wie die Messung hergibt. Ein Messwert von 2,3400000 mg/l täuscht eine Genauigkeit vor, die kein Sensor liefert. Achsenbereiche folgen aus der Fachfrage. Die automatische Skalierung eines Plot-Werkzeugs kann kleine Schwankungen dramatisch und große Überschreitungen harmlos aussehen lassen.
-
-Tufte beschreibt das Verhältnis von Daten-Tinte zur gesamten Tinte eines Diagramms als **Data-Ink-Ratio**. Jedes Element soll entweder Daten zeigen oder beim Ablesen helfen. Dekorative Gitter, Rahmen und Schatten verdrängen die Information. Ein Referenzwert wie der Grenzwert gehört dagegen ins Diagramm, weil er die Kurve erst interpretierbar macht.
-
-Zwei Ideen aus der Wahrnehmungspsychologie erklären, warum diese Regeln wirken. Die Gestaltgesetze beschreiben, wie Menschen Elemente gruppieren: Nahe beieinander liegende Elemente gehören zusammen (Nähe), gleich gefärbte Elemente haben dieselbe Bedeutung (Ähnlichkeit), und Linien werden als zusammenhängender Verlauf gelesen (Kontinuität). Deshalb sollte Rot auf allen Ansichten dasselbe bedeuten, und Zeitreihen sind als Linie intuitiver als als Balken. Die visuelle Hierarchie ordnet nach Wichtigkeit: Die Kennzahl, die die Entscheidung trägt, bekommt den prominentesten Platz, die größte Schrift und den höchsten Kontrast.
-
-%%/book
-
-
-%%## Gute und schlechte Dashboards vergleichen
-
-%%scol 50 50
-**Schlechtes Dashboard**
-
-![](images/11b_UIDesign/dashboard_bad.svg)
-
-- kryptische Labels wie `value_1`
-- keine Einheiten, keine Legende
-- zu viele gleichzeitige Signale
-%%sep
-**Besseres Dashboard**
-
-![](images/11b_UIDesign/dashboard_good.svg)
-
-- klare Priorisierung der Kernfrage
-- sichtbarer Grenzwert und Einheiten
-- wenige, semantisch geordnete Elemente
-%%/scol
-
-%%book
-
-Der Vergleich wendet die Kriterien auf ein Beispiel an. Beide Dashboards könnten dieselben Daten enthalten, aber nur das rechte unterstützt eine belastbare Entscheidung. Das linke verletzt mehrere Prinzipien gleichzeitig: Kryptische Bezeichnungen wie `value_1` und fehlende Einheiten verletzen die Selbstbeschreibungsfähigkeit, die Überladung mit gleichzeitigen Signalen die Aufgabenangemessenheit, und eine Informationshierarchie fehlt. Das rechte beantwortet zuerst die Frage der Standortleitung, wo gehandelt werden muss, und zeigt Grenzwert und Einheiten sichtbar.
+Tufte beschreibt das Verhältnis von Daten-Tinte zur gesamten Tinte eines Diagramms als **Data-Ink-Ratio** [@tufte2001]. Jedes Element soll entweder Daten zeigen oder beim Ablesen helfen. Dekorative Gitter, Rahmen und Schatten verdrängen die Information. Ein Referenzwert wie der Schwellenwert gehört dagegen ins Diagramm, weil er die Kurve erst interpretierbar macht.
 
 %%/book
 
 
 %%## Gute und schlechte Diagramme vergleichen
 
-%%scol 50 50
+%%slides
+%%col 50 50
 **Schlechtes Diagramm**
 
 ![](images/11b_UIDesign/chart_bad.svg)
 
-- Achsen ohne fachliche Bedeutung
-- viel Deko, wenig Orientierung
-- Referenzwert fehlt
+- Achsen ohne Größe und Einheit
+- dichtes Raster verdeckt den Verlauf
+- kein Referenzwert, keine Aussage
 %%sep
 **Besseres Diagramm**
 
 ![](images/11b_UIDesign/chart_good.svg)
 
-- Achsen mit Größe und Einheit
-- Grenzwert sichtbar markiert
-- eine erkennbare Kernaussage
-%%/scol
+- Achse „PM2.5 [µg/m³]“, Zeit in Stunden
+- Schwellenwert als beschriftete Linie
+- eine Aussage: ab wann er überschritten wird
+%%/col
+%%/slides+book
 
-%%book
+Bei Messdaten entscheidet oft nicht das Diagramm selbst, sondern der Kontext im Diagramm.
 
-Bei Messdaten entscheidet oft nicht der Plot selbst, sondern der Kontext im Plot. Das linke Diagramm zeigt eine Kurve mit dem Titel „value_1 vs time“, ohne Größe, Einheit und Referenzwert. Das rechte Diagramm benennt die Größe mit Einheit und markiert den Grenzwert. Erst damit wird aus der Kurve eine fachlich interpretierbare Aussage: Ab welchem Zeitpunkt liegt der Messwert über dem Grenzwert?
+![](images/11b_UIDesign/chart_bad.svg)
+
+Das linke Diagramm zeigt eine Kurve mit dem Titel „value_1 vs time“, ohne Größe, Einheit und Referenzwert. Das dichte Raster trägt keine Information und verdeckt den Verlauf.
+
+![](images/11b_UIDesign/chart_good.svg)
+
+Das rechte Diagramm benennt die Größe mit Einheit, verzichtet auf das Raster und markiert den Schwellenwert als beschriftete Linie. Erst damit wird aus der Kurve eine fachlich interpretierbare Aussage: Ab welchem Zeitpunkt liegt der Messwert über dem Schwellenwert?
+
+%%/book
+
+
+%%## Layout und visuelle Hierarchie
+
+%%slides
+%%col 40 60
+Die Anordnung bestimmt, wo der Blick zuerst hinfällt:
+
+- **Hierarchie:** entscheidende Kennzahl oben links, groß und kontrastreich (1)
+- **Lesereihenfolge:** erst Überblick, dann Verlauf, Details und Bedienung (1 → 4)
+- **Nähe:** Zusammengehöriges in einer Kachel
+- **Ähnlichkeit:** gleiche Bedeutung, gleiche Farbe und Form
+%%sep
+![](images/11b_UIDesign/dashboard_layout.svg){.nostretch fig-align="center" width="100%"}
+%%/col
+
+%%slide_ref @shneiderman1996 Shneiderman: The Eyes Have It, IEEE Symposium on Visual Languages, 1996
+%%slide_ref @wertheimer1923 Wertheimer: Untersuchungen zur Lehre von der Gestalt II, 1923
+%%/slides+book
+
+Einzelne Diagramme ergeben noch keine Oberfläche. Wie sie auf dem Bildschirm angeordnet sind, entscheidet, ob die Standortleitung ihre Frage in Sekunden beantwortet oder suchen muss.
+
+![](images/11b_UIDesign/dashboard_layout.svg)
+
+Die visuelle Hierarchie ordnet nach Wichtigkeit: Die Kennzahl, die die Entscheidung trägt, bekommt den prominentesten Platz, die größte Schrift und den höchsten Kontrast. Im Beispiel ist das die Zahl der Messstellen über dem Schwellenwert oben links (1), wo der Blick beim Lesen von links nach rechts zuerst hinfällt. Danach folgen der Verlauf an einer Messstelle (2), die Rangliste aller Messstellen (3) und die Bedienelemente (4). Diese Reihenfolge folgt Shneidermans Leitsatz „Overview first, zoom and filter, then details-on-demand“: erst der Überblick, dann eingrenzen, dann Details auf Abruf [@shneiderman1996].
+
+Die Gestaltgesetze erklären, wie Menschen Elemente auf einem Bildschirm gruppieren [@wertheimer1923]. Nahe beieinander liegende Elemente werden als zusammengehörig wahrgenommen (Nähe); deshalb steht alles, was zu einer Frage gehört, in einer Kachel. Gleich gefärbte oder gleich geformte Elemente werden ebenfalls als zusammengehörig wahrgenommen (Ähnlichkeit); deshalb sollte das Warndreieck in Kennzahl und Rangliste dieselbe Bedeutung haben und Rot auf allen Ansichten dasselbe bedeuten. Linien werden als zusammenhängender Verlauf gelesen (Kontinuität); deshalb lässt sich eine Zeitreihe als Linie leichter lesen denn als Balkendiagramm.
 
 %%/book
 
 
 %%## Barrierefreiheit: Farbe nie allein
 
-%%scol 45 55
-**WCAG 2.2**
+%%slides
+%%col 40 60
+Die Web Content Accessibility Guidelines (WCAG 2.2) des W3C legen prüfbare Kriterien für barrierefreie Oberflächen fest:
 
-- Zeige einen Zustand nie nur über Farbe, sondern zusätzlich mit Symbol oder Text (1.4.1).
-- Text braucht einen Kontrast von mindestens 4,5 : 1 zum Hintergrund (1.4.3).
-- Linien, Symbole und Bedienelemente brauchen mindestens 3 : 1 (1.4.11).
+- Zustand nie nur über Farbe, zusätzlich Symbol oder Text
+- Textkontrast mindestens 4,5 : 1, großer Text 3 : 1
+- Linien, Symbole, Bedienelemente mindestens 3 : 1
 %%sep
 ![](images/11b_UIDesign/color_status.svg){.ragged .nostretch fig-align="center" width="100%"}
-%%/scol
+%%/col
 
 %%slide_ref @wcag22 W3C: Web Content Accessibility Guidelines (WCAG) 2.2, 2023
-
-%%book
-
-Eine UI, die einen Zustand nur über Farbe zeigt, ist für Menschen mit Farbsehschwäche nicht sicher lesbar. Bei einer Rot-Grün-Sehschwäche lassen sich Rot für „überschritten“ und Grün für „in Ordnung“ kaum unterscheiden. Die Web Content Accessibility Guidelines (WCAG) 2.2 des W3C fordern deshalb im Kriterium 1.4.1, dass Farbe nie das einzige Mittel ist, um eine Information zu vermitteln. Ein Status braucht zusätzlich ein Symbol oder einen Text. Die Kriterien 1.4.3 und 1.4.11 legen Mindestkontraste fest: 4,5 : 1 für normalen Text und 3 : 1 für grafische Elemente wie Diagrammlinien und Bedienelemente.
-
-Der generierte Code im nächsten Teil markiert den Grenzwert nur mit einer roten Linie ohne Beschriftung. Solche Mängel lassen sich mit einem Blick prüfen und im Prompt gleich mit ausschließen.
-
-%%/book
-
-
-%%# Dashboard generieren und prüfen
-
-
-%%## Vom Nutzungskontext zum Prompt
-
-%%slides
-%%col 50 50
-**Prompt an die KI:**
-
-> „Generiere eine Streamlit-App, die Sensorzeitreihen aus einer CSV-Datei lädt, nach Standort filtert, mit einem einstellbaren Schwellenwert als Linie im Plotly-Diagramm anzeigt und die gefilterten Daten zum Download anbietet.“
-%%sep
-**Was der Prompt offen lässt:**
-
-- Nutzer und Entscheidung: wer, wofür?
-- Spaltennamen der CSV-Datei
-- Messgröße und Einheit (PM2.5 in µg/m³)
-- Grenzwert: welcher, in welcher Einheit?
-
-Was der Prompt offen lässt, füllt die KI mit Annahmen.
-%%/col
 %%/slides+book
 
-Der Prompt beschreibt die Funktionen der App: laden, filtern, darstellen, herunterladen. Damit legt er bereits die Interaktionsstile fest, nämlich Menüauswahl für den Standort und direkte Manipulation für den Schwellenwert. Über den Nutzungskontext sagt er dagegen nichts. Die KI weiß nicht, wer die App nutzt, welche Entscheidung damit getroffen wird, wie die Spalten der CSV-Datei heißen und in welcher Einheit gemessen wird. Diese Lücken füllt sie mit plausiblen Annahmen, und genau diese Annahmen müssen wir im generierten Code finden.
+Eine UI, die einen Zustand nur über Farbe zeigt, ist für Menschen mit Farbsehschwäche nicht sicher lesbar. Bei einer Rot-Grün-Sehschwäche lassen sich Rot für „überschritten“ und Grün für „in Ordnung“ kaum unterscheiden. Die Web Content Accessibility Guidelines (WCAG) 2.2 des W3C fordern deshalb im Kriterium 1.4.1, dass Farbe nie das einzige Mittel ist, um eine Information zu vermitteln [@wcag22]. Ein Status braucht zusätzlich ein Symbol oder einen Text.
 
-Ein guter Prompt für eine UI nennt deshalb neben den Funktionen den Nutzungskontext: Nutzer, Aufgabe, Datenformat mit Spaltennamen, Messgröße mit Einheit und die gewünschten Bedienelemente. Streamlit ist dabei nur das Werkzeug, mit dem die App gebaut wird, so wie Gradio, Dash oder Jupyter für andere Zwecke.
+![](images/11b_UIDesign/color_status.svg){.ragged}
 
-%%/book
+Die Kriterien 1.4.3 und 1.4.11 legen Mindestkontraste der Stufe AA fest: 4,5 : 1 für normalen Text, 3 : 1 für großen Text und für grafische Elemente wie Diagrammlinien und Bedienelemente.
 
-
-%%## Vom Prompt zum ersten Dashboard
-
-%%scol 25 25 25 25
-**1. Laden**
-
-- CSV-Datei hochladen
-- Spalten einlesen
-%%sep
-**2. Filtern**
-
-- Standort aus einer Liste wählen
-- Menüauswahl
-%%sep
-**3. Darstellen**
-
-- Zeitreihe als Linie
-- Schwellenwert per Slider: direkte Manipulation
-%%sep
-**4. Herunterladen**
-
-- gefilterte Daten als CSV-Datei
-%%/scol
-
-%%book
-
-Die generierte App setzt den Prompt in vier Schritten um, und jeder Schritt verwendet einen der Interaktionsstile: Die Datei wird hochgeladen, der Standort per Menüauswahl gewählt, der Schwellenwert per Slider direkt manipuliert, und die gefilterten Daten lassen sich herunterladen. Diese Zerlegung hilft, den generierten Code nicht als einen Block zu lesen, sondern als Folge von UI-Bausteinen, die wir einzeln prüfen können.
-
-%%/book
-
-
-%%## Generierter Code: Sensor-Dashboard
-
-%%scol 40 60
-Lies den Code in vier Blöcken: laden, filtern, darstellen, herunterladen.
-
-- Welche Spaltennamen erwartet der Code?
-- Welche Einheit hat der Schwellenwert?
-- Was steht an der y-Achse?
-%%sep
-```{python}
-#| echo: true
-#| eval: false
-import streamlit as st
-import pandas as pd
-import plotly.express as px
-
-st.title("Sensor-Monitoring")
-
-file = st.file_uploader("CSV laden", type="csv")
-if file:
-    df = pd.read_csv(file)
-    standort = st.selectbox("Standort", df["location"].unique())
-    df_filtered = df[df["location"] == standort]
-    threshold = st.slider("Schwellenwert", 0, 500, 100)
-    fig = px.line(df_filtered, x="timestamp", y="value",
-                  title=f"Messwerte – {standort}")
-    fig.add_hline(y=threshold, line_color="red")
-    st.plotly_chart(fig)
-    st.download_button("Daten herunterladen",
-                       df_filtered.to_csv(index=False),
-                       file_name=f"{standort}.csv")
-```
-%%/scol
-
-%%book
-
-Der Code ist ein typisches Grundgerüst, wie es eine KI aus dem Prompt erzeugt. Er läuft, aber nur unter Annahmen, die der Prompt nicht vorgegeben hat. Der Code erwartet die Spalten `location`, `timestamp` und `value`. Heißen die Spalten in der echten Datei anders, bricht die App mit einem `KeyError` ab. Der Slider heißt nur „Schwellenwert“, sein Bereich von 0 bis 500 und sein Startwert 100 stammen aus dem Code und nicht aus einem Grenzwert. `px.line` beschriftet die y-Achse mit dem Spaltennamen `value`, also ohne Größe und Einheit. Die rote Linie für den Schwellenwert trägt keine Beschriftung.
-
-%%/book
-
-
-%%## Generierten Code prüfen
-
-| Befund im Code | Verletztes Kriterium |
-|---|---|
-| Slider „Schwellenwert“ ohne Einheit, Bereich 0 bis 500 ohne Bezug zum Grenzwert | Selbstbeschreibungsfähigkeit |
-| y-Achse heißt `value` statt „PM2.5 [µg/m³]“ | Selbstbeschreibungsfähigkeit, Erwartungskonformität |
-| CSV ohne Spalte `location` führt zu `KeyError` | Robustheit gegen Benutzungsfehler |
-| Überschreitungen nur Standort für Standort sichtbar | Aufgabenangemessenheit |
-| Grenzwert nur als rote Linie ohne Beschriftung | Barrierefreiheit (Farbe allein) |
-
-Iteriere mit einem Prompt, der den Nutzungskontext nennt: Nutzer, Entscheidung, Spaltennamen, Messgröße und Einheit.
-
-%%book
-
-Mit den Kriterien aus dem zweiten Teil lassen sich die Schwächen des generierten Codes benennen. Der Slider ohne Einheit und die Achse `value` verletzen die Selbstbeschreibungsfähigkeit: Die Standortleitung kann nicht erkennen, in welcher Einheit sie den Schwellenwert einstellt. Dass die Achse den Spaltennamen statt des Fachbegriffs zeigt, verletzt zusätzlich die Erwartungskonformität. Eine Datei mit anderen Spaltennamen führt zu einem `KeyError`. Streamlit zeigt dann einen Python-Traceback, den die Standortleitung nicht lesen kann; das verletzt die Robustheit gegen Benutzungsfehler. Die Entscheidungsfrage, an welchen Standorten der Grenzwert überschritten ist, lässt sich nur beantworten, indem man jeden Standort einzeln auswählt. Das ist nicht aufgabenangemessen. Die rote Linie ohne Beschriftung transportiert ihre Bedeutung nur über die Farbe.
-
-Keiner dieser Befunde ist ein Programmierfehler im engeren Sinn. Der Code tut, was der Prompt verlangt. Die Befunde entstehen, weil der Prompt den Nutzungskontext offen gelassen hat. Im nächsten Durchlauf des agentischen Zyklus nennen wir ihn deshalb: Nutzer und Entscheidung, die Spaltennamen der Datei, die Messgröße PM2.5 mit der Einheit µg/m³ und eine Übersicht der Überschreitungen über alle Standorte.
-
-%%/book
-
-
-%%## Gradio: Formular für ein Rechenmodell
-
-%%scol 40 60
-Ein Formular sammelt Eingaben und liefert ein Ergebnis. Gradio baut daraus eine Web-UI für eine Python-Funktion.
-
-- Einheiten stehen in den Beschriftungen
-- der Slider begrenzt ψ auf 0 bis 1
-- ein negativer Niederschlag ergibt eine verständliche Meldung
-%%sep
-```{python}
-#| echo: true
-#| eval: false
-import gradio as gr
-
-def abflusshoehe(niederschlag, abflussbeiwert):
-    if niederschlag < 0:
-        raise gr.Error("Der Niederschlag kann nicht negativ sein.")
-    return niederschlag * abflussbeiwert
-
-demo = gr.Interface(
-    fn=abflusshoehe,
-    inputs=[gr.Number(label="Niederschlag [mm]"),
-            gr.Slider(0, 1, step=0.05, label="Abflussbeiwert ψ [-]")],
-    outputs=gr.Number(label="Abflusshöhe [mm]"),
-)
-demo.launch()
-```
-%%/scol
-
-%%book
-
-Nicht jede Ingenieuranwendung ist ein Dashboard. Wer Fachkollegen ein Rechenmodell zur Verfügung stellen will, braucht ein Formular: Parameter eingeben, Ergebnis erhalten. Gradio erzeugt aus einer Python-Funktion eine solche Web-UI. Das Beispiel berechnet die Abflusshöhe als Produkt aus Niederschlagshöhe und Abflussbeiwert ψ, der per Definition das Verhältnis von Abflusshöhe zu Niederschlagshöhe ist.
-
-An dem Beispiel lassen sich dieselben Kriterien prüfen wie am Dashboard. Die Einheiten stehen in den Beschriftungen, das Ergebnis ist eine Zahl mit Einheit und kein formatierter Text. Der Slider erlaubt für ψ nur Werte zwischen 0 und 1 und verhindert so ungültige Eingaben, bevor sie entstehen. Ein negativer Niederschlag führt über `gr.Error` zu einer Meldung in der Oberfläche statt zu einem Traceback. Beides dient der Robustheit gegen Benutzungsfehler.
+Ob eine generierte UI einen Zustand nur über Farbe zeigt, lässt sich mit einem Blick prüfen und im Prompt gleich ausschließen.
 
 %%/book
 
@@ -444,14 +498,14 @@ An dem Beispiel lassen sich dieselben Kriterien prüfen wie am Dashboard. Die Ei
 - [ ] Startansicht beantwortet die Entscheidungsfrage
 - [ ] Interaktionsstil passt zur Aufgabe
 
-**Selbstbeschreibung und Erwartung**
+**Selbstbeschreibungsfähigkeit und Erwartungskonformität**
 
 - [ ] Achsen, Slider und Felder mit Größe und Einheit
 - [ ] Fachbegriffe statt Spaltennamen
 
 **Robustheit**
 
-- [ ] falsche, leere oder fehlerhafte Dateien führen zu einer verständlichen Meldung
+- [ ] leere, fehlerhafte oder falsch formatierte Dateien führen zu einer verständlichen Meldung
 %%sep
 **Darstellung und Barrierefreiheit**
 
@@ -460,45 +514,18 @@ An dem Beispiel lassen sich dieselben Kriterien prüfen wie am Dashboard. Die Ei
 
 **Datenmapping**
 
-- [ ] jeder Spaltenname im Code ↔ Spalte in der Datei
-- [ ] Filter und Grenzwertlogik mit bekannten Testdaten geprüft
+- [ ] jeder Spaltenname im Code passt zu einer Spalte der Datei
+- [ ] Filter und Schwellenwertlogik mit bekannten Testdaten geprüft
 %%/col
 
 %%note Grundregel
-Falsche Daten in klarer Form sind gefährlicher als richtige Daten in unübersichtlicher Form. Das Datenmapping bleibt immer Aufgabe des Ingenieurs.
+Falsche Daten in klarer Form sind gefährlicher als richtige Daten in unübersichtlicher Form. Das Datenmapping bleibt immer Aufgabe des Ingenieurs. Prüfe systematisch wie beim Code-Review (→ `08b_CodeReview`).
 %%/note
 %%/slides+book
 
 Die Checkliste fasst die Kriterien dieser Einheit zusammen und ordnet sie nach den Fragen, die wir an jede generierte UI stellen. Passt die Oberfläche zum Nutzungskontext? Beschreibt sie sich selbst und verwendet sie die Begriffe der Nutzer? Fängt sie Fehler verständlich ab? Folgt die Darstellung den Regeln für Diagramme und ist sie ohne Farbunterscheidung lesbar? Und zeigt sie überhaupt die richtigen Daten?
 
-Die letzte Frage ist die wichtigste. Eine klare, gut beschriftete Darstellung falscher Daten ist gefährlicher als eine unübersichtliche Darstellung richtiger Daten, weil sie Vertrauen erzeugt. Ob jeder Spaltenname im Code zur Spalte in der Datei passt und ob Filter und Grenzwertlogik stimmen, prüfen wir deshalb mit Testdaten, deren Ergebnis wir kennen. Steht der Schwellenwert im Test auf 50 und enthalten die Testdaten die Werte 30, 60 und 80, müssen genau zwei Werte als Überschreitung erscheinen. Die Checkliste folgt damit demselben Prinzip wie das Code-Review aus `08b_CodeReview`: systematisch prüfen statt „sieht gut aus“.
-
-%%/book
-
-
-%%## Ausblick: Datenbanken hinter dem Dashboard
-
-%%scol 55 45
-**Das Dashboard funktioniert, aber:**
-
-- 10 Millionen Messwerte aus Dateien laden?
-- viele Nutzer gleichzeitig auf einer CSV-Datei?
-- Abfragen über Monate durch alle Dateien?
-
-**Dateien skalieren nicht.** Block 6 führt Datenbanken als dauerhafte Datenschicht hinter dem Dashboard ein, beginnend mit `12a_Datenhaltung`.
-%%sep
-**Heute:** CSV-Datei → Streamlit
-
-**Block 6:** {{< ai4sc-icon database >}} Datenbank → Streamlit
-
-Ein Dashboard ist nur so gut wie seine Datenquelle.
-%%/scol
-
-%%book
-
-Das Sensor-Dashboard dieser Einheit liest eine einzelne CSV-Datei. In der Ingenieurpraxis liefern Sensornetze laufend neue Messwerte, mehrere Nutzer greifen gleichzeitig zu, und historische Auswertungen brauchen Abfragen über lange Zeiträume. Für solche Anforderungen sind einzelne Dateien nicht gemacht.
-
-Diese Anforderungen motivieren Datenbanken als dauerhafte Datenschicht hinter dem Dashboard. Block 6 (Sitzungen 12 und 13) führt relationale Datenbanken und SQL ein; dieselbe Streamlit-App kann danach ihre Daten mit einer Datenbankabfrage statt aus einem CSV-Upload laden. `12a_Datenhaltung` beginnt mit der Frage, wann Dateien nicht mehr ausreichen.
+Die letzte Frage ist die wichtigste. Eine klare, gut beschriftete Darstellung falscher Daten ist gefährlicher als eine unübersichtliche Darstellung richtiger Daten, weil sie Vertrauen erzeugt. Ob jeder Spaltenname im Code zur Spalte in der Datei passt und ob Filter und Schwellenwertlogik stimmen, prüfen wir deshalb mit Testdaten, deren Ergebnis wir kennen. Steht der Schwellenwert im Test auf 50 µg/m³ und liegen die Tagesmittel der Testdaten bei 30, 60 und 80 µg/m³, müssen genau zwei Tage als Überschreitung erscheinen. Die Checkliste folgt damit demselben Prinzip wie das Code-Review aus `08b_CodeReview`: systematisch prüfen statt „sieht gut aus“.
 
 %%/book
 
