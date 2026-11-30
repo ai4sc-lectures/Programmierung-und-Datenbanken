@@ -1,0 +1,343 @@
+---
+title: "Geometriealgorithmen für CAD"
+image-credit: "cf. 'The Starry Night' by Vincent van Gogh, 1889"
+format:
+  ai4sc-style-html:
+    output-file: 10b_Geometrieprobleme_fuer_CAD.page.html
+  ai4sc-style-revealjs:
+    title-slide-attributes:
+      data-background-video: images/10b_Geometrieprobleme/mj_title.mp4
+      data-background-video-poster: images/10b_Geometrieprobleme/mj_title_poster.jpg
+    output-file: 10b_Geometrieprobleme_fuer_CAD.slide.html
+  typst:
+    output-file: 10b_Geometrieprobleme_fuer_CAD.page.pdf
+resources:
+  - images/10b_Geometrieprobleme/mj_title_poster.jpg
+---
+
+<!--
+TODO (nächstes Semester): CAD-Teil aus 10b_Geometrieprobleme.qmdx, ausgelagert für eine
+Sitzung zu CAD im 2. Semester. Noch nicht in _quarto.yaml eingetragen.
+Baut auf 10b_Geometrieprobleme auf (Orientierung, Streckenschnitt, Lotfußpunkt,
+Gaußsche Flächenformel). Die ausgeblendete Zelle unten definiert diese Funktionen,
+damit die Datei für sich läuft; im Text wird auf sie als bekannt verwiesen.
+Vor der Aufnahme: Einstieg, TL;DR und Abschluss ergänzen, Verweise auf
+10b_Geometrieprobleme prüfen, Folien in der Preview kontrollieren.
+-->
+
+%%book
+
+### TL;DR
+
+TODO
+
+%%/book
+
+```{python}
+#| include: false
+import math
+
+def abstand(p, q):
+    return math.dist(p, q)
+
+def orientierung(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+def schneiden(p1, p2, q1, q2):
+    d1 = orientierung(q1, q2, p1)
+    d2 = orientierung(q1, q2, p2)
+    d3 = orientierung(p1, p2, q1)
+    d4 = orientierung(p1, p2, q2)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+def fusspunkt(p, a, b):
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / (abx**2 + aby**2)
+    t = max(0, min(1, t))
+    return (a[0] + t * abx, a[1] + t * aby)
+
+def flaeche(punkte):
+    summe = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        summe += x1 * y2 - x2 * y1
+    return summe / 2
+```
+
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Was rechnet das CAD-Programm, wenn ich eine Wandachse bis zur Nachbarwand verlängere?" imgR="images/10b_Geometrieprobleme/dehnen_frage.svg"}
+
+%%/slides
+
+
+%%# Dieselben Bausteine im CAD
+
+%%## Stutzen und Dehnen
+
+%%scol 45 55
+Im CAD passen wir Linien aneinander an:
+
+- **Stutzen:** Linie am Schnittpunkt mit einer anderen abschneiden
+- **Dehnen:** Linie bis zu einer anderen verlängern
+
+Beides braucht den **Schnittpunkt** der beiden Geraden, auch wenn er auf der Verlängerung liegt.
+
+`schneiden` sagt nur, *ob* sich die Strecken selbst schneiden, nicht *wo*.
+%%sep
+![](images/10b_Geometrieprobleme/dehnen.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Im CAD-Programm, mit dem wir im 2. Semester konstruieren, begegnen uns dieselben Bausteine wieder, oft hinter einem einzigen Befehl. Zwei der häufigsten Befehle sind Stutzen und Dehnen. Beim Stutzen schneiden wir eine Linie dort ab, wo sie eine andere kreuzt. Beim Dehnen verlängern wir eine Linie, bis sie auf eine andere trifft, etwa eine Wandachse bis zur Achse der Nachbarwand. Das Programm muss dafür den Schnittpunkt der beiden Geraden kennen, auch wenn er wie beim Dehnen erst auf der Verlängerung einer Strecke liegt. Unsere Funktion `schneiden` hilft hier nur halb: Sie beantwortet, ob sich die Strecken selbst schneiden, aber nicht, wo.
+
+%%/book
+
+
+%%## Schnittpunkt aus den Orientierungen
+
+%%scol 45 55
+Die Orientierungen aus `schneiden` kennen wir schon:
+
+- $d_1 = o(q_1, q_2, p_1)$ und $d_2 = o(q_1, q_2, p_2)$ messen, wie weit $p_1$ und $p_2$ neben der Linie $q_1 \to q_2$ liegen
+- Entlang $p_1 \to p_2$ ändert sich der Wert gleichmäßig; auf der Linie ist er 0
+
+$$t = \frac{d_1}{d_1 - d_2}, \qquad S = p_1 + t\,(p_2 - p_1)$$
+
+- $0 \le t \le 1$: Schnitt auf der Strecke (Stutzen)
+- $t > 1$: Schnitt auf der Verlängerung (Dehnen)
+- $d_1 = d_2$: Linien parallel, kein Schnittpunkt
+%%sep
+![](images/10b_Geometrieprobleme/schnitt_herleitung.svg){.ragged .nostretch fig-align="center" width="90%"}
+%%/scol
+
+%%book
+
+Für den Schnittpunkt brauchen wir keine neue Formel, sondern nur die Orientierungen, die `schneiden` ohnehin berechnet. Die Orientierung $d_1 = o(q_1, q_2, p_1)$ ist proportional zum Abstand von $p_1$ zur Linie $q_1 \to q_2$, mit Vorzeichen für die Seite; dasselbe gilt für $d_2$ und $p_2$. Wandern wir von $p_1$ in Richtung $p_2$, ändert sich die Orientierung gleichmäßig: Bei $p_1$ ist sie $d_1$, bei $p_2$ ist sie $d_2$, und nach $t$ Streckenlängen ist sie $d_1 + t\,(d_2 - d_1)$. Auf der Linie $q_1 \to q_2$ ist sie null. Setzen wir den Ausdruck gleich null, folgt $t = d_1 / (d_1 - d_2)$, und der Schnittpunkt ist $S = p_1 + t\,(p_2 - p_1)$.
+
+Im Diagramm liegt $p_1$ mit $d_1 = 48$ doppelt so weit von der Wand entfernt wie $p_2$ mit $d_2 = 24$. Die Orientierung sinkt also auf der Strecke von $p_1$ nach $p_2$ um die Hälfte, und nach zwei Streckenlängen ist sie null: $t = 48 / (48 - 24) = 2$. Der Wert von $t$ sagt dem CAD-Programm auch, welcher Befehl passt. Zwischen 0 und 1 liegt der Schnittpunkt auf der Strecke, und Stutzen ist möglich. Größer als 1 liegt er auf der Verlängerung hinter $p_2$, und Dehnen ist nötig. Sind $d_1$ und $d_2$ gleich, verläuft die Strecke parallel zur Linie, und es gibt keinen Schnittpunkt.
+
+%%/book
+
+
+%%## Beispiel – Wandachse bis zur Nachbarwand dehnen
+
+%%scol 40 60
+Wandachse von (0, 0) nach (4, 2), Nachbarwand bei x = 8.
+
+- `schneiden` meldet `False`: die Achse reicht nicht bis zur Wand
+- `t = 2`: Schnittpunkt auf der Verlängerung → Dehnen
+- Die Fänge „Lot“ und „Nächster“ im CAD sind `fusspunkt` aus dem Abstandsbeispiel
+%%sep
+```{python}
+#| echo: true
+def schnitt_t(p1, p2, q1, q2):
+    d1 = orientierung(q1, q2, p1)
+    d2 = orientierung(q1, q2, p2)
+    return d1 / (d1 - d2)
+
+def schnittpunkt(p1, p2, q1, q2):
+    t = schnitt_t(p1, p2, q1, q2)
+    return (p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1]))
+
+achse = ((0, 0), (4, 2))
+wand = ((8, 0), (8, 6))
+```
+
+```{python}
+#| echo: true
+schneiden(*achse, *wand)
+```
+
+```{python}
+#| echo: true
+schnitt_t(*achse, *wand)
+```
+
+```{python}
+#| echo: true
+schnittpunkt(*achse, *wand)
+```
+%%/scol
+
+%%book
+
+Die Funktion `schnitt_t` berechnet die beiden Orientierungen wie `schneiden` und daraus $t$; `schnittpunkt` setzt $t$ in $p_1 + t\,(p_2 - p_1)$ ein. Der Stern in `schneiden(*achse, *wand)` packt die beiden Punktpaare aus, sodass die Funktion vier Punkte erhält. Für die Wandachse meldet `schneiden` den Wert `False`, denn die Strecke von (0, 0) nach (4, 2) endet vor der Wand. Mit $t = 2$ liegt der Schnittpunkt doppelt so weit vom Anfang entfernt wie das Ende der Achse, bei (8, 4). Das CAD-Programm verlängert die Achse bis dorthin.
+
+Auch die Objektfänge des CAD-Programms kennen wir schon. Der Fang „Lot“ setzt den Cursor auf den Lotfußpunkt einer Linie, der Fang „Nächster“ auf den nächsten Punkt einer Strecke. Beides berechnet unsere Funktion `fusspunkt` aus dem Abstandsbeispiel: einmal ohne, einmal mit Begrenzung von $t$ auf $[0, 1]$.
+
+%%/book
+
+
+%%## Fläche und Schwerpunkt einer Kontur
+
+%%scol 45 55
+CAD zeigt für eine geschlossene Kontur Fläche und Schwerpunkt an.
+
+Zerlegung in Dreiecke vom Ursprung, wie bei der Gaußschen Flächenformel:
+
+- Dreiecksfläche $k_i / 2$ mit $k_i = x_i\,y_{i+1} - x_{i+1}\,y_i$
+- Dreiecksschwerpunkt: Mittel der drei Ecken
+- Schwerpunkt der Kontur: nach Fläche gewichtetes Mittel
+
+$$x_S = \frac{1}{6A}\sum (x_i + x_{i+1})\,k_i, \qquad y_S = \frac{1}{6A}\sum (y_i + y_{i+1})\,k_i$$
+%%sep
+![](images/10b_Geometrieprobleme/schwerpunkt_dreiecke.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Fragen wir im CAD-Programm die Eigenschaften einer geschlossenen Kontur ab, erhalten wir unter anderem ihre Fläche und ihren Schwerpunkt. Die Fläche liefert die Gaußsche Flächenformel. Den Schwerpunkt erhalten wir mit derselben Zerlegung in Dreiecke: Jede Kante bildet mit dem Ursprung ein Dreieck. Seine Fläche ist $k_i / 2$, die halbe Orientierung, und sein Schwerpunkt ist das Mittel seiner drei Ecken, also $((0 + x_i + x_{i+1})/3,\; (0 + y_i + y_{i+1})/3)$. Der Schwerpunkt der ganzen Kontur ist das nach Fläche gewichtete Mittel der Dreiecksschwerpunkte. Fassen wir die Faktoren zusammen, entsteht die Formel auf der Folie mit dem Nenner $6A$. Beim L-Profil liegt der Ursprung in der Ecke $P_0$; die vier Dreiecke füllen das Profil genau aus.
+
+%%/book
+
+
+%%## Beispiel – Fläche und Schwerpunkt des L-Profils
+
+%%scol 40 60
+L-Profil, 12 cm × 10 cm, Wandstärke 2 cm.
+
+- `k`: doppelte Dreiecksfläche, die Orientierung von vorhin
+- `flaeche` aus dem Weltnaturerbe-Beispiel wird wiederverwendet
+- Probe: zwei Rechtecke, 24 cm² bei (6, 1) und 16 cm² bei (1, 6)
+%%sep
+```{python}
+#| echo: true
+def schwerpunkt(punkte):
+    a = flaeche(punkte)
+    sx = sy = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        k = x1 * y2 - x2 * y1
+        sx += (x1 + x2) * k
+        sy += (y1 + y2) * k
+    return (sx / (6 * a), sy / (6 * a))
+
+profil = [(0, 0), (12, 0), (12, 2), (2, 2), (2, 10), (0, 10)]
+```
+
+```{python}
+#| echo: true
+flaeche(profil)   # cm²
+```
+
+```{python}
+#| echo: true
+schwerpunkt(profil)   # cm
+```
+%%/scol
+
+%%book
+
+Die Funktion `schwerpunkt` läuft wie `flaeche` einmal über alle Kanten und summiert die gewichteten Dreiecksschwerpunkte. Für das L-Profil ergeben sich 40 cm² und der Schwerpunkt (4 cm, 3 cm). Zur Probe zerlegen wir das Profil in zwei Rechtecke: den waagrechten Schenkel mit 12 cm × 2 cm, also 24 cm² mit Schwerpunkt bei (6, 1), und den senkrechten Teil darüber mit 2 cm × 8 cm, also 16 cm² mit Schwerpunkt bei (1, 6). Das gewichtete Mittel ist $x_S = (24 \cdot 6 + 16 \cdot 1)/40 = 4$ und $y_S = (24 \cdot 1 + 16 \cdot 6)/40 = 3$.
+
+Für die Statik ist die nächste Größe das Flächenträgheitsmoment. Dieselbe Schleife liefert es, wenn wir jedes $k_i$ mit $y_i^2 + y_i\,y_{i+1} + y_{i+1}^2$ gewichten und durch 12 teilen. Das Ergebnis bezieht sich auf die x-Achse des Koordinatensystems; mit dem Satz von Steiner, $I_{x,S} = I_x - A\,y_S^2$, verschieben wir es in den Schwerpunkt:
+
+```{python}
+#| echo: true
+def traegheit_x(punkte):
+    s = 0
+    n = len(punkte)
+    for i in range(n):
+        x1, y1 = punkte[i]
+        x2, y2 = punkte[(i + 1) % n]
+        s += (y1**2 + y1 * y2 + y2**2) * (x1 * y2 - x2 * y1)
+    return s / 12
+
+ys = schwerpunkt(profil)[1]
+```
+
+```{python}
+#| echo: true
+round(traegheit_x(profil) - flaeche(profil) * ys**2, 1)   # cm⁴
+```
+
+Die Probe mit den beiden Rechtecken, $b h^3 / 12$ und dem Satz von Steiner, ergibt denselben Wert:
+
+```{python}
+#| echo: true
+12 * 2**3 / 12 + 24 * (1 - 3)**2 + 2 * 8**3 / 12 + 16 * (6 - 3)**2
+```
+
+Die Zerlegung in Rechtecke funktioniert nur, solange wir passende Rechtecke finden. Die Polygonformel funktioniert für jede Kontur, die als Liste von Eckpunkten vorliegt.
+
+%%/book
+
+
+%%## Drehen um einen Basispunkt
+
+%%scol 45 55
+CAD-Befehl „Drehen“ mit Basispunkt $c$:
+
+1. Verschieben: Basispunkt in den Ursprung, $x - c_x$, $y - c_y$
+2. Drehen um den Ursprung: $x' = x\cos\alpha - y\sin\alpha$, $y' = x\sin\alpha + y\cos\alpha$
+3. Zurückschieben: $+\,c_x$, $+\,c_y$
+
+„Schieben“ ist Schritt 1 allein, „Skalieren“ multipliziert mit $s$.
+
+In der Vermessung: Helmert-Transformation, alle drei zusammen.
+%%sep
+![](images/10b_Geometrieprobleme/drehung.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%/scol
+
+%%book
+
+Der CAD-Befehl „Drehen“ fragt nach einem Basispunkt, um den gedreht wird, etwa den Schwerpunkt eines Bauteils. Die Drehformel mit Sinus und Kosinus gilt aber nur für Drehungen um den Ursprung. Wir verschieben deshalb zuerst so, dass der Basispunkt im Ursprung liegt, drehen dann und verschieben anschließend zurück. Die Befehle „Schieben“ und „Skalieren“ sind einfachere Formeln derselben Art: Schieben addiert einen festen Vektor, Skalieren multipliziert jede Koordinate mit einem Faktor. In der Vermessung fasst die ebene Helmert-Transformation Verschiebung, Drehung und Maßstab zusammen, um Koordinaten aus einem lokalen Messsystem in ein Landessystem zu überführen.
+
+%%/book
+
+
+%%## Beispiel – L-Profil um den Schwerpunkt drehen
+
+%%scol 40 60
+Basispunkt: Schwerpunkt S = (4, 3), Drehung um 90°.
+
+- Erwartet: (12, 0) → (7, 11)
+- Ergebnis: 7,000000000000001 statt 7
+- $\cos 90°$ ist als Gleitkommazahl nicht exakt 0 → Toleranz wie beim Punkt auf der Kante
+- Probe: Die Fläche bleibt 40 cm²
+%%sep
+```{python}
+#| echo: true
+def drehen_um(punkte, c, winkel_grad):
+    w = math.radians(winkel_grad)
+    cos_w, sin_w = math.cos(w), math.sin(w)
+    return [(c[0] + cos_w * (x - c[0]) - sin_w * (y - c[1]),
+             c[1] + sin_w * (x - c[0]) + cos_w * (y - c[1]))
+            for x, y in punkte]
+
+gedreht = drehen_um(profil, schwerpunkt(profil), 90)
+```
+
+```{python}
+#| echo: true
+gedreht[1]   # war (12, 0)
+```
+
+```{python}
+#| echo: true
+math.isclose(gedreht[1][0], 7)
+```
+
+```{python}
+#| echo: true
+flaeche(gedreht)
+```
+%%/scol
+
+%%book
+
+Die Funktion `drehen_um` setzt die drei Schritte in einer Formel um: Sie zieht den Basispunkt ab, dreht und addiert ihn wieder. Wir drehen das L-Profil um seinen Schwerpunkt (4, 3). Der Punkt (12, 0) liegt 8 cm rechts und 3 cm unter dem Schwerpunkt; nach einer Vierteldrehung liegt er 3 cm rechts und 8 cm über ihm, also bei (7, 11). Python liefert für die x-Koordinate aber 7,000000000000001, weil $\pi/2$ und damit $\cos 90°$ als Gleitkommazahl nicht exakt darstellbar sind. Für das Bauteil ist dieser Fehler bedeutungslos, für einen Vergleich mit `==` nicht. `math.isclose` vergleicht mit einer kleinen relativen Toleranz und bestätigt den erwarteten Wert. Die Fläche bleibt bei der Drehung 40 cm², eine einfache Probe für jede Transformation, die die Form nicht verändern soll.
+
+%%/book
+
+
+%%references
+%%final

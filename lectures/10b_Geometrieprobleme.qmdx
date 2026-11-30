@@ -1,5 +1,5 @@
 ---
-title: "Geometrieprobleme"
+title: "Geometriealgorithmen"
 image-credit: "cf. 'The Starry Night' by Vincent van Gogh, 1889"
 format:
   ai4sc-style-html:
@@ -27,7 +27,7 @@ resources:
 
 ### TL;DR
 
-Geometrische Probleme fragen nach Lage, Abstand, Schnitt oder Fläche räumlicher Objekte. Zwei Grundrechnungen auf Punkten, der Abstand nach Pythagoras und die Orientierung eines Punkts zu einer Linie, tragen alle Algorithmen dieser Lektion. Am Beispiel einer Messung im Weltnaturerbe-Gebiet „Alte Buchenwälder“ auf Jasmund (Rügen) entwerfen wir daraus Schritt für Schritt den Punkt-in-Polygon-Test und lösen weitere Fragen aus GIS und CAD mit denselben Bausteinen. Dabei zeigt sich: Ein Algorithmus liefert nur dann richtige Ergebnisse, wenn Repräsentation und Koordinatensystem der Eingabe stimmen.
+Geometrische Probleme fragen nach Lage, Abstand, Schnitt oder Fläche räumlicher Objekte. Zwei Grundrechnungen auf Punkten, der Abstand nach Pythagoras und die Orientierung eines Punkts zu einer Linie, tragen alle Algorithmen dieser Lektion. Am Beispiel einer Messung im Weltnaturerbe-Gebiet „Alte Buchenwälder“ auf Jasmund (Rügen) entwerfen wir daraus Schritt für Schritt den Punkt-in-Polygon-Test und lösen weitere Fragen aus dem GIS mit denselben Bausteinen. Dabei zeigt sich: Ein Algorithmus liefert nur dann richtige Ergebnisse, wenn Repräsentation und Koordinatensystem der Eingabe stimmen.
 
 %%/book
 
@@ -639,7 +639,7 @@ Der Sonderfall „auf der Grenze“ hat eine zweite, numerische Seite. Der Mitte
 %%/book
 
 
-%%# Weitere Fragen im GIS
+%%# Messen am Polygon
 
 %%## Abstand zur Gebietsgrenze
 
@@ -768,6 +768,8 @@ Die Funktion `flaeche` ist eine direkte Übersetzung der Formel. Für das Gebiet
 
 %%/book
 
+
+%%# Hüllen und Vereinfachen
 
 %%## Viele Messungen, viele Gebiete: Bounding Box
 
@@ -942,8 +944,6 @@ Toleranz 10 m.
 - Basisfall: weniger als 3 Punkte oder flach genug
 - `[:-1]` verhindert, dass der Teilungspunkt doppelt vorkommt
 - 238 → 105 Punkte, Fläche ändert sich um 0,1 %
-
-![](images/10b_Geometrieprobleme/douglas_peucker.svg){.ragged .nostretch fig-align="center" width="40%"}
 %%sep
 ```{python}
 #| echo: true
@@ -981,260 +981,15 @@ Die Funktion `douglas_peucker` verwendet `fusspunkt` und `abstand` aus dem Absta
 %%/book
 
 
-%%# Dieselben Bausteine im CAD
+%%## Ergebnis – Grenze vor und nach der Vereinfachung
 
-%%## Schnittpunkt-Fang: Stutzen und Dehnen
+![](images/10b_Geometrieprobleme/douglas_peucker.svg){.ragged .nostretch fig-align="center" width="45%"}
 
-%%scol 45 55
-CAD braucht beim Stutzen, Dehnen und beim Fang „Schnittpunkt“ nicht nur *ob*, sondern *wo*:
-
-$$S = p_1 + t\,(p_2 - p_1), \quad t = \frac{(q_1 - p_1) \times (q_2 - q_1)}{(p_2 - p_1) \times (q_2 - q_1)}$$
-
-- $\times$ ist wieder das 2D-Kreuzprodukt
-- Nenner 0 → Linien parallel
-- $0 \le t \le 1$ → Schnittpunkt liegt auf der Strecke
-%%sep
-![](images/10b_Geometrieprobleme/schnittpunkt.svg){.ragged .nostretch fig-align="center" width="100%"}
-%%/scol
+Mehr als die Hälfte der Punkte entfällt; die Form bleibt auf 10 m genau erhalten.
 
 %%book
 
-Im CAD-Programm, mit dem wir im 2. Semester konstruieren, begegnen uns dieselben Bausteine wieder, oft hinter einem einzigen Befehl. Beim Stutzen und Dehnen von Linien und beim Objektfang „Schnittpunkt“ genügt es nicht zu wissen, ob sich zwei Linien schneiden; das Programm braucht den Schnittpunkt selbst. Wir beschreiben die erste Linie als $p_1 + t\,(p_2 - p_1)$. Der Parameter $t$ des Schnittpunkts ergibt sich als Quotient zweier Kreuzprodukte. Ist der Nenner null, sind die Linien parallel. Liegt $t$ zwischen 0 und 1, liegt der Schnittpunkt auf der Strecke; sonst liegt er auf ihrer Verlängerung. Genau diese Unterscheidung braucht der Befehl „Dehnen“.
-
-%%/book
-
-
-%%## Beispiel – Schnittpunkt zweier Wandachsen
-
-%%scol 40 60
-Zwei Wandachsen im Grundriss, Maße in m.
-
-- `nenner`: Kreuzprodukt der Richtungen
-- `t`: Lage des Schnittpunkts auf der ersten Achse
-- `schneiden` aus dem Streckenschnitt prüft vorher, ob es einen Schnitt gibt
-%%sep
-```{python}
-#| echo: true
-def schnittpunkt(p1, p2, q1, q2):
-    rx, ry = p2[0] - p1[0], p2[1] - p1[1]
-    sx, sy = q2[0] - q1[0], q2[1] - q1[1]
-    nenner = rx * sy - ry * sx
-    t = ((q1[0] - p1[0]) * sy - (q1[1] - p1[1]) * sx) / nenner
-    return (p1[0] + t * rx, p1[1] + t * ry)
-```
-
-```{python}
-#| echo: true
-schneiden((0, 0), (8, 4), (2, 6), (6, -2))
-```
-
-```{python}
-#| echo: true
-schnittpunkt((0, 0), (8, 4), (2, 6), (6, -2))
-```
-%%/scol
-
-%%book
-
-Die Funktion `schnittpunkt` berechnet die beiden Richtungsvektoren, das Kreuzprodukt im Nenner und daraus $t$. Für die beiden Wandachsen liefert `schneiden` aus dem Abschnitt zum Punkt im Polygon zuerst `True`, und der Schnittpunkt liegt bei (4, 2). Die Funktion selbst prüft nicht, ob der Nenner null ist; bei parallelen Achsen bricht sie mit einer Division durch null ab. Ein CAD-Programm fängt diesen Fall vorher ab.
-
-%%/book
-
-
-%%## Fang „Lot“ und „Nächster“
-
-%%scol 45 55
-Derselbe Lotfußpunkt wie beim Abstand zur Gebietsgrenze:
-
-- **Lot:** Fußpunkt auf der Geraden, $t$ unbegrenzt
-- **Nächster:** Fußpunkt auf der Strecke, $t \in [0, 1]$
-- Abstand vom Fußpunkt nach Pythagoras
-
-Ein CAD-Befehl, zwei Bausteine.
-%%sep
-![](images/10b_Geometrieprobleme/punkt_strecke.svg){.ragged .nostretch fig-align="center" width="100%"}
-%%/scol
-
-%%book
-
-Die Objektfänge „Lot“ und „Nächster“ setzen den Cursor auf einen Punkt einer vorhandenen Linie. Beide verwenden den Lotfußpunkt aus dem Abschnitt zum Abstand zur Gebietsgrenze. Beim Fang „Lot“ ist der Fußpunkt auf der unendlichen Geraden gemeint, $t$ bleibt unbegrenzt. Beim Fang „Nächster“ ist der nächste Punkt der Strecke gemeint, $t$ wird auf $[0, 1]$ begrenzt, wie in unserer Funktion `fusspunkt`.
-
-%%/book
-
-
-%%## Beispiel – Lotfußpunkt auf einer Wandachse
-
-%%scol 40 60
-Wandachse von (0, 0) nach (8, 0).
-
-- $p_1 = (5, 4)$: Fuß auf der Achse bei (5, 0)
-- $p_2 = (10, 3)$: Fuß wäre hinter dem Ende → Endpunkt (8, 0)
-- Abstand nach Pythagoras: $\sqrt{2^2 + 3^2}$
-%%sep
-```{python}
-#| echo: true
-fusspunkt((5, 4), (0, 0), (8, 0))
-```
-
-```{python}
-#| echo: true
-fusspunkt((10, 3), (0, 0), (8, 0))
-```
-
-```{python}
-#| echo: true
-round(abstand((10, 3), fusspunkt((10, 3), (0, 0), (8, 0))), 2)
-```
-%%/scol
-
-%%book
-
-Für den Punkt (5, 4) liegt der Lotfußpunkt auf der Wandachse bei (5, 0). Für den Punkt (10, 3) läge er bei (10, 0), hinter dem Ende der Achse; `fusspunkt` begrenzt $t$ auf 1 und liefert den Endpunkt (8, 0). Der Abstand dorthin ist $\sqrt{2^2 + 3^2} \approx 3{,}61$ m. Der Code ist unverändert aus dem GIS-Beispiel übernommen.
-
-%%/book
-
-
-%%## Querschnittswerte aus den Eckpunkten
-
-%%scol 45 55
-Dieselbe Schleife über alle Kanten wie bei der Fläche, mit $k_i = x_i\,y_{i+1} - x_{i+1}\,y_i$:
-
-$$A = \tfrac{1}{2}\sum k_i \qquad y_S = \frac{1}{6A}\sum (y_i + y_{i+1})\,k_i$$
-
-$$I_x = \tfrac{1}{12}\sum (y_i^2 + y_i\,y_{i+1} + y_{i+1}^2)\,k_i$$
-
-Satz von Steiner: $I_{x,S} = I_x - A\,y_S^2$
-
-Gilt für jeden polygonalen Querschnitt; CAD gibt diese Werte für geschlossene Konturen aus.
-%%sep
-![](images/10b_Geometrieprobleme/querschnitt.svg){.ragged .nostretch fig-align="center" width="100%"}
-%%/scol
-
-%%book
-
-Die Gaußsche Flächenformel lässt sich erweitern. Gewichten wir jeden Summanden $k_i$ mit den Koordinaten seiner Kante, erhalten wir mit derselben Schleife den Schwerpunkt und das Flächenträgheitsmoment eines Polygons. Das ist genau das, was die Statik für Querschnitte braucht, und was CAD-Programme ausgeben, wenn wir die Eigenschaften einer geschlossenen Kontur abfragen. Die Formel für $I_x$ liefert das Trägheitsmoment bezogen auf die x-Achse des Koordinatensystems; mit dem Satz von Steiner verschieben wir es in den Schwerpunkt. Der Vorteil: Die Formeln gelten für jeden polygonalen Querschnitt, auch für L- und T-Profile, für die es keine einfache Tabellenformel gibt.
-
-%%/book
-
-
-%%## Beispiel – L-Querschnitt
-
-%%scol 50 50
-```{python}
-#| echo: true
-def schwerpunkt_y(punkte):
-    s = 0
-    n = len(punkte)
-    for i in range(n):
-        x1, y1 = punkte[i]
-        x2, y2 = punkte[(i + 1) % n]
-        s += (y1 + y2) * (x1 * y2 - x2 * y1)
-    return s / (6 * flaeche(punkte))
-
-def traegheit_x(punkte):
-    s = 0
-    n = len(punkte)
-    for i in range(n):
-        x1, y1 = punkte[i]
-        x2, y2 = punkte[(i + 1) % n]
-        s += (y1**2 + y1 * y2 + y2**2) * (x1 * y2 - x2 * y1)
-    return s / 12
-```
-%%sep
-L-Profil, 12 cm × 10 cm, Wandstärke 2 cm:
-
-```{python}
-#| echo: true
-profil = [(0, 0), (12, 0), (12, 2), (2, 2), (2, 10), (0, 10)]
-```
-
-```{python}
-#| echo: true
-flaeche(profil)   # cm²
-```
-
-```{python}
-#| echo: true
-schwerpunkt_y(profil)   # cm
-```
-
-```{python}
-#| echo: true
-ys = schwerpunkt_y(profil)
-round(traegheit_x(profil) - flaeche(profil) * ys**2, 1)   # cm⁴
-```
-%%/scol
-
-%%book
-
-Für das L-Profil mit 12 cm und 10 cm Schenkellänge und 2 cm Wandstärke liefert `flaeche` 40 cm², der Schwerpunkt liegt 3 cm über der Unterkante, und das Trägheitsmoment um die waagrechte Schwerachse beträgt 333,3 cm⁴. Zur Probe zerlegen wir das Profil in zwei Rechtecke: den waagrechten Schenkel mit 12 cm × 2 cm und den senkrechten Teil mit 2 cm × 8 cm darüber. Mit $b h^3 / 12$ und dem Satz von Steiner ergibt sich dasselbe:
-
-```{python}
-#| echo: true
-12 * 2**3 / 12 + 24 * (1 - 3)**2 + 2 * 8**3 / 12 + 16 * (6 - 3)**2
-```
-
-Die Zerlegung funktioniert nur, solange wir passende Rechtecke finden. Die Polygonformel funktioniert für jede Kontur, die als Liste von Eckpunkten vorliegt.
-
-%%/book
-
-
-%%## Schieben, Drehen, Skalieren
-
-%%scol 45 55
-Die CAD-Grundbefehle als Formeln für jeden Punkt:
-
-- **Schieben:** $x' = x + \Delta x$, $y' = y + \Delta y$
-- **Drehen** um den Ursprung um $\alpha$: $x' = x\cos\alpha - y\sin\alpha$, $y' = x\sin\alpha + y\cos\alpha$
-- **Skalieren:** $x' = s\,x$, $y' = s\,y$
-
-Drehen um einen anderen Punkt: hinschieben, drehen, zurückschieben.
-
-In der Vermessung: Helmert-Transformation (alle drei zusammen).
-%%sep
-![](images/10b_Geometrieprobleme/drehung.svg){.ragged .nostretch fig-align="center" width="100%"}
-%%/scol
-
-%%book
-
-Die Befehle Schieben, Drehen und Skalieren gehören zu den ersten, die wir im CAD verwenden. Hinter jedem steckt eine Formel, die auf jeden Punkt der Geometrie angewendet wird. Schieben addiert einen festen Vektor. Drehen um den Ursprung kombiniert beide Koordinaten über Sinus und Kosinus des Drehwinkels. Skalieren multipliziert mit einem Faktor. Soll um einen anderen Punkt gedreht werden, verschieben wir diesen Punkt zuerst in den Ursprung, drehen und verschieben zurück. In der Vermessung fasst die ebene Helmert-Transformation Verschiebung, Drehung und Maßstab zusammen, um Koordinaten aus einem lokalen Messsystem in ein Landessystem zu überführen.
-
-%%/book
-
-
-%%## Beispiel – Profil um 90° drehen
-
-%%scol 40 60
-
-- `math.radians`: Python rechnet in Bogenmaß
-- Erwartet: (12, 0) → (0, 12)
-- Ergebnis: x = 7,3 · 10⁻¹⁶ statt 0
-- $\cos 90°$ ist als Gleitkommazahl nicht exakt 0 → Toleranz wie beim Punkt auf der Kante
-%%sep
-```{python}
-#| echo: true
-def drehen(punkte, winkel_grad):
-    w = math.radians(winkel_grad)
-    c, s = math.cos(w), math.sin(w)
-    return [(c * x - s * y, s * x + c * y) for x, y in punkte]
-
-gedreht = drehen(profil, 90)
-```
-
-```{python}
-#| echo: true
-gedreht[1][0]   # x von (12, 0) nach der Drehung
-```
-
-```{python}
-#| echo: true
-abs(gedreht[1][0]) < 1e-9
-```
-%%/scol
-
-%%book
-
-Die Funktion `drehen` wendet die Drehformel auf jeden Punkt an. Der Punkt (12, 0) sollte nach einer Vierteldrehung bei (0, 12) landen. Tatsächlich ist seine x-Koordinate ein winziger Wert in der Größenordnung $10^{-16}$, weil $\pi/2$ und damit $\cos 90°$ als Gleitkommazahl nicht exakt darstellbar sind. Für das Bauteil ist dieser Fehler bedeutungslos, für einen Vergleich mit `==` nicht. Es ist derselbe Effekt wie beim Punkt auf der Kante: Berechnete Koordinaten vergleichen wir mit Toleranz.
+Der Vergleich zeigt, wo die Punkte wegfallen: vor allem entlang der Steilküste im Osten und an der Südspitze, wo die Grenze in kurzen, fast geraden Abschnitten verläuft. Die Ecken der Einbuchtung im Westen und die Knicke am Nordwestarm bleiben erhalten, weil sie weiter als 10 m von jeder Abkürzung entfernt liegen. Für den Strahltest bedeutet das weniger als halb so viele Kanten pro Messung.
 
 %%/book
 
