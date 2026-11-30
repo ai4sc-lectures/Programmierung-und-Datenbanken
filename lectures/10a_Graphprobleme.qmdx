@@ -27,14 +27,14 @@ resources:
 
 ### TL;DR
 
-Viele Aufgaben im Bauingenieurwesen sind Graphprobleme: Orte oder Bauteile sind durch Straßen, Rohre oder Türen verbunden, und gefragt ist nach Wegen, Erreichbarkeit oder Fluss. In diesem Kapitel lernen wir, ein solches Problem zu erkennen und als Graph aus Knoten, Kanten, Gewichten und Richtungen darzustellen. Danach betrachten wir die wichtigsten Algorithmen an einem an Rostock angelehnten Netz: Breitensuche für die kleinste Zahl von Abschnitten, Tiefensuche für die Erreichbarkeit, Dijkstra und A\* für den kürzesten Weg mit Gewichten, Kruskal für den minimalen Spannbaum und den maximalen Fluss mit seinem minimalen Schnitt als Engpass des Netzes. Zum Schluss fassen wir in einer Checkliste zusammen, worauf wir bei Code für Graphprobleme achten.
+Viele Aufgaben im Ingenieurwesen sind Graphprobleme: Orte oder Bauteile sind durch Straßen, Rohre oder Türen verbunden, und gefragt ist nach Wegen, Erreichbarkeit oder Fluss. In diesem Kapitel lernen wir, ein solches Problem zu erkennen und als Graph aus Knoten, Kanten, Gewichten und Richtungen darzustellen. Danach betrachten wir die wichtigsten Algorithmen an einem an Rostock angelehnten Netz: Breitensuche für die kleinste Zahl von Abschnitten, Tiefensuche für die Erreichbarkeit, Dijkstra und A\* für den kürzesten Weg mit Gewichten, Kruskal für den minimalen Spannbaum und den maximalen Fluss mit seinem minimalen Schnitt als Engpass des Netzes. Zum Schluss fassen wir in einer Checkliste zusammen, worauf wir bei Code für Graphprobleme achten.
 
 %%/book
 
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Welche Netze im Bauwesen kennst du?" capR="Midjourney: Facade safety netting on an old building" imgR="images/10a_Graphprobleme/mj_netze.png"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Welche Netze im Bau- und Umweltingenieurwesen kennst du?" capR="Midjourney: Facade safety netting on an old building" imgR="images/10a_Graphprobleme/mj_netze.png"}
 
 %%/slides
 
@@ -67,7 +67,7 @@ Beispiel: Fußwege in Rostock, die Petribrücke ist das Nadelöhr über die Warn
 
 %%book
 
-In `09b_Algorithmen` haben wir gesehen, dass wir ein Problem zuerst einer Problemklasse zuordnen und dann einen passenden Algorithmus wählen. Graphprobleme sind eine der wichtigsten Problemklassen im Bauingenieurwesen. Ihr Kennzeichen ist eine Beziehungsstruktur: Es gibt Entitäten, etwa Kreuzungen, Schächte oder Räume, und Verbindungen zwischen ihnen, etwa Straßen, Rohre oder Türen. Gefragt wird nach Wegen durch dieses Netz, nach der Erreichbarkeit von Teilen des Netzes oder nach dem Fluss, der durch das Netz geht.
+In `09b_Algorithmen` haben wir gesehen, dass wir ein Problem zuerst einer Problemklasse zuordnen und dann einen passenden Algorithmus wählen. Graphprobleme sind eine der wichtigsten Problemklassen im Bau- und Umweltingenieurwesen. Ihr Kennzeichen ist eine Beziehungsstruktur: Es gibt Entitäten, etwa Kreuzungen, Schächte oder Räume, und Verbindungen zwischen ihnen, etwa Straßen, Rohre oder Türen. Gefragt wird nach Wegen durch dieses Netz, nach der Erreichbarkeit von Teilen des Netzes oder nach dem Fluss, der durch das Netz geht.
 
 Typische Fragen, die auf ein Graphproblem hindeuten, sind:
 
@@ -749,8 +749,6 @@ Polynomiale Zeit: Aufwand wächst wie $n^2$, $n^3$, … (→ `09b_Algorithmen`)
 Bisher suchten wir Wege zwischen zwei Orten. Beim **Rundreiseproblem** (englisch *Traveling Salesman Problem*) sollen dagegen alle Orte einmal besucht werden: Eine Kontrollfahrt soll 20 Rostocker Baustellen anfahren und auf dem kürzesten Weg zum Bauhof zurückkehren. Für eine vorgeschlagene Route ist schnell geprüft, ob sie kürzer als eine bestimmte Strecke ist. Die kürzeste Route zu finden, hieße dagegen ohne besseren Trick, $(20-1)!/2 \approx 6 \cdot 10^{16}$ Routen zu vergleichen.
 
 Die Sortier- und Suchverfahren aus [Algorithmen (S09)](09b_Algorithmen.page.html) und der Dijkstra-Algorithmus brauchen höchstens polynomiell viele Schritte, etwa $O(n^2)$ oder $O(n \cdot \log(n))$. Probleme, die sich so lösen lassen, bilden die Klasse **P**. Daneben gibt es Probleme, deren Lösung sich zwar schnell *prüfen*, aber nach heutigem Wissen nicht schnell *finden* lässt; die Klasse aller Probleme mit schnell prüfbarer Lösung heißt **NP**. Jedes Problem in P liegt auch in NP. Ob umgekehrt jedes Problem in NP auch schnell lösbar ist, ob also P = NP gilt, ist offen. Die Frage gehört zu den Millennium-Problemen des Clay Mathematics Institute, für deren Lösung ein Preisgeld von einer Million Dollar ausgesetzt ist; die meisten Fachleute vermuten P ≠ NP.
-
-Im Oktober 2026 haben OpenAI und Anthropic unabhängig voneinander gemeldet, dass ihre KI-Modelle einen neuen Algorithmus für 3-SAT gefunden haben [@howlett2026dueling]. 3-SAT ist das Erfüllbarkeitsproblem der Aussagenlogik: Gibt es für eine Formel aus vielen Bedingungen eine Belegung der Variablen mit wahr und falsch, die alle Bedingungen erfüllt? Wie die Rundreise ist es NP-vollständig. Der gemeldete Algorithmus ist nur geringfügig schneller als exponentiell, würde aber die seit 1999 vermutete Exponentialzeit-Hypothese (englisch *Exponential Time Hypothesis*, ETH) widerlegen, eine stärkere Annahme als P ≠ NP. Beide Beweise sind im Beweisassistenten Lean formalisiert; externe Fachleute prüfen sie, haben sie aber noch nicht bestätigt. Die Frage P = NP beantworten sie nicht, und praktisch ändert sich nichts: Schneller als bisherige Verfahren wird der neue Algorithmus erst bei unvorstellbar großen Formeln.
 
 Genau genommen liegt die Ja-Nein-Frage „Gibt es eine Rundreise, die kürzer als eine bestimmte Strecke ist?“ in NP, denn eine vorgeschlagene Route lässt sich schnell daraufhin prüfen. Diese Frage ist sogar **NP-schwer** (englisch *NP-hard*). Das bedeutet: Jedes andere Problem in NP, etwa ein Stundenplan, ein Sudoku oder die Belegung von Maschinen, lässt sich mit geringem Aufwand in eine Rundreise-Frage umformen, sodass deren Antwort auch die ursprüngliche Frage beantwortet. Diese Umformung heißt Reduktion. Fände jemand ein schnelles Verfahren für die Rundreise-Frage, ließen sich deshalb alle Probleme in NP schnell lösen, und es wäre P = NP. Ein Problem, das NP-schwer ist und zugleich selbst in NP liegt, heißt **NP-vollständig** (englisch *NP-complete*); die Rundreise-Frage ist ein solches Problem. Die Suche nach der kürzesten Rundreise selbst liegt dagegen nicht in NP, weil sich nicht schnell prüfen lässt, ob eine Route wirklich die kürzeste ist. Sie ist aber ebenfalls NP-schwer, denn wer die kürzeste Rundreise kennt, kann die Ja-Nein-Frage sofort beantworten. In der Praxis nutzt man für solche Probleme Heuristiken, die schnell eine gute, aber nicht garantiert optimale Lösung liefern; der nächste Abschnitt zeigt ein Beispiel. Den kürzesten Weg zwischen *zwei* Orten finden Dijkstra und A\* dagegen effizient; dieses Problem liegt in P.
 
