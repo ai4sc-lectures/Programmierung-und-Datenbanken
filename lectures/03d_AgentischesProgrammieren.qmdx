@@ -368,9 +368,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 import plotly.io as pio
-from ai4sc_style.plotly_loader import load_ai4sc_theme
+from ai4sc_style.plotly_loader import C, load_ai4sc_theme
 
-load_ai4sc_theme("pastello", themes_dir=Path("_extensions/ai4sc-style/themes"))
+load_ai4sc_theme("pastello")
 CW = pio.templates["ai4sc"].layout.colorway
 
 
@@ -415,13 +415,13 @@ gpt4_2023 = [100, 85, 42, 35, 14, None]    # Pursnani et al., GPT-4
 o3_2025 = [100, 100, 100, 83.3, 50, 30]    # Oblitas et al., Fig. 5
 
 fig_pursnani = go.Figure()
-for name, werte, farbe in [("2023: GPT-4", gpt4_2023, CW[4]),
+for name, werte, farbe in [("2023: GPT-4", gpt4_2023, CW[5]),
                            ("2025: ChatGPT o3", o3_2025, CW[0])]:
     fig_pursnani.add_bar(
         x=kategorien, y=werte, name=name, marker_color=farbe,
         text=["" if v is None else f"{v:.0f}%" for v in werte],
         textposition="outside")
-fig_pursnani.add_hline(y=70, line_dash="dash", line_color=CW[4],
+fig_pursnani.add_hline(y=70, line_dash="dash", line_color=C["red-line"],
                        annotation_text="Gut", annotation_position="left")
 fig_pursnani.update_layout(
     **get_layout("LLMs in der Ingenieur-Grundlagenprüfung (FE)", height=450),
@@ -798,10 +798,10 @@ werte = [24, 20, -19]
 fig_metr = go.Figure()
 fig_metr.add_bar(
     x=kat, y=werte,
-    marker_color=[CW[0], CW[0], CW[3]],
+    marker_color=[CW[0], CW[0], CW[1]],
     text=[f"+{v}%" if v > 0 else f"{v}%" for v in werte],
     textposition="outside")
-fig_metr.add_hline(y=0, line_color=CW[4], line_width=2)
+fig_metr.add_hline(y=0, line_color=C["border-strong"], line_width=2)
 fig_metr.add_annotation(
     x=1.5, y=-27, text="<b>39 Prozentpunkte Wahrnehmungslücke</b>",
     showarrow=False)
@@ -865,7 +865,7 @@ df = pd.DataFrame({
 
 fig_skill = px.bar(
     df, x="Studie", y="Prozent", color="Bedingung", barmode="group", text="Prozent",
-    color_discrete_map={"Ohne KI": CW[0], "Mit KI": CW[3]})
+    color_discrete_map={"Ohne KI": CW[0], "Mit KI": CW[2]})
 fig_skill.update_traces(texttemplate="%{text} %", textposition="outside",
                         constraintext="none")
 fig_skill.update_layout(
