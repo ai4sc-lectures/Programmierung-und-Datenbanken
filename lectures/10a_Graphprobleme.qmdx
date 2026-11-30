@@ -27,7 +27,7 @@ resources:
 
 ### TL;DR
 
-Viele Aufgaben im Bauingenieurwesen sind Graphprobleme: Orte oder Bauteile sind durch Straßen, Rohre oder Türen verbunden, und gefragt ist nach Wegen, Erreichbarkeit oder Fluss. In diesem Kapitel lernen wir, ein solches Problem zu erkennen und als Graph aus Knoten, Kanten, Gewichten und Richtungen darzustellen. Danach betrachten wir drei Algorithmenfamilien: Breitensuche für die kleinste Zahl von Abschnitten, Tiefensuche für die Erreichbarkeit und Dijkstra für den kürzesten gewichteten Weg. Zum Schluss lösen wir ein Evakuierungsbeispiel mit `networkx`, formulieren einen Prompt, der Darstellung und Algorithmus festlegt, und prüfen das Ergebnis mit einer Checkliste.
+Viele Aufgaben im Bauingenieurwesen sind Graphprobleme: Orte oder Bauteile sind durch Straßen, Rohre oder Türen verbunden, und gefragt ist nach Wegen, Erreichbarkeit oder Fluss. In diesem Kapitel lernen wir, ein solches Problem zu erkennen und als Graph aus Knoten, Kanten, Gewichten und Richtungen darzustellen. Danach betrachten wir die wichtigsten Algorithmen an einem an Rostock angelehnten Netz: Breitensuche für die kleinste Zahl von Abschnitten, Tiefensuche für die Erreichbarkeit, Dijkstra und A\* für den kürzesten gewichteten Weg, Kruskal für den minimalen Spannbaum und den maximalen Fluss mit seinem minimalen Schnitt als Engpass des Netzes. Zum Schluss formulieren wir einen Prompt, der Darstellung und Algorithmus festlegt, und prüfen das Ergebnis mit einer Checkliste.
 
 %%/book
 
@@ -57,6 +57,8 @@ Ein Problem ist ein **Graphproblem**, wenn
 
 Erkennst du die Problemklasse, kennst du die passenden Algorithmen (→ `09b_Algorithmen`).
 
+Beispiel: Fußwege in Rostock, die Petribrücke ist das Nadelöhr über die Warnow.
+
 %%sep
 
 %%video images/10a_Graphprobleme/manim_netz_graph
@@ -76,79 +78,9 @@ Typische Fragen, die auf ein Graphproblem hindeuten, sind:
 - Welche Bereiche sind von einem Startpunkt aus erreichbar, und in wie vielen Schritten?
 - Wohin fließt das Wasser, das an einer Stelle in das Netz gelangt?
 
-Die Animation zeigt den Übergang vom Stadtplan zum Graphen: Kreuzungen und Orte werden zu Knoten, Straßenabschnitte zu Kanten, und die Gehzeit je Abschnitt wird als Gewicht an die Kante geschrieben. Dieses Netz aus acht Orten und dreizehn Abschnitten begleitet uns durch das ganze Kapitel.
+Die Animation zeigt den Übergang vom Stadtplan zum Graphen: Kreuzungen und Orte werden zu Knoten, Straßenabschnitte zu Kanten, und die Gehzeit je Abschnitt wird als Gewicht an die Kante geschrieben. Das Netz ist an Rostock angelehnt: Die Warnow trennt das Ostufer mit Gehlsdorf, Toitenwinkel und Dierkow von der Altstadtseite mit Stadthafen, Neuer Markt, Kröpeliner-Tor-Vorstadt (KTV), Hauptbahnhof und Südstadt. Die Gehzeiten sind vereinfacht, Fähre und Warnowtunnel lassen wir weg. Dann bleibt die Petribrücke zwischen Dierkow und Petritor die einzige Verbindung über den Fluss. Eine solche Kante, ohne die ein Netz in zwei Teile zerfällt, heißt auch in der Graphentheorie **Brücke**. Dieses Netz aus neun Orten und zwölf Abschnitten begleitet uns durch das ganze Kapitel.
 
 %%video images/10a_Graphprobleme/manim_netz_graph width=90% Vom Stadtplan zum Graphen: Kreuzungen und Orte werden zu Knoten, Straßenabschnitte zu Kanten, die Gehzeit in Minuten zum Kantengewicht
-
-%%/book
-
-%%slides
-
-
-## Straßen- und Rohrnetz
-
-%%col 50 50
-
-**Straßennetz**: Routing
-
-- Knoten: Kreuzungen
-- Kanten: Straßenabschnitte
-- Gewicht: Fahr- oder Gehzeit, Länge
-- Frage: schnellste Route von A nach B?
-
-%%sep
-
-**Wasserversorgungsnetz**: Versorgung
-
-- Knoten: Wasserwerk, Verbraucher, Verzweigungen
-- Kanten: Rohrleitungen
-- Gewicht: Länge, Durchmesser
-- Frage: Welche Verbraucher sind nach dem Schließen eines Schiebers noch versorgt?
-
-%%/col
-
-%%/slides
-
-%%book
-
-Im Straßennetz sind die Kreuzungen die Knoten und die Straßenabschnitte die Kanten. Als Gewicht dient je nach Frage die Länge eines Abschnitts oder die Fahr- bzw. Gehzeit. Die typische Frage ist das Routing: Welche Route führt am schnellsten von A nach B?
-
-Im Wasserversorgungsnetz sind das Wasserwerk, die Verbraucher und die Verzweigungen die Knoten, die Rohrleitungen die Kanten. Kantengewichte sind etwa Länge und Durchmesser einer Leitung. Eine typische Frage ist die Versorgungssicherheit: Wird für eine Reparatur ein Schieber geschlossen, welche Verbraucher sind dann noch mit dem Wasserwerk verbunden?
-
-%%/book
-
-%%slides
-
-
-## Grundriss und Entwässerungsnetz
-
-%%col 50 50
-
-**Grundriss**: Konnektivität
-
-- Knoten: Räume
-- Kanten: Türen
-- Frage: Ist jeder Raum vom Ausgang aus erreichbar?
-
-%%sep
-
-**Entwässerungsnetz**: gerichteter Fluss
-
-- Knoten: Schächte, Einleitstelle
-- Kanten: Haltungen (Kanäle zwischen Schächten)
-- Gewicht: Länge, Gefälle, Kapazität
-- Richtung: Wasser fließt nur bergab
-- Frage: Über welche Haltungen fließt das Wasser eines Schachts ab?
-
-%%/col
-
-%%/slides
-
-%%book
-
-Auch ein Grundriss ist ein Graph: Die Räume sind Knoten, die Türen zwischen ihnen Kanten. Für den Brandschutz ist die Frage wichtig, ob jeder Raum mit dem Ausgang verbunden ist. Gewichte brauchen wir dafür nicht, es geht nur um die Verbindung.
-
-Im Entwässerungsnetz sind die Schächte und die Einleitstelle in ein Gewässer (der Vorfluter) die Knoten, die Kanäle zwischen zwei Schächten (die Haltungen) die Kanten. Hier kommt eine Richtung hinzu: Das Wasser fließt im Freispiegelkanal nur bergab. Eine Kante von Schacht S1 zu Schacht S2 bedeutet also nicht, dass auch Wasser von S2 zu S1 fließt. Die typische Frage ist, über welche Haltungen das Wasser eines Schachts bis zur Einleitstelle abfließt.
 
 %%/book
 
@@ -164,10 +96,6 @@ Ein **Graph** besteht aus
 - **Knoten** (*nodes*, *vertices*): die Entitäten,
 - **Kanten** (*edges*): Verbindungen zwischen zwei Knoten,
 - optional **Gewichten** an den Kanten: Länge, Zeit, Kapazität.
-
-```python
-G.add_edge("Schule", "Park", zeit=2)
-```
 
 %%sep
 
@@ -187,13 +115,7 @@ Formal ist ein **Graph** ein Paar G = (V, E). V ist die Menge der Knoten (englis
 
 ![Bestandteile eines Graphen: Knoten, Kante und Gewicht](images/10a_Graphprobleme/graph_bestandteile.svg){.ragged}
 
-In der Python-Bibliothek `networkx` [@hagberg2008networkx] legen wir eine Kante mit `add_edge` an. Die beiden Knoten entstehen dabei automatisch, und das Gewicht speichern wir als benanntes Kantenattribut:
-
-```python
-G.add_edge("Schule", "Park", zeit=2)
-```
-
-Der Name des Attributs, hier `zeit`, ist frei wählbar. Wir müssen ihn später beim Aufruf eines Algorithmus genau so wieder angeben.
+Welche Größe als Gewicht dient, hängt von der Frage ab. Für den schnellsten Weg ist es die Gehzeit, für die Planung einer Leitung die Länge, für die Frage, wie viele Menschen ein Abschnitt aufnehmen kann, die Kapazität. Dasselbe Netz kann deshalb mehrere Gewichte tragen.
 
 %%/book
 
@@ -204,11 +126,11 @@ Der Name des Attributs, hier `zeit`, ist frei wählbar. Wir müssen ihn später 
 
 %%col 40 60
 
-**Ungerichtet** (`nx.Graph`): Jede Kante gilt in beide Richtungen.
+**Ungerichtet**: Jede Kante gilt in beide Richtungen.
 
 - [Straßen mit Gegenverkehr, Türen]{.pro}
 
-**Gerichtet** (`nx.DiGraph`): Jede Kante hat Start und Ziel.
+**Gerichtet**: Jede Kante hat Start und Ziel.
 
 - [Entwässerung, Einbahnstraßen]{.pro}
 - [Falscher Typ: Wege, die es nicht gibt]{.con}
@@ -223,22 +145,178 @@ Der Name des Attributs, hier `zeit`, ist frei wählbar. Wir müssen ihn später 
 
 %%book
 
-In einem **ungerichteten Graphen** gilt jede Kante in beide Richtungen. Das passt für Straßen mit Gegenverkehr oder für Türen in einem Grundriss. In `networkx` erzeugen wir ihn mit `nx.Graph()`.
+In einem **ungerichteten Graphen** gilt jede Kante in beide Richtungen. Das passt für Straßen mit Gegenverkehr oder für Türen in einem Grundriss.
 
-In einem **gerichteten Graphen** hat jede Kante einen Start- und einen Zielknoten. Das brauchen wir, wenn eine Verbindung nur in eine Richtung nutzbar ist: Das Wasser im Entwässerungsnetz fließt nur bergab, eine Einbahnstraße darf nur in einer Richtung befahren werden. In `networkx` erzeugen wir ihn mit `nx.DiGraph()`.
+In einem **gerichteten Graphen** hat jede Kante einen Start- und einen Zielknoten. Das brauchen wir, wenn eine Verbindung nur in eine Richtung nutzbar ist: Das Wasser im Entwässerungsnetz fließt nur bergab, eine Einbahnstraße darf nur in einer Richtung befahren werden.
 
 ![Links ein ungerichteter Graph (Straßen), rechts ein gerichteter Graph (Entwässerung von den Schächten S1 bis S3 zum Vorfluter V)](images/10a_Graphprobleme/graph_gerichtet.svg){.ragged}
 
-Die Wahl des Typs ist eine Modellierungsentscheidung mit Folgen. Modellieren wir ein Entwässerungsnetz versehentlich ungerichtet, findet ein Algorithmus auch Wege, auf denen das Wasser bergauf fließen müsste. Das Programm läuft fehlerfrei, das Ergebnis ist aber physikalisch falsch.
+Die Wahl des Typs ist eine Modellierungsentscheidung mit Folgen. Modellieren wir ein Entwässerungsnetz versehentlich ungerichtet, findet ein Algorithmus auch Wege, auf denen das Wasser bergauf fließen müsste. Der Algorithmus arbeitet korrekt, das Ergebnis ist aber physikalisch falsch.
+
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966"}
+
+%%col 40v 30 30
+
+### Was sind hier Knoten, Kanten und Gewichte? Gerichtet oder ungerichtet?
+
+%%sep
+
+![Quelle: Stadtplan Rostock 1911, Wikimedia Commons, CC0](images/10a_Graphprobleme/web_rostock_1911.jpg){.nostretch fig-align="center" width="100%"}
+
+%%sep
+
+![Quelle: Z22, Sektori, AnBuKu, Wikimedia Commons, CC BY-SA 4.0](images/10a_Graphprobleme/web_wasserverteilung.png){.nostretch fig-align="center" width="100%"}
+
+%%/col
+
+
+## Straßen- und Rohrnetz
+
+%%col 50 50
+
+**Straßennetz**: Routing
+
+![Quelle: Stadtplan Rostock 1911, Wikimedia Commons, CC0](images/10a_Graphprobleme/web_rostock_1911.jpg){.nostretch fig-align="center" height="230px"}
+
+- Knoten: Kreuzungen
+- Kanten: Straßenabschnitte
+- Gewicht: Fahr- oder Gehzeit, Länge
+- Richtung: ungerichtet, Einbahnstraßen gerichtet
+- Frage: schnellste Route von A nach B?
+
+%%sep
+
+**Wasserversorgungsnetz**: Versorgung
+
+![Quelle: Z22, Sektori, AnBuKu, Wikimedia Commons, CC BY-SA 4.0](images/10a_Graphprobleme/web_wasserverteilung.png){.nostretch fig-align="center" height="230px"}
+
+- Knoten: Wasserwerk, Verbraucher, Verzweigungen
+- Kanten: Rohrleitungen
+- Gewicht: Länge, Durchmesser
+- Richtung: ungerichtet, im Ringnetz wechselt die Fließrichtung
+- Frage: Welche Verbraucher sind nach dem Schließen eines Schiebers noch versorgt?
+
+%%/col
+
+%%/slides
+
+%%book
+
+Im Straßennetz sind die Kreuzungen die Knoten und die Straßenabschnitte die Kanten. Als Gewicht dient je nach Frage die Länge eines Abschnitts oder die Fahr- bzw. Gehzeit. Straßen mit Gegenverkehr sind ungerichtete Kanten, Einbahnstraßen gerichtete. Die typische Frage ist das Routing: Welche Route führt am schnellsten von A nach B? Der Stadtplan von Rostock aus dem Jahr 1911 zeigt das Netz, aus dem unser Beispiel abgeleitet ist: die Altstadt am Südufer der Unterwarnow, Gehlsdorf am Nordufer und im Osten die schmale Oberwarnow.
+
+![Stadtplan von Rostock 1911 mit Altstadt, Unterwarnow und Gehlsdorf. Quelle: Kataster-, Vermessungs- und Liegenschaftsamt Rostock, Wikimedia Commons, CC0](images/10a_Graphprobleme/web_rostock_1911.jpg)
+
+Im Wasserversorgungsnetz sind das Wasserwerk, die Verbraucher und die Verzweigungen die Knoten, die Rohrleitungen die Kanten. Kantengewichte sind etwa Länge und Durchmesser einer Leitung. Das Rohrnetz modellieren wir ungerichtet: In einem Ringnetz hängt die Fließrichtung in einer Leitung davon ab, wo gerade Wasser entnommen wird, und kann wechseln. Eine typische Frage ist die Versorgungssicherheit: Wird für eine Reparatur ein Schieber geschlossen, welche Verbraucher sind dann noch mit dem Wasserwerk verbunden?
+
+![Schema einer Wasserverteilung: Pumpwerk, Wasserturm und ein Leitungsring zu den Häusern und Hydranten. Quelle: Z22 (Verteilnetz), Sektori (Wasserturm), AnBuKu (Hydranten), Wikimedia Commons, CC BY-SA 4.0](images/10a_Graphprobleme/web_wasserverteilung.png)
+
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966"}
+
+%%col 40v 30 30
+
+### Was sind hier Knoten, Kanten und Gewichte? Gerichtet oder ungerichtet?
+
+%%sep
+
+![Quelle: J. H. de Sibour, Wikimedia Commons, gemeinfrei](images/10a_Graphprobleme/web_grundriss.jpg){.nostretch fig-align="center" width="100%"}
+
+%%sep
+
+![Quelle: Philg88, Wikimedia Commons, CC BY 4.0](images/10a_Graphprobleme/web_kanalnetz_london.jpg){.nostretch fig-align="center" width="100%"}
+
+%%/col
+
+
+## Grundriss und Entwässerungsnetz
+
+%%col 50 50
+
+**Grundriss**: Konnektivität
+
+![Quelle: J. H. de Sibour, Wikimedia Commons, gemeinfrei](images/10a_Graphprobleme/web_grundriss.jpg){.nostretch fig-align="center" height="230px"}
+
+- Knoten: Räume
+- Kanten: Türen
+- Richtung: ungerichtet
+- Frage: Ist jeder Raum vom Ausgang aus erreichbar?
+
+%%sep
+
+**Entwässerungsnetz**: gerichteter Fluss
+
+![Quelle: Philg88, Wikimedia Commons, CC BY 4.0](images/10a_Graphprobleme/web_kanalnetz_london.jpg){.nostretch fig-align="center" height="230px"}
+
+- Knoten: Schächte, Einleitstelle
+- Kanten: Haltungen (Kanäle zwischen Schächten)
+- Gewicht: Länge, Gefälle, Kapazität
+- Richtung: Wasser fließt nur bergab
+- Frage: Über welche Haltungen fließt das Wasser eines Schachts ab?
+
+%%/col
+
+%%/slides
+
+%%book
+
+Auch ein Grundriss ist ein Graph: Die Räume sind Knoten, die Türen zwischen ihnen Kanten. Eine Tür lässt sich in beide Richtungen durchqueren, der Graph ist ungerichtet. Für den Brandschutz ist die Frage wichtig, ob jeder Raum mit dem Ausgang verbunden ist. Gewichte brauchen wir dafür nicht, es geht nur um die Verbindung. Im Grundriss unten sind die Räume über Flure und Foyers verbunden; jeder Raum ist ein Knoten, jede Türöffnung eine Kante.
+
+![Etagengrundriss eines Apartmenthauses in Washington, D.C. Quelle: J. H. de Sibour, Wikimedia Commons, gemeinfrei](images/10a_Graphprobleme/web_grundriss.jpg)
+
+Im Entwässerungsnetz sind die Schächte und die Einleitstelle in ein Gewässer (der Vorfluter) die Knoten, die Kanäle zwischen zwei Schächten (die Haltungen) die Kanten. Hier kommt eine Richtung hinzu: Das Wasser fließt im Freispiegelkanal nur bergab. Eine Kante von Schacht S1 zu Schacht S2 bedeutet also nicht, dass auch Wasser von S2 zu S1 fließt. Die typische Frage ist, über welche Haltungen das Wasser eines Schachts bis zur Einleitstelle abfließt. Ein historisches Beispiel ist das Londoner Abwassernetz von Joseph Bazalgette aus der zweiten Hälfte des 19. Jahrhunderts: Sammelkanäle nördlich und südlich der Themse führen das Abwasser nach Osten zu zwei Ausläufen.
+
+![Abwassernetz von Joseph Bazalgette in London: Sammelkanäle zu den Ausläufen bei Beckton und Crossness. Quelle: Philg88, Wikimedia Commons, CC BY 4.0](images/10a_Graphprobleme/web_kanalnetz_london.jpg)
 
 %%/book
 
 
 %%# Graphalgorithmen anwenden
 
-%%## Breitensuche: Schicht für Schicht
+%%## Problemklassen auf Graphen
 
 %%slides
+
+Erst die Frage, dann der Algorithmus (→ `09b_Algorithmen`):
+
+| Frage | Problemklasse | Algorithmus |
+|---|---|---|
+| Wie viele Abschnitte bis zu jedem Ort? | kürzester Weg ohne Gewichte | Breitensuche |
+| Welche Orte erreiche ich überhaupt? | Erreichbarkeit, Zusammenhang | Tiefensuche |
+| Wie komme ich am schnellsten von A nach B? | kürzester gewichteter Weg | Dijkstra, A\* |
+| Wie besuche ich alle Orte auf kürzestem Weg? | Rundreise | Heuristik, z. B. nächster Nachbar |
+| Wie verbinde ich alle Orte mit minimaler Länge? | minimaler Spannbaum | Kruskal |
+| Wie viel passt höchstens durch das Netz? | maximaler Fluss, minimaler Schnitt | Ford-Fulkerson |
+
+%%/slides
+
+%%book
+
+Auf ein und demselben Netz lassen sich ganz verschiedene Fragen stellen. Jede Frage gehört zu einer **Problemklasse**, und für jede Problemklasse gibt es bewährte Algorithmen. Wie in `09b_Algorithmen` beginnen wir deshalb nicht mit dem Algorithmus, sondern mit der Frage:
+
+- Wie viele Abschnitte liegen zwischen dem Start und jedem anderen Ort? Das ist der kürzeste Weg ohne Gewichte; ihn findet die Breitensuche.
+- Welche Orte sind überhaupt erreichbar, und zerfällt das Netz in getrennte Teile? Das ist die Frage nach Erreichbarkeit und Zusammenhang; sie beantwortet die Tiefensuche.
+- Wie kommen wir am schnellsten oder auf dem kürzesten Weg von A nach B, wenn die Kanten Gewichte tragen? Das ist der kürzeste gewichtete Weg; ihn finden Dijkstra und A\*.
+- Wie besuchen wir alle Orte und kehren auf dem kürzesten Weg zurück? Das ist die Rundreise. Für sie ist kein schnelles exaktes Verfahren bekannt, in der Praxis nutzen wir Heuristiken.
+- Wie verbinden wir alle Orte mit möglichst geringer Gesamtlänge? Das ist der minimale Spannbaum, den der Algorithmus von Kruskal findet.
+- Wie viel passt höchstens durch das Netz, und wo liegt der Engpass? Das ist der maximale Fluss mit seinem minimalen Schnitt, berechnet etwa mit dem Verfahren von Ford und Fulkerson.
+
+Die folgenden Abschnitte behandeln die Problemklassen in dieser Reihenfolge, alle am Beispiel des Rostocker Netzes.
+
+%%/book
+
+%%slides
+
+
+## Breitensuche: Schicht für Schicht
 
 %%col 40 60
 
@@ -250,7 +328,7 @@ Die **Breitensuche** (BFS, *breadth-first search*) besucht die Knoten schichtwei
 
 Sie findet den Weg mit den **wenigsten Abschnitten**, Gewichte ignoriert sie.
 
-Beispiel: Hochwasser vom Hafen aus
+Beispiel: Abstand vom Stadthafen in Straßenabschnitten
 
 %%sep
 
@@ -262,11 +340,13 @@ Beispiel: Hochwasser vom Hafen aus
 
 %%book
 
+### Breitensuche
+
 Die **Breitensuche** (englisch *breadth-first search*, BFS) beginnt an einem Startknoten und besucht zuerst alle seine direkten Nachbarn, dann deren noch nicht besuchte Nachbarn und so weiter. Die Knoten werden also in Schichten besucht: Schicht 0 ist der Startknoten, Schicht 1 sind alle Knoten im Abstand von einem Abschnitt, Schicht 2 alle im Abstand von zwei Abschnitten. Die Schicht eines Knotens ist damit die kleinste Zahl von Kanten, über die er erreichbar ist. Gewichte spielen keine Rolle.
 
-Die Animation zeigt das an unserem Stadtnetz: Bei einem Hochwasser am Hafen erreicht das Wasser zuerst Brücke, Kirche und Sammelplatz (Schicht 1) und danach alle übrigen Orte (Schicht 2). In `networkx` liefert `nx.bfs_layers(G, "Hafen")` genau diese Schichten.
+Die Animation zeigt das an unserem Rostocker Netz ab dem Stadthafen: KTV und Neuer Markt liegen in Schicht 1, Hauptbahnhof, Petritor und Südstadt in Schicht 2. Das Ostufer erreicht die Suche erst über die Petribrücke: Dierkow in Schicht 3, Gehlsdorf und Toitenwinkel in Schicht 4. Nach demselben Muster lässt sich auch die Ausbreitung eines Hochwassers verfolgen, wenn die Knoten Geländezellen und die Kanten Fließwege zwischen benachbarten Zellen sind.
 
-%%video images/10a_Graphprobleme/manim_bfs width=90% Breitensuche ab dem Hafen: Die Zahl im Knoten ist die Schicht, also die kleinste Zahl von Abschnitten bis zum Hafen
+%%video images/10a_Graphprobleme/manim_bfs width=90% Breitensuche ab dem Stadthafen: Die Zahl im Knoten ist die Schicht, also die kleinste Zahl von Straßenabschnitten bis zum Stadthafen
 
 %%/book
 
@@ -285,7 +365,7 @@ Die **Tiefensuche** (DFS, *depth-first search*):
 
 Nicht besuchte Knoten sind **nicht erreichbar**.
 
-Beispiel: geschlossener Schieber im Rohrnetz
+Beispiel: Petribrücke gesperrt
 
 %%sep
 
@@ -297,13 +377,15 @@ Beispiel: geschlossener Schieber im Rohrnetz
 
 %%book
 
+### Tiefensuche
+
 Die **Tiefensuche** (englisch *depth-first search*, DFS) folgt vom Startknoten aus einer Kante zu einem unbesuchten Nachbarn, von dort wieder zu einem unbesuchten Nachbarn und so weiter, so tief wie möglich. Hat ein Knoten keine unbesuchten Nachbarn mehr, kehrt sie zum letzten Knoten zurück, von dem noch eine unbenutzte Kante ausgeht (*Backtracking*). Sie endet, wenn sie wieder am Start angekommen ist.
 
 Die Reihenfolge, in der die Tiefensuche Knoten besucht, hängt von der Reihenfolge der Nachbarn ab. Das Ergebnis, welche Knoten überhaupt erreicht werden, ist aber immer dasselbe. Eine solche Menge von Knoten, die untereinander verbunden sind, heißt **Zusammenhangskomponente**.
 
-In der Animation ist der Schieber zwischen K5 und K6 geschlossen. Die Tiefensuche ab dem Wasserwerk erreicht sechs Knoten. K6, K7 und K8 bleiben unbesucht: Sie bilden eine eigene Zusammenhangskomponente und sind während der Reparatur nicht versorgt. In `networkx` prüft `nx.is_connected(G)`, ob ein ungerichteter Graph aus nur einer Komponente besteht, und `nx.connected_components(G)` liefert alle Komponenten.
+In der Animation ist die Petribrücke gesperrt. Die Tiefensuche beginnt am Neuen Markt und nimmt jeweils die kürzeste noch offene Straße: über Stadthafen und KTV zum Hauptbahnhof und weiter in die Südstadt. Die Südstadt ist eine Sackgasse, also kehrt die Suche zum Hauptbahnhof zurück und folgt von dort einem neuen Zweig zum Petritor. Dort endet der Weg an der gesperrten Brücke, und die Suche läuft bis zum Start zurück. Sie hat sechs Orte erreicht; Gehlsdorf, Toitenwinkel und Dierkow bleiben unbesucht. Ohne die Brücke zerfällt das Netz in zwei Zusammenhangskomponenten. Dieselbe Frage stellt sich im Rohrnetz: Wird für eine Reparatur ein Schieber geschlossen, zeigt die Tiefensuche ab dem Wasserwerk, welche Verbraucher noch versorgt sind.
 
-%%video images/10a_Graphprobleme/manim_dfs width=90% Tiefensuche ab dem Wasserwerk bei geschlossenem Schieber zwischen K5 und K6: Die Zahlen geben die Besuchsreihenfolge an, K6, K7 und K8 werden nicht erreicht
+%%video images/10a_Graphprobleme/manim_dfs width=90% Tiefensuche ab dem Neuen Markt bei gesperrter Petribrücke: Die Zahlen geben die Besuchsreihenfolge an, Gehlsdorf, Toitenwinkel und Dierkow werden nicht erreicht
 
 %%/book
 
@@ -314,14 +396,16 @@ In der Animation ist der Schieber zwischen K5 und K6 geschlossen. Die Tiefensuch
 
 %%col 40 60
 
-Der **Dijkstra-Algorithmus** [@dijkstra1959]:
+Der **Dijkstra-Algorithmus** [@dijkstra1959] notiert an jedem Ort die kürzeste bisher bekannte Gehzeit vom Start.
 
-1. Start: Zeit 0, alle anderen Knoten ∞
-2. Wähle den offenen Knoten mit der kleinsten Zeit, sie ist endgültig.
-3. Aktualisiere seine Nachbarn, wenn der Weg über ihn kürzer ist.
-4. Wiederhole bis zum Ziel.
+1. Start: 0 min, alle anderen Orte ∞ (noch kein Weg bekannt).
+2. Nimm den Ort mit der kleinsten notierten Zeit, der noch nicht endgültig ist. Seine Zeit ist jetzt endgültig: Jeder andere Weg dorthin ist mindestens so lang.
+3. Prüfe seine Nachbarn: Ist der Weg über diesen Ort kürzer, notiere die neue Zeit.
+4. Wiederhole, bis das Ziel endgültig ist.
 
-Bedingung: alle Gewichte ≥ 0
+Beispiel: Dierkow direkt 19 min, über Toitenwinkel 6 + 5 = 11 min, also 11 notieren.
+
+Bedingung: keine negativen Gewichte
 
 %%sep
 
@@ -333,29 +417,31 @@ Bedingung: alle Gewichte ≥ 0
 
 %%book
 
+### Dijkstra-Algorithmus
+
 Der **Dijkstra-Algorithmus** [@dijkstra1959] berechnet den kürzesten Weg in einem gewichteten Graphen, dessen Gewichte nicht negativ sind. Jeder Knoten erhält eine vorläufige Distanz, hier die Gehzeit vom Start. Der Start beginnt mit 0, alle anderen mit ∞. Dann wiederholt der Algorithmus zwei Schritte:
 
-1. Er wählt unter den noch offenen Knoten den mit der kleinsten Distanz. Diese Distanz ist endgültig.
+1. Er wählt unter den Knoten, deren Distanz noch nicht endgültig ist, den mit der kleinsten Distanz. Diese Distanz wird endgültig.
 2. Für jeden Nachbarn prüft er, ob der Weg über den gewählten Knoten kürzer ist als die bisher bekannte Distanz, und aktualisiert sie gegebenenfalls.
 
-Warum ist die Distanz des gewählten Knotens endgültig? Jeder andere Weg zu ihm müsste über einen offenen Knoten führen, der schon mindestens so weit entfernt ist. Bei nicht negativen Gewichten kann ein solcher Umweg nicht kürzer werden. Genau deshalb funktioniert Dijkstra mit negativen Gewichten nicht.
+Warum ist die Distanz des gewählten Knotens endgültig? Jeder andere Weg zu ihm müsste über einen Knoten führen, dessen Distanz noch nicht endgültig ist; dieser ist aber schon mindestens so weit entfernt. Bei nicht negativen Gewichten kann ein solcher Umweg nicht kürzer werden. Genau deshalb funktioniert Dijkstra mit negativen Gewichten nicht.
 
-Für die Evakuierung von der Schule zum Sammelplatz läuft der Algorithmus so:
+Für die Evakuierung von Gehlsdorf zu einem Sammelplatz in der Südstadt läuft der Algorithmus so:
 
 | Schritt | gewählt (endgültig) | aktualisierte Nachbarn |
 |---|---|---|
-| 1 | Schule 0 | Park 2, Markt 4, Brücke 12 |
-| 2 | Park 2 | Kirche 5, Brücke 8 |
-| 3 | Markt 4 | Bahnhof 13 |
-| 4 | Kirche 5 | Hafen 6 |
-| 5 | Hafen 6 | Sammelplatz 20 |
-| 6 | Brücke 8 | keine |
-| 7 | Bahnhof 13 | keine |
-| 8 | Sammelplatz 20 | Ziel erreicht |
+| 1 | Gehlsdorf 0 | Toitenwinkel 6, Dierkow 19 |
+| 2 | Toitenwinkel 6 | Dierkow 11 |
+| 3 | Dierkow 11 | Petritor 20 |
+| 4 | Petritor 20 | Neuer Markt 27, Hbf 35 |
+| 5 | Neuer Markt 27 | Stadthafen 30 |
+| 6 | Stadthafen 30 | KTV 40 |
+| 7 | Hbf 35 | Südstadt 39 |
+| 8 | Südstadt 39 | Ziel erreicht |
 
-In Schritt 3 lohnt sich der Weg über den Markt zur Brücke nicht (4 + 5 = 9 > 8), in Schritt 6 nicht der Weg über die Brücke zum Sammelplatz (8 + 13 = 21 > 20). Der kürzeste Weg ist Schule → Park → Kirche → Hafen → Sammelplatz mit 20 Minuten.
+In Schritt 2 wird Dierkow verbessert: Der Umweg über Toitenwinkel ist schneller als der direkte Weg (6 + 5 = 11 < 19). In Schritt 5 lohnt sich der Weg über den Neuen Markt zum Hauptbahnhof nicht (27 + 13 = 40 > 35). Der kürzeste Weg ist Gehlsdorf → Toitenwinkel → Dierkow → Petritor → Hbf → Südstadt mit 39 Minuten. Jeder Weg vom Ostufer führt über die Petribrücke; Dijkstra entscheidet nur, wie wir zur Brücke kommen und wie es danach weitergeht.
 
-%%video images/10a_Graphprobleme/manim_dijkstra width=90% Dijkstra von der Schule zum Sammelplatz: Die Zahl am Knoten ist die kürzeste Gehzeit, der schnellste Weg ist dunkel, der Weg mit den wenigsten Abschnitten (BFS) gestrichelt
+%%video images/10a_Graphprobleme/manim_dijkstra width=90% Dijkstra von Gehlsdorf zur Südstadt: Die Zahl am Knoten ist die kürzeste Gehzeit, der schnellste Weg ist dunkel, der Weg mit den wenigsten Abschnitten (BFS) gestrichelt
 
 %%/book
 
@@ -369,9 +455,11 @@ In Schritt 3 lohnt sich der Weg über den Markt zur Brücke nicht (4 + 5 = 9 > 8
 | | BFS | Dijkstra |
 |---|---|---|
 | optimiert | Abschnitte | Gehzeit |
-| Weg | Schule → Brücke → Sammelplatz | Schule → Park → Kirche → Hafen → Sammelplatz |
-| Abschnitte | 2 | 4 |
-| Gehzeit | 25 min | 20 min |
+| Weg | Gehlsdorf → Dierkow → Petritor → Hbf → Südstadt | Gehlsdorf → Toitenwinkel → Dierkow → Petritor → Hbf → Südstadt |
+| Abschnitte | 4 | 5 |
+| Gehzeit | 47 min | 39 min |
+
+Beide Wege führen über die Petribrücke.
 
 %%sep
 
@@ -387,12 +475,12 @@ Wähle den Algorithmus nach der **Frage**:
 
 %%book
 
-Im selben Netz liefern Breitensuche und Dijkstra verschiedene Wege. Die Breitensuche findet den Weg mit den wenigsten Abschnitten, Schule → Brücke → Sammelplatz, zwei Abschnitte mit zusammen 25 Minuten Gehzeit. Dijkstra findet den schnellsten Weg, Schule → Park → Kirche → Hafen → Sammelplatz, vier Abschnitte mit 20 Minuten. Die Animation zeigt den Weg der Breitensuche am Ende gestrichelt.
+Im selben Netz liefern Breitensuche und Dijkstra verschiedene Wege. Die Breitensuche findet den Weg mit den wenigsten Abschnitten, Gehlsdorf → Dierkow → Petritor → Hbf → Südstadt, vier Abschnitte mit zusammen 47 Minuten Gehzeit. Dijkstra findet den schnellsten Weg, Gehlsdorf → Toitenwinkel → Dierkow → Petritor → Hbf → Südstadt, fünf Abschnitte mit 39 Minuten. Beide müssen über die Petribrücke; sie unterscheiden sich nur auf dem Ostufer. Die Animation zeigt den Weg der Breitensuche am Ende gestrichelt.
 
 Welcher Algorithmus passt, entscheidet also die Frage, nicht das Netz:
 
 - Kleinste Zahl von Schritten, ohne Gewichte: Breitensuche.
-- Erreichbarkeit und zusammenhängende Teile: Tiefensuche oder `nx.is_connected`.
+- Erreichbarkeit und zusammenhängende Teile: Tiefensuche.
 - Kleinstes Gesamtgewicht (Zeit, Länge, Kosten): Dijkstra.
 
 %%/book
@@ -400,40 +488,23 @@ Welcher Algorithmus passt, entscheidet also die Frage, nicht das Netz:
 %%slides
 
 
-## Heuristiken liefern schnelle Näherungen
+## A*: kürzester Weg mit Schätzung
 
-- Keine vollständig festgelegten Rechenschritte
-- Beruhen auf Erfahrung oder schätzenden Regeln
-- Liefern oft schnell ein brauchbares Ergebnis
-- Keine Garantie für die optimale Lösung
-- Beispiele: Expertenschätzung, schrittweises Annähern
+%%col 40 60
 
-%%/slides
+**A\*** [@hart1968formal] = Dijkstra plus Schätzung der Restentfernung:
 
-%%book
+- g: bisheriger Weg vom Start
+- h: geschätzter Rest bis zum Ziel, hier die Luftlinie
+- Nimm immer den Ort mit dem kleinsten f = g + h.
 
-### Heuristiken
+Ist h nie zu groß, findet A\* garantiert den kürzesten Weg und untersucht weniger Orte als Dijkstra.
 
-Heuristiken basieren nicht auf vollständig festgelegten Rechenschritten, sondern auf Erfahrung oder schätzenden Regeln. Sie liefern oft schnell ein brauchbares Ergebnis, garantieren aber nicht die optimale Lösung. Beispiele sind die Schätzung eines Experten oder schrittweises Annähern.
-
-%%/book
-
-%%slides
-
-
-## Exkurs – A*-Suchalgorithmus als Heuristik
-
-%%col 50 50
-
-- Wegsuche als kombinatorisch anspruchsvolles Problem
-- A* kombiniert bekannte Kosten und heuristische Schätzung
-- Ziel: kürzesten Weg in einem Feld mit Hindernissen effizient finden
-
-![](images/10a_Graphprobleme/astar.svg){.ragged .nostretch fig-align="center" width="85%"}
+Am Wasser täuscht die Luftlinie: A\* muss zur Brücke ausweichen.
 
 %%sep
 
-![](images/10a_Graphprobleme/astar.gif){.nostretch fig-align="center" width="100%"}
+%%video images/10a_Graphprobleme/manim_astar
 
 %%/col
 
@@ -441,24 +512,27 @@ Heuristiken basieren nicht auf vollständig festgelegten Rechenschritten, sonder
 
 %%book
 
-Die Wegsuche ist ein kombinatorisch anspruchsvolles Problem. Der A\*-Algorithmus kombiniert die bekannten Kosten des bisherigen Weges mit einer heuristischen Schätzung der Restentfernung, um den kürzesten Weg in einem Feld mit Hindernissen effizient zu finden. Gegenüber Dijkstra kommt nur diese Schätzung hinzu: Dijkstra wählt den Knoten mit dem kleinsten bisherigen Weg, A\* den mit der kleinsten Summe aus bisherigem Weg und geschätzter Restentfernung.
+### A\*-Algorithmus
 
-![](images/10a_Graphprobleme/astar.svg){.ragged}
+Dijkstra breitet sich vom Start gleichmäßig in alle Richtungen aus, auch in Richtungen, die vom Ziel wegführen. Der **A\*-Algorithmus** [@hart1968formal] nutzt zusätzlich eine Schätzung, wie weit es von einem Knoten noch bis zum Ziel ist. Gegenüber Dijkstra ändert sich nur die Auswahlregel: Dijkstra wählt den Knoten mit dem kleinsten bisherigen Weg g, A\* den mit der kleinsten Summe f = g + h aus bisherigem Weg und geschätzter Restentfernung h. Eine solche Schätzung heißt Heuristik. Ist sie nie größer als der tatsächliche Rest, etwa weil sie die Luftlinie verwendet, findet A\* garantiert denselben kürzesten Weg wie Dijkstra. A\* ist also kein Näherungsverfahren, sondern ein exakter Algorithmus, der eine Schätzung nutzt, um weniger Knoten untersuchen zu müssen.
 
-![](images/10a_Graphprobleme/astar.gif)
+Die Animation zeigt A\* auf einem feineren, an Rostock angelehnten Straßennetz mit 205 Kreuzungen. Das Gewicht einer Kante ist ihre Länge, die Schätzung h ist die Luftlinie zur Südstadt. Die Luftlinie führt quer über die Unterwarnow und ist deshalb nie länger als der echte Weg; nur dann findet A\* garantiert den kürzesten Weg. Unterwarnow, Warnow und Stadthafen enthalten keine Kanten, die einzige Verbindung über das Wasser ist die Petribrücke. Am Anfang zeigt die Luftlinie nach Südwesten, und A\* läuft bis ans Nordufer. Dort geht es nicht weiter: Jeder weitere Schritt verlängert den bisherigen Weg g, ohne die Restentfernung h zu verkleinern, und f steigt von 16 auf rund 30 Minuten. A\* tastet deshalb das Ufer nach Westen und Osten ab, findet im Osten die Petribrücke und läuft dann zur Südstadt. Hinter der Brücke prüft A\* noch alle Knoten, deren f kleiner ist als die echte Weglänge von 42 Minuten. Insgesamt untersucht A\* 84 Knoten, Dijkstra für denselben kürzesten Weg 174. Die Ersparnis entsteht, weil A\* Knoten in der falschen Richtung, etwa ganz im Osten, gar nicht erst untersucht.
+
+%%video images/10a_Graphprobleme/manim_astar width=90% A* von Gehlsdorf zur Südstadt: Grün die von A* untersuchten Knoten, gelb die Knoten, die Dijkstra zusätzlich untersucht; der kürzeste Weg führt über die Petribrücke
 
 %%/book
 
 %%slides
 
 
-## P und NP: Lösen gegen Prüfen
+## Rundreise: schnell prüfen, schwer lösen
 
 %%col 50 50
 
-- **P**: schnell lösbar, z. B. Sortieren $O(n \cdot \log(n))$
-- **NP**: Lösung schnell prüfbar
+- Neue Frage: alle Orte besuchen und zurück, auf kürzestem Weg
 - Rundreise durch 20 Baustellen: Route prüfen leicht, kürzeste finden ≈ $6 \cdot 10^{16}$ Routen
+- **P**: schnell lösbar, z. B. kürzester Weg (Dijkstra), Sortieren
+- **NP**: Lösung schnell prüfbar, z. B. Rundreise
 - P = NP? Offen, Millennium-Problem (1 Mio. $)
 - Praxis: Heuristiken statt garantiert optimaler Lösung
 
@@ -472,55 +546,36 @@ Die Wegsuche ist ein kombinatorisch anspruchsvolles Problem. Der A\*-Algorithmus
 
 %%book
 
-### P und NP
+### Rundreise: P und NP
+
+Bisher suchten wir Wege zwischen zwei Orten. Beim **Rundreiseproblem** sollen dagegen alle Orte einmal besucht werden: Eine Kontrollfahrt soll 20 Rostocker Baustellen anfahren und auf dem kürzesten Weg zum Bauhof zurückkehren. Für eine vorgeschlagene Route ist schnell geprüft, ob sie kürzer als eine bestimmte Strecke ist. Die kürzeste Route zu finden, hieße dagegen ohne besseren Trick, $(20-1)!/2 \approx 6 \cdot 10^{16}$ Routen zu vergleichen.
 
 Die Sortier- und Suchverfahren aus [Algorithmen (S09)](09b_Algorithmen.page.html) und der Dijkstra-Algorithmus brauchen höchstens polynomiell viele Schritte, etwa $O(n^2)$ oder $O(n \cdot \log(n))$. Probleme, die sich so lösen lassen, bilden die Klasse **P**. Daneben gibt es Probleme, deren Lösung sich zwar schnell *prüfen*, aber nach heutigem Wissen nicht schnell *finden* lässt; die Klasse aller Probleme mit schnell prüfbarer Lösung heißt **NP**. Jedes Problem in P liegt auch in NP. Ob umgekehrt jedes Problem in NP auch schnell lösbar ist, ob also P = NP gilt, ist offen. Die Frage gehört zu den Millennium-Problemen des Clay Mathematics Institute, für deren Lösung ein Preisgeld von einer Million Dollar ausgesetzt ist; die meisten Fachleute vermuten P ≠ NP.
 
-Ein Beispiel ist das Rundreiseproblem: Eine Kontrollfahrt soll 20 Rostocker Baustellen besuchen und auf dem kürzesten Weg zurückkehren. Für eine vorgeschlagene Route ist schnell geprüft, ob sie kürzer als eine bestimmte Strecke ist. Die kürzeste Route zu finden, hieße dagegen ohne besseren Trick, $(20-1)!/2 \approx 6 \cdot 10^{16}$ Routen zu vergleichen. Das Rundreiseproblem ist NP-vollständig: Fände jemand dafür ein schnelles Verfahren, ließen sich alle Probleme in NP schnell lösen. In der Praxis nutzt man für solche Probleme Heuristiken wie oben beschrieben, die schnell eine gute, aber nicht garantiert optimale Lösung liefern. Den kürzesten Weg zwischen *zwei* Orten findet der Dijkstra-Algorithmus dagegen effizient; dieses Problem liegt in P.
+Die Rundreise liegt in NP, und sie ist sogar NP-vollständig: Fände jemand dafür ein schnelles Verfahren, ließen sich alle Probleme in NP schnell lösen. In der Praxis nutzt man für solche Probleme Heuristiken, die schnell eine gute, aber nicht garantiert optimale Lösung liefern; der nächste Abschnitt zeigt ein Beispiel. Den kürzesten Weg zwischen *zwei* Orten finden Dijkstra und A\* dagegen effizient; dieses Problem liegt in P.
 
 ![](images/10a_Graphprobleme/p_np.svg){.ragged}
 
 %%/book
 
-
-%%# Graphprobleme mit networkx lösen
-
-%%## Beispiel – Straßennetz in networkx
-
 %%slides
+
+
+## Heuristiken liefern schnelle Näherungen
 
 %%col 40 60
 
-Das Stadtnetz als ungerichteter, gewichteter Graph.
+- Keine vollständig festgelegten Rechenschritte
+- Beruhen auf Erfahrung oder schätzenden Regeln
+- Liefern oft schnell ein brauchbares Ergebnis
+- Keine Garantie für die optimale Lösung
+- Beispiele: Expertenschätzung, schrittweises Annähern
 
-Vor dem Ausführen vorhersagen:
-
-1. Warum `Graph` und nicht `DiGraph`?
-2. Wie heißt das Gewichtsattribut?
-3. Wie viele Kanten hat `G`?
+Beispiel: Fahre immer zur nächsten Baustelle.
 
 %%sep
 
-```{python}
-#| echo: true
-import networkx as nx
-
-G = nx.Graph()
-G.add_weighted_edges_from([
-    ("Schule", "Markt", 4), ("Schule", "Park", 2),
-    ("Schule", "Brücke", 12), ("Markt", "Brücke", 5),
-    ("Markt", "Bahnhof", 9), ("Park", "Brücke", 6),
-    ("Park", "Kirche", 3), ("Kirche", "Hafen", 1),
-    ("Brücke", "Bahnhof", 8), ("Brücke", "Hafen", 10),
-    ("Brücke", "Sammelplatz", 13),
-    ("Bahnhof", "Sammelplatz", 11),
-    ("Hafen", "Sammelplatz", 14)], weight="zeit")
-```
-
-```{python}
-#| echo: true
-G.number_of_edges()
-```
+%%video images/10a_Graphprobleme/manim_heuristik
 
 %%/col
 
@@ -528,71 +583,36 @@ G.number_of_edges()
 
 %%book
 
-Mit `networkx` bauen wir das Stadtnetz aus der Animation nach. Die Straßen sind in beide Richtungen begehbar, deshalb verwenden wir einen ungerichteten Graphen `nx.Graph()`. `add_weighted_edges_from` erhält eine Liste von Tripeln (Start, Ziel, Gewicht) und speichert das Gewicht unter dem Namen, den wir mit `weight="zeit"` angeben. Bevor wir den Code ausführen, lohnt sich eine Vorhersage: Welcher Graphtyp passt, wie heißt das Gewicht, und wie viele Kanten sollte der Graph haben?
+### Heuristiken
 
-```{python}
-#| echo: true
-import networkx as nx
+Heuristiken basieren nicht auf vollständig festgelegten Rechenschritten, sondern auf Erfahrung oder schätzenden Regeln. Sie liefern oft schnell ein brauchbares Ergebnis, garantieren aber nicht die optimale Lösung. Beispiele sind die Schätzung eines Experten oder schrittweises Annähern. Das Wort Heuristik hat hier eine andere Rolle als bei A\*: Dort steuert die Schätzung nur, in welcher Reihenfolge A\* die Knoten untersucht, und das Ergebnis bleibt exakt. Hier ist die Heuristik das Verfahren selbst, und ihr Ergebnis ist eine Näherung.
 
-G = nx.Graph()
-G.add_weighted_edges_from([
-    ("Schule", "Markt", 4), ("Schule", "Park", 2),
-    ("Schule", "Brücke", 12), ("Markt", "Brücke", 5),
-    ("Markt", "Bahnhof", 9), ("Park", "Brücke", 6),
-    ("Park", "Kirche", 3), ("Kirche", "Hafen", 1),
-    ("Brücke", "Bahnhof", 8), ("Brücke", "Hafen", 10),
-    ("Brücke", "Sammelplatz", 13),
-    ("Bahnhof", "Sammelplatz", 11),
-    ("Hafen", "Sammelplatz", 14)], weight="zeit")
-```
+Ein einfaches Beispiel ist die Kontrollfahrt vom Bauhof zu sieben Baustellen und zurück. Die Heuristik des nächsten Nachbarn fährt von jedem Ort aus zur nächstgelegenen Baustelle, die noch nicht besucht ist. Das ist schnell entschieden, plant aber nicht voraus: Am Ende bleibt eine weit entfernte Baustelle übrig, und der Rückweg zum Bauhof wird lang. In der Animation ist die so gefundene Route 8,6 km lang (Luftlinie). Die optimale Rundreise, gefunden durch Ausprobieren aller 2520 möglichen Reihenfolgen, ist 7,5 km lang. Die Heuristik liegt also 15 % darüber, liefert ihr Ergebnis aber sofort. Bei 20 Baustellen wäre das Ausprobieren aller Reihenfolgen nicht mehr möglich, wie der vorige Abschnitt gezeigt hat.
 
-Die Zahl der Kanten ist eine schnelle Kontrolle, ob beim Abtippen oder Generieren eine Verbindung verloren gegangen ist:
-
-```{python}
-#| echo: true
-G.number_of_edges()
-```
+%%video images/10a_Graphprobleme/manim_heuristik width=90% Heuristik des nächsten Nachbarn für die Kontrollfahrt Bauhof → 7 Baustellen → Bauhof (schwarz, langer Rückweg in Rot) im Vergleich mit der optimalen Rundreise (grün)
 
 %%/book
 
 %%slides
 
 
-## Beispiel – Evakuierungsroute berechnen
+## Minimaler Spannbaum: alle Orte verbinden
 
-%%col 45 55
+%%col 40 60
 
-```{python}
-#| echo: true
-nx.shortest_path(G, "Schule", "Sammelplatz",
-                 weight="zeit")
-```
+Wie verbindest du alle Kreuzungen mit möglichst wenig Leitung, etwa für ein Fernwärmenetz?
 
-```{python}
-#| echo: true
-nx.shortest_path_length(G, "Schule", "Sammelplatz",
-                        weight="zeit")
-```
+**Kruskal** [@kruskal1956shortest]:
 
-Mit `weight=` rechnet `networkx` nach Dijkstra.
+1. Sortiere alle Kanten nach Länge.
+2. Nimm die nächstkürzeste Kante, wenn sie keinen Kreis schließt.
+3. Stopp bei n − 1 Kanten.
+
+Ergebnis ist ein Baum: jede Kante eine Brücke, keine Reserve (Verästelungsnetz statt Ringnetz).
 
 %%sep
 
-```{python}
-#| echo: false
-#| out-width: 100%
-import matplotlib.pyplot as plt
-
-pos = {"Schule": (0, 0), "Markt": (2, 1.6), "Park": (2, -1.5), "Brücke": (4.5, 0),
-       "Kirche": (4.3, -2.1), "Hafen": (6.8, -1.5), "Bahnhof": (7, 1.6), "Sammelplatz": (9, 0)}
-weg = nx.shortest_path(G, "Schule", "Sammelplatz", weight="zeit")
-plt.figure(figsize=(10, 5.6), facecolor="none")
-nx.draw_networkx(G, pos, node_color="#8B9E87", edge_color="#B9B5A6", node_size=900, font_size=9)
-nx.draw_networkx_edges(G, pos, edgelist=list(zip(weg, weg[1:])), width=4)
-nx.draw_networkx_edge_labels(G, pos, edge_labels=nx.get_edge_attributes(G, "zeit"))
-plt.axis("off")
-plt.show()
-```
+%%video images/10a_Graphprobleme/manim_kruskal
 
 %%/col
 
@@ -600,34 +620,59 @@ plt.show()
 
 %%book
 
-`nx.shortest_path` gibt den Weg als Liste von Knoten zurück, `nx.shortest_path_length` seine Länge, hier die Summe der Gehzeiten. Mit dem Argument `weight="zeit"` verwendet `networkx` den Dijkstra-Algorithmus:
+### Minimaler Spannbaum
 
-```{python}
-#| echo: true
-nx.shortest_path(G, "Schule", "Sammelplatz", weight="zeit")
-```
+Alle bisherigen Fragen betrafen Wege zwischen zwei Orten. Bei der Planung eines neuen Netzes lautet die Frage anders: Wie verbinden wir *alle* Knoten mit möglichst geringer Gesamtlänge, etwa alle Kreuzungen eines Stadtteils mit einem Fernwärme- oder Glasfasernetz? Die Lösung ist ein **minimaler Spannbaum**: eine Auswahl von Kanten, die alle Knoten verbindet, keinen Kreis enthält und unter allen solchen Auswahlen die kleinste Gesamtlänge hat. Ein Spannbaum mit n Knoten hat immer genau n − 1 Kanten.
 
-```{python}
-#| echo: true
-nx.shortest_path_length(G, "Schule", "Sammelplatz", weight="zeit")
-```
+Der Algorithmus von Kruskal [@kruskal1956shortest] ist gierig und trotzdem optimal. Er sortiert alle Kanten nach ihrer Länge und geht sie von der kürzesten an durch. Eine Kante wird übernommen, wenn sie zwei bisher getrennte Teilbäume verbindet; schließt sie dagegen einen Kreis, wird sie verworfen. Nach n − 1 übernommenen Kanten ist der Baum fertig.
 
-Das Ergebnis stimmt mit der Handrechnung aus der Tabelle oben überein: 20 Minuten über Park, Kirche und Hafen. Zur Kontrolle zeichnen wir das Netz und heben den Weg hervor. `pos` legt die Lage der Knoten in der Zeichnung fest, `draw_networkx_edges` zeichnet die Kanten des Wegs dicker:
+Die Animation zeigt das auf dem feineren Rostocker Straßennetz mit 205 Kreuzungen und 531 möglichen Trassen. Zuerst entstehen viele kleine Bäume aus kurzen Kanten, die nach und nach verschmelzen. Weil das Wasser keine Kanten enthält, wachsen auf beiden Ufern getrennte Bäume. Die Petribrücke ist die längste Kante und kommt deshalb als letzte dazu. Sie muss dabei sein, denn sie ist die einzige Verbindung über das Wasser. Der fertige Spannbaum hat 204 Kanten und braucht 31 % der Länge aller möglichen Trassen.
 
-```{python}
-#| echo: true
-import matplotlib.pyplot as plt
+%%video images/10a_Graphprobleme/manim_kruskal width=90% Kruskal auf dem Rostocker Straßennetz: Kurze Kanten zuerst, Kanten, die einen Kreis schließen würden, werden verworfen; die Petribrücke verbindet zuletzt die beiden Ufer. Am Ende trennt ein einziger Leitungsbruch 25 Kreuzungen ab
 
-pos = {"Schule": (0, 0), "Markt": (2, 1.6), "Park": (2, -1.5), "Brücke": (4.5, 0),
-       "Kirche": (4.3, -2.1), "Hafen": (6.8, -1.5), "Bahnhof": (7, 1.6), "Sammelplatz": (9, 0)}
-weg = nx.shortest_path(G, "Schule", "Sammelplatz", weight="zeit")
-plt.figure(figsize=(10, 5.6), facecolor="none")
-nx.draw_networkx(G, pos, node_color="#8B9E87", edge_color="#B9B5A6", node_size=900, font_size=9)
-nx.draw_networkx_edges(G, pos, edgelist=list(zip(weg, weg[1:])), width=4)
-nx.draw_networkx_edge_labels(G, pos, edge_labels=nx.get_edge_attributes(G, "zeit"))
-plt.axis("off")
-plt.show()
-```
+Der minimale Spannbaum ist die billigste Lösung, aber ein Baum hat keine Reserve: Jede seiner Kanten ist eine Brücke. Fällt eine Leitung aus, ist alles dahinter abgeschnitten; am Ende der Animation trennt ein einziger Bruch in der Kröpeliner-Tor-Vorstadt 25 Kreuzungen vom Netz. In der Wasserversorgung heißt ein solches baumförmiges Netz Verästelungsnetz. Ringnetze schließen bewusst Kreise: Sie brauchen mehr Leitung, versorgen aber jeden Verbraucher auch bei einem Rohrbruch über einen zweiten Weg weiter. Anders als die Rundreise liegt der minimale Spannbaum in P: Kruskal braucht im Wesentlichen nur das Sortieren der Kanten.
+
+%%/book
+
+
+%%slides
+
+
+## Engpässe: minimaler Schnitt und maximaler Fluss
+
+%%col 40 60
+
+Wie viele Personen pro Minute kommen von Gehlsdorf in die Südstadt?
+
+- Gewicht: **Kapazität** in Personen/min
+- **Maximaler Fluss**: größte Menge, die durch das Netz passt
+- **Minimaler Schnitt**: Kanten mit der kleinsten Kapazitätssumme, die Start und Ziel trennen
+- Maximaler Fluss = minimaler Schnitt [@ford1956maximal]
+- Idee: freie Wege suchen und füllen, bis keiner mehr frei ist
+
+Der Engpass ist nicht die Brücke (150), sondern die Straßen dahinter (90).
+
+%%sep
+
+![](images/10a_Graphprobleme/graph_engpass.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Engpässe
+
+Bisher war das Gewicht einer Kante eine Gehzeit oder eine Länge. Für eine Evakuierung zählt aber auch, wie viele Menschen ein Straßenabschnitt pro Minute aufnehmen kann, seine **Kapazität**. Die Frage lautet dann: Wie viele Personen pro Minute können höchstens von Gehlsdorf in die Südstadt gelangen? Das ist der **maximale Fluss** zwischen zwei Knoten. Die Kapazitäten im Beispiel sind angenommen, nicht gemessen.
+
+Eng damit verbunden ist der **minimale Schnitt**: die Menge von Kanten mit der kleinsten Kapazitätssumme, nach deren Entfernen Start und Ziel nicht mehr verbunden sind. Der Satz vom maximalen Fluss und minimalen Schnitt [@ford1956maximal] besagt, dass beide Werte gleich sind. Der kleinste Schnitt ist also der Engpass, der den Fluss begrenzt.
+
+Der Algorithmus von Ford und Fulkerson [@ford1956maximal] findet den maximalen Fluss mit einer einfachen Idee: Er sucht einen Weg vom Start zum Ziel, auf dem jede Kante noch freie Kapazität hat, und schickt so viel Fluss darüber, wie die engste Kante dieses Wegs zulässt. Das wiederholt er, bis es keinen solchen Weg mehr gibt. Die Kanten, die dann voll ausgelastet sind und Start und Ziel trennen, bilden den minimalen Schnitt.
+
+![Maximaler Fluss im Rostocker Netz: Kapazitäten in Personen pro Minute. Der minimale Schnitt (rot) liegt hinter dem Petritor, nicht auf der Petribrücke (gelb)](images/10a_Graphprobleme/graph_engpass.svg){.ragged}
+
+Im Rostocker Netz beträgt der maximale Fluss 90 Personen pro Minute. Das Ergebnis überrascht: Der Engpass ist nicht die Petribrücke mit 150 Personen pro Minute, sondern die beiden Straßen am Petritor mit zusammen 50 + 40 = 90. Für die Erreichbarkeit ist die Brücke das Nadelöhr, denn ohne sie ist die Südstadt nicht erreichbar. Für die Kapazität entscheiden die Straßen dahinter. Solche Engpässe findet erst der Algorithmus; bei größeren Netzen reicht der Blick auf die Karte nicht. Dieselbe Frage stellt sich in der Wasserversorgung (welche Leitungen begrenzen den Durchfluss zu einem Verbraucher?) und im Verkehr (welche Abschnitte begrenzen die Kapazität einer Route?).
 
 %%/book
 
@@ -645,9 +690,9 @@ Gegeben ist ein gewichteter [gerichteter /
 ungerichteter] Graph für ein [Netz].
 Knoten haben: [Attribute]
 Kanten haben: [Attribute, Einheiten]
-Implementiere [Dijkstra / BFS / DFS]
-mit networkx.
-Gib zurück: [Weg / Länge / Komponenten].
+Implementiere [Dijkstra / BFS / DFS / Kruskal]
+in Python.
+Gib zurück: [Weg / Länge / Komponenten / Baum].
 Testfall: [Eingabe → erwartetes Ergebnis]
 ```
 
@@ -657,14 +702,14 @@ Testfall: [Eingabe → erwartetes Ergebnis]
 
 ```text
 Gegeben ist ein gewichteter gerichteter
-Graph (nx.DiGraph) für ein Rohrnetz.
+Graph für ein Rohrnetz.
 Knoten haben: Bedarf [l/s].
 Kanten haben: Durchmesser DN [mm],
-Länge [m] als Attribut "laenge".
+Länge [m] als Gewicht.
 Kanten: Werk→K1 120 m, Werk→K2 90 m,
 K1→K3 150 m, K2→K3 300 m, K3→K4 80 m.
-Implementiere Dijkstra mit networkx
-(weight="laenge"). Gib den Weg zurück.
+Implementiere Dijkstra in Python.
+Gib den Weg und seine Länge zurück.
 Testfall: Werk → K4 = [Werk, K1, K3, K4], 350 m
 ```
 
@@ -687,91 +732,29 @@ Daraus ergibt sich der Ablauf für Graphprobleme: Wir erkennen das Graphproblem,
 %%slides
 
 
-## Typischer Fehler: falsches Gewichtsattribut
-
-%%col 40 60
-
-Das Attribut heißt `zeit`, der Aufruf nutzt `Zeit`.
-
-- Kein Fehler, keine Warnung
-- `networkx` rechnet ohne Gewichte: jede Kante zählt 1
-- Ergebnis ist der BFS-Weg mit 25 statt 20 min
-
-Prüfe: Gibt es das Attribut?
-
-%%sep
-
-```{python}
-#| echo: true
-nx.shortest_path(G, "Schule", "Sammelplatz",
-                 weight="Zeit")
-```
-
-```{python}
-#| echo: true
-nx.get_edge_attributes(G, "Zeit")
-```
-
-%%/col
-
-%%/slides
-
-%%book
-
-Ein Fehler, den wir in generiertem Code oft finden, ist ein Gewichtsattribut, das anders heißt als beim Aufbau des Graphen, etwa `Zeit` statt `zeit` oder `time` statt `zeit`. `networkx` meldet dann keinen Fehler. Fehlt das Attribut an einer Kante, rechnet es für diese Kante mit dem Gewicht 1. Das Ergebnis ist der Weg mit den wenigsten Abschnitten, also der Weg der Breitensuche mit 25 statt 20 Minuten:
-
-```{python}
-#| echo: true
-nx.shortest_path(G, "Schule", "Sammelplatz", weight="Zeit")
-```
-
-Prüfen lässt sich das mit `nx.get_edge_attributes`. Ein leeres Dictionary bedeutet, dass keine Kante ein Attribut dieses Namens hat:
-
-```{python}
-#| echo: true
-nx.get_edge_attributes(G, "Zeit")
-```
-
-%%/book
-
-%%slides
-
-
 ## Checkliste für generierten Graphencode
 
 %%col 33 33 33
 
 **1. Graphtyp**
 
-- `Graph` oder `DiGraph`?
+- Gerichtet oder ungerichtet?
 - Passt die Richtung zum Netz?
-
-```python
-G.is_directed()
-```
 
 %%sep
 
 **2. Gewichte**
 
-- Attributname wie beim Aufbau?
+- Richtige Größe: Zeit, Länge oder Kapazität?
 - Einheit richtig?
 - Alle Gewichte ≥ 0?
-
-```python
-nx.get_edge_attributes(G, "zeit")
-```
 
 %%sep
 
 **3. Algorithmus und Test**
 
-- Frage → BFS, DFS oder Dijkstra?
+- Frage → BFS, DFS, Dijkstra, Spannbaum oder Fluss?
 - Testfall von Hand gerechnet?
-
-```python
-nx.shortest_path_length(...)
-```
 
 %%/col
 
@@ -783,9 +766,9 @@ Geometrische Fragen im selben Netz, etwa Abstände und Schnittpunkte, folgen in 
 
 Bevor wir generierten Code für ein Graphproblem verwenden, prüfen wir drei Dinge:
 
-1. Graphtyp: Ist der Graph gerichtet, wenn die Verbindungen nur in einer Richtung gelten (Entwässerung, Einbahnstraße), und ungerichtet, wenn sie in beide Richtungen gelten (Straßen, Türen)? `G.is_directed()` gibt den Typ zurück.
-2. Gewichte: Heißt das Gewichtsattribut im Aufruf genauso wie beim Aufbau des Graphen? Stimmt die Einheit? Sind alle Gewichte nicht negativ, wie Dijkstra es verlangt? `nx.get_edge_attributes(G, "zeit")` zeigt alle Gewichte eines Attributs, ein leeres Dictionary bedeutet, dass das Attribut fehlt.
-3. Algorithmus und Testfall: Passt der Algorithmus zur Frage, also BFS für die wenigsten Schritte, DFS für Erreichbarkeit und Dijkstra für das kleinste Gesamtgewicht? Stimmt das Ergebnis auf einem kleinen Testfall, den wir von Hand gerechnet haben?
+1. Graphtyp: Ist der Graph gerichtet, wenn die Verbindungen nur in einer Richtung gelten (Entwässerung, Einbahnstraße), und ungerichtet, wenn sie in beide Richtungen gelten (Straßen, Türen)?
+2. Gewichte: Rechnet der Code mit der Größe, nach der gefragt ist, also Zeit, Länge oder Kapazität? Sind überhaupt Gewichte angegeben? Ohne Gewichte zählt jede Kante gleich, und aus Dijkstra wird stillschweigend eine Breitensuche. Stimmt die Einheit? Sind alle Gewichte nicht negativ, wie Dijkstra es verlangt?
+3. Algorithmus und Testfall: Passt der Algorithmus zur Frage, also BFS für die wenigsten Schritte, DFS für Erreichbarkeit, Dijkstra für das kleinste Gesamtgewicht Kruskal, wenn alle Knoten mit minimaler Länge verbunden werden sollen, und maximaler Fluss für die Kapazität? Stimmt das Ergebnis auf einem kleinen Testfall, den wir von Hand gerechnet haben?
 
 Graphen beschreiben, wie Dinge verbunden sind. Wo diese Dinge im Raum liegen, wie weit sie voneinander entfernt sind und wo sich Leitungen kreuzen, sind geometrische Fragen. Sie behandeln wir in `10b_Geometrieprobleme`.
 
