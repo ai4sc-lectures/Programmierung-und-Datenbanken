@@ -148,22 +148,23 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as pio
-from ai4sc_style.plotly_loader import load_ai4sc_theme
+from ai4sc_style.plotly_loader import C, apply_line_colors, load_ai4sc_theme
 
-load_ai4sc_theme("pastello", themes_dir=Path("_extensions/ai4sc-style/themes"))
+load_ai4sc_theme("pastello")
 CW = pio.templates["ai4sc"].layout.colorway
 d = pd.read_csv("data/01c_Computerhardware/speicherhierarchie.csv")
 fig = go.Figure(go.Scatter(
     x=d["groesse_byte"], y=d["zugriff_ns"], mode="markers+text", text=d["speicher"],
-    textposition="top center", marker=dict(size=26, color=CW[0], line=dict(width=2, color=CW[4]))))
+    textposition="top center", marker=dict(size=26, color=CW[0], line=dict(width=2, color=C["blue-line"]))))
 fig.update_layout(
     height=400, margin=dict(l=90, r=30, t=10, b=70), showlegend=False,
     xaxis=dict(type="log", title="Kapazität", range=[2, 13.3], automargin=True,
-               showline=True, linecolor=CW[4], linewidth=2, ticks="outside", showgrid=True,
+               showline=True, linecolor=C["border-strong"], linewidth=2, ticks="outside", showgrid=True,
                tickvals=[1e3, 1e6, 1e9, 1e12], ticktext=["1 KB", "1 MB", "1 GB", "1 TB"]),
     yaxis=dict(type="log", title="Zugriffszeit", range=[-1, 8.6], automargin=True,
-               showline=True, linecolor=CW[4], linewidth=2, ticks="outside", showgrid=True,
+               showline=True, linecolor=C["border-strong"], linewidth=2, ticks="outside", showgrid=True,
                tickvals=[1, 1e2, 1e4, 1e6], ticktext=["1 ns", "100 ns", "10 µs", "1 ms"]))
+apply_line_colors(fig)
 fig.write_image("data/01c_Computerhardware/speicherhierarchie.png", width=800, height=400, scale=2)
 ```
 
@@ -822,12 +823,12 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from ai4sc_style.plotly_loader import load_ai4sc_theme
 
-load_ai4sc_theme("pastello", themes_dir=Path("_extensions/ai4sc-style/themes"))
+load_ai4sc_theme("pastello")
 CW = pio.templates["ai4sc"].layout.colorway
 d = pd.read_csv("data/01c_Computerhardware/datasphere.csv")
 fig = go.Figure(go.Bar(
     x=d["year"], y=d["zettabyte"],
-    marker_color=[CW[0] if y == 2025 else CW[4] for y in d["year"]],
+    marker_color=[CW[0] if y == 2025 else CW[5] for y in d["year"]],
     text=d["zettabyte"], textposition="outside", cliponaxis=False))
 fig.update_layout(height=400, margin=dict(l=50, r=10, t=10, b=40), showlegend=False,
                   xaxis=dict(dtick=1, automargin=True),
