@@ -5,6 +5,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/binary_addition.py BinaryAddition 1000,800 images/01c_Computerhardware/manim_binary_addition.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1000,800 --media_dir <scratchpad> manim/binary_addition.py BinaryAddition
+    cp <scratchpad>/images/binary_addition/BinaryAddition_ManimCE_*.png images/01c_Computerhardware/manim_binary_addition_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -18,7 +23,8 @@ MUTED = "#68665E"
 RIM = "#B9B5A6"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+YELLOW_LINE = "#A08029"   # line tone (WCAG >= 3:1) for the column highlight frame
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -57,7 +63,7 @@ class BinaryAddition(RaggedScene):
         for col in range(4, -1, -1):          # index into XS, right to left
             s = a[col] + b[col] + carry
             sbit, cout = s % 2, s // 2
-            hl = Rectangle(width=1.3, height=Y_CARRY - Y_SUM + 1.4, color=YELLOW, stroke_width=4,
+            hl = Rectangle(width=1.3, height=Y_CARRY - Y_SUM + 1.4, color=YELLOW_LINE, stroke_width=4,
                            fill_color=YELLOW, fill_opacity=0.15).move_to([XS[col], (Y_CARRY + Y_SUM) / 2, 0])
             parts = f"{a[col]} + {b[col]}" + (f" + {carry}" if carry else "") + f" = {s // 2}{s % 2}"
             note = f"{parts}: Summe {sbit}" + (", Übertrag 1" if cout else ", kein Übertrag")

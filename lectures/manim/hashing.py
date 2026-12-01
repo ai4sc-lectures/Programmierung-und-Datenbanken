@@ -11,6 +11,16 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/hashing.py HashKlein 1200,760 images/09b_Algorithmen/manim_hash_klein.mp4
     manim/render.sh manim/hashing.py DictKlein 1200,760 images/09b_Algorithmen/manim_dict_klein.mp4
+
+Still for PDF/Typst (last frame) DictKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/hashing.py DictKlein
+    cp <scratchpad>/images/hashing/DictKlein_ManimCE_*.png images/09b_Algorithmen/manim_dict_klein_last.png
+
+Still for PDF/Typst (last frame) HashKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/hashing.py HashKlein
+    cp <scratchpad>/images/hashing/HashKlein_ManimCE_*.png images/09b_Algorithmen/manim_hash_klein_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -23,9 +33,10 @@ INK = "#302F2B"
 MUTED = "#68665E"
 REST = "#CFCBBE"
 BLUE = "#91B5CB"
-YELLOW = "#FBE9A8"
+YELLOW = "#E7D6A8"
 ROSE = "#C58E89"
 SAGE = "#8B9E87"
+SAGE_LINE = "#748A70"
 FONT = "Helvetica Neue"
 
 VALUES = [12, 6, 3, 9, 18, 15, 21]
@@ -118,7 +129,7 @@ class HashKlein(RaggedScene):
                 # above the bucket for its first value, right of the chain for further values
                 spot = slot(k, 0) + UP * 1.55 if i == 0 else slot(k, i) + RIGHT * 1.05
                 self.play(probe.animate.move_to(spot), run_time=0.7)
-                ring = Square(CELL + 0.16, color=SAGE, stroke_width=6).move_to(box)
+                ring = Square(CELL + 0.16, color=SAGE_LINE, stroke_width=6).move_to(box)
                 if w == v:
                     self.play(Create(ring), *caption(f"{v} = {w} → gefunden"), *counter(n), run_time=0.6)
                     self.play(box[0].animate.set_fill(SAGE), FadeOut(ring), run_time=0.4)
@@ -250,7 +261,7 @@ class DictKlein(RaggedScene):
         self.play(*caption(f"Nur Fach {k} prüfen"), run_time=0.5)
         for i, (kk, entry) in enumerate(contents[k]):
             self.play(tb.animate.scale(0.8).move_to(slot(k, i) + UP * 0.72), run_time=0.7)
-            ring = SurroundingRectangle(entry[0], color=SAGE, stroke_width=6, buff=0.05)
+            ring = SurroundingRectangle(entry[0], color=SAGE_LINE, stroke_width=6, buff=0.05)
             if kk == key:
                 self.play(Create(ring), *caption(f'"{kk}" gefunden: {STRASSE[key]} Tage'), run_time=0.6)
                 self.play(entry[1][0].animate.set_fill(SAGE), FadeOut(ring), run_time=0.4)

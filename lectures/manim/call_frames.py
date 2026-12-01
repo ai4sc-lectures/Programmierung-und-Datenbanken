@@ -7,6 +7,10 @@ names disappear. Palette: light "pastello" theme (_extensions/ai4sc-style/themes
 Render, from the lectures/ directory:
 
     manim/render.sh manim/call_frames.py CallFrames 1200,760 images/06a_Funktionen/manim_call_frames.mp4
+
+Still for PDF/Typst (frame at 8.4 s):
+
+    ffmpeg -y -loglevel error -ss 8.4 -i images/06a_Funktionen/manim_call_frames.mp4 -frames:v 1 -update 1 images/06a_Funktionen/manim_call_frames_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -19,8 +23,9 @@ INK = "#302F2B"
 MUTED = "#68665E"
 RIM = "#B9B5A6"
 BLUE = "#91B5CB"
-YELLOW = "#FBE9A8"
-BUBBLE = "#F3F1E8"
+BLUE_LINE = "#528AAD"
+YELLOW = "#E7D6A8"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -152,8 +157,8 @@ class CallFrames(RaggedScene):
         y1, y2 = calc.rows[2].get_center()[1], main.rows[2].get_center()[1]
         x_out = calc.box.get_right()[0]
         pts = [[x_out, y1, 0], [x_out + 0.28, y1, 0], [x_out + 0.28, y2, 0]]
-        elbow = VGroup(Line(pts[0], pts[1], color=BLUE, stroke_width=5), Line(pts[1], pts[2], color=BLUE, stroke_width=5),
-                       Arrow(pts[2], [x_out, y2, 0], buff=0, color=BLUE, stroke_width=5, tip_length=0.2,
+        elbow = VGroup(Line(pts[0], pts[1], color=BLUE_LINE, stroke_width=5), Line(pts[1], pts[2], color=BLUE_LINE, stroke_width=5),
+                       Arrow(pts[2], [x_out, y2, 0], buff=0, color=BLUE_LINE, stroke_width=5, tip_length=0.2,
                              max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100))
         self.play(Create(elbow), run_time=0.8)
         self.play(calc.pop(), FadeOut(elbow), main.active(True),

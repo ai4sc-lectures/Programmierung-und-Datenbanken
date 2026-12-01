@@ -6,6 +6,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/rgb_pixels.py RGBPixels 1200,800 images/01c_Computerhardware/manim_rgb_pixels.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,800 --media_dir <scratchpad> manim/rgb_pixels.py RGBPixels
+    cp <scratchpad>/images/rgb_pixels/RGBPixels_ManimCE_*.png images/01c_Computerhardware/manim_rgb_pixels_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -148,7 +153,7 @@ class RGBPixels(RaggedScene):
             lab = T(n, 26, MUTED).next_to(sq, UP, buff=0.2)
             arr = Arrow(sq.get_bottom(), [x, -0.4, 0], buff=0.1, color=INK, stroke_width=5,
                         tip_length=0.25, max_tip_length_to_length_ratio=1)
-            bx = VGroup(*[Square(0.4, color=INK, stroke_width=2, fill_color="#F3F1E8", fill_opacity=1)
+            bx = VGroup(*[Square(0.4, color=INK, stroke_width=2, fill_color="#F1EEE4", fill_opacity=1)
                           .move_to([x - 1.4 + 0.4 * k, -1.1, 0]) for k in range(8)])
             bt = VGroup(*[T(b, 26, INK, font=MONO).move_to(bx[k]) for k, b in enumerate(bits)])
             self.play(FadeIn(VGroup(sq, num, lab)), run_time=0.6)

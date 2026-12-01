@@ -9,6 +9,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/llm_pipeline.py LLMPipeline 1200,660 images/03d_AgentischesProgrammieren/manim_llm_pipeline.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,660 --media_dir <scratchpad> manim/llm_pipeline.py LLMPipeline
+    cp <scratchpad>/images/llm_pipeline/LLMPipeline_ManimCE_*.png images/03d_AgentischesProgrammieren/manim_llm_pipeline_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -24,7 +29,9 @@ LINE = "#DAD7CB"
 BLUE = "#91B5CB"
 RED = "#C58E89"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+RED_LINE = "#B7726C"
+YELLOW_LINE = "#A08029"
+BUBBLE = "#F1EEE4"    # surface-raised
 PAPER = "#F8F7F2"
 FONT = "Helvetica Neue"
 MONO = "Menlo"
@@ -77,10 +84,10 @@ class LLMPipeline(RaggedScene):
             for na in a:
                 for nb in b:
                     edges.add(Line(na.get_center(), nb.get_center(), color=LINE, stroke_width=1))
-        res_box = RoundedRectangle(corner_radius=0.1, width=1.5, height=0.9, color=RED, stroke_width=3,
+        res_box = RoundedRectangle(corner_radius=0.1, width=1.5, height=0.9, color=RED_LINE, stroke_width=3,
                                    fill_color=BUBBLE, fill_opacity=1).move_to([X_RES, 0, 0])
         res_lab = T("Nächstes Wort", 16, INK, weight=BOLD).move_to([X_RES, 0.7, 0])
-        res_arrow = Arrow([X_OUT + 1.65, 0, 0], [X_RES - 0.78, 0, 0], buff=0, color=RED, stroke_width=4,
+        res_arrow = Arrow([X_OUT + 1.65, 0, 0], [X_RES - 0.78, 0, 0], buff=0, color=RED_LINE, stroke_width=4,
                           tip_length=0.2, max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
         net = VGroup(edges, *[VGroup(*l) for l in layers])
 
@@ -112,7 +119,7 @@ class LLMPipeline(RaggedScene):
         def pulse(detailed):
             """Signals run from the input words through the layers to the output."""
             t = 0.55 if detailed else 0.25
-            dots = [Dot(color=YELLOW, radius=0.09).move_to([X_BOX + 0.95, y, 0]) for y in ROWS]
+            dots = [Dot(color=YELLOW_LINE, radius=0.09).move_to([X_BOX + 0.95, y, 0]) for y in ROWS]
             self.add(*dots)
             self.play(*[d.animate.move_to([X_IN, d.get_center()[1], 0]) for d in dots], run_time=t)
             self.remove(*dots)

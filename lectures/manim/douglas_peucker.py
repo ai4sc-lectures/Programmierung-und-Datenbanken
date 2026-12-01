@@ -38,6 +38,9 @@ MUTED = "#68665E"
 LIGHT = "#C9C5B8"
 AMBER = "#D6B65E"
 ROSE = "#C58E89"
+AMBER_LINE = "#A08029"   # line tone: chord
+ROSE_LINE = "#B7726C"    # line tone: max distance, kept points, result line
+ROSE_TEXT = "#8E524C"    # text tone: status line
 FONT = "Helvetica Neue"
 
 PUNKTE = [(0, 0), (50, 4), (100, -3), (150, 2), (200, 40), (250, 82), (300, 120), (350, 121), (400, 118)]
@@ -92,7 +95,7 @@ class DouglasPeucker(RaggedScene):
             band = Polygon(P((a[0] + nx, a[1] + ny)), P((b[0] + nx, b[1] + ny)),
                            P((b[0] - nx, b[1] - ny)), P((a[0] - nx, a[1] - ny)),
                            stroke_width=0, fill_color=AMBER, fill_opacity=0.25)
-            sehne = DashedLine(P(a), P(b), color=AMBER, stroke_width=4, dash_length=0.12)
+            sehne = DashedLine(P(a), P(b), color=AMBER_LINE, stroke_width=4, dash_length=0.12)
             if j - i < 2:
                 return [i, j]
             zeige_status(f"douglas_peucker(P{i} … P{j})", "Sehne vom ersten zum letzten Punkt")
@@ -104,12 +107,12 @@ class DouglasPeucker(RaggedScene):
             self.play(Create(lote), run_time=0.6)
             d_max, k_max = max(abst)
             idx = [k for _, k in abst].index(k_max)
-            max_lot = Line(P(PUNKTE[k_max]), P(fuss(PUNKTE[k_max], a, b)), color=ROSE, stroke_width=6)
+            max_lot = Line(P(PUNKTE[k_max]), P(fuss(PUNKTE[k_max], a, b)), color=ROSE_LINE, stroke_width=6)
             wert = f"{d_max:.1f}".replace(".", ",")
             if d_max > TOL:
                 zeige_status(f"douglas_peucker(P{i} … P{j})",
-                             f"größter Abstand: {wert} m bei P{k_max} > 5 m → P{k_max} behalten", farbe=ROSE)
-                self.play(Transform(lote[idx], max_lot), dots[k_max].animate.set_color(ROSE).scale(1.5),
+                             f"größter Abstand: {wert} m bei P{k_max} > 5 m → P{k_max} behalten", farbe=ROSE_TEXT)
+                self.play(Transform(lote[idx], max_lot), dots[k_max].animate.set_color(ROSE_LINE).scale(1.5),
                           run_time=0.6)
                 self.wait(0.8)
                 self.play(FadeOut(sehne), FadeOut(band), FadeOut(lote), run_time=0.4)
@@ -121,7 +124,7 @@ class DouglasPeucker(RaggedScene):
             self.play(Transform(lote[idx], max_lot.set_color(MUTED)), run_time=0.5)
             self.wait(0.6)
             weg = [dots[k] for k in range(i + 1, j)] + [labs[k] for k in range(i + 1, j)]
-            stueck = Line(P(a), P(b), color=ROSE, stroke_width=6)
+            stueck = Line(P(a), P(b), color=ROSE_LINE,stroke_width=6)
             ergebnis.add(stueck)
             self.play(FadeOut(sehne), FadeOut(band), FadeOut(lote),
                       *[m.animate.set_opacity(0.25) for m in weg], Create(stueck), run_time=0.7)
@@ -129,5 +132,5 @@ class DouglasPeucker(RaggedScene):
 
         res = dp(0, len(PUNKTE) - 1)
         zeige_status("Ergebnis: " + ", ".join(f"P{k}" for k in res),
-                     f"{len(PUNKTE)} → {len(res)} Punkte, Abweichung höchstens 5 m", farbe=ROSE)
+                     f"{len(PUNKTE)} → {len(res)} Punkte, Abweichung höchstens 5 m", farbe=ROSE_TEXT)
         self.wait(3)

@@ -15,9 +15,35 @@ Render, from the lectures/ directory:
     manim/render.sh manim/raster.py Waermeleitung 1200,760 images/11a_Raster_Simulation/manim_waerme.mp4
     manim/render.sh manim/raster.py QuadtreeRaster 1200,760 images/11a_Raster_Simulation/manim_quadtree_raster.mp4  # needs data/11a_Raster_Simulation
 
-Still for PDF/Typst (last frame), e.g.:
+Still for PDF/Typst (last frame) Fliessrichtung:
 
-    uv run --with manim manim -s -qh --resolution 1200,760 --media_dir <scratch> manim/raster.py FloodFill
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py Fliessrichtung
+    cp <scratchpad>/images/raster/Fliessrichtung_ManimCE_*.png images/11a_Raster_Simulation/manim_d8_last.png
+
+Still for PDF/Typst (last frame) FloodFill:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py FloodFill
+    cp <scratchpad>/images/raster/FloodFill_ManimCE_*.png images/11a_Raster_Simulation/manim_floodfill_last.png
+
+Still for PDF/Typst (last frame) Hangneigung:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py Hangneigung
+    cp <scratchpad>/images/raster/Hangneigung_ManimCE_*.png images/11a_Raster_Simulation/manim_hangneigung_last.png
+
+Still for PDF/Typst (last frame) QuadtreeRaster:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py QuadtreeRaster
+    cp <scratchpad>/images/raster/QuadtreeRaster_ManimCE_*.png images/11a_Raster_Simulation/manim_quadtree_raster_last.png
+
+Still for PDF/Typst (last frame) Schwellenwert:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py Schwellenwert
+    cp <scratchpad>/images/raster/Schwellenwert_ManimCE_*.png images/11a_Raster_Simulation/manim_schwellenwert_last.png
+
+Still for PDF/Typst (last frame) Waermeleitung:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/raster.py Waermeleitung
+    cp <scratchpad>/images/raster/Waermeleitung_ManimCE_*.png images/11a_Raster_Simulation/manim_waerme_last.png
 """
 import math
 from collections import deque
@@ -36,7 +62,11 @@ SAGE = "#8B9E87"
 BLUE = "#91B5CB"
 AMBER = "#D6B65E"
 ROSE = "#C58E89"
-BUBBLE = "#F3F1E8"
+BLUE_LINE = "#528AAD"
+AMBER_LINE = "#A08029"
+ROSE_LINE = "#B7726C"
+ROSE_TEXT = "#8E524C"
+BUBBLE = "#F1EEE4"    # surface-raised
 LAND_LO = "#EFECE2"
 LAND_HI = "#A89C84"
 FONT = "Helvetica Neue"
@@ -203,10 +233,10 @@ class Schwellenwert(RaggedScene):
         foot = footer(self, foot, f"{nass} Zellen unter 4 m")
         self.wait(1)
         senke = [(r, c) for r in range(ROWS) for c in range(5, 8) if DGM[r][c] < WASSERSTAND]
-        rahmen = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(ROSE, 5) for k in senke])
+        rahmen = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(ROSE_LINE, 5) for k in senke])
         self.play(Create(rahmen), run_time=0.8)
         foot = footer(self, foot, f"Auch {len(senke)} Zellen der Senke hinter dem Deich: Dort kommt das Wasser nicht hin",
-                      ROSE)
+                      ROSE_TEXT)
         self.wait(3)
 
 
@@ -229,7 +259,7 @@ class FloodFill(RaggedScene):
             foot = footer(self, foot, f"Schicht {i}: {len(schicht)} Zellen, insgesamt {gesamt}")
             self.play(*anims, run_time=0.8)
             self.wait(0.6)
-        deich = VGroup(*[g.zellen[(r, 4)].copy().set_fill(opacity=0).set_stroke(AMBER, 5) for r in range(ROWS)])
+        deich = VGroup(*[g.zellen[(r, 4)].copy().set_fill(opacity=0).set_stroke(AMBER_LINE, 5) for r in range(ROWS)])
         self.play(Create(deich), run_time=0.8)
         foot = footer(self, foot, f"{gesamt} Zellen: Am Deich stoppt die Ausbreitung, die Senke bleibt trocken")
         self.wait(3)
@@ -261,14 +291,14 @@ class Hangneigung(RaggedScene):
         for (r, c) in [(3, 5), (2, 2)]:
             h = DGM
             mitte = g.zellen[(r, c)].copy().set_fill(opacity=0).set_stroke(INK, 5)
-            x_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(ROSE, 5) for k in [(r, c - 1), (r, c + 1)]])
-            y_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(BLUE, 5) for k in [(r - 1, c), (r + 1, c)]])
+            x_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(ROSE_LINE, 5) for k in [(r, c - 1), (r, c + 1)]])
+            y_nb = VGroup(*[g.zellen[k].copy().set_fill(opacity=0).set_stroke(BLUE_LINE, 5) for k in [(r - 1, c), (r + 1, c)]])
             dx = (h[r][c + 1] - h[r][c - 1]) / 50
             dy = (h[r + 1][c] - h[r - 1][c]) / 50
             n = neigung_prozent(h, r, c)
             zeilen = VGroup(
                 T(f"Zelle ({r}, {c})", 22, INK, weight=BOLD),
-                T(f"dz/dx = ({de(h[r][c + 1])} − {de(h[r][c - 1])}) / 50 m = {de(dx, 3)}", 19, ROSE),
+                T(f"dz/dx = ({de(h[r][c + 1])} − {de(h[r][c - 1])}) / 50 m = {de(dx, 3)}", 19, ROSE_TEXT),
                 T(f"dz/dy = ({de(h[r + 1][c])} − {de(h[r - 1][c])}) / 50 m = {de(dy, 3)}", 19, MUTED),
                 T(f"Neigung = √(dx² + dy²) · 100 = {de(n)} %", 21, INK, weight=BOLD),
             ).arrange(DOWN, aligned_edge=LEFT, buff=0.32).move_to([3.4, 0.4, 0])
@@ -335,7 +365,7 @@ class Fliessrichtung(RaggedScene):
         while abfluss(DGM, *weg[-1]) is not None:
             weg.append(abfluss(DGM, *weg[-1]))
         cap = caption(self, cap, "Den Pfeilen folgen", "vom Hang bis in die Senke")
-        linie = VMobject(stroke_color=AMBER, stroke_width=8).set_points_as_corners([g.mitte(*k) for k in weg])
+        linie = VMobject(stroke_color=AMBER_LINE, stroke_width=8).set_points_as_corners([g.mitte(*k) for k in weg])
         self.play(Create(linie), run_time=1.5)
         self.wait(1)
 

@@ -10,12 +10,19 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/variablen.py NameAdresse 1200,760 images/02c_Speicher/manim_name_adresse.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/variablen.py NameAdresse
+    cp <scratchpad>/images/variablen/NameAdresse_ManimCE_*.png images/02c_Speicher/manim_name_adresse_last.png
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stack_heap import *  # noqa: E402,F401,F403  (palette, T(), Matrix; 12 x 7.6 frame)
+
+YELLOW_TEXT = "#7F6310"  # YELLOW_LINE comes from stack_heap
 
 ROWS, COLS, CELL = 4, 8, 0.55
 BASE = 0x1A00
@@ -67,7 +74,7 @@ class NameAdresse(RaggedScene):
             cap = new
 
         def mark(k):
-            return SurroundingRectangle(lines[k], color=YELLOW, buff=0.08, stroke_width=4)
+            return SurroundingRectangle(lines[k], color=YELLOW_LINE, buff=0.08, stroke_width=4)
 
         # 1 a = 21.5: the value goes into a free cell ...
         hl = mark(0)
@@ -94,8 +101,8 @@ class NameAdresse(RaggedScene):
         # 2 print(a): look up the name, follow the address, read the value
         self.play(Transform(hl, mark(1)), run_time=0.4)
         caption("print(a): Name suchen, Adresse folgen, Wert lesen")
-        self.play(Indicate(name, color=YELLOW), run_time=0.6)
-        self.play(ShowPassingFlash(arrow.copy().set_color(YELLOW).set_stroke(width=8), time_width=0.6), run_time=0.8)
+        self.play(Indicate(name, color=YELLOW_TEXT), run_time=0.6)
+        self.play(ShowPassingFlash(arrow.copy().set_color(YELLOW_LINE).set_stroke(width=8), time_width=0.6), run_time=0.8)
         self.play(Indicate(mem.cells[TARGET], color=YELLOW), run_time=0.6)
         out = T("→ 21.5", 22, MUTED, font=MONO).move_to([src_box.get_right()[0] - 0.25, lines[1].get_y(), 0],
                                                        aligned_edge=RIGHT)
@@ -105,7 +112,7 @@ class NameAdresse(RaggedScene):
         # 3 print(id(a)): the address itself
         self.play(Transform(hl, mark(2)), run_time=0.4)
         caption("print(id(a)) gibt die Adresse aus")
-        self.play(Indicate(adr, color=YELLOW), run_time=0.6)
+        self.play(Indicate(adr, color=YELLOW_TEXT), run_time=0.6)
         out2 = T("→ " + addr(TARGET), 22, MUTED, font=MONO).move_to([src_box.get_right()[0] - 0.25, lines[2].get_y(), 0],
                                                                 aligned_edge=RIGHT)
         self.play(FadeIn(out2), run_time=0.4)

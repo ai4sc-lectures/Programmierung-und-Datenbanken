@@ -21,6 +21,56 @@ Render, from the lectures/ directory (scene → file):
     manim/render.sh manim/sorting.py SortedGross    1200,760 images/09b_Algorithmen/manim_sorted_gross.mp4
     manim/render.sh manim/sorting.py BinaerKlein    1200,760 images/09b_Algorithmen/manim_binaer_klein.mp4
     manim/render.sh manim/sorting.py BinaerGross    1200,760 images/09b_Algorithmen/manim_binaer_gross.mp4
+
+Still for PDF/Typst (last frame) BinaerGross:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py BinaerGross
+    cp <scratchpad>/images/sorting/BinaerGross_ManimCE_*.png images/09b_Algorithmen/manim_binaer_gross_last.png
+
+Still for PDF/Typst (last frame) BinaerKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py BinaerKlein
+    cp <scratchpad>/images/sorting/BinaerKlein_ManimCE_*.png images/09b_Algorithmen/manim_binaer_klein_last.png
+
+Still for PDF/Typst (last frame) BubbleGross:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py BubbleGross
+    cp <scratchpad>/images/sorting/BubbleGross_ManimCE_*.png images/09b_Algorithmen/manim_bubble_gross_last.png
+
+Still for PDF/Typst (last frame) BubbleKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py BubbleKlein
+    cp <scratchpad>/images/sorting/BubbleKlein_ManimCE_*.png images/09b_Algorithmen/manim_bubble_klein_last.png
+
+Still for PDF/Typst (last frame) InsertionGross:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py InsertionGross
+    cp <scratchpad>/images/sorting/InsertionGross_ManimCE_*.png images/09b_Algorithmen/manim_insertion_gross_last.png
+
+Still for PDF/Typst (last frame) InsertionKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py InsertionKlein
+    cp <scratchpad>/images/sorting/InsertionKlein_ManimCE_*.png images/09b_Algorithmen/manim_insertion_klein_last.png
+
+Still for PDF/Typst (last frame) QuickGross:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py QuickGross
+    cp <scratchpad>/images/sorting/QuickGross_ManimCE_*.png images/09b_Algorithmen/manim_quick_gross_last.png
+
+Still for PDF/Typst (last frame) QuickKlein:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py QuickKlein
+    cp <scratchpad>/images/sorting/QuickKlein_ManimCE_*.png images/09b_Algorithmen/manim_quick_klein_last.png
+
+Still for PDF/Typst (last frame) SortVergleich:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py SortVergleich
+    cp <scratchpad>/images/sorting/SortVergleich_ManimCE_*.png images/09b_Algorithmen/manim_sort_vergleich_last.png
+
+Still for PDF/Typst (last frame) SortedGross:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/sorting.py SortedGross
+    cp <scratchpad>/images/sorting/SortedGross_ManimCE_*.png images/09b_Algorithmen/manim_sorted_gross_last.png
 """
 import random
 
@@ -38,6 +88,7 @@ BLUE = "#91B5CB"
 AMBER = "#D6B65E"
 ROSE = "#C58E89"
 SAGE = "#8B9E87"
+ROSE_LINE = "#B7726C"   # line tone: marker triangle, key line
 FONT = "Helvetica Neue"
 
 SMALL = [15, 21, 9, 12, 18, 3, 6]
@@ -50,7 +101,7 @@ def T(text, size=24, color=INK, **kw):
 
 
 def marker(x, y):
-    return Triangle(fill_color=ROSE, fill_opacity=1, stroke_width=0).scale(0.13).move_to([x, y, 0])
+    return Triangle(fill_color=ROSE_LINE, fill_opacity=1, stroke_width=0).scale(0.13).move_to([x, y, 0])
 
 
 def legend(items, y=-3.35):
@@ -510,7 +561,7 @@ class BinaerKlein(RaggedScene):
         state = dict(order=list(range(n)), color={i: BLUE for i in range(n)}, lift=set())
         self.add(bars.init(state))
         yk = bars.base + bars.hmax * KEY / max(SEARCH)
-        line = DashedLine([bars.x(-0.6), yk, 0], [bars.x(n - 0.4), yk, 0], color=ROSE, stroke_width=3)
+        line = DashedLine([bars.x(-0.6), yk, 0], [bars.x(n - 0.4), yk, 0], color=ROSE_LINE, stroke_width=3)
         klab = T(f"Suche {KEY}", 20, INK).next_to(line, UP, buff=0.08, aligned_edge=LEFT)
         cap = T("Sortierte Liste, gesucht wird 15", 26, INK, weight=BOLD).move_to([0, 3.1, 0])
         cnt = T("Vergleiche: 0", 20, MUTED).move_to([-5.7, 2.5, 0], aligned_edge=LEFT)
@@ -580,7 +631,7 @@ class BinaerGross(Scene):  # thin bars: no ragged filter (AGENTS.md)
                 g.add(Rectangle(width=w, height=h, fill_color=colors[i], fill_opacity=1, stroke_width=0)
                       .move_to([x0 + i * sp, base + h / 2, 0]))
             yk = base + hmax * key / vmax
-            g.add(DashedLine([x0 - 0.1, yk, 0], [x1 + 0.1, yk, 0], color=ROSE, stroke_width=2))
+            g.add(DashedLine([x0 - 0.1, yk, 0], [x1 + 0.1, yk, 0], color=ROSE_LINE, stroke_width=2))
             if mark is not None:
                 g.add(marker(x0 + mark * sp, base - 0.2))
             return g

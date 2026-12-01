@@ -31,6 +31,10 @@ MUTED = "#68665E"
 LIGHT = "#C9C5B8"
 SAGE = "#8B9E87"
 ROSE = "#C58E89"
+SAGE_LINE = "#748A70"
+ROSE_LINE = "#B7726C"
+SAGE_TEXT = "#52664D"
+ROSE_TEXT = "#8E524C"
 
 PUNKTE = [(2, 1), (6, 1), (7, 4), (4, 6), (1, 4)]
 
@@ -71,10 +75,11 @@ class GaussFlaeche(RaggedScene):
             w = a[0] * b[1] - b[0] * a[1]
             werte.append(w)
             farbe = SAGE if w > 0 else ROSE
+            linie = SAGE_LINE if w > 0 else ROSE_LINE
             dreieck = Polygon(P((0, 0)), P(a), P(b), stroke_width=0, fill_color=farbe, fill_opacity=0.45)
-            kante = Line(P(a), P(b), color=farbe, stroke_width=8)
+            kante = Line(P(a), P(b), color=linie, stroke_width=8)
             vz = "+" if w > 0 else "-"
-            zeile = M(rf"P_{i} \to P_{(i + 1) % n}:\; {vz}{abs(w)}", farbe if w > 0 else ROSE, 0.85)
+            zeile = M(rf"P_{i} \to P_{(i + 1) % n}:\; {vz}{abs(w)}", SAGE_TEXT if w > 0 else ROSE_TEXT, 0.85)
             zeile.move_to([1.2, 1.9 - 0.6 * i, 0], aligned_edge=LEFT)
             self.play(Create(kante), FadeIn(dreieck), FadeIn(zeile), run_time=0.8)
             self.play(FadeOut(kante), run_time=0.3)
@@ -87,9 +92,9 @@ class GaussFlaeche(RaggedScene):
         ergebnis = M(rf"2A = {summe} \;\Rightarrow\; A = {summe // 2}", INK, 0.95)
         ergebnis.move_to([1.2, 1.9 - 0.6 * n - 0.2, 0], aligned_edge=LEFT)
         flaeche = Polygon(*[P(p) for p in PUNKTE], stroke_width=0, fill_color=SAGE, fill_opacity=0.7)
-        hinweis = VGroup(M(r"\text{Negative Dreiecke heben}", ROSE, 0.65),
-                         M(r"\text{den Bereich zwischen } O", ROSE, 0.65),
-                         M(r"\text{und Polygon wieder auf.}", ROSE, 0.65))
+        hinweis = VGroup(M(r"\text{Negative Dreiecke heben}", ROSE_TEXT, 0.65),
+                         M(r"\text{den Bereich zwischen } O", ROSE_TEXT, 0.65),
+                         M(r"\text{und Polygon wieder auf.}", ROSE_TEXT, 0.65))
         hinweis.arrange(DOWN, aligned_edge=LEFT, buff=0.1)
         hinweis.move_to([1.2, -2.6, 0], aligned_edge=LEFT)
         self.play(FadeIn(hinweis), run_time=0.6)

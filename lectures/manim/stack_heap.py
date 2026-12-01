@@ -10,6 +10,16 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/stack_heap.py StackHeap 1200,760 images/09a_Rekursion/manim_stack_heap.mp4
     manim/render.sh manim/stack_heap.py CallStack 1200,760 images/09a_Rekursion/manim_call_stack.mp4
+
+Still for PDF/Typst (last frame) CallStack:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/stack_heap.py CallStack
+    cp <scratchpad>/images/stack_heap/CallStack_ManimCE_*.png images/09a_Rekursion/manim_call_stack_last.png
+
+Still for PDF/Typst (last frame) StackHeap:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/stack_heap.py StackHeap
+    cp <scratchpad>/images/stack_heap/StackHeap_ManimCE_*.png images/09a_Rekursion/manim_stack_heap_last.png
 """
 import random
 
@@ -25,10 +35,13 @@ MUTED = "#68665E"
 RIM = "#B9B5A6"
 OTHER = "#DAD7CB"
 BLUE = "#91B5CB"
+BLUE_LINE = "#528AAD"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
+YELLOW_LINE = "#A08029"
 RED = "#C58E89"
-BUBBLE = "#F3F1E8"
+RED_TEXT = "#8E524C"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -113,7 +126,7 @@ class StackHeap(RaggedScene):
 
         # 2 recursive calls fill the stack cell by cell
         caption("Funktionsaufrufe s(4) … s(0)")
-        sp = Square(cell, color=YELLOW, stroke_width=5).move_to(stack.cells[0])
+        sp = Square(cell, color=YELLOW_LINE, stroke_width=5).move_to(stack.cells[0])
         sp_lab = T("gelb: nächste freie Zelle", 14, MUTED).move_to([x0, -3.7, 0], aligned_edge=LEFT)
         self.play(Create(sp), FadeIn(sp_lab), run_time=0.5)
         lines = VGroup()
@@ -131,7 +144,7 @@ class StackHeap(RaggedScene):
         caption("Zwischenergebnisse im Heap")
 
         def arrow(a, b):
-            return Arrow(a, b, buff=0.05, color=BLUE, stroke_width=5, tip_length=0.2,
+            return Arrow(a, b, buff=0.05, color=BLUE_LINE, stroke_width=5, tip_length=0.2,
                          max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
 
         results = [0, 1, 3, 6, 10]
@@ -160,9 +173,9 @@ class CallStack(RaggedScene):
         lab = T("Stack-Größe", 28, INK, weight=BOLD).move_to([cx - 8 * cell, 1.55, 0], aligned_edge=LEFT)
         title = T("Berechnung Kleiner Gauß", 24, INK, weight=BOLD).move_to([0, 3.5, 0])
         f1 = T("s(n) = n + s(n − 1)", 32, INK).move_to([0, 2.95, 0])
-        f2 = T("ohne Basisfall s(0) = 0", 24, RED).move_to([0, 2.35, 0])
+        f2 = T("ohne Basisfall s(0) = 0", 24, RED_TEXT).move_to([0, 2.35, 0])
         self.play(FadeIn(stack.group), FadeIn(lab), FadeIn(title), FadeIn(f1), FadeIn(f2), run_time=1.2)
-        sp = Square(cell, color=YELLOW, stroke_width=5).move_to(stack.cells[0])
+        sp = Square(cell, color=YELLOW_LINE, stroke_width=5).move_to(stack.cells[0])
         self.add(sp)
         self.wait(0.5)
 

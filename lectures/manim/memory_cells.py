@@ -6,6 +6,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/memory_cells.py MemoryCells 1200,800 images/01c_Computerhardware/manim_memory_cells.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,800 --media_dir <scratchpad> manim/memory_cells.py MemoryCells
+    cp <scratchpad>/images/memory_cells/MemoryCells_ManimCE_*.png images/01c_Computerhardware/manim_memory_cells_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -19,7 +24,9 @@ MUTED = "#68665E"
 RIM = "#B9B5A6"
 CYAN = "#91B5CB"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+CYAN_LINE = "#528AAD"     # line tones (WCAG >= 3:1): arrows, highlight frame
+YELLOW_LINE = "#A08029"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -84,7 +91,7 @@ class MemoryCells(RaggedScene):
         self.wait(1)
 
         def arrow(a, b):
-            return Arrow(a, b, buff=0.08, color=CYAN, stroke_width=6, tip_length=0.25,
+            return Arrow(a, b, buff=0.08, color=CYAN_LINE, stroke_width=6, tip_length=0.25,
                          max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
 
         def setreg(n, v):
@@ -95,7 +102,7 @@ class MemoryCells(RaggedScene):
         # LOAD R1 <- x, LOAD R2 <- y
         for n, r, v in [("x", "R1", "00000101"), ("y", "R2", "00000011")]:
             b = data[n][0]
-            self.play(b.animate.set_stroke(YELLOW, width=6), run_time=0.4)
+            self.play(b.animate.set_stroke(YELLOW_LINE, width=6), run_time=0.4)
             a = arrow(b.get_right(), regs[r][0].get_left())
             self.play(GrowArrow(a), run_time=0.6)
             self.play(*setreg(r, v), run_time=0.6)

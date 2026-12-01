@@ -5,6 +5,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/binary_multiply.py BinaryMultiply 1000,800 images/01c_Computerhardware/manim_binary_multiply.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1000,800 --media_dir <scratchpad> manim/binary_multiply.py BinaryMultiply
+    cp <scratchpad>/images/binary_multiply/BinaryMultiply_ManimCE_*.png images/01c_Computerhardware/manim_binary_multiply_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -20,7 +25,7 @@ FAINT = "#DAD7CB"
 BLUE = "#91B5CB"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 

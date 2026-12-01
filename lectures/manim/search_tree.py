@@ -16,6 +16,16 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/search_tree.py BstInsert 1200,760 images/09b_Algorithmen/manim_bst_insert.mp4
     manim/render.sh manim/search_tree.py BstRandom 1200,760 images/09b_Algorithmen/manim_bst_random.mp4
+
+Still for PDF/Typst (last frame) BstInsert:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/search_tree.py BstInsert
+    cp <scratchpad>/images/search_tree/BstInsert_ManimCE_*.png images/09b_Algorithmen/manim_bst_insert_last.png
+
+Still for PDF/Typst (last frame) BstRandom:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/search_tree.py BstRandom
+    cp <scratchpad>/images/search_tree/BstRandom_ManimCE_*.png images/09b_Algorithmen/manim_bst_random_last.png
 """
 import math
 import random
@@ -31,11 +41,14 @@ INK = "#302F2B"
 MUTED = "#68665E"
 RIM = "#B9B5A6"
 BLUE = "#91B5CB"
-YELLOW = "#FBE9A8"
+YELLOW = "#E7D6A8"
 ROSE = "#C58E89"
 SAGE = "#8B9E87"
 REST = "#CFCBBE"
 AMBER = "#D6B65E"
+SAGE_LINE = "#748A70"   # line tones: comparison ring, tree dots
+ROSE_LINE = "#B7726C"
+AMBER_LINE = "#A08029"
 FONT = "Helvetica Neue"
 
 
@@ -124,7 +137,7 @@ class BstInsert(RaggedScene):
                         # follow the edge down to the next node that is compared
                         self.play(node.animate.move_to(pos(p, d) + hover), run_time=0.6)
                     parts.append(f"{v} {'<' if v < p else '>'} {p}")
-                    ring = Circle(R + 0.08, color=SAGE, stroke_width=6).move_to(pos(p, d))
+                    ring = Circle(R + 0.08, color=SAGE_LINE, stroke_width=6).move_to(pos(p, d))
                     side_txt = "links" if v < p else "rechts"
                     self.play(Create(ring), *caption(f"Schritt {step}: " + ", ".join(parts) + f" → {side_txt}"),
                               run_time=0.6)
@@ -234,12 +247,12 @@ class BstRandom(Scene):  # thin bars and dots: no ragged filter (AGENTS.md)
                       run_time=rt * 0.6)
             if slow and path:
                 # comparisons on the way down
-                self.play(*[dots[p].animate.set_color(AMBER).scale(1.6) for p in path], run_time=0.35)
+                self.play(*[dots[p].animate.set_color(AMBER_LINE).scale(1.6) for p in path], run_time=0.35)
                 self.play(*[dots[p].animate.set_color(INK).scale(1 / 1.6) for p in path], run_time=0.25)
             stats["max"] = max(stats["max"], d)
             stats["sum"] += d
             stats["cmp"] += len(path)
-            dot = Dot(pos(v), radius=0.08, color=ROSE)
+            dot = Dot(pos(v), radius=0.08, color=ROSE_LINE)
             anims = [FadeIn(dot), n_t.animate.set_value(i + 1), Transform(bars[i], sorted_bar_target(bars[i], v))]
             if path:
                 edge = Line(pos(path[-1]), pos(v), color=INK, stroke_width=2.5)

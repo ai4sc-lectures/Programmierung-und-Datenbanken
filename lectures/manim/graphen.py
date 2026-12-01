@@ -21,9 +21,40 @@ Render, from the lectures/ directory:
     manim/render.sh manim/graphen.py Kruskal 1200,760 images/10a_Graphprobleme/manim_kruskal.mp4
     manim/render.sh manim/graphen.py Heuristik 1200,760 images/10a_Graphprobleme/manim_heuristik.mp4
 
-Still for PDF/Typst (last frame), e.g.:
+Still for PDF/Typst (last frame) AStern:
 
-    uv run --with manim manim -s -qh --resolution 1200,760 --media_dir <scratch> manim/graphen.py Dijkstra
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py AStern
+    cp <scratchpad>/images/graphen/AStern_ManimCE_*.png images/10a_Graphprobleme/manim_astar_last.png
+
+Still for PDF/Typst (last frame) BFS:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py BFS
+    cp <scratchpad>/images/graphen/BFS_ManimCE_*.png images/10a_Graphprobleme/manim_bfs_last.png
+
+Still for PDF/Typst (last frame) DFS:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py DFS
+    cp <scratchpad>/images/graphen/DFS_ManimCE_*.png images/10a_Graphprobleme/manim_dfs_last.png
+
+Still for PDF/Typst (last frame) Dijkstra:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py Dijkstra
+    cp <scratchpad>/images/graphen/Dijkstra_ManimCE_*.png images/10a_Graphprobleme/manim_dijkstra_last.png
+
+Still for PDF/Typst (last frame) Heuristik:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py Heuristik
+    cp <scratchpad>/images/graphen/Heuristik_ManimCE_*.png images/10a_Graphprobleme/manim_heuristik_last.png
+
+Still for PDF/Typst (last frame) Kruskal:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py Kruskal
+    cp <scratchpad>/images/graphen/Kruskal_ManimCE_*.png images/10a_Graphprobleme/manim_kruskal_last.png
+
+Still for PDF/Typst (last frame) NetzGraph:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/graphen.py NetzGraph
+    cp <scratchpad>/images/graphen/NetzGraph_ManimCE_*.png images/10a_Graphprobleme/manim_netz_graph_last.png
 """
 import heapq
 
@@ -43,7 +74,12 @@ SAGE = "#8B9E87"
 BLUE = "#91B5CB"
 AMBER = "#D6B65E"
 ROSE = "#C58E89"
-BUBBLE = "#F3F1E8"
+SAGE_LINE = "#748A70"     # line tones (WCAG >= 3:1): edges, paths, markers
+BLUE_LINE = "#528AAD"
+AMBER_LINE = "#A08029"
+ROSE_LINE = "#B7726C"
+ROSE_TEXT = "#8E524C"     # text tone for coloured labels
+BUBBLE = "#F1EEE4"    # surface-raised
 WATER = "#D4E0E4"     # BLUE at 35 % on the background, opaque so basin and river do not darken where they overlap
 FONT = "Helvetica Neue"
 MONO = "Menlo"
@@ -185,7 +221,7 @@ class NetzGraph(RaggedScene):
         self.wait(1.5)
 
         cap = caption(self, cap, "Nadelöhr", "Nur die Petribrücke verbindet die beiden Ufer")
-        self.play(net.seg(*BRUECKE).animate.set_stroke(AMBER, width=9), FadeIn(bridge_name), run_time=0.8)
+        self.play(net.seg(*BRUECKE).animate.set_stroke(AMBER_LINE, width=9), FadeIn(bridge_name), run_time=0.8)
         footer(self, None, "9 Knoten, 12 Kanten: ohne die Brücke zerfällt das Netz in zwei Teile")
         self.wait(3)
 
@@ -211,7 +247,7 @@ class BFS(RaggedScene):
                 anims.append(FadeIn(T(str(i), 20, INK, weight=BOLD).move_to(net.nodes[n])))
             for u, v in tree:
                 if layer_of[v] == i:
-                    anims.append(net.seg(u, v).animate.set_stroke(BLUE, width=8))
+                    anims.append(net.seg(u, v).animate.set_stroke(BLUE_LINE, width=8))
             names = ", ".join(sorted(layer))
             foot = footer(self, foot, f"Schicht {i}: {names}")
             self.play(*anims, run_time=1.0)
@@ -236,9 +272,9 @@ class DFS(RaggedScene):
         a, b = net.pos[BRUECKE[0]], net.pos[BRUECKE[1]]
         self.remove(net.seg(*BRUECKE))
         closed = DashedLine(a + (b - a) / np.linalg.norm(b - a) * R, b - (b - a) / np.linalg.norm(b - a) * R,
-                            color=ROSE, stroke_width=4, dash_length=0.12)
-        mark = Cross(scale_factor=0.14, stroke_color=ROSE, stroke_width=6).move_to((a + b) / 2)
-        closed_lab = T("gesperrt", 16, ROSE).next_to(mark, DOWN, buff=0.15).shift(RIGHT * 0.35)
+                            color=ROSE_LINE, stroke_width=4, dash_length=0.12)
+        mark = Cross(scale_factor=0.14, stroke_color=ROSE_LINE, stroke_width=6).move_to((a + b) / 2)
+        closed_lab = T("gesperrt", 16, ROSE_TEXT).next_to(mark, DOWN, buff=0.15).shift(RIGHT * 0.35)
         cap = caption(self, None, "Tiefensuche ab „Petritor“", "Petribrücke gesperrt: welche Knoten sind erreichbar?")
         self.play(Create(closed), FadeIn(mark), FadeIn(closed_lab), run_time=0.8)
 
@@ -264,12 +300,12 @@ class DFS(RaggedScene):
         self.play(Create(ring), net.nodes[self.START].animate.set_fill(SAGE, opacity=0.85).set_stroke(INK),
                   FadeIn(T("1", 18, INK, weight=BOLD).move_to(net.nodes[self.START])), run_time=0.6)
         foot = footer(self, None, "Die Brücke ist gesperrt: Dierkow ist kein Nachbar mehr")
-        self.play(Indicate(mark, color=ROSE, scale_factor=1.6), run_time=0.8)
+        self.play(Indicate(mark, color=ROSE_LINE, scale_factor=1.6), run_time=0.8)
         foot = footer(self, foot, "Folge einer Straße, solange es einen unbesuchten Nachbarn gibt")
         for kind, u, v in events:
             if kind == "go":
                 order += 1
-                self.play(net.seg(u, v).animate.set_stroke(SAGE, width=8), ring.animate.move_to(net.pos[v]), run_time=0.6)
+                self.play(net.seg(u, v).animate.set_stroke(SAGE_LINE, width=8), ring.animate.move_to(net.pos[v]), run_time=0.6)
                 self.play(net.nodes[v].animate.set_fill(SAGE, opacity=0.85).set_stroke(INK),
                           FadeIn(T(str(order), 18, INK, weight=BOLD).move_to(net.nodes[v])), run_time=0.35)
                 if "Neuer Zweig" not in foot.text and order > 2 and events.index((kind, u, v)) > 0 \
@@ -283,7 +319,7 @@ class DFS(RaggedScene):
                 self.play(ring.animate.move_to(net.pos[v]), run_time=0.45)
         self.play(FadeOut(ring), run_time=0.3)
         lost = [n for n in STADT_POS if n not in seen]
-        self.play(*[net.nodes[n].animate.set_stroke(ROSE, width=4) for n in lost], run_time=0.6)
+        self.play(*[net.nodes[n].animate.set_stroke(ROSE_LINE, width=4) for n in lost], run_time=0.6)
         footer(self, foot, f"{len(seen)} Knoten erreicht, {', '.join(lost)} nicht: zwei Teile")
         self.wait(3)
 
@@ -327,14 +363,14 @@ class Dijkstra(RaggedScene):
                     continue
                 w = G[u][v]["zeit"]
                 seg = net.seg(u, v)
-                self.play(seg.animate.set_stroke(AMBER, width=7), run_time=0.3)
+                self.play(seg.animate.set_stroke(AMBER_LINE, width=7), run_time=0.3)
                 if dist[u] + w < dist[v]:
                     dist[v] = dist[u] + w
                     if v in pred:
                         self.play(net.seg(pred[v], v).animate.set_stroke(RIM, width=3), run_time=0.2)
                     pred[v] = u
                     new = self.tag(v, str(dist[v]), INK)
-                    self.play(Transform(tags[v], new), seg.animate.set_stroke(BLUE, width=6), run_time=0.45)
+                    self.play(Transform(tags[v], new), seg.animate.set_stroke(BLUE_LINE, width=6), run_time=0.45)
                 else:
                     self.play(seg.animate.set_stroke(RIM, width=3), run_time=0.25)
         # result: the shortest path dark, other tree edges back to grey
@@ -348,11 +384,11 @@ class Dijkstra(RaggedScene):
         self.wait(1.5)
         # contrast: route with the fewest sections (BFS)
         hops = nx.shortest_path(G, start, ziel)
-        dashed = VGroup(*[DashedVMobject(s.copy().set_stroke(ROSE, width=6), num_dashes=7)
+        dashed = VGroup(*[DashedVMobject(s.copy().set_stroke(ROSE_LINE, width=6), num_dashes=7)
                           for a, b in zip(hops, hops[1:]) for s in net.seg(a, b)])
         t_bfs = nx.path_weight(G, hops, "zeit")
         self.play(Create(dashed), run_time=0.8)
-        foot2 = T(f"BFS: {len(hops) - 1} Abschnitte, {t_bfs} min", 21, ROSE).move_to([2.8, -3.35, 0])
+        foot2 = T(f"BFS: {len(hops) - 1} Abschnitte, {t_bfs} min", 21, ROSE_TEXT).move_to([2.8, -3.35, 0])
         self.play(foot.animate.move_to([-2.8, -3.35, 0]), FadeIn(foot2), run_time=0.5)
         self.wait(3)
 
@@ -510,13 +546,13 @@ class AStern(Scene):
 
         bay, hafen, river, names = wasser_fein()
         edges = VGroup(*[Line(P[u], P[v], color=RIM, stroke_width=1.5) for u, v in G.edges if (u, v) != bridge])
-        brline = Line(P[bridge[0]], P[bridge[1]], color=AMBER, stroke_width=6)
+        brline = Line(P[bridge[0]], P[bridge[1]], color=AMBER_LINE, stroke_width=6)
         dots = {i: Dot(P[i], radius=0.045, color=MUTED) for i in P}
         cap = caption(self, None, "Feineres Straßennetz",
                       f"{G.number_of_nodes()} Kreuzungen, Gewicht = Länge; im Wasser keine Kanten")
         self.play(FadeIn(VGroup(bay, hafen, river)), FadeIn(names), FadeIn(edges), FadeIn(brline),
                   *[FadeIn(d) for d in dots.values()], run_time=1.2)
-        s_dot, z_dot = Dot(P[s], radius=0.12, color=INK), Dot(P[z], radius=0.12, color=ROSE)
+        s_dot, z_dot = Dot(P[s], radius=0.12, color=INK), Dot(P[z], radius=0.12, color=ROSE_LINE)
         s_lab = T("Gehlsdorf", 18, INK, weight=BOLD).next_to(s_dot, UP, buff=0.1)
         z_lab = T("Südstadt", 18, INK, weight=BOLD).next_to(z_dot, LEFT, buff=0.12)
         self.play(FadeIn(s_dot), FadeIn(z_dot), FadeIn(s_lab), FadeIn(z_lab), run_time=0.5)
@@ -536,7 +572,7 @@ class AStern(Scene):
             return T(f"g {g} + h {h} = f {g + h} min", 22, INK, weight=BOLD).move_to([5.75, 3.35, 0], aligned_edge=RIGHT)
 
         ring = Circle(0.16, color=INK, stroke_width=4).move_to(P[s])
-        hline = Line(P[s], P[z], color=ROSE, stroke_width=3)
+        hline = Line(P[s], P[z], color=ROSE_LINE, stroke_width=3)
         gline = VMobject(stroke_color=INK, stroke_width=5).set_points_as_corners([P[s], P[s]])
         num = panel(0.0, steps[0][2])
         self.play(Create(ring), Create(hline), FadeIn(num), run_time=0.8)
@@ -550,10 +586,10 @@ class AStern(Scene):
             if k in phases:
                 foot = footer(self, foot, phases[k])
             rt = 0.6 if k < k_shore else (0.3 if k <= k_bridge else 0.12)
-            anims = [ring.animate.move_to(P[u]), Transform(hline, Line(P[u], P[z], color=ROSE, stroke_width=3)),
+            anims = [ring.animate.move_to(P[u]), Transform(hline, Line(P[u], P[z], color=ROSE_LINE, stroke_width=3)),
                      Transform(num, panel(g, h))]
             if u != s:
-                anims += [Transform(gline, tentative(u)), dots[u].animate.set_color(SAGE).scale(1.9)]
+                anims += [Transform(gline, tentative(u)), dots[u].animate.set_color(SAGE_LINE).scale(1.9)]
             self.play(*anims, run_time=rt)
             if k in (k_shore - 1, k_bridge):
                 self.wait(1.0)
@@ -567,7 +603,7 @@ class AStern(Scene):
         extra = [i for i in order_d if i not in set(order_a)]
         cap = caption(self, cap, "Dijkstra: dieselbe Suche mit h = 0",
                       "Grün: von A* untersucht, gelb: zusätzlich von Dijkstra")
-        self.play(FadeOut(num), *[dots[i].animate.set_color(AMBER).scale(1.9) for i in extra], run_time=1.2)
+        self.play(FadeOut(num), *[dots[i].animate.set_color(AMBER_LINE).scale(1.9) for i in extra], run_time=1.2)
         self.bring_to_front(trail, s_dot, z_dot, s_lab, z_lab)
         footer(self, foot, f"Gleicher kürzester Weg: A* {len(order_a)} Knoten, Dijkstra {len(order_d)} Knoten")
         self.wait(3)
@@ -638,7 +674,7 @@ class Kruskal(Scene):
                 foot = footer(self, foot, "Diese Kante würde einen Kreis schließen: verworfen")
             rt = 0.25 if size == 1 else 0.12
             self.play(*[l.animate.set_stroke(INK, width=4) for l in good],
-                      *[l.animate.set_stroke(ROSE, width=4) for l in bad], Transform(num, counter(acc, rej)), run_time=rt)
+                      *[l.animate.set_stroke(ROSE_LINE, width=4) for l in bad], Transform(num, counter(acc, rej)), run_time=rt)
             if bad:
                 self.play(*[l.animate.set_stroke(STREET, width=1.2) for l in bad], run_time=0.1 if size > 1 else 0.3)
             if bad and first_rej:
@@ -648,7 +684,7 @@ class Kruskal(Scene):
         foot = footer(self, foot, "Zwei Bäume, getrennt durch das Wasser: es fehlt noch eine Kante")
         self.wait(1.2)
         bl = lines[frozenset(bridge)]
-        self.play(bl.animate.set_stroke(AMBER, width=8), Transform(num, counter(acc + 1, rej)), run_time=0.8)
+        self.play(bl.animate.set_stroke(AMBER_LINE, width=8), Transform(num, counter(acc + 1, rej)), run_time=0.8)
         foot = footer(self, foot, "Die Petribrücke kommt als letzte und längste Kante in den Baum")
         self.wait(1.2)
         tree = nx.Graph([(u, v) for u, v, ok in steps if ok])
@@ -667,11 +703,11 @@ class Kruskal(Scene):
         lost = cut_off(e)
         cap = caption(self, cap, "Kein Ring, keine Reserve", "Im Baum ist jede Kante eine Brücke")
         broken = lines[frozenset(e)]
-        mark = Cross(scale_factor=0.14, stroke_color=ROSE, stroke_width=6).move_to(broken.get_center())
-        self.play(broken.animate.set_stroke(ROSE, width=7), FadeIn(mark), run_time=0.6)
+        mark = Cross(scale_factor=0.14, stroke_color=ROSE_LINE, stroke_width=6).move_to(broken.get_center())
+        self.play(broken.animate.set_stroke(ROSE_LINE, width=7), FadeIn(mark), run_time=0.6)
         sub = [lines[frozenset((u, v))] for u, v in tree.edges if u in lost and v in lost]
-        self.play(*[l.animate.set_stroke(ROSE, width=4) for l in sub],
-                  *[dots[i].animate.set_color(ROSE).scale(1.6) for i in lost], run_time=0.8)
+        self.play(*[l.animate.set_stroke(ROSE_LINE, width=4) for l in sub],
+                  *[dots[i].animate.set_color(ROSE_LINE).scale(1.6) for i in lost], run_time=0.8)
         footer(self, foot, f"Ein Leitungsbruch in der KTV trennt {len(lost)} Kreuzungen ab: Ringnetze haben Reserve")
         self.wait(3)
 
@@ -714,7 +750,7 @@ class Heuristik(RaggedScene):
         self.add(river, river_name)
         hof = Square(0.32, fill_color=INK, fill_opacity=1, stroke_width=0).move_to(P[0])
         hof_lab = T("Bauhof", 18, INK, weight=BOLD).next_to(hof, DOWN, buff=0.12)
-        sites = [Triangle(fill_color=AMBER, fill_opacity=1, stroke_width=0).scale(0.17).move_to(P[i]) for i in range(1, n)]
+        sites = [Triangle(fill_color=AMBER_LINE, fill_opacity=1, stroke_width=0).scale(0.17).move_to(P[i]) for i in range(1, n)]
         cap = caption(self, None, "Kontrollfahrt: Bauhof → 7 Baustellen → Bauhof",
                       "Gesucht: die kürzeste Rundreise (Luftlinie)")
         self.play(FadeIn(hof), FadeIn(hof_lab), *[FadeIn(t, scale=1.4) for t in sites], run_time=0.8)
@@ -737,7 +773,7 @@ class Heuristik(RaggedScene):
             foot = footer(self, foot, f"bisher {km(length)} km")
             tour.append(v)
             left.remove(v)
-        back = Line(P[tour[-1]], P[0], color=ROSE, stroke_width=5)
+        back = Line(P[tour[-1]], P[0], color=ROSE_LINE, stroke_width=5)
         length += np.hypot(pts[tour[-1]][0] - pts[0][0], pts[tour[-1]][1] - pts[0][1])
         self.play(Create(back), run_time=0.8)
         foot = footer(self, foot, f"Rückweg zum Bauhof: lang, weil die Heuristik nicht vorausplant ({km(length)} km)")
@@ -750,7 +786,7 @@ class Heuristik(RaggedScene):
         assert abs(tour_len(tour, pts) - length) < 1e-9 and tour_len(best, pts) < length
         cap = caption(self, cap, "Zum Vergleich: die optimale Rundreise",
                       f"Alle {n_orders} Reihenfolgen durchprobiert")
-        opt = VGroup(*[Line(P[best[i]], P[best[(i + 1) % n]], color=SAGE, stroke_width=7) for i in range(n)])
+        opt = VGroup(*[Line(P[best[i]], P[best[(i + 1) % n]], color=SAGE_LINE, stroke_width=7) for i in range(n)])
         self.play(segs.animate.set_stroke(opacity=0.25), back.animate.set_stroke(opacity=0.25), Create(opt), run_time=1.5)
         self.bring_to_front(hof, *sites)
         extra = round(100 * (length / tour_len(best, pts) - 1))
