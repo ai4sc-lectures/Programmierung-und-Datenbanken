@@ -11,6 +11,14 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/exception_stack.py ExceptionCrash 1200,760 images/08a_UnitTest/manim_exception_crash.mp4
     manim/render.sh manim/exception_stack.py ExceptionCaught 1200,760 images/08a_UnitTest/manim_exception_caught.mp4
+
+Still for PDF/Typst (frame at 4.5 s) ExceptionCaught:
+
+    ffmpeg -y -loglevel error -ss 4.5 -i images/08a_UnitTest/manim_exception_caught.mp4 -frames:v 1 -update 1 images/08a_UnitTest/manim_exception_caught_last.png
+
+Still for PDF/Typst (frame at 4.3 s) ExceptionCrash:
+
+    ffmpeg -y -loglevel error -ss 4.3 -i images/08a_UnitTest/manim_exception_crash.mp4 -frames:v 1 -update 1 images/08a_UnitTest/manim_exception_crash_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -23,10 +31,11 @@ INK = "#302F2B"
 MUTED = "#68665E"
 RIM = "#B9B5A6"
 BLUE = "#91B5CB"
-YELLOW = "#FBE9A8"
-BUBBLE = "#F3F1E8"
+YELLOW = "#E7D6A8"
+BUBBLE = "#F1EEE4"    # surface-raised
 ORANGE = "#E3A878"
 RED = "#C58E89"
+RED_LINE = "#B7726C"
 GREEN = "#A9C5A0"
 FONT = "Helvetica Neue"
 
@@ -46,7 +55,7 @@ def bar(label, fill, y, width=WIDTH, size=22):
 
 def curved_arrow(y_from, y_to):
     x = CX + WIDTH / 2 + 0.05
-    return CurvedArrow([x, y_from, 0], [x, y_to, 0], angle=-PI * 0.9, color=RED, stroke_width=6, tip_length=0.2)
+    return CurvedArrow([x, y_from, 0], [x, y_to, 0], angle=-PI * 0.9, color=RED_LINE, stroke_width=6, tip_length=0.2)
 
 
 class _ExceptionStack(RaggedScene):

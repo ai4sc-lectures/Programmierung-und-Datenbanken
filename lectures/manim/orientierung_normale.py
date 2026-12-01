@@ -32,6 +32,14 @@ VIOLET = "#A398BC"
 BLUE = "#91B5CB"
 AMBER = "#D6B65E"
 ROSE = "#C58E89"
+VIOLET_LINE = "#8B7DAA"   # line tones: arrows
+BLUE_LINE = "#528AAD"
+AMBER_LINE = "#A08029"
+SAGE_TEXT = "#52664D"     # text tones: labels and result formula
+VIOLET_TEXT = "#726297"
+BLUE_TEXT = "#42708C"
+AMBER_TEXT = "#7F6310"
+ROSE_TEXT = "#8E524C"
 
 A, B = (1.0, 1.0), (5.0, 2.0)
 U = (B[0] - A[0], B[1] - A[1])            # (4, 1)
@@ -63,25 +71,25 @@ class OrientierungNormale(RaggedScene):
         # line a -> b with direction u
         gerade = DashedLine(P(A[0] - 1.1 * U[0], A[1] - 1.1 * U[1]), P(A[0] + 1.45 * U[0], A[1] + 1.45 * U[1]),
                             color=MUTED, stroke_width=2)
-        u_pfeil = pfeil(A, B, BLUE)
+        u_pfeil = pfeil(A, B, BLUE_LINE)
         punkte = VGroup(Dot(P(*A), radius=0.08, color=INK), Dot(P(*B), radius=0.08, color=INK))
         lab_a = M("a").next_to(punkte[0], DOWN + LEFT, buff=0.1)
         lab_b = M("b").next_to(punkte[1], DOWN + RIGHT, buff=0.1)
-        lab_u = M(r"\vec u", BLUE).move_to(P(3.2, 1.15))
+        lab_u = M(r"\vec u", BLUE_TEXT).move_to(P(3.2, 1.15))
         self.play(Create(gerade), GrowArrow(u_pfeil), FadeIn(punkte, lab_a, lab_b, lab_u), run_time=1.2)
         self.wait(0.5)
 
         # normal: rotate u by 90 degrees to the left
-        kopie = u_pfeil.copy().set_color(VIOLET)
+        kopie = u_pfeil.copy().set_color(VIOLET_LINE)
         self.add(kopie)
         self.play(Rotate(kopie, angle=PI / 2, about_point=P(*A)), run_time=1.4)
-        n_pfeil = pfeil(A, (A[0] + N[0], A[1] + N[1]), VIOLET)
+        n_pfeil = pfeil(A, (A[0] + N[0], A[1] + N[1]), VIOLET_LINE)
         self.remove(kopie)
         self.add(n_pfeil)
         winkel = RightAngle(Line(P(*A), P(*B)), Line(P(*A), P(A[0] + N[0], A[1] + N[1])),
                             length=0.3, color=MUTED, stroke_width=2)
-        lab_n = M(r"\vec n", VIOLET).move_to(P(-0.4, 4.6))
-        hinweis = M(r"\vec n = \vec u \text{ um } 90^\circ \text{ nach links gedreht}", VIOLET, 0.8)
+        lab_n = M(r"\vec n", VIOLET_TEXT).move_to(P(-0.4, 4.6))
+        hinweis = M(r"\vec n = \vec u \text{ um } 90^\circ \text{ nach links gedreht}", VIOLET_TEXT, 0.8)
         hinweis.move_to([2.9, 2.6, 0])
         self.play(Create(winkel), FadeIn(lab_n), FadeIn(hinweis), run_time=0.8)
         self.wait(0.8)
@@ -94,22 +102,22 @@ class OrientierungNormale(RaggedScene):
 
         dot_c = always_redraw(lambda: Dot(P(*c()), radius=0.09, color=INK))
         lab_c = always_redraw(lambda: M("c").next_to(Dot(P(*c())), RIGHT, buff=0.1))
-        v_pfeil = always_redraw(lambda: pfeil(A, c(), AMBER))
-        lab_v = always_redraw(lambda: M(r"\vec v", AMBER, 0.9).move_to(
+        v_pfeil = always_redraw(lambda: pfeil(A, c(), AMBER_LINE))
+        lab_v = always_redraw(lambda: M(r"\vec v", AMBER_TEXT, 0.9).move_to(
             (P(*A) + P(*c())) / 2 + np.array([0.3, -0.05, 0])))
 
         def wert():
             d = round(nv(c()))
             if d > 0:
-                tex, farbe = rf"\vec n \cdot \vec v = {d} > 0 \;\Rightarrow\; \text{{links}}", SAGE
+                tex, farbe = rf"\vec n \cdot \vec v = {d} > 0 \;\Rightarrow\; \text{{links}}", SAGE_TEXT
             elif d < 0:
-                tex, farbe = rf"\vec n \cdot \vec v = {d} < 0 \;\Rightarrow\; \text{{rechts}}", ROSE
+                tex, farbe = rf"\vec n \cdot \vec v = {d} < 0 \;\Rightarrow\; \text{{rechts}}", ROSE_TEXT
             else:
                 tex, farbe = r"\vec n \cdot \vec v = 0 \;\Rightarrow\; \text{auf der Linie}", MUTED
             return M(tex, farbe, 0.95).move_to([2.9, 1.6, 0])
 
         wert_txt = always_redraw(wert)
-        v_start = pfeil(A, C_LINKS, AMBER)
+        v_start = pfeil(A, C_LINKS, AMBER_LINE)
         self.play(FadeIn(dot_c), FadeIn(lab_c), GrowArrow(v_start), run_time=0.8)
         self.remove(v_start)
         self.add(v_pfeil, lab_v)

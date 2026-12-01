@@ -6,6 +6,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/instruction_pointer.py InstructionPointer 1200,800 images/01c_Computerhardware/manim_instruction_pointer.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,800 --media_dir <scratchpad> manim/instruction_pointer.py InstructionPointer
+    cp <scratchpad>/images/instruction_pointer/InstructionPointer_ManimCE_*.png images/01c_Computerhardware/manim_instruction_pointer_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -17,10 +22,12 @@ config.background_color = "#F8F7F2"
 INK = "#302F2B"
 MUTED = "#68665E"
 RIM = "#B9B5A6"
-CYAN = "#91B5CB"      # signal-blue: data that was just written
-YELLOW = "#D6B65E"    # signal-yellow: current instruction / IP
+CYAN = "#91B5CB"      # blue fill: data that was just written
+YELLOW = "#D6B65E"    # yellow fill: current instruction / IP
+CYAN_LINE = "#528AAD"     # line tones (WCAG >= 3:1): arrows, IP pointer and frame
+YELLOW_LINE = "#A08029"
 BG = "#F8F7F2"
-BUBBLE = "#F3F1E8"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -55,11 +62,11 @@ class InstructionPointer(RaggedScene):
         head = T("Speicher (Befehle)", 22, MUTED).move_to([-2.4, 3.65, 0])
 
         # IP arrow and IP register
-        ip_arrow = Arrow([-5.9, ys[0], 0], [-5.2, ys[0], 0], buff=0, color=YELLOW,
+        ip_arrow = Arrow([-5.9, ys[0], 0], [-5.2, ys[0], 0], buff=0, color=YELLOW_LINE,
                          stroke_width=10, tip_length=0.3, max_tip_length_to_length_ratio=1,
                          max_stroke_width_to_length_ratio=100)
         ip_label = T("IP", 26, INK, weight=BOLD).next_to(ip_arrow, LEFT, buff=0.1)
-        ip_box = Rectangle(width=2.0, height=0.8, color=YELLOW, fill_color=BUBBLE,
+        ip_box = Rectangle(width=2.0, height=0.8, color=YELLOW_LINE, fill_color=BUBBLE,
                            fill_opacity=1, stroke_width=4).move_to([3.9, 3.5, 0])
         ip_tag = T("IP", 22, MUTED, font=MONO).next_to(ip_box, LEFT, buff=0.2)
         ip_val = T("0x0001", 26, INK, font=MONO).move_to(ip_box)
@@ -113,14 +120,14 @@ class InstructionPointer(RaggedScene):
 
         # step 1: LOAD R1
         self.play(hl(0)); self.wait(0.4)
-        a1 = Arrow(ram["x"][0].get_left(), regs["R1"][0].get_right(), buff=0.1, color=CYAN,
+        a1 = Arrow(ram["x"][0].get_left(), regs["R1"][0].get_right(), buff=0.1, color=CYAN_LINE,
                    stroke_width=6, tip_length=0.25)
         self.play(GrowArrow(a1), run_time=0.5)
         self.play(*write_reg("R1", "5"), run_time=0.6)
         self.play(FadeOut(a1), unhl(0), *set_ip(1), run_time=0.7)
         # step 2: LOAD R2
         self.play(hl(1)); self.wait(0.4)
-        a2 = Arrow(ram["y"][0].get_left(), regs["R2"][0].get_right(), buff=0.1, color=CYAN,
+        a2 = Arrow(ram["y"][0].get_left(), regs["R2"][0].get_right(), buff=0.1, color=CYAN_LINE,
                    stroke_width=6, tip_length=0.25)
         self.play(GrowArrow(a2), run_time=0.5)
         self.play(*write_reg("R2", "3"), run_time=0.6)
@@ -134,7 +141,7 @@ class InstructionPointer(RaggedScene):
                   regs["R2"][0].animate.set_fill(CYAN, opacity=0.7), unhl(2), *set_ip(3), run_time=0.7)
         # step 4: STORE
         self.play(hl(3)); self.wait(0.4)
-        a3 = Arrow(regs["R3"][0].get_right(), ram["z"][0].get_left(), buff=0.1, color=CYAN,
+        a3 = Arrow(regs["R3"][0].get_right(), ram["z"][0].get_left(), buff=0.1, color=CYAN_LINE,
                    stroke_width=6, tip_length=0.25)
         self.play(GrowArrow(a3), run_time=0.5)
         zv = T("8", 28, INK, font=MONO).move_to(ram["z"][0])

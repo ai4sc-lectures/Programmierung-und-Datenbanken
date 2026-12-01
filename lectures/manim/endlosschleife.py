@@ -8,6 +8,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/endlosschleife.py Endlosschleife 1200,760 images/05c_Schleifen/manim_endlosschleife.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/endlosschleife.py Endlosschleife
+    cp <scratchpad>/images/endlosschleife/Endlosschleife_ManimCE_*.png images/05c_Schleifen/manim_endlosschleife_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -21,8 +26,10 @@ MUTED = "#68665E"
 RIM = "#B9B5A6"
 BLUE = "#91B5CB"      # data
 YELLOW = "#D6B65E"    # instruction pointer
+YELLOW_LINE = "#A08029"
 RED = "#C58E89"       # problem
-BUBBLE = "#F3F1E8"
+RED_TEXT = "#8E524C"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -51,7 +58,7 @@ class Endlosschleife(RaggedScene):
         lines = VGroup(*[code_line(c, y) for c, y in zip(code1, ys)])
         head = T("Programm", 22, MUTED).next_to(panel, UP, buff=0.12).align_to(panel, LEFT)
 
-        ip = Arrow([-5.35, 0, 0], [-5.0, 0, 0], buff=0, color=YELLOW, stroke_width=10,
+        ip = Arrow([-5.35, 0, 0], [-5.0, 0, 0], buff=0, color=YELLOW_LINE, stroke_width=10,
                    tip_length=0.28, max_tip_length_to_length_ratio=1,
                    max_stroke_width_to_length_ratio=100)
         ip_label = T("IP", 20, MUTED, weight=BOLD)
@@ -82,9 +89,9 @@ class Endlosschleife(RaggedScene):
         msg1.move_to([0, -3.2, 0])
         msg2 = T("Jeder Durchlauf legt ein weiteres Objekt auf dem Heap ab.", 26, INK)
         msg2.move_to([0, -3.2, 0])
-        end1 = T("Das Programm kommt nie zum Ende.", 28, RED, weight=BOLD)
+        end1 = T("Das Programm kommt nie zum Ende.", 28, RED_TEXT, weight=BOLD)
         end1.move_to([0, -3.2, 0])
-        end2 = T("Der Heap läuft voll: Das Programm hängt oder wird beendet.", 28, RED, weight=BOLD)
+        end2 = T("Der Heap läuft voll: Das Programm hängt oder wird beendet.", 28, RED_TEXT, weight=BOLD)
         end2.move_to([0, -3.2, 0])
 
         # --- part 1: x never changes -----------------------------------------------------

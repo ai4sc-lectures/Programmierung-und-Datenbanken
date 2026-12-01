@@ -10,6 +10,16 @@ Render, from the lectures/ directory:
 
     manim/render.sh manim/scope_args.py Scope 1200,760 images/06a_Funktionen/manim_scope.mp4
     manim/render.sh manim/scope_args.py PassConcepts 1200,760 images/06a_Funktionen/manim_pass_concepts.mp4
+
+Still for PDF/Typst (last frame) PassConcepts:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/scope_args.py PassConcepts
+    cp <scratchpad>/images/scope_args/PassConcepts_ManimCE_*.png images/06a_Funktionen/manim_pass_concepts_last.png
+
+Still for PDF/Typst (last frame) Scope:
+
+    uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/scope_args.py Scope
+    cp <scratchpad>/images/scope_args/Scope_ManimCE_*.png images/06a_Funktionen/manim_scope_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -22,10 +32,12 @@ INK = "#302F2B"
 MUTED = "#68665E"
 RIM = "#B9B5A6"
 BLUE = "#91B5CB"
-YELLOW = "#FBE9A8"
+BLUE_LINE = "#528AAD"
+BLUE_TEXT = "#42708C"
+YELLOW = "#E7D6A8"
 RED = "#C58E89"
 GREEN = "#8B9E87"
-BUBBLE = "#F3F1E8"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -52,7 +64,7 @@ CODE_X = -5.75
 CODE_TOP = 2.7
 
 
-ERROR = "#9E4A43"    # darker than RED so the error text stays readable
+ERROR = "#8E524C"    # red-text
 
 
 class Frame:
@@ -266,9 +278,9 @@ class PassConcepts(RaggedScene):
         capl = caption(LX, "Kopie: eigene Adresse", "Änderungen bleiben in der Funktion")
         a_tag = name_tag("argument", [LX, 0.05 + DY, 0], 1.6)
         a_box, a_val = value_box("6", [LX, -0.8 + DY, 0])
-        arrow = Arrow(x_box.get_bottom(), a_tag.get_top(), buff=0.08, color=BLUE, stroke_width=5, tip_length=0.2,
+        arrow = Arrow(x_box.get_bottom(), a_tag.get_top(), buff=0.08, color=BLUE_LINE, stroke_width=5, tip_length=0.2,
                       max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
-        kopie = T("Kopie", 17, BLUE, weight=BOLD).next_to(arrow, RIGHT, buff=0.15)
+        kopie = T("Kopie", 17, BLUE_TEXT, weight=BOLD).next_to(arrow, RIGHT, buff=0.15)
         a_adr = addr("0x1A33", a_box)
         self.play(GrowArrow(arrow), FadeIn(kopie), FadeIn(a_tag), FadeIn(a_box), FadeIn(a_val), FadeIn(a_adr), run_time=1.0)
         self.wait(0.4)
@@ -284,11 +296,11 @@ class PassConcepts(RaggedScene):
         l_tag = name_tag("liste", [RX - 1.0, 1.25 + DY, 0], 1.3)
         o_adr = addr("0x1A12", obj_box, UP)
         self.play(FadeIn(zr_c), FadeIn(zr_f), FadeIn(obj_box), FadeIn(obj_val), FadeIn(o_adr), FadeIn(l_tag), run_time=0.7)
-        r1 = Arrow(l_tag.get_right(), obj_box.get_left() + UP * 0.2, buff=0.08, color=BLUE, stroke_width=5, tip_length=0.2,
+        r1 = Arrow(l_tag.get_right(), obj_box.get_left() + UP * 0.2, buff=0.08, color=BLUE_LINE, stroke_width=5, tip_length=0.2,
                    max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
         self.play(GrowArrow(r1), run_time=0.5)
         f_tag = name_tag("argument", [RX - 1.0, -0.3 + DY, 0], 1.6)
-        r2 = Arrow(f_tag.get_right(), obj_box.get_left() + DOWN * 0.2, buff=0.08, color=BLUE, stroke_width=5, tip_length=0.2,
+        r2 = Arrow(f_tag.get_right(), obj_box.get_left() + DOWN * 0.2, buff=0.08, color=BLUE_LINE, stroke_width=5, tip_length=0.2,
                    max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
         self.play(FadeIn(f_tag), GrowArrow(r2), run_time=0.8)
         self.wait(0.4)

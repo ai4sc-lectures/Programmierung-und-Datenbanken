@@ -8,6 +8,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/bus_dataflow.py BusDataflow 1200,740 images/01c_Computerhardware/manim_bus_dataflow.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,740 --media_dir <scratchpad> manim/bus_dataflow.py BusDataflow
+    cp <scratchpad>/images/bus_dataflow/BusDataflow_ManimCE_*.png images/01c_Computerhardware/manim_bus_dataflow_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -22,7 +27,8 @@ RIM = "#B9B5A6"
 BLUE = "#91B5CB"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+YELLOW_LINE = "#A08029"   # line tone (WCAG >= 3:1) for the IP frame
+BUBBLE = "#F1EEE4"    # surface-raised
 PAPER = "#F8F7F2"
 FONT = "Helvetica Neue"
 MONO = "Menlo"
@@ -70,7 +76,7 @@ class BusDataflow(RaggedScene):
                         T("HDD/SSD", 26, INK, weight=BOLD).move_to([0.35, -1.0, 0], aligned_edge=LEFT))
         # CPU: IP, registers, ALU
         ip_lab = T("IP", 20, MUTED, font=MONO).move_to([-2.35, 3.05, 0])
-        ip_box = frame_box(-1.15, 3.05, 1.5, 0.5, fill=BUBBLE, stroke=YELLOW, sw=4)
+        ip_box = frame_box(-1.15, 3.05, 1.5, 0.5, fill=BUBBLE, stroke=YELLOW_LINE, sw=4)
         ip_val = T("", 18, INK, font=MONO).move_to(ip_box)
         regs, reg_vals = {}, {}
         reg_items = VGroup()

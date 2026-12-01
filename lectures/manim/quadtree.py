@@ -30,7 +30,8 @@ OTHER = "#DAD7CB"
 BLUE = "#91B5CB"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+YELLOW_LINE = "#A08029"   # line tone: cursor and stack-pointer frames
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -83,7 +84,7 @@ class Quadtree(RaggedScene):
         self.play(FadeIn(area), FadeIn(dots), FadeIn(title), *[FadeIn(c) for c in cells],
                   FadeIn(stack_lab), FadeIn(sig), run_time=1.2)
 
-        sp = Rectangle(width=cw, height=ch, color=YELLOW, stroke_width=5).move_to(cells[0])
+        sp = Rectangle(width=cw, height=ch, color=YELLOW_LINE, stroke_width=5).move_to(cells[0])
         self.add(sp)
 
         cap = None
@@ -97,7 +98,7 @@ class Quadtree(RaggedScene):
 
         texts = {}
         state = {"k": 0, "leaves": 0, "shown_base": False, "shown_rec": False}
-        cursor = Polygon(P(0, 0), P(8, 0), P(8, 8), P(0, 8), color=YELLOW, stroke_width=6, fill_opacity=0)
+        cursor = Polygon(P(0, 0), P(8, 0), P(8, 8), P(0, 8), color=YELLOW_LINE, stroke_width=6, fill_opacity=0)
 
         def rect_of(g):
             xmin, ymin, xmax, ymax = g
@@ -112,7 +113,7 @@ class Quadtree(RaggedScene):
             txt = T(f"q(tiefe={tiefe}, n={n})", 18, INK, font=MONO).move_to(cell)
             texts[tiefe] = txt
             shade = 0.8 if tiefe % 2 == 0 else 0.5
-            target = rect_of(grenzen).set_stroke(YELLOW, 6).set_fill(opacity=0)
+            target = rect_of(grenzen).set_stroke(YELLOW_LINE, 6).set_fill(opacity=0)
             anims = [cell.animate.set_fill(BLUE, opacity=shade), FadeIn(txt),
                      sp.animate.move_to(cells[tiefe + 1]), Transform(cursor, target)]
             if state["k"] == 0:
@@ -148,7 +149,7 @@ class Quadtree(RaggedScene):
                 self.play(Create(cross), run_time=speed())
                 for g, p in teile(grenzen, punkte):
                     q(g, p, tiefe + 1)
-                self.play(Transform(cursor, rect_of(grenzen).set_stroke(YELLOW, 6).set_fill(opacity=0)),
+                self.play(Transform(cursor, rect_of(grenzen).set_stroke(YELLOW_LINE, 6).set_fill(opacity=0)),
                           run_time=speed() * 0.5)
             pop(tiefe)
 

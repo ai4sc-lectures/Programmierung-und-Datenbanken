@@ -6,6 +6,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/float_example.py FloatExample 1000,800 images/01c_Computerhardware/manim_float_example.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1000,800 --media_dir <scratchpad> manim/float_example.py FloatExample
+    cp <scratchpad>/images/float_example/FloatExample_ManimCE_*.png images/01c_Computerhardware/manim_float_example_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -21,7 +26,10 @@ RIM = "#B9B5A6"
 BLUE = "#91B5CB"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-BUBBLE = "#F3F1E8"
+BLUE_LINE = "#528AAD"
+GREEN_LINE = "#748A70"
+YELLOW_LINE = "#A08029"
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -91,7 +99,7 @@ class FloatExample(RaggedScene):
         h = heading(1, "Vorzeichen")
         num = T("−13,25", 60, INK, font=MONO).move_to([0, 2.1, 0])
         self.play(FadeIn(h), FadeIn(num), run_time=0.8)
-        box = Rectangle(width=0.6, height=0.95, color=YELLOW, stroke_width=5).move_to(num[0].get_center() + 0.02 * LEFT)
+        box = Rectangle(width=0.6, height=0.95, color=YELLOW_LINE, stroke_width=5).move_to(num[0].get_center() + 0.02 * LEFT)
         sign = T("negativ, also Vorzeichenbit = 1", 28, INK).move_to([0, 1.0, 0])
         self.play(Create(box), FadeIn(sign), run_time=0.8)
         self.play(*set_bits(bits, 0, SIGN, YELLOW), run_time=0.7)
@@ -153,9 +161,9 @@ class FloatExample(RaggedScene):
         # 4 Zerlegung: Exponent und Mantisse in die Bits schreiben
         h4 = heading(4, "Zerlegung")
         self.play(Transform(h, h4), FadeOut(note), FadeOut(eq), run_time=0.6)
-        mant = Brace(row, DOWN, color=GREEN)
+        mant = Brace(row, DOWN, color=GREEN_LINE)
         mt = T("Mantisse m = 1,10101₂", 26, INK).next_to(mant, DOWN, buff=0.12)
-        ex = Brace(times, UP, color=BLUE)
+        ex = Brace(times, UP, color=BLUE_LINE)
         et = T("Exponent e = 3", 26, INK).next_to(ex, UP, buff=0.12).shift(LEFT * 0.4)
         self.play(GrowFromCenter(mant), FadeIn(mt), GrowFromCenter(ex), FadeIn(et), run_time=0.8)
         self.wait(0.8)

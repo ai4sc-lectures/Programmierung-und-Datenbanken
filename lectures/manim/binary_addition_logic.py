@@ -9,6 +9,11 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 Render, from the lectures/ directory:
 
     manim/render.sh manim/binary_addition_logic.py BinaryAdditionLogic 1200,900 images/05a_Operatoren/manim_binary_addition_logic.mp4
+
+Still for PDF/Typst (last frame):
+
+    uv run --with manim manim -s --resolution 1200,900 --media_dir <scratchpad> manim/binary_addition_logic.py BinaryAdditionLogic
+    cp <scratchpad>/images/binary_addition_logic/BinaryAdditionLogic_ManimCE_*.png images/05a_Operatoren/manim_binary_addition_logic_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene
@@ -22,9 +27,10 @@ MUTED = "#68665E"
 RIM = "#B9B5A6"
 GREEN = "#8B9E87"
 YELLOW = "#D6B65E"
-GREEN_TXT = "#4E6A49"
-YELLOW_TXT = "#8C6D14"
-BUBBLE = "#F3F1E8"
+GREEN_TXT = "#52664D"     # text tones of ai4sc-style 0.6 (green-text, yellow-text)
+YELLOW_TXT = "#7F6310"
+YELLOW_LINE = "#A08029"   # line tone (WCAG >= 3:1) for the column highlight frame
+BUBBLE = "#F1EEE4"    # surface-raised
 FONT = "Helvetica Neue"
 MONO = "Menlo"
 
@@ -90,7 +96,7 @@ class BinaryAdditionLogic(RaggedScene):
             cout = (x and y) or (c and (x != y))
             sbit, cout = int(sbit), int(bool(cout))
             assert sbit == (x + y + c) % 2 and cout == (x + y + c) // 2
-            hl = Rectangle(width=1.1, height=Y_CARRY - Y_SUM + 1.25, color=YELLOW, stroke_width=4,
+            hl = Rectangle(width=1.1, height=Y_CARRY - Y_SUM + 1.25, color=YELLOW_LINE, stroke_width=4,
                            fill_color=YELLOW, fill_opacity=0.15).move_to([XS[col], (Y_CARRY + Y_SUM) / 2, 0])
             v_s = left(F(f"{x} XOR {y} XOR {c} = {sbit}", 22, INK), X_FORM, Y_S2)
             v_c = left(F(f"({x} AND {y}) OR ({c} AND ({x} XOR {y})) = {cout}", 22, INK), X_FORM, Y_C2)
