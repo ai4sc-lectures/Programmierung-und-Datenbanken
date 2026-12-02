@@ -651,7 +651,7 @@ While-Schleifen haben keine maximale Wiederholungsanzahl. Sie können potentiell
 Es ist daher immer wichtig zu durchdenken, ob es den Fall gibt in dem sich die Bedingung nicht ändern kann und dann eine zweite Abbruchbedingung (z.B. maximale Iterationen, maximale Zeit, etc.) hinzuzufügen.
 :::
 
-Wir schauen uns unsere `while_loop`-Funktion noch einmal an. Wie könnte diese Funktion zu einer Endlosschleife werden?
+Wir schauen uns die obige While-Schleife noch einmal an. Wie könnte diese Schleife zu einer Endlosschleife werden?
 
 ```{python}
 #| echo: true
@@ -661,27 +661,23 @@ while n > 0:
 	n -= 1 # wir zählen die Variable n runter
 ```
 
-Es sieht erstmal so aus, als ob das nicht möglich ist. Wir definieren dennoch sicherheitshalber eine zweite Variante mit zusätzlicher Abbruchbedingung.
+Es sieht erstmal so aus, als ob das nicht möglich ist. Wir schreiben dennoch sicherheitshalber eine zweite Variante mit zusätzlicher Abbruchbedingung.
 
 ```{python}
 #| echo: true
-def while_loop_mit_abbruch(n, max_iterations=99):
-	iterations = 0
-	while n > 0 and iterations < max_iterations:
-		print(f"Iteration {iterations + 1}: n = {n}")
-		n -= 1 # wir zählen die Variable n runter
-		iterations += 1
-	print(f"Die While-Schleife wurde nach {iterations} von maximal {max_iterations} Iterationen beendet")
+n = 3
+max_iterations = 99
+iterations = 0
+while n > 0 and iterations < max_iterations:
+	print(f"Iteration {iterations + 1}: n = {n}")
+	n -= 1 # wir zählen die Variable n runter
+	iterations += 1
+print(f"Die While-Schleife wurde nach {iterations} von maximal {max_iterations} Iterationen beendet")
 ```
 
 Der obige Testfall mit 3 scheint zu funktionieren.
 
-```{python}
-#| echo: true
-while_loop_mit_abbruch(3)
-```
-
-Was passiert allerdings, wenn wir die Funktion mit Unendlich (`math.inf`) initialisieren? Die Subtraktion einer endlichen Zahl von Unendlich bleibt weiterhin Unendlich. Die Variable `n` ändert sich also inhaltlich nicht. Trotzdem entsteht hier keine echte Endlosschleife, weil die zweite Bedingung `iterations < max_iterations` die Schleife nach endlich vielen Durchläufen beendet.
+Was passiert allerdings, wenn wir `n` mit Unendlich (`math.inf`) initialisieren? Die Subtraktion einer endlichen Zahl von Unendlich bleibt weiterhin Unendlich. Die Variable `n` ändert sich also inhaltlich nicht. Trotzdem entsteht hier keine echte Endlosschleife, weil die zweite Bedingung `iterations < max_iterations` die Schleife nach endlich vielen Durchläufen beendet.
 
 Eine echte Endlosschleife würde erst entstehen, wenn die Abbruchbedingung vollständig fehlt, z.B. bei `while True:` ohne `break` oder wenn eine Bedingung nie `False` werden kann.
 
@@ -689,7 +685,14 @@ Eine echte Endlosschleife würde erst entstehen, wenn die Abbruchbedingung volls
 #| echo: true
 import math # die Zahl unendlich ist in der math-Bibliothek definiert
 
-while_loop_mit_abbruch(math.inf)
+n = math.inf
+max_iterations = 99
+iterations = 0
+while n > 0 and iterations < max_iterations:
+	print(f"Iteration {iterations + 1}: n = {n}")
+	n -= 1
+	iterations += 1
+print(f"Die While-Schleife wurde nach {iterations} von maximal {max_iterations} Iterationen beendet")
 ```
 
 Eine `while`-Schleife prüft ihre Bedingung vor jedem Durchlauf. Ändert sich nichts, was diese Bedingung beeinflusst, wird sie nie falsch, und die Schleife endet nicht. Im Beispiel `while x > 0:` mit `print(x)` bleibt `x` auf dem Stack bei 10; der Instruction Pointer springt zwischen den beiden Schleifenzeilen hin und her, und der Zähler der Durchläufe wächst ohne Ende. Legt die Schleife dabei in jedem Durchlauf ein neues Objekt an, etwa mit `daten.append(1)` in `while True:`, wächst zusätzlich der Heap, bis der Arbeitsspeicher voll ist. Stack und Heap sind in [Speicher (S02)](02c_Speicher.page.html) eingeführt.
