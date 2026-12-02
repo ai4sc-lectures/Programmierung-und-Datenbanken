@@ -38,11 +38,13 @@ unserer Daten und nicht nach Mode.
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wann reichen Dateien nicht mehr aus und wir brauchen eine Datenbank?" capR="Midjourney: thief breaking into a bank safe" imgR="images/12b_Datenbanktypen/mj_thief.png"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wann reichen Dateien nicht mehr aus, sodass wir eine Datenbank brauchen?" capR="Midjourney: Thief breaking into a bank safe" imgR="images/12b_Datenbanktypen/mj_thief.png"}
 
 %%/slides
 
 %%book
+
+### Von der Datei zur Datenbankwahl
 
 Diese Sitzung baut auf `12a_Datenhaltung` auf: Dort wurde sichtbar, warum
 dateibasierte Speicherung bei wachsenden Datenmengen, mehreren Nutzern und
@@ -50,9 +52,10 @@ komplexen Abfragen an Grenzen stößt. Hier folgt nun der nächste Schritt:
 Wann reichen Dateien nicht mehr aus, und welche Art von Datenbank passt dann
 zu welchem Problem?
 
-Die Leitidee dieser Vorlesung lautet: Nicht „Welche Datenbank ist modern?“,
-sondern „Welches Informationsmodell beschreibt unser Problem am besten?“.
-Tabellarische Daten sprechen für relationale Datenbanken, Dokumentstrukturen
+Die Leitidee dieser Vorlesung lautet: Die Datenbank folgt dem
+Informationsmodell. Mit **Informationsmodell** meinen wir die Struktur der
+fachlichen Information: welche Objekte es gibt, welche Eigenschaften sie haben
+und wie sie zusammenhängen. Tabellarische Daten sprechen für relationale Datenbanken, Dokumentstrukturen
 für dokumentenorientierte Systeme und Netzwerkprobleme für Graphdatenbanken.
 
 %%/book
@@ -70,8 +73,6 @@ für dokumentenorientierte Systeme und Netzwerkprobleme für Graphdatenbanken.
 - Person A korrigiert Bezeichnungen, Person B ergänzt Messwerte
 - Parallel entsteht schon die nächste Auswertung auf einer alten Kopie
 - Plötzlich gibt es Dubletten, Konflikte und unklare Versionen
-
-Genau für solche Situationen brauchen wir jetzt präzise Begriffe.
 
 %%sep
 
@@ -97,7 +98,7 @@ Versionen.
 %%slides
 
 
-## Dateien kippen irgendwann um
+## Grenzen dateibasierter Speicherung
 
 ::::::: {.stat-grid .large style="grid-template-columns: repeat(3, 1fr); gap: 12px;"}
 
@@ -127,10 +128,10 @@ Konkurrierende Zugriffe, Kopien im Umlauf
 
 %%%%div stat-card
 %%div stat-value
-DBMS
+Datenbank
 %%/div
 %%div stat-label
-Dafür gebaut
+Dafür ausgelegt
 %%/div
 %%div stat-delta
 Abfragen, Integrität, Synchronisation, Protokollierung
@@ -145,24 +146,25 @@ Rückbezug: `12a_Datenhaltung` zeigte genau diese Grenzen.
 
 %%book
 
-### Dateien kippen irgendwann um
+### Grenzen dateibasierter Speicherung
 
 Eine Datei kann lange genügen, solange ein einzelnes Programm oder eine Person
 damit arbeitet. Kritisch wird es, sobald mehrere Beteiligte gleichzeitig
 schreiben, verschiedene Kopien im Umlauf sind oder gezielte Auswertungen über
 große Datenmengen nötig werden. Dann entstehen genau die Probleme, die
 Dateisysteme nicht von sich aus lösen: Versionskonflikte, Redundanz,
-fehlende Integritätsregeln und umständliche Abfragen. Diese Grenzen haben wir
+fehlende Integritätsregeln, keine Protokollierung der Änderungen und
+umständliche Abfragen. Diese Grenzen haben wir
 in `12a_Datenhaltung` gesehen.
 
 Stellen wir uns eine gemeinsame Tabelle mit Sensoren, Messpunkten und
 Prüfberichten vor. Solange nur eine Person ergänzt und niemand quer über
 mehrere Listen suchen muss, ist das praktikabel. Sobald aber verschiedene
 Anwendungen dieselben Daten lesen, Beziehungen zwischen Objekten geprüft werden
-sollen oder gleichzeitige Änderungen sicher bleiben müssen, reicht Dateiablage
-nicht mehr aus. Dann trennen wir die Datenhaltung von den Programmen und
+sollen oder gleichzeitige Änderungen sicher bleiben müssen, reicht die
+Dateiablage nicht mehr aus. Dann trennen wir die Datenhaltung von den Programmen und
 übergeben Verwaltung, Zugriffskontrolle und Konsistenz einem
-Datenbankmanagementsystem.
+Datenbankmanagementsystem (DBMS).
 
 %%/book
 
@@ -179,12 +181,12 @@ Unter einer *Datenbank (DB)* versteht man logisch zusammengehörende Daten.
 %%/def
 
 %%def Datenbankmanagementsystem
-Ein *DBMS* verwaltet diese Daten, koordiniert Zugriffe und schützt ihre
-Konsistenz.
+Ein *Datenbankmanagementsystem (DBMS)* verwaltet diese Daten, koordiniert
+Zugriffe und schützt ihre Konsistenz.
 %%/def
 
 %%def Datenbanksystem
-*Datenbank + DBMS* zusammen bilden das *Datenbanksystem*.
+Datenbank und DBMS bilden zusammen das *Datenbanksystem*.
 %%/def
 
 %%sep
@@ -203,7 +205,7 @@ Die Begriffe werden oft vermischt, bezeichnen aber unterschiedliche Ebenen.
 Die *Datenbank* sind die logisch zusammengehörenden Daten selbst. Das *DBMS*
 ist die Software, die diese Daten organisiert, schützt und zugreifbar macht.
 Erst beides zusammen bildet das *Datenbanksystem*, also die fachliche Datenbasis
-plus die technische Verwaltungsinstanz. Alle Anwendungen greifen über das
+und die technische Verwaltungsinstanz. Alle Anwendungen greifen über das
 DBMS auf dieselbe Datenbank zu.
 
 ![](images/12b_Datenbanktypen/basic_database.svg){.ragged}
@@ -240,7 +242,7 @@ DBMS auf dieselbe Datenbank zu.
 
 %%book
 
-### Dateien versus Datenbanken
+### Dateien versus Datenbank
 
 Eine Datei mit Bauteillisten, eine zweite mit Messwerten und eine dritte mit
 Prüfberichten kann funktionieren. Aber schon die einfache Frage „Welche
@@ -310,9 +312,9 @@ verhindern und parallele Änderungen beherrschbar machen.
 %%/slides
 
 
-%%# Informationsmodell und Auswahl
+%%# Datenbankfamilien
 
-%%## Die eigentliche Auswahlfrage
+%%## Die Auswahlfrage
 
 %%slides
 
@@ -324,37 +326,31 @@ verhindern und parallele Änderungen beherrschbar machen.
 
 %%sep
 
-%%note Nicht die Mode entscheidet
-Nicht „Welche Datenbank ist gerade modern?“ ist die Frage. 
-
-Die Struktur der zu speichernden Daten und die Operationen bestimmen die Technologieauswahl.
-%%/note
-
-%%/col
-
 %%note Wenn eine KI eine Datenbank vorschlägt
 Prüfe, ob sie zum Informationsmodell passt. Ein Rohrnetz lässt sich in
 Tabellen speichern, aber jede Pfadabfrage muss die Verbindungen erst wieder
-zusammensetzen. In einer Graphdatenbank sind sie direkt gespeichert.
+zusammensetzen. In einer nativen Graphdatenbank sind sie direkt gespeichert.
 %%/note
+
+%%/col
 
 %%/slides
 
 %%book
 
-Die interessante Frage lautet nicht, ob relationale oder NoSQL-Systeme
-„besser“ sind. Die bessere Frage ist: Welche Struktur haben unsere Daten und
-welche Operationen brauchen wir darauf? Diese Sicht verbindet die
+Ob relationale Datenbanken oder NoSQL-Systeme (Datenbanken ohne relationales
+Tabellenmodell) „besser“ sind, lässt sich allgemein nicht beantworten. Die
+Auswahl folgt aus zwei Fragen: Welche Struktur haben unsere Daten, und welche
+Operationen brauchen wir darauf? Diese Sicht verbindet die
 Datenbankwahl mit den Problemklassen aus Block 5. Wenn ein Problem selbst
 schon aus Verbindungen, Nachbarschaften und Pfaden besteht, ist es oft
 ungünstig, diese Struktur nur indirekt in Tabellen nachzubauen.
 
-
-Dieselbe Frage stellen wir, wenn eine KI eine Datenbank vorschlägt. Die Rückfrage lautet
-dann: Passt das vorgeschlagene Datenmodell zu unserem Informationsmodell? Ein
-Rohrnetz lässt sich in Tabellen speichern, aber jede Abfrage nach einem Pfad
+Dieselbe Frage stellen wir, wenn eine KI eine Datenbank vorschlägt. Die
+Rückfrage lautet dann: Passt das vorgeschlagene Datenmodell zu unserem
+Informationsmodell? Ein Rohrnetz lässt sich in Tabellen speichern, aber jede Abfrage nach einem Pfad
 durch das Netz muss die Verbindungen aus den Tabellen erst wieder
-zusammensetzen. In einer Graphdatenbank sind Knoten und Kanten direkt
+zusammensetzen. In einer nativen Graphdatenbank sind Knoten und Kanten direkt
 gespeichert, und die Pfadabfrage folgt ihnen.
 
 %%/book
@@ -363,123 +359,40 @@ gespeichert, und die Pfadabfrage folgt ihnen.
 %%slides
 
 
-## Das Informationsmodell führt
-
-| Informationsmodell | Datenbanktyp |
-|--------------------|--------------|
-| Tabellarisch, stabil, stark strukturiert | Relationale Datenbank |
-| Dokumentartig, verschachtelt, variabel | Dokumentenorientierte Datenbank |
-| Netzwerk aus Knoten und Kanten | Graphdatenbank |
-| Einzelwerte zu Schlüsseln, extrem schnell | Key-Value-Store |
-| Viele Zeilen mit sparsamen Spaltenfamilien | Wide-Column-Store |
-| Zeitlich geordnete Messreihen | Time-Series-Datenbank |
-| Suche in vielen Texten | Suchmaschinen-Datenbank |
-| Ähnlichkeit in Einbettungsvektoren | Vector-Datenbank |
-
-
-
-%%/slides
-
-%%book
-
-### Das Informationsmodell führt
-
-Der wichtigste Auswahlgrundsatz lautet: Erst die Struktur des Problems
-bestimmen, dann die Technologie benennen. Das spart Umwege, weil nicht versucht
-wird, jede Aufgabe in dasselbe Werkzeug zu pressen. Datenbanktypen sind also
-keine Moden, sondern Antworten auf verschiedene Informationsmodelle.
-
-| Informationsmodell | Datenbanktyp |
-|--------------------|--------------|
-| Tabellarisch, stabil, stark strukturiert | Relationale Datenbank |
-| Dokumentartig, verschachtelt, variabel | Dokumentenorientierte Datenbank |
-| Netzwerk aus Knoten und Kanten | Graphdatenbank |
-| Einzelwerte zu Schlüsseln, extrem schnell | Key-Value-Store |
-| Viele Zeilen mit sparsamen Spaltenfamilien | Wide-Column-Store |
-| Zeitlich geordnete Messreihen | Time-Series-Datenbank |
-| Suche in vielen Texten | Suchmaschinen-Datenbank |
-| Ähnlichkeit in Einbettungsvektoren | Vector-Datenbank |
-
-%%/book
-
-
-
-%%slides
-
-
-## Noch zwei typische Zuordnungen
-
-%%col 50 50
-
-### BIM und Projektdokumente
-
-- Verschachtelte Objekte
-- Nicht jede Entität gleich aufgebaut
-- JSON-artige Strukturen
-
-→ *Document Store*
-
-%%sep
-
-### Strukturierte Verwaltungsdaten
-
-- Klare Spalten
-- Wiederkehrende Datensätze
-- Konsistenz und JOINs wichtig
-
-→ *Relationale DB*
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Noch zwei typische Zuordnungen
-
-Auch außerhalb klassischer Netzprobleme hilft die Zuordnung über das
-Informationsmodell. BIM-nahe Objekte oder Projektdokumente sind oft
-verschachtelt und nicht völlig gleichförmig aufgebaut; dafür passen Document
-Stores gut. Verwaltungsdaten mit klaren Feldern, stabilen Beziehungen und dem
-Bedarf nach Konsistenzregeln bleiben dagegen ein typisches Feld relationaler
-Systeme.
-
-%%/book
-
-
-%%# Datenbankfamilien
-
-%%## Datenbanktypen im Überblick
-
-%%slides
+## Datenbanktypen im Überblick
 
 %%col 40 60
 
-Relationale Datenbanken sind am weitesten verbreitet. Mehrere NoSQL-Familien
-übernehmen daneben spezialisierte Aufgaben.
-
-Verbreitung nach DB-Engines Ranking, Stand Dezember 2026 (db-engines.com/de/ranking_categories)
+- Relationale Datenbanken: mit Abstand am populärsten
+- NoSQL-Familien: spezialisierte Aufgaben
+- Popularität misst Erwähnungen im Netz, Suchanfragen, Stellenanzeigen und Fachforen, nicht installierte Systeme
 
 %%sep
 
-![](images/12b_Datenbanktypen/databases.svg){.ragged .nostretch fig-align="center" width="100%"}
+![](images/12b_Datenbanktypen/databases.svg){.ragged .nostretch fig-align="center" width="62%"}
 
 %%/col
+
+%%slide_ref @dbengines_categories_2026 DB-Engines-Ranking nach Datenbankmodell, Stand Dezember 2026
 
 %%/slides
 
 %%book
+
+### Datenbanktypen im Überblick
 
 Über die Jahrzehnte haben sich mehrere Datenbankfamilien herausgebildet. Sie
 unterscheiden sich nicht primär durch Marketing oder Popularität, sondern durch
 das zugrunde liegende Datenmodell. Im Folgenden wird jede Familie mit ihrem
 typischen Informationsmodell und einem passenden Anwendungsfall aus dem
-Ingenieurkontext verknüpft. Die Übersicht zeigt die Verbreitung der Familien
-nach dem Ranking von DB-Engines: Relationale Systeme sind weiterhin am
-stärksten verbreitet, während mehrere NoSQL-Familien daneben spezialisierte
-Rollen einnehmen.
+Ingenieurkontext verknüpft. Die Übersicht zeigt die Popularität der Familien
+im DB-Engines-Ranking. Es misst nicht, wie viele Systeme installiert sind,
+sondern wie häufig ein System im Netz erwähnt, gesucht, in Stellenanzeigen
+verlangt und in Fachforen diskutiert wird. Relationale Systeme sind danach mit
+Abstand am populärsten, mehrere NoSQL-Familien nehmen daneben spezialisierte
+Rollen ein.
 
-![Verteilung der Datenbanktypen nach DB-Engines, Stand Dezember 2026](images/12b_Datenbanktypen/databases.svg){.ragged}
+![Popularität der Datenbanktypen im DB-Engines-Ranking, Stand Dezember 2026](images/12b_Datenbanktypen/databases.svg){.ragged}
 
 %%/book
 
@@ -492,7 +405,8 @@ Rollen einnehmen.
 %%col 50 50
 
 - Daten in Tabellen mit festem Schema
-- Stark für Konsistenz, Schlüssel, Beziehungen und *JOINs*
+- Tabellen werden über gemeinsame Spalten verknüpft (*JOIN*), hier `messung` und `schwermetall` über `messstelle`
+- Stärken: Konsistenz, Schlüssel, Transaktionen
 - Standardsprache: *SQL*
 - Gute Wahl für strukturierte Verwaltungs- und Prozessdaten
 - Beispiele: PostgreSQL, MySQL, Oracle, SQL Server
@@ -524,11 +438,14 @@ Rollen einnehmen.
 Relationale Systeme sind die richtige Wahl, wenn die Daten klar strukturiert
 und die Beziehungen zwischen Tabellen stabil modellierbar sind. Sie sind
 besonders stark bei Integritätsregeln, Transaktionen und deklarativen Abfragen
-mit SQL. Als Beispiel dienen zwei Gewässermessstellen, die wir im nächsten
-Abschnitt auch als Dokumente speichern. Relational hat jede Zeile der Tabelle
-`messung` dieselben Spalten. Die Schwermetalle, die nur Messstelle B erfasst, passen
-nicht in dieses feste Schema und stehen in einer eigenen Tabelle
-`schwermetall`, die über die Spalte `messstelle` mit `messung` verknüpft ist.
+mit SQL. Beispiele sind PostgreSQL, MySQL, Oracle und SQL Server. Als
+Beispiel dienen zwei Gewässermessstellen, die wir im nächsten Abschnitt auch
+als Dokumente speichern. Im relationalen Modell hat jede Zeile der Tabelle
+`messung` dieselben Spalten. Die Schwermetalle, die nur Messstelle B erfasst,
+passen schlecht in dieses feste Schema: Als eigene Spalten blieben sie bei
+Messstelle A leer, und jedes neue Metall bräuchte eine neue Spalte. Sie stehen
+deshalb in einer eigenen Tabelle `schwermetall`. Beide Tabellen werden über die
+gemeinsame Spalte `messstelle` verknüpft; diese Verknüpfung heißt **JOIN**.
 
 `messung`
 
@@ -557,7 +474,7 @@ nicht in dieses feste Schema und stehen in einer eigenen Tabelle
 - Datensätze als Dokumente, oft in *JSON*
 - Flexible, auch verschachtelte Struktur
 - Nicht jedes Dokument braucht dieselben Felder
-- Gute Wahl für BIM-nahe oder semistrukturierte Objekte
+- Gute Wahl für BIM-Modelle (Building Information Modeling) und andere verschachtelte Objekte
 - Beispiele: MongoDB, Couchbase, Cosmos DB
 
 %%sep
@@ -583,13 +500,13 @@ nicht in dieses feste Schema und stehen in einer eigenen Tabelle
 
 ### Dokumentenorientierte Datenbanken
 
-Document Stores eignen sich, wenn Objekte unterschiedlich aufgebaut sein dürfen
+Dokumentenorientierte Datenbanken eignen sich, wenn Objekte unterschiedlich aufgebaut sein dürfen
 oder wenn hierarchische Strukturen natürlicher sind als Tabellen. Das ist etwa
 bei BIM-bezogenen Objekten, Dokumentmetadaten oder variablen
 Projektbeschreibungen nützlich. Auch Gewässermessstellen messen nicht alle
 dasselbe: Messstelle A erfasst pH-Wert, Temperatur und Sauerstoffgehalt,
 Messstelle B zusätzlich Schwermetalle. Jedes Dokument trägt genau die Felder,
-die es braucht:
+die es braucht. Beispiele sind MongoDB, Couchbase und Cosmos DB.
 
 ```json
 [
@@ -612,46 +529,46 @@ die es braucht:
 
 ## Key-Value- und Wide-Column-Datenbanken
 
-%%col 45 55
+%%col 40 60
 
 ### Key-Value
 
 - Einfachstes Modell: *Schlüssel → Wert*, wie ein Python-Dictionary
-- Extrem schnell für direkten Zugriff: Cache, Sessions, Zustände
-- Beispiele: Redis, Memcached, DynamoDB
+- Sehr schneller direkter Zugriff: Cache, Sessions, aktuelle Zustände
+- Beispiele: Redis, Memcached (reiner Cache), DynamoDB
 
 %%sep
 
 ```{python}
 #| echo: true
-cache = {"Sensor_Raum_101_Temperatur": 21.5}
+aktuell = {"A": 12.4, "B": 11.6}
 ```
 
 ```{python}
 #| echo: true
-cache["Sensor_Raum_101_Temperatur"]
+aktuell["A"]
 ```
 
 %%/col
 
-%%col 45 55
+%%col 40 60
 
 ### Wide-Column
 
-- Schlüssel → Zeile mit flexiblen *Spaltenfamilien*, leere Spalten kosten nichts
+- Schlüssel → Zeile mit *Spaltenfamilien*, leere Spalten kosten nichts
 - Für sehr große, verteilte Schreib- und Lesevolumina, z. B. Telemetrie
-- Beispiele: Cassandra, HBase, ScyllaDB
+- Beispiele: HBase, Cassandra, ScyllaDB
 
 %%sep
 
-| Row Key | messung:ph | messung:temperatur_c | schwermetall:blei | schwermetall:cadmium |
-|---|---|---|---|---|
-| A | 7,4 | 12,1 | | |
-| B | 7,1 | 11,6 | 2,1 | 0,3 |
+| Row Key | messung:ph | messung:temp_c | messung:o2_mg_l | metall:blei | metall:cadmium |
+|---|---|---|---|---|---|
+| A | 7,4 | 12,1 | 9,8 | | |
+| B | 7,1 | 11,6 | 8,2 | 2,1 | 0,3 |
 
 %%/col
 
-Beide sind schwach bei komplexen Beziehungen und *JOIN*-Fragen.
+Beide sind schwach bei *JOIN*-Fragen. Viele verteilte Systeme garantieren statt Transaktionen nur, dass alle Kopien *irgendwann* gleich sind (eventual consistency).
 
 %%/slides
 
@@ -666,18 +583,19 @@ unterscheiden sich darin, was hinter dem Schlüssel steht.
 von Schlüssel auf Wert. Das ist leistungsfähig, wenn ein eindeutiger Schlüssel
 bekannt ist und komplexe Struktur keine zentrale Rolle spielt, etwa für Caches,
 Sessions, Zustände und Konfiguration. Das Prinzip kennen wir vom
-Python-Dictionary: In einem Gebäudeleitsystem liegt der aktuelle Wert eines
-Temperatursensors unter einem eindeutigen Schlüssel und ist darüber direkt
-abrufbar. Beispiele sind Redis, Memcached und DynamoDB.
+Python-Dictionary: Der aktuelle Temperaturwert jeder Messstelle liegt unter
+ihrem Namen als Schlüssel und ist darüber direkt abrufbar. Beispiele sind
+Redis, Memcached und DynamoDB. Memcached ist ein reiner Zwischenspeicher, der
+Daten nicht dauerhaft sichert.
 
 ```{python}
 #| echo: true
-cache = {"Sensor_Raum_101_Temperatur": 21.5}
+aktuell = {"A": 12.4, "B": 11.6}
 ```
 
 ```{python}
 #| echo: true
-cache["Sensor_Raum_101_Temperatur"]
+aktuell["A"]
 ```
 
 **Wide-Column-Systeme** liegen zwischen einfachem Key-Value-Zugriff und
@@ -686,18 +604,23 @@ deren Spalten in Spaltenfamilien gruppiert sind. Sie eignen sich, wenn extrem
 viele Datensätze verteilt gespeichert werden, etwa bei Telemetrie- oder
 Plattformdaten in großem Maßstab. Für unsere zwei Gewässermessstellen liegen
 die Messwerte in der Spaltenfamilie `messung`, die Schwermetalle in der
-Spaltenfamilie `schwermetall`. Jede Zeile hat einen Row Key (die Messstelle)
-und speichert nur die Spalten, für die es Werte gibt: Bei Messstelle A bleibt
-die Familie `schwermetall` leer und kostet keinen Platz. Beispiele sind
-Cassandra, HBase und ScyllaDB.
+Spaltenfamilie `metall`. Jede Zeile hat einen Row Key (die Messstelle) und
+speichert nur die Spalten, für die es Werte gibt: Bei Messstelle A bleibt die
+Familie `metall` leer und kostet keinen Platz. Die Schreibweise
+`familie:spalte` stammt aus HBase. Beispiele sind HBase, Cassandra und
+ScyllaDB.
 
-| Row Key | messung:ph | messung:temperatur_c | schwermetall:blei | schwermetall:cadmium |
-|---|---|---|---|---|
-| A | 7,4 | 12,1 | | |
-| B | 7,1 | 11,6 | 2,1 | 0,3 |
+| Row Key | messung:ph | messung:temp_c | messung:o2_mg_l | metall:blei | metall:cadmium |
+|---|---|---|---|---|---|
+| A | 7,4 | 12,1 | 9,8 | | |
+| B | 7,1 | 11,6 | 8,2 | 2,1 | 0,3 |
 
 Für Analysen über viele Beziehungen und für *JOIN*-Fragen sind beide Familien
-meist nicht die erste Wahl.
+meist nicht die erste Wahl. Viele verteilte Key-Value- und Wide-Column-Systeme
+verzichten zudem auf die Transaktionen aus Codds Anforderungen: Sie
+garantieren nur, dass alle Kopien eines Werts *irgendwann* übereinstimmen
+(eventual consistency). Kurz nach einer Änderung kann ein Lesezugriff also
+noch den alten Wert liefern.
 
 %%/book
 
@@ -710,14 +633,14 @@ meist nicht die erste Wahl.
 %%col 50 50
 
 - Optimiert für Messwerte mit *Zeitstempel*
-- Stark bei Aggregation über Intervalle, Trends und Downsampling
-- Gute Wahl für Sensorik, Monitoring und IoT-Daten
+- Stärken: Aggregation über Intervalle, Trends und Downsampling
+- Gute Wahl für Sensor- und Monitoringdaten
 - Fokus liegt auf Zeitreihen, nicht auf allgemeiner Anwendungslogik
 - Beispiele: InfluxDB, TimescaleDB, QuestDB
 
 %%sep
 
-### Rohdaten, alle 15 min
+Rohdaten, alle 15 min:
 
 | zeit | messstelle | temperatur_c |
 |---|---|---|
@@ -726,7 +649,7 @@ meist nicht die erste Wahl.
 | 08:30 | A | 12,6 |
 | 08:45 | A | 12,4 |
 
-### ↓ Downsampling: Stundenwerte
+Nach dem Downsampling, Stundenwerte:
 
 | stunde | messstelle | mittel_c | max_c |
 |---|---|---|---|
@@ -742,15 +665,16 @@ Rohdaten nach z. B. 30 Tagen löschen, Stundenwerte behalten.
 
 ### Time-Series-Datenbanken
 
-Zeitreihendatenbanken sind spezialisiert auf fortlaufende Messwerte mit
+Time-Series-Datenbanken (Zeitreihendatenbanken) sind spezialisiert auf fortlaufende Messwerte mit
 zeitlicher Ordnung. Typische Operationen sind Fensterbildung, Verdichtung,
 Grenzwertüberwachung und Trendanalyse. Für Labor-, Umwelt- oder
 Maschinendaten ist dieses Modell oft viel natürlicher als allgemeine Tabellen.
 Messstelle A liefert alle 15 Minuten eine Wassertemperatur. Die Datenbank ist
 darauf ausgelegt, solche Reihen nach Zeit zu speichern und zu verdichten. Beim
 **Downsampling** fasst sie die Rohwerte zu gröberen Zeitfenstern zusammen,
-hier zu einem Stundenwert mit Mittel (12,35 °C) und Maximum (12,6 °C) der vier
-Werte zwischen 08:00 und 09:00.
+hier zu einem Stundenwert mit Mittelwert (12,35 °C) und Maximum (12,6 °C) der vier
+Werte zwischen 08:00 und 09:00. Beispiele sind InfluxDB, TimescaleDB und
+QuestDB.
 
 | zeit | messstelle | temperatur_c |
 |---|---|---|
@@ -778,10 +702,10 @@ Messstelle nicht unbegrenzt.
 
 %%col 50 50
 
-- Daten als *Knoten* und *Beziehungen*
+- Daten als *Knoten* und *Kanten* (in Neo4j: Beziehungen)
 - Natürliche Modellierung von Netzen und Abhängigkeiten
-- Gut für Pfade, Nachbarschaften und Verbindungsanalysen
-- Beste Wahl bei echten Netzwerkproblemen
+- Pfadabfragen folgen direkt den gespeicherten Kanten: Gehlsdorf → Toitenwinkel → Dierkow, 6 + 5 min
+- Oft die natürliche Wahl bei Netzwerkproblemen, schwächer bei Auswertungen über große Tabellen
 - Beispiele: Neo4j, Cosmos DB, Virtuoso
 
 %%sep
@@ -798,10 +722,18 @@ Messstelle nicht unbegrenzt.
 
 Graphdatenbanken passen dort, wo die Beziehungen selbst der Kern des Problems
 sind. Das gilt für Verkehrsnetze, Leitungsnetze, Abhängigkeitsgraphen oder
-Empfehlungsstrukturen. Die Brücke zu `10a_Graphprobleme` ist hier direkt:
-Graphproblem und Graphdatenbank passen strukturell zusammen: Die Knoten,
-Kanten und Gewichte aus dem Straßennetz werden direkt als Datensätze
-gespeichert.
+Empfehlungsstrukturen. Die Brücke zu `10a_Graphprobleme` ist direkt, denn
+Graphproblem und Graphdatenbank passen strukturell zusammen. Im Straßennetz aus
+`10a_Graphprobleme` sind die Ortsteile Gehlsdorf, Toitenwinkel und Dierkow
+Knoten, die Straßenabschnitte Kanten und die Gehzeiten ihre Gewichte. Eine
+Graphdatenbank speichert jeden Knoten und jede Kante als eigenen Datensatz.
+Die Frage nach dem Weg von Gehlsdorf nach Dierkow folgt direkt den
+gespeicherten Kanten (6 + 5 = 11 Minuten über Toitenwinkel). In einer
+relationalen Datenbank müsste dieselbe Abfrage die Kantentabelle für jeden
+Schritt erneut mit sich selbst verknüpfen. Für Auswertungen über große,
+gleichförmige Tabellen sind Graphdatenbanken dagegen schwächer. Beispiele sind
+Neo4j, Cosmos DB und Virtuoso; Cosmos DB und Virtuoso sind Multi-Model-Systeme,
+die Graphen neben anderen Modellen anbieten.
 
 ![Bestandteile eines Graphen: Knoten, Kante und Gewicht](images/10a_Graphprobleme/graph_bestandteile.svg){.ragged}
 
@@ -813,32 +745,32 @@ gespeichert.
 
 ## Suchmaschinen- und Vector-Datenbanken
 
-%%col 45 55
+%%col 40 60
 
 ### Suchmaschine
 
 - Index über Wörter: findet, wo die Suchwörter vorkommen
-- Volltextsuche, Ranking, Stemming, Filter
+- Treffer nach Relevanz sortiert
 - Beispiele: Elasticsearch, OpenSearch, Solr
 
 ### Vector-DB
 
-- Speichert Embeddings: Vektoren, die die Bedeutung abbilden
-- Ähnlichkeitssuche für Text, Bild oder CAD-nahe Beschreibungen, Grundlage für RAG in heutigen KI-Systemen
+- Speichert Embeddings: Vektoren, die die Bedeutung eines Textes abbilden
+- Liefert die ähnlichsten Einträge, auch für Bilder; Grundlage für KI-Systeme, die auf eigene Dokumente zugreifen
 - Beispiele: Milvus, Weaviate, pgvector
 
 %%sep
 
-Gesucht: Abschnitte über Risse. Die Suchmaschine sucht das Wort `Riss`, die Vector-DB die Bedeutung.
+Gesucht: Abschnitte über Risse. Die Suchmaschine prüft, ob das Wort „Riss“ vorkommt, die Vector-DB, ob es um einen Schaden im Bauteil geht.
 
-| Berichtsabschnitt | Suchmaschine: Wort „Riss“ kommt vor | Vector-DB: es geht um einen Schaden im Bauteil |
+| Berichtsabschnitt | Suchmaschine | Vector-DB |
 |---|---|---|
-| Am Lager wurde ein Riss festgestellt. | ja | ja |
-| Der Beton ist an der Kante gerissen. | nein | ja |
-| Im Mauerwerk klafft ein 2 mm breiter Spalt. | nein | ja |
-| Zwischen Bauherr und Planer gibt es einen Riss im Vertrauen. | ja | nein |
+| Am Lager wurde ein Riss festgestellt. | Treffer | ähnlich |
+| Der Beton ist an der Kante gerissen. | kein Treffer | ähnlich |
+| Im Mauerwerk klafft ein 2 mm breiter Spalt. | kein Treffer | ähnlich |
+| Zwischen Bauherr und Planer gibt es einen Riss im Vertrauen. | Treffer | kaum ähnlich |
 
-Viele Systeme kombinieren beides (Hybrid Search).
+Viele Systeme kombinieren beides (Hybrid Search): exakte Begriffe wie Normnummern über den Wortindex, Inhalte über die Vektoren.
 
 %%/col
 
@@ -865,28 +797,116 @@ deren Vektoren einer Anfrage am ähnlichsten sind. Beispiele sind Milvus,
 Weaviate und pgvector, eine Erweiterung für PostgreSQL.
 
 Den Unterschied zeigen vier Sätze aus Prüfberichten, in denen wir Abschnitte
-über Risse suchen. Die Suchmaschine sucht das Wort `Riss`. Sie findet den
+über Risse suchen. Die Suchmaschine sucht das Wort „Riss“. Sie findet den
 ersten Satz, übersieht aber „gerissen“ und „Spalt“, weil dort das Wort „Riss“
 nicht vorkommt. Dafür findet sie den „Riss im Vertrauen“ zwischen Bauherr und
 Planer, der mit dem Bauwerk nichts zu tun hat. Die Vector-Datenbank vergleicht
 die Bedeutung: Die ersten drei Sätze beschreiben einen Schaden im Bauteil und
 liegen nahe an der Anfrage, der vierte handelt von Menschen und liegt weit
-weg.
+weg. Eine Vektorsuche liefert dabei kein Ja oder Nein, sondern eine Rangfolge
+nach Ähnlichkeit; der vierte Satz landet weit hinten.
 
-| Berichtsabschnitt | Suchmaschine: Wort „Riss“ kommt vor | Vector-DB: es geht um einen Schaden im Bauteil |
+| Berichtsabschnitt | Suchmaschine | Vector-DB |
 |---|---|---|
-| Am Lager wurde ein Riss festgestellt. | ja | ja |
-| Der Beton ist an der Kante gerissen. | nein | ja |
-| Im Mauerwerk klafft ein 2 mm breiter Spalt. | nein | ja |
-| Zwischen Bauherr und Planer gibt es einen Riss im Vertrauen. | ja | nein |
+| Am Lager wurde ein Riss festgestellt. | Treffer | ähnlich |
+| Der Beton ist an der Kante gerissen. | kein Treffer | ähnlich |
+| Im Mauerwerk klafft ein 2 mm breiter Spalt. | kein Treffer | ähnlich |
+| Zwischen Bauherr und Planer gibt es einen Riss im Vertrauen. | Treffer | kaum ähnlich |
 
 In KI-Systemen ist das der Kern von Retrieval-Augmented Generation (RAG): Die
 Vector-Datenbank liefert die passenden Abschnitte, und die KI formuliert
 daraus ihre Antwort. In der Praxis verschwimmt die Grenze: Elasticsearch und
 OpenSearch können auch Vektoren suchen, und viele Systeme kombinieren beide
-Verfahren als Hybrid Search.
+Verfahren als Hybrid Search. Das hat einen sachlichen Grund: Vektoren treffen
+exakte Begriffe wie Bauteil- oder Normnummern schlecht, der Wortindex findet
+sie zuverlässig.
 
 %%/book
 
 
+%%slides
+
+
+## Das Informationsmodell führt
+
+| Informationsmodell | Datenbanktyp |
+|--------------------|--------------|
+| Tabellarisch, stabil, stark strukturiert | Relationale Datenbank |
+| Dokumentartig, verschachtelt, variabel | Dokumentenorientierte Datenbank |
+| Netzwerk aus Knoten und Kanten | Graphdatenbank |
+| Einzelwerte, über einen Schlüssel abgerufen | Key-Value-Datenbank |
+| Viele Zeilen, dünn besetzte Spalten in Spaltenfamilien | Wide-Column-Datenbank |
+| Zeitlich geordnete Messreihen | Time-Series-Datenbank |
+| Suche in vielen Texten | Suchmaschinen-Datenbank |
+| Ähnlichkeit in der Bedeutung (Embeddings) | Vector-Datenbank |
+
+%%/slides
+
+%%book
+
+### Das Informationsmodell führt
+
+Der wichtigste Auswahlgrundsatz lautet: Erst die Struktur des Problems
+bestimmen, dann die Technologie benennen. Das spart Umwege, weil nicht versucht
+wird, jede Aufgabe in dasselbe Werkzeug zu pressen. Datenbanktypen sind also
+keine Moden, sondern Antworten auf verschiedene Informationsmodelle.
+
+| Informationsmodell | Datenbanktyp |
+|--------------------|--------------|
+| Tabellarisch, stabil, stark strukturiert | Relationale Datenbank |
+| Dokumentartig, verschachtelt, variabel | Dokumentenorientierte Datenbank |
+| Netzwerk aus Knoten und Kanten | Graphdatenbank |
+| Einzelwerte, über einen Schlüssel abgerufen | Key-Value-Datenbank |
+| Viele Zeilen, dünn besetzte Spalten in Spaltenfamilien | Wide-Column-Datenbank |
+| Zeitlich geordnete Messreihen | Time-Series-Datenbank |
+| Suche in vielen Texten | Suchmaschinen-Datenbank |
+| Ähnlichkeit in der Bedeutung (Embeddings) | Vector-Datenbank |
+
+%%/book
+
+
+%%slides
+
+
+## Noch zwei typische Zuordnungen
+
+%%col 50 50
+
+### BIM-Modelle und Projektdokumente
+
+- Verschachtelte Objekte
+- Nicht jede Entität gleich aufgebaut
+- JSON-artige Strukturen
+
+→ *Dokumentenorientierte Datenbank*
+
+%%sep
+
+### Strukturierte Verwaltungsdaten
+
+- Klare Spalten
+- Wiederkehrende Datensätze
+- Konsistenz und *JOINs* wichtig
+
+→ *Relationale Datenbank*
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Noch zwei typische Zuordnungen
+
+Auch außerhalb klassischer Netzprobleme hilft die Zuordnung über das
+Informationsmodell. BIM-nahe Objekte oder Projektdokumente sind oft
+verschachtelt und nicht völlig gleichförmig aufgebaut; dafür passen
+dokumentenorientierte Datenbanken gut. Verwaltungsdaten mit klaren Feldern, stabilen Beziehungen und dem
+Bedarf nach Konsistenzregeln bleiben dagegen ein typisches Feld relationaler
+Systeme.
+
+%%/book
+
+
+%%references
 %%final
