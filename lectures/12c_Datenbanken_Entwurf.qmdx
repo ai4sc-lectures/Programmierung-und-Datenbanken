@@ -1,5 +1,5 @@
 ---
-title: "12c Datenbankentwurf"
+title: "Datenbankentwurf"
 image-credit: "cf. 'A Sunday Afternoon on the Island of La Grande Jatte' by Georges Seurat, 1884–1886"
 format:
   ai4sc-style-html:
@@ -24,232 +24,77 @@ resources:
 >
 > - Linus Torvalds
 
-(Gute Programmierer kuemmern sich um Datenstrukturen und ihre Beziehungen.)
+(Gute Programmierer kümmern sich um Datenstrukturen und ihre Beziehungen.)
+
+### TL;DR
+
+Eine Datenbank wird entworfen, bevor sie implementiert wird. Der konzeptionelle Entwurf beschreibt in einem Entity-Relationship-Diagramm (ER-Diagramm) die Entitäten, ihre Attribute, Beziehungen und Kardinalitäten; der logische Entwurf leitet daraus normalisierte Tabellen ab. Wir notieren ER-Diagramme in UML und üben den Weg vom Modell zu den Tabellen an einem Umweltmonitoring mit Stationen, Sensoren und Messungen. Normalisierung beseitigt Redundanzen, und die Kardinalitäten bestimmen, wie Beziehungen im logischen Entwurf abgebildet werden.
 
 %%/book
 
-%%slides
-
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Warum sollte man eine Datenbank modellieren, bevor man AI nach SQL fragt?" capR="Midjourney: Illustration eines Ablagesystems zur Datenorganisation" imgR="images/12c_Datenbanken_Entwurf/mj_datenbank0.png"}
-
-%%/slides
-
-%%book
-
-# Datenbankentwurf
-
-%%/book
-
-%%book
-
-Diese Sitzung liegt bewusst *vor* den SQL-Sitzungen. Die Idee ist dieselbe wie in `03c_Softwareentwurf`: Erst das Modell, dann die Implementierung. Im Datenbankkontext ist das Modell das ER-Diagramm. Es beschreibt, *welche* Informationen gespeichert werden, *wie* sie zusammenhaengen und *welche Regeln* gelten. Genau dieses Modell wird spaeter zur Spezifikation fuer AI-generierte `CREATE TABLE`-Statements.
-
-%%/book
 
 %%slides
 
-## Entwurf vor Implementierung
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-- Das *ER-Diagramm* ist die Spezifikation
-- SQL-Tabellen sind nur die *Umsetzung*
-- AI kann `CREATE TABLE` erzeugen
-- Sie muessen pruefen, ob die SQL-Struktur dem Modell entspricht
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Was sind relationale Datenbanken?" capR="Midjourney: Relational Database" imgR="images/12c_Datenbanken_Entwurf/mj_datenbank1.png"}
 
-> **Agentic workflow (Arbeitsablauf):** Entwerft zuerst das ER-Modell. Gebt erst dann einen Prompt fuer SQL. Vergleicht anschliessend jede Tabelle, jeden Fremdschluessel und jede Constraint mit dem Entwurf.
 
-%%/slides
 
-%%slides
+## Wiederholung: Relationale Datenbanken
 
-## Konzeptionelles Modell zuerst
+- Daten in Tabellen mit festem Schema
+- Stark für Konsistenz, Schlüssel, Beziehungen und *JOINs*
+- Standardsprache: *SQL*
+- Gute Wahl für strukturierte Verwaltungs- und Prozessdaten
+- Beispiele: PostgreSQL, MySQL, Oracle, SQL Server
 
-Stellt euch ein Umweltmonitoring-System vor:
 
-- Eine *Station* steht an einem Ort
-- An jeder Station haengen mehrere *Sensoren*
-- Jeder Sensor liefert im Laufe der Zeit viele *Messungen*
 
-Bevor wir ueber Tabellen, Datentypen oder SQL sprechen, muessen wir genau diese fachlichen Objekte und ihre Beziehungen verstehen.
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Was entsteht zuerst — Code oder Plan?" capR="Midjourney: Software Waterfall" imgR="images/03c_Softwareentwurf/waterfall.png"}
 
-%%/slides
 
-%%book
 
-## Drei Ebenen des Datenbankentwurfs
-
-Beim Datenbankentwurf arbeiten wir auf drei Ebenen. Zuerst kommt die *konzeptionelle Ebene*: Dort beschreiben wir die fachlichen Dinge der Realitaet, etwa Stationen, Sensoren und Messungen, ohne schon ueber SQL-Tabellen zu sprechen. Danach folgt die *logische Ebene*: Aus dem fachlichen Modell werden Tabellen, Primaer- und Fremdschluessel sowie Datentypen. Erst ganz am Ende betrachten wir die *physikalische Ebene*, also Indizes, Speicherstrukturen und Datenbanksystem-spezifische Optimierungen.
-
-Das Umweltmonitoring-Beispiel zeigt gut, warum diese Trennung hilft: Konzeptionell fragen wir, welche Objekte und Beziehungen existieren. Logisch entscheiden wir, welche Tabellen und Fremdschluessel wir dafuer brauchen. Physikalisch waehlen wir spaeter aus, wie eine konkrete Datenbank diese Tabellen performant speichert.
-
-%%/book
-
-%%slides
-
-## Drei Ebenen des Datenbankentwurfs
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-%%col 33 33 34
-
-**Konzeptionell**
-
-- fachliche Entitaeten
-- Attribute
-- Beziehungen
-- Kardinalitaeten
-
-%%sep
-
-**Logisch**
-
-- Tabellen
-- Primaerschluessel
-- Fremdschluessel
-- Datentypen
-
-%%sep
-
-**Physikalisch**
-
-- Indizes
-- Performance
-- Speicher
-- DBMS-spezifische Details
-
-%%/col
-
-%%tip
-Die wichtigste Regel fuer heute: *AI darf auf der logischen Ebene helfen, aber die konzeptionelle Ebene muessen wir selbst verstehen.*
-%%/tip
-
-%%/slides
-
-%%slides
-
-## UML und ER verfolgen dieselbe Idee
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
+## Wiederholung: Wasserfallmethode
 
 %%col 50 50
 
-**UML-Klassendiagramm aus S03**
+- Traditionelles Modell das häufig noch in der Ausschreibung großer Systeme gefordert wird
 
-- modelliert Software-Struktur
-- Klassen, Attribute, Beziehungen
-- Schwerpunkt: Verhalten und Struktur
+- Entwicklung ist in mehrere sequenzielle Schritte aufgeteilt und jeder Schritt muss vor dem nächsten beendet werden
 
-%%sep
+- Benutzerbeteiligung nur in der Anforderungsdefinition
 
-**ER-Diagramm heute**
-
-- modelliert Informations-Struktur
-- Entitaeten, Attribute, Beziehungen
-- Schwerpunkt: Fachlogik, die spaeter als Datenbanktabellen persistiert werden kann
-
-%%/col
-
-ER-Diagramme und UML-Klassendiagramme dienen demselben Zweck auf verschiedenen Ebenen: *beide sind Informationsmodelle*.
-
-%%/slides
-
-%%book
-
-## ER-Diagramme als Informationsmodell
-
-Ein ER-Diagramm beantwortet nicht die Frage, wie eine SQL-Syntax genau aussieht. Es beantwortet die wichtigere Vorfrage: *Welche Dinge der Realitaet muessen wir unterscheiden und wie haengen sie zusammen?* Genau deshalb passt die Sitzung inhaltlich zu `03c_Softwareentwurf`: Dort wurden Modelle als Denkwerkzeuge eingefuehrt, hier wird dieselbe Haltung auf Daten angewendet.
-
-Die Grundidee laesst sich sofort am Umweltmonitoring zeigen. Eine Station ist ein fachliches Objekt, ein Sensor ist ein weiteres, und eine Messung dokumentiert ein Ereignis im Zeitverlauf. Das ER-Diagramm hilft uns, diese Objekte voneinander abzugrenzen, ihre Eigenschaften zu sammeln und ihre Beziehungen als Regeln zu formulieren, bevor wir an SQL denken.
-
-%%/book
-
-%%slides
-
-## ER-Modell - Grundbegriffe
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
-
-%%col 50 50
-
-**Bausteine**
-
-- *Entitaetstyp*: Klasse von Dingen
-- *Entitaet*: konkreter Datensatz
-- *Attribut*: Eigenschaft einer Entitaet
+- Jeder Aktivität wird dokumentiert → Gut geeignet für Ausschreibungen (nach der Anforderungsdefinition oder dem Entwurf, ISO 9000)
 
 %%sep
 
-**Beziehungen**
-
-- *Relationship* verbindet Entitaeten
-- Kardinalitaeten beschreiben Mengen
-- Beispiele: `1`, `0..1`, `0..*`, `1..*`
+![](images/03c_Softwareentwurf/waterflow.svg){.ragged}
 
 %%/col
 
 %%/slides
 
-%%slides
 
-## Begriffe im Umweltmonitoring-Beispiel
+%%# Entwurf relationaler Datenbanken
 
-%%col 50 50
-
-**Entitaetstypen**
-
-- `Station`
-- `Sensor`
-- `Measurement`
-
-%%sep
-
-**Beispiele fuer Begriffe**
-
-- Eine konkrete Station in Dresden ist eine *Entitaet*
-- `standort` oder `hoehe` sind *Attribute*
-- `Station hat Sensor` ist eine *Beziehung*
-
-%%/col
-
-So werden die abstrakten Begriffe sofort an einem fachlichen Beispiel sichtbar.
-
-%%/slides
-
-%%book
-
-## ER-Modell - Grundbegriffe
-
-Ein *Entitaetstyp* ist eine Klasse fachlicher Dinge, ueber die wir Informationen speichern wollen, zum Beispiel `Station`, `Sensor` oder `Measurement`. Eine *Entitaet* ist dann ein konkretes Exemplar eines solchen Typs, etwa die Station "Campus Nord" oder ein bestimmter Temperatursensor. Ein *Attribut* beschreibt eine Eigenschaft einer Entitaet, zum Beispiel `standort`, `typ` oder `timestamp`.
-
-Zwischen Entitaeten bestehen *Beziehungen* (Relationships). Im Monitoring-Beispiel gehoert ein Sensor zu genau einer Station, waehrend eine Station mehrere Sensoren haben kann. Genau diese Mengenangaben nennen wir *Kardinalitaeten*. Sie sind spaeter entscheidend dafuer, welche Fremdschluessel und welche Pflicht- oder Optionalregeln im relationalen Schema noetig werden.
-
-%%/book
+%%## Entwurfsvorgehen bei Datenbanken
 
 %%slides
 
-## UML-Notation fuer ER-Diagramme
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
-
 %%col 50 50
 
-- `<<Entity>>` markiert eine Entitaet
-- Attribute werden wie Klassenattribute notiert
-- `PK` kennzeichnet Primaerschluessel
-- Beziehungen repraesentieren spaetere Fremdschluessel
+Das klassische Entwurfsvorgehen ähnelt dem Wasserfallmodell beim Softwareentwurf:
+
+1. *Anforderungsanalyse*: Welche Anforderungen und Anwendungsfälle stellen sich an die DB?
+2. *Konzeptioneller Entwurf*: Grobentwurf im ER-Diagramm mit Entitäten, Attributen und Relationen
+3. *Logischer Entwurf*: Detailentwurf des konkreten Datenbankschemas für ein spezielles DBMS, normalisiert
+4. *Physikalischer Entwurf*: Primärindexe und Suchindexe zur Zugriffsoptimierung
+5. *Implementation und Test*: Erstellung der Datenbank mit SQL
+6. *Einsatz und Wartung*: Verwendung der Datenbank
 
 %%sep
 
-- Kardinalitaeten stehen an Beziehungen
-- Leserichtung `<<` oder `>>` bleibt wichtig
-- Keine Methoden
-- Keine Vererbung als Datenbankmechanismus
+![](images/12c_Datenbanken_Entwurf/entwurfsvorgehen.svg){.ragged}
 
 %%/col
 
@@ -257,91 +102,539 @@ Zwischen Entitaeten bestehen *Beziehungen* (Relationships). Im Monitoring-Beispi
 
 %%book
 
-## UML-Notation fuer ER-Diagramme
+Das klassische Entwurfsvorgehen von Datenbanken ähnelt dem Wasserfallmodell beim Softwareentwurf. Es durchläuft sechs Schritte:
 
-In dieser Veranstaltung verwenden wir fuer ER-Diagramme eine UML-nahe Schreibweise. `<<Entity>>` markiert, dass ein Kasten keine Softwareklasse mit Methoden beschreibt, sondern einen Entitaetstyp der Datenwelt. Attribute werden aehnlich wie in Klassendiagrammen notiert, Primaerschluessel werden sichtbar markiert, und Beziehungen verbinden die Entitaeten mit Kardinalitaeten an den Enden.
+- Anforderungsanalyse: Welche Anforderungen und Anwendungsfälle stellen sich an die Datenbank?
+- Konzeptioneller Entwurf: Grobentwurf, in dem im ER-Diagramm die benötigten Entitäten, Attribute und Relationen abgebildet werden.
+- Logischer Entwurf: Detailentwurf des konkreten Datenbankschemas für ein spezielles DBMS, das die wirklichen Tabellen in der Datenbank abbildet und normalisiert wird.
+- Physikalischer Entwurf: Finale Festlegung von Primärindexen und zusätzlichen Suchindexen zur Zugriffsoptimierung.
+- Implementation und Test: Erstellung der Datenbank mit SQL.
+- Einsatz und Wartung: Verwendung der Datenbank.
 
-Der Vorteil dieser Notation liegt in der Vertrautheit: Wer UML aus `04c_Objects` kennt, kann dieselbe visuelle Sprache nun fuer Datenmodelle verwenden. Der Unterschied ist aber wichtig: Im ER-Kontext interessieren uns keine Methoden und kein Laufzeitverhalten, sondern nur die Struktur der spaeter persistent zu speichernden Informationen.
+![Schritte im Datenbankentwurf](images/12c_Datenbanken_Entwurf/entwurfsvorgehen.svg){.ragged}
+
+Entscheidend ist, dass es mit dem konzeptionellen Entwurf einen Grobentwurf gibt, in dem die fachlich notwendigen Entitäten entworfen werden, und einen nachfolgenden Detailentwurf mit dem logischen und physikalischen Entwurf, in dem die eigentlichen Tabellen in einem DBMS abgeleitet werden. Grob- und Detailentwurf unterscheiden sich meist, wie wir im Folgenden sehen.
 
 %%/book
 
 %%slides
 
-## Kardinalitaeten werden spaeter zu Constraints
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
 
-| ER-Aussage | Typische SQL-Folge |
+## Entity-Relationship-Modell
+
+- Entity-Relationship-Modelle werden genutzt, um das Datenmodell einer Datenbank zu entwerfen
+- Sie legen fest, *was*, *wie* und mit *welchen Zusammenhängen* gespeichert werden soll
+- ER-Modelle finden sich häufig in Dokumentationen und Ausschreibungen von Software
+- Das ER-Modell wurde 1976 von Peter Chen in seiner Veröffentlichung „The Entity-Relationship Model“ vorgestellt
+- Es gibt verschiedene Varianten von ER-Diagrammen
+
+%%slide_ref @chen1976 Chen, P. P.: The Entity-Relationship Model, ACM TODS, 1976.
+
+%%/slides
+
+%%book
+
+### Entity-Relationship-Modell
+
+Zur Darstellung der Entwürfe von Datenbanken nutzt man Entity-Relationship-Modelle (ER-Modelle). Sie legen fest, was, wie und mit welchen Zusammenhängen in einer Datenbank gespeichert werden soll. ER-Modelle finden sich häufig in Dokumentationen und Ausschreibungen von Software. Das Modell wurde 1976 von Peter Chen in seiner Veröffentlichung „The Entity-Relationship Model“ vorgestellt [@chen1976]; seitdem sind verschiedene Varianten von ER-Diagrammen entstanden.
+
+%%/book
+
+
+%%slides
+
+
+## ER-Modell – Grundbegriffe
+
+%%col 40 60
+
+Im ER-Modell werden die Tabellen und die Relationen zwischen ihnen grafisch beschrieben:
+
+- *Entitätstyp*: eine Klasse von Objekten, z. B. Punkt, Linie, Polygon
+- *Entität*: ein einzelnes, individuell identifizierbares Objekt, z. B. ein einzelner Punkt
+- *Attribut*: Eigenschaft, die von einer Entität gespeichert wird, z. B. die x,y-Koordinaten eines Punktes
+- *Beziehung*: Zusammenhang zwischen Entitäten, z. B. Punkt 0,0 *gehört_zu* Linie 1; *gehört_zu* ist der Relationshiptyp
+
+%%sep
+
+![](images/12c_Datenbanken_Entwurf/er_grundbegriffe.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### ER-Modell – Grundbegriffe
+
+Im ER-Modell werden die Tabellen und die Relationen zwischen ihnen grafisch beschrieben. Ein **Entitätstyp** ist eine Klasse von Objekten, zum Beispiel Punkt, Linie oder Polygon. Eine **Entität** ist ein einzelnes, individuell identifizierbares Objekt, etwa ein einzelner Punkt. **Attribute** sind Eigenschaften, die von einer Entität gespeichert werden sollen, zum Beispiel die x,y-Koordinaten eines Punktes.
+
+![Entitätstypen und Entitäten: Punkt 0,0 ist eine Entität vom Typ Punkt, Linie 1 eine vom Typ Linie](images/12c_Datenbanken_Entwurf/er_grundbegriffe.svg){.ragged}
+
+Eine **Beziehung** (Relationship) ist ein Zusammenhang zwischen zwei oder mehr Entitäten, zum Beispiel: Punkt 0,0 *gehört_zu* Linie 1. Der semantische Typ der Beziehung, hier *gehört_zu*, heißt Relationshiptyp. Wie viele Entitäten an einer Beziehung beteiligt sein dürfen, beschreiben *Kardinalitäten*.
+
+%%/book
+
+
+%%slides
+
+
+## Diagrammarten – Verschiedene Notationen
+
+%%col 40 60
+
+- *Chen-Notation* von Peter Chen, dem Entwickler der ER-Diagramme, 1976
+- *IDEF1X*: Standard bei US-Behörden, 1985
+- *Bachman-Notation* von Charles Bachman, 1969
+- *Krähenfuß-Notation* von Gordon Everest, 1976
+- *(min, max)-Notation* von Jean-Raymond Abrial, 1974
+- *UML* als Standard, den die ISO-Normen als Ersatz für ER-Diagramme verwenden
+
+%%sep
+
+![Nach Wikipedia, ERD_Darstellungen.png](images/12c_Datenbanken_Entwurf/notationen.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Diagrammarten
+
+Es gibt verschiedene Varianten von ER-Diagrammen. Gemein ist allen, dass sie Entitäten, Attribute und Relationen mit Kardinalitäten darstellen; sie unterscheiden sich vor allem in der Notation, also im Gebrauch von Symbolen. Die Chen-Notation stammt von Peter Chen (1976), IDEF1X war ein Standard bei US-Behörden (1985), die Bachman-Notation geht auf Charles Bachman (1969) zurück, die Krähenfuß-Notation auf Gordon Everest (1976) und die (min, max)-Notation auf Jean-Raymond Abrial (1974). Die ISO-Normen verwenden heute UML als Ersatz für ER-Diagramme.
+
+![ER-Diagramme in unterschiedlichen Notationen (nach Wikipedia, ERD_Darstellungen.png)](images/12c_Datenbanken_Entwurf/notationen.svg){.ragged}
+
+Wir benutzen im Folgenden die UML-Notation, die auf den UML-Klassendiagrammen aus [Objektorientierung (S04)](04c_Objects.page.html) basiert.
+
+%%/book
+
+
+%%slides
+
+
+## Begriffsunterschiede
+
+| Objektorientierung | ER-Diagramme | Relationale Datenbank |
+|------------------------------|------------------------------|------------------------------|
+| Objektinstanz | Entität | Datentupel |
+| Klassen | Entitätstyp | Relationen |
+| Klassendefinition | Entity-Relationship-Modell | Relationenschema |
+| Attribute | Attribute | Attribute |
+| Assoziation | Relationen | Referenz |
+| Multiplizitäten | Kardinalitäten | – |
+
+%%/slides
+
+%%book
+
+### Begriffsunterschiede
+
+Objektorientierung, ER-Diagramme und relationale Datenbanken benennen ähnliche Konzepte unterschiedlich. Einer Objektinstanz entspricht im ER-Diagramm eine Entität und in der relationalen Datenbank ein Datentupel. Klassen heißen dort Entitätstypen beziehungsweise Relationen, eine Klassendefinition entspricht dem Entity-Relationship-Modell beziehungsweise einem Relationenschema. Attribute heißen überall gleich. Eine Assoziation heißt im ER-Diagramm Relation und wird in der Datenbank zu einer Referenz. Die Multiplizitäten der UML heißen im ER-Diagramm Kardinalitäten; die relationale Datenbank kennt sie nicht als eigenes Konzept.
+
+%%/book
+
+
+%%slides
+
+
+## Objektorientierung vs. relationale Datenbanken
+
+%%col 40 60
+
+Eine Tabelle speichert nur Daten in einem festen Schema. Daraus folgt:
+
+- *Methoden*: Datenbanken bieten (meist) keine Methoden an. Das Verhalten bleibt im Programm, das die Datenbank nutzt.
+- *Vererbung*: Das Konzept gibt es im ER-Modell und in Tabellen nicht, damit auch keine *Generalisierung* und keinen *Polymorphismus*
+- *Aggregation*: wird zu einer einfachen Referenz
+- *Kapselung*: Den Zugriff regeln Benutzerrechte auf Tabellen
+
+%%sep
+
+![](images/12c_Datenbanken_Entwurf/oop_vs_rdb.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Objektorientierung und relationale Datenbanken
+
+![Objektorientierung und relationale Datenbank im Vergleich](images/12c_Datenbanken_Entwurf/oop_vs_rdb.svg){.ragged}
+
+Beide Welten modellieren mit Attributen, die Objektorientierung als Objekte, die relationale Datenbank als Relationen. Eine Tabelle speichert aber nur Daten in einem festen Schema, daraus ergeben sich die Unterschiede. Datenbanken bieten (meist) keine Methoden an. Das Verhalten bleibt im Programm, das die Datenbank nutzt. Vererbung gibt es als Konzept weder im ER-Modell noch in relationalen Tabellen. Damit entfallen auch Generalisierung und Polymorphismus, die auf Vererbung aufbauen. Aggregation und Komposition werden zu einfachen Referenzen, denn das ER-Modell kennt nur die Beziehung, nicht ihre Art. Kapselung kennen beide Welten: Eine Datenbank regelt den Zugriff über Benutzerrechte auf Tabellen.
+
+%%/book
+
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie wird ein objektorientiertes Programm entworfen?" capR="Midjourney: Object oriented man" imgR="images/12b_Datenbanktypen/mj_object.png"}
+
+
+
+## Objektorientierter Softwareentwurf
+
+Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nur aus [Objekten]{style="color: var(--red-text, #8E524C)"} besteht. Man modelliert im Entwurf,
+
+- wie diese [Objekte]{style="color: var(--red-text, #8E524C)"} in Form von **[Klassen]{style="color: var(--red-text, #8E524C)"}** definiert sind,
+- welche **Attribute** [und Methoden]{.fragment .strike} sie besitzen,
+- [wie diese Klassen aufeinander aufbauen (Vererbung),]{.fragment .strike}
+- wie sie miteinander in statischer Beziehung stehen (**Referenzen**)
+- [und wie sie dynamisch interagieren (Verhalten).]{.fragment .strike}
+
+Der [Softwareentwurf]{style="color: var(--red-text, #8E524C)"} gleicht dabei stark dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen, z. B. Bauplänen. Die übliche Modellierungssprache sind [UML-Diagramme]{style="color: var(--red-text, #8E524C)"}.
+
+
+
+## Datenbankentwurf
+
+Im Datenbankentwurf wird eine Datenbank so entworfen, dass sie nur aus [Entitäten]{style="color: var(--green-text, #52664D)"} besteht. Man modelliert im Entwurf,
+
+- wie diese [Entitätstypen]{style="color: var(--green-text, #52664D)"} in Form von **[Tabellen]{style="color: var(--green-text, #52664D)"}** definiert sind,
+- welche **Attribute** [die Entitäten in Form von Spalten]{style="color: var(--green-text, #52664D)"} besitzen,
+- wie sie miteinander in statischer Beziehung stehen (**[Relationen]{style="color: var(--green-text, #52664D)"}**).
+
+Der [Datenbankentwurf]{style="color: var(--green-text, #52664D)"} gleicht dabei stark dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen, z. B. Bauplänen. Die übliche Modellierungssprache sind [Entity-Relationship-Diagramme]{style="color: var(--green-text, #52664D)"}.
+
+%%/slides
+
+%%book
+
+### Vom Softwareentwurf zum Datenbankentwurf
+
+Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nur aus Objekten besteht. Man modelliert, wie diese Objekte in Form von Klassen definiert sind, welche Attribute und Methoden sie besitzen, wie die Klassen aufeinander aufbauen (Vererbung), wie sie in statischer Beziehung stehen (Referenzen) und wie sie dynamisch interagieren (Verhalten). Die übliche Modellierungssprache sind UML-Diagramme.
+
+Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank wird so entworfen, dass sie nur aus Entitäten besteht: Man modelliert, wie die Entitätstypen in Form von Tabellen definiert sind, welche Attribute sie in Form von Spalten besitzen und wie sie in statischer Beziehung stehen (Relationen). Beide Entwürfe gleichen dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen. Die übliche Modellierungssprache des Datenbankentwurfs sind Entity-Relationship-Diagramme.
+
+%%/book
+
+
+%%slides
+
+
+## UML-Notation für ER-Diagramme
+
+%%col 45 55
+
+- Klassen erhalten die Anmerkung `<<Entity>>`, um sie von normalen Klassen abzugrenzen
+- Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt
+- *PK* kennzeichnet Primärschlüssel
+- Referenzen werden mit Assoziationen modelliert
+- Die Leserichtung von Relationstypen wird mit `<<` oder `>>` angegeben
+- Zahlen an Relationships geben die *Kardinalität* an
+- *Methoden gibt es nicht!*
+
+%%sep
+
+![](images/12c_Datenbanken_Entwurf/er_notation.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### UML-Notation für ER-Diagramme
+
+ER-Diagramme und UML-Klassendiagramme dienen demselben Zweck auf verschiedenen Ebenen: Beide sind Informationsmodelle. Deshalb verwenden wir für ER-Diagramme die UML-Notation, die auf den UML-Klassendiagrammen basiert. Klassen erhalten die Anmerkung `<<Entity>>`, um sie von normalen Klassen abzugrenzen. Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt, Primärschlüssel mit PK gekennzeichnet. Referenzen zwischen Entitäten werden mit Assoziationen modelliert. Die Leserichtung eines Relationstyps wird mit `<<` oder `>>` angegeben, und Zahlen an den Relationen geben die Kardinalität an.
+
+Ein wichtiger Unterschied zu UML-Klassendiagrammen ist, dass es in ER-Diagrammen keine Methoden, Vererbung, Polymorphie, Kapselung oder Klassenhierarchien gibt. Die entsprechenden Symbole verwenden wir also nicht.
+
+![Person und Ort in UML-Notation](images/12c_Datenbanken_Entwurf/er_notation.svg){.ragged}
+
+Ein einfaches Beispiel zeigt die Abbildung. Wir haben eine Person, die in einem Ort wohnt. Die Person hat die Attribute Ausweisnummer und Name. Wir nutzen die Ausweisnummer als Primärschlüssel, da sie eindeutig ist. Der Ort hat eine Postleitzahl und einen Namen. Die Postleitzahl dient hier der Einfachheit halber als Primärschlüssel; da eine Postleitzahl mehrere Gemeinden umfassen und ein Ort mehrere Postleitzahlen haben kann, ist das nicht ideal. Als Relation kennzeichnen wir, dass eine Person in genau einem Ort wohnt. Zu beachten sind die Leserichtung `>>` und die Kardinalitäten 1 zu 1 am Anfang und Ende der Relation.
+
+%%/book
+
+
+%%slides
+
+
+## Kardinalitäten (Multiplizitäten)
+
+%%col 45 55
+
+Beschreiben die minimale und maximale Anzahl an Beziehungen zwischen Entitäten:
+
+- *1 zu 1*: Eine Person ist geboren in minimal einem, maximal einem Ort
+- *1 zu 0..1*: Eine Person ist gestorben in minimal null, maximal einem Ort
+- *1 zu 0..\**: Eine Person macht Urlaub in minimal null, maximal vielen Orten
+- *1 zu 1..\**: Eine Person war bereits in minimal einem, maximal vielen Orten
+- In die Gegenrichtung wird *keine* Aussage über die Kardinalität gemacht!
+
+%%sep
+
+![](images/12c_Datenbanken_Entwurf/kardinalitaeten.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Kardinalitäten
+
+In ER-Diagrammen spielt die Kardinalität von Relationen eine wichtige Rolle, da sich aus ihr unterschiedliche Tabellendarstellungen ableiten. Kardinalitäten beschreiben die minimale und maximale Anzahl möglicher Beziehungen zwischen Entitäten. Grundsätzlich unterscheidet man die folgenden Kardinalitäten:
+
+| Kardinalität | Beispiel |
 |---|---|
-| `1 zu 1` | Fremdschluessel `NOT NULL` |
-| `1 zu 0..1` | Fremdschluessel `NULL` erlaubt |
-| `1 zu 0..*` | mehrere Zeilen auf der Gegenseite |
-| `1 zu 1..*` | wie oben plus fachliche Pflichtregel |
+| 1 zu 1 | Eine Person ist geboren in minimal einem, maximal einem Ort. |
+| 1 zu 0..1 | Eine Person ist gestorben in minimal null, maximal einem Ort. |
+| 1 zu 0..* | Eine Person macht Urlaub in minimal null, maximal vielen Orten. |
+| 1 zu 1..* | Eine Person war bereits in minimal einem, maximal vielen Orten. |
 
-*Merke:* Kardinalitaet ist keine Deko. Sie bestimmt, welche Tabellen und Constraints spaeter noetig sind.
+![Kardinalitäten in UML-Notation](images/12c_Datenbanken_Entwurf/kardinalitaeten.svg){.ragged}
 
-Jede Beziehung hat dabei *zwei* Kardinalitaetsaussagen: eine Sicht von links nach rechts und eine von rechts nach links.
+Dabei ist die Leserichtung (`<<` oder `>>`) wichtig, denn über die Kardinalität der Gegenrichtung wird keine Aussage gemacht. Im Beispiel „war in“ sagen wir nur, in wie vielen Orten *eine* Person war, und nicht, wie *viele* Personen in einem Ort waren.
+
+%%/book
+
+
+%%# Logischer Entwurf
+
+%%## Vom konzeptionellen zum logischen Modell
+
+%%slides
+
+- Unterschiedliche DBMS bieten unterschiedliche Datentypen
+- Komplexe Attribute (Listen, Dictionaries) können nicht direkt gespeichert werden
+- Relationen mit Kardinalitäten > 1 können nicht in einer Tabelle mit der Entität gespeichert werden
+- Redundante Daten (z. B. Sensortyp oder Adressen) mit immer den gleichen Werten kosten unnötig Speicher und sind schlecht zu pflegen (Aktualisierung an vielen Stellen)
+- Deshalb sind konzeptionelle Datenmodelle oft nicht direkt in einer Datenbank abbildbar
 
 %%/slides
 
 %%book
 
-## Kardinalitaeten werden spaeter zu Constraints
-
-Kardinalitaeten sind die Bruecke zwischen konzeptionellem Modell und relationaler Umsetzung. Sie sagen nicht nur aus, *dass* zwei Entitaetstypen verbunden sind, sondern auch, wie viele Exemplare auf beiden Seiten zulaessig oder erforderlich sind. Wichtig ist dabei: Jede Beziehung hat immer zwei Blickrichtungen. "Eine Station hat `1..*` Sensoren" und "ein Sensor gehoert zu genau `1` Station" beschreiben dieselbe Beziehung, aber aus zwei unterschiedlichen Richtungen.
-
-Diese Aussagen werden spaeter zu konkreten SQL-Folgen. Gehoert ein Sensor zwingend zu genau einer Station, braucht die Tabelle `Sensor` einen Fremdschluessel `station_id`, der `NOT NULL` sein muss. Darf eine Entitaet auf der Gegenseite fehlen, ist `NULL` moeglich. Erlaubt die Kardinalitaet viele zugeordnete Datensaetze, entstehen mehrere Zeilen auf der referenzierenden Seite oder gegebenenfalls eine eigene Zwischentabelle.
+Der konzeptionelle Entwurf ist noch nicht automatisch ein gutes relationales Schema. Unterschiedliche DBMS bieten unterschiedliche Datentypen. Komplexe Attribute wie Listen oder Dictionaries lassen sich nicht direkt in einer Tabellenspalte speichern, und Relationen mit Kardinalitäten größer 1 passen nicht in eine Zeile der Entität. Redundante Daten, etwa ein Sensortyp, der bei vielen Sensoren als gleicher Text wiederkehrt, kosten unnötig Speicher und sind schlecht zu pflegen, weil jede Änderung an vielen Stellen nachgezogen werden muss. Deshalb sind konzeptionelle Datenmodelle oft nicht direkt in einer Datenbank abbildbar und werden im logischen Entwurf normalisiert.
 
 %%/book
 
-%%book
-
-## Beispielkontext: Umweltmonitoring
-
-Statt eines abstrakten Lehrbuchbeispiels betrachten wir ein typisches Ingenieurproblem: Messstationen im Feld, Sensoren an jeder Station und laufend eintreffende Messungen. Dieses Beispiel ist nah an Umwelt- und Bauingenieurpraxis und zeigt direkt, warum sauberes Datenmodellieren vor SQL notwendig ist.
-
-%%/book
 
 %%slides
 
-## Beispiel: Umweltmonitoring
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-Wir modellieren ein einfaches Messsystem:
+## Normalisierung
 
-- *Stationen* stehen an Orten
+%%def Normalisierung
+Die Normalisierung ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physikalisches Datenmodell. Sie hat den Zweck, Redundanzen (mehrfaches Festhalten des gleichen Sachverhalts) zu minimieren.
+%%/def
+
+Dazu werden in neue Tabellen ausgelagert:
+
+- komplexe Attribute
+- Relationen mit hoher Kardinalität
+- redundante Daten (z. B. Sensortyp)
+
+%%/slides
+
+%%book
+
+### Normalisierung
+
+Die **Normalisierung** ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physikalisches Datenmodell. Sie hat den Zweck, Redundanzen, also das mehrfache Festhalten des gleichen Sachverhalts, zu minimieren. Dazu werden neue Tabellen erzeugt und durch neue Relationen verknüpft, und zwar für komplexe Attribute (Listen, Dictionaries), für Relationen mit hoher Kardinalität und für redundante Daten wie den Sensortyp.
+
+%%/book
+
+
+%%slides
+
+
+## Normalformen
+
+Normalformen stellen fortschreitend strengere Bedingungen an das Datenbankschema:
+
+- *1. Normalform:* Alle Attributwerte sind atomar (nicht komplex)
+- *2. Normalform:* Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll abhängig
+- *3. Normalform:* Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig
+- *Boyce-Codd-Normalform:* Alle Attribute, von denen Attribute abhängen, sind Schlüssel
+- *4. Normalform:* Es gibt nur noch triviale mehrwertige Abhängigkeiten
+- *5. Normalform:* Es gibt keine mehrwertigen Abhängigkeiten, die voneinander abhängig sind
+
+*Meistens sind nur die ersten drei Normalformen im Datenbank-Alltag relevant.*
+
+%%/slides
+
+%%book
+
+### Normalformen
+
+Man unterscheidet verschiedene Normalformen mit fortschreitend strengeren Bedingungen an das Datenbankschema:
+
+- 1NF, 1. Normalform: Alle Attributwerte sind atomar. Das heißt, dass jede Information innerhalb einer Tabelle eine eigene Tabellenspalte bekommt und zusammenhängende Informationen, wie zum Beispiel die Postleitzahl und der Ort, oder komplexe Attribute wie Listen oder Dictionaries nicht in einer Tabellenspalte gespeichert werden.
+- 2NF, 2. Normalform: Nicht-Schlüssel-Attribute sind von allen Primärschlüsseln voll funktional abhängig. Das heißt, dass nur Informationen, die funktional zusammenhängen, in einer Entität gespeichert werden. Zum Beispiel wird zu einer Bestellposition, die über Bestellnummer und Artikelnummer identifiziert wird, nicht der Artikelname gespeichert: Er hängt nur von der Artikelnummer ab und gehört in eine eigene Entität Artikel. Wenn man ein ER-Diagramm erstellt und über die Entitäten nachdenkt, wendet man die 2. Normalform meist automatisch an.
+- 3NF, 3. Normalform: Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig. Das heißt, dass redundante Attribute, die zusammengehören, zusammen abgespeichert werden. Zum Beispiel wird zu einer Rechnung nicht der Name des Kunden gespeichert, sondern dieser gehört zu einer separaten Entität Kunde, da ein Kunde ja mehrere Rechnungen haben kann. Ebenso treten Postleitzahlen und Ortsnamen paarweise auf und sollten eine separate Entität bilden.
+- BCNF, Boyce-Codd-Normalform: Alle Attribute, von denen andere Attribute abhängen, sind Schlüssel. Speichert man Ortsnamen und Postleitzahlen in separaten Entitäten, darf man in einer Kundenentität nicht beide getrennt referenzieren, sondern braucht weiterhin die Entität PLZ-Ortsname.
+- 4NF, 4. Normalform: Es gibt nur noch triviale mehrwertige Abhängigkeiten. Bei einer Bestellung gehören Lieferanschrift und Kundennummer zusammen, aber nicht mit den Artikelnummern; korrekt sind eine Tabelle mit Lieferanschrift und Kundennummer und eine mit Artikelnummer und Kundennummer.
+- 5NF, 5. Normalform: Es gibt keine mehrwertigen Abhängigkeiten, die voneinander abhängig sind. Jeder Zusammenhang zwischen Attributen und Referenzen wird in eine eigene Tabelle ausgelagert.
+
+Meistens sind nur die ersten drei Normalformen im Datenbankentwurf relevant. Höhere Normalformen führen zu sehr vielen kleinteiligen Tabellen, die auch für einfache Anfragen immer durch Joins zusammengesetzt werden müssen, was die Benutzbarkeit stark einschränkt. Am Beispiel einer Bestellung wenden wir die ersten drei Normalformen nacheinander an. Jede Stufe baut auf dem Ergebnis der vorigen auf.
+
+%%/book
+
+
+%%slides
+
+
+## Erste Normalform
+
+*1. Normalform:* Alle Attributwerte sind atomar (nicht komplex).
+
+*Verletzt:* Die Bestellung speichert ihre Artikel als Liste im Attribut `artikel`. Ein Attributwert ist damit nicht atomar.
+
+![](images/12c_Datenbanken_Entwurf/nf1.svg){.ragged .nostretch fig-align="center" width="62%"}
+
+%%/slides
+
+%%book
+
+### Erste Normalform
+
+Die erste Normalform verlangt atomare Attributwerte: Jedes Attribut speichert genau einen Wert, keine Liste und keine verschachtelte Struktur. Eine Bestellung, die ihre Artikel als Liste im Attribut `artikel` speichert, verletzt diese Regel. In einem Wert wären dann viele Artikel versteckt, die sich weder einzeln beschreiben noch einzeln abfragen lassen.
+
+Die Lösung macht jede Zeile der Liste zu einer eigenen Entität `Position`. Eine Position wird über Bestellnummer und Artikelnummer identifiziert und speichert Artikelname und Menge. Die Bestellung „enthält“ `1..*` Positionen.
+
+![Erste Normalform: die Artikelliste wird zur Entität Position](images/12c_Datenbanken_Entwurf/nf1.svg){.ragged}
+
+%%/book
+
+
+%%slides
+
+
+## Zweite Normalform
+
+*2. Normalform:* Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll abhängig.
+
+*Verletzt:* Eine Position aus der 1. Normalform wird über `bestell_nr` + `artikel_nr` identifiziert. `artikel_name` hängt nur von `artikel_nr` ab, also nur von *einem Teil* des Schlüssels.
+
+![](images/12c_Datenbanken_Entwurf/nf2.svg){.ragged .nostretch fig-align="center" width="62%"}
+
+%%/slides
+
+%%book
+
+### Zweite Normalform
+
+Die zweite Normalform betrifft Entitäten mit zusammengesetztem Schlüssel. Sie verlangt, dass alle Nicht-Schlüssel-Attribute vom gesamten Schlüssel abhängen und nicht nur von einem Teil davon. Die Position aus der 1. Normalform hat den Schlüssel `bestell_nr` + `artikel_nr`. Die Menge hängt vom ganzen Schlüssel ab: Erst Bestellung und Artikel zusammen legen fest, wie viele Stück bestellt wurden. Der Artikelname hängt dagegen nur von der Artikelnummer ab. Er wiederholt sich in jeder Bestellung desselben Artikels, und eine Namensänderung müsste in allen diesen Positionen nachgezogen werden.
+
+Die Lösung lagert den Artikelnamen in eine eigene Entität `Artikel` aus. Jede Position „betrifft“ genau einen Artikel. Die Bestellung bleibt unverändert.
+
+![Zweite Normalform: der Artikelname wandert in die Entität Artikel](images/12c_Datenbanken_Entwurf/nf2.svg){.ragged}
+
+%%/book
+
+
+%%slides
+
+
+## Dritte Normalform
+
+*3. Normalform:* Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig.
+
+*Verletzt:* In der Bestellung hängen `kunde_name`, `plz` und `ort` von `kunde_nr` ab, also von einem *Nicht-Schlüssel-Attribut*, und nur darüber von `bestell_nr` (transitive Abhängigkeit).
+
+![](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged .nostretch fig-align="center" width="52%"}
+
+%%/slides
+
+%%book
+
+### Dritte Normalform
+
+Die dritte Normalform verbietet transitive Abhängigkeiten. Der Unterschied zur zweiten Normalform: Dort hängt ein Attribut von einem Teil des Schlüssels ab, hier von einem anderen Nicht-Schlüssel-Attribut. Nach der 2. Normalform erfüllt die Bestellung die 2NF, denn sie hat den einfachen Schlüssel `bestell_nr`. Sie enthält aber neben der Kundennummer auch Name, Postleitzahl und Ort des Kunden. Diese Angaben hängen nicht von der Bestellung ab, sondern vom Kunden. Da ein Kunde mehrere Bestellungen aufgibt, wiederholen sie sich in jeder seiner Bestellungen, und ein Umzug müsste in allen nachgezogen werden.
+
+Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität `Kunde` aus. Ein Kunde „gibt“ `0..*` Bestellungen „auf“, und die Bestellung speichert nur noch die Kundennummer. Position und Artikel bleiben unverändert. Streng genommen steckt im Kunden noch eine weitere transitive Abhängigkeit: Der Ort hängt von der Postleitzahl ab, und PLZ und Ort könnten eine eigene Entität bilden.
+
+![Dritte Normalform: Kundendaten wandern in die Entität Kunde](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged}
+
+%%/book
+
+
+%%slides
+
+
+## Kardinalitäten im logischen Entwurf
+
+| Kardinalität | Abbildung im logischen Entwurf |
+|---|---|
+| 1 zu 1 | Referenz in der Entität, von der die Relation startet (`>>`); sie muss *immer* gesetzt sein |
+| 1 zu 0..1 | Referenz in der Entität; sie darf *leer* bleiben |
+| 1 zu 0..* | neue Entität, die beide Seiten referenziert |
+| 1 zu 1..* | neue Entität, die beide Seiten referenziert; mindestens ein Eintrag ist eine Konsistenzregel, die das DBMS nicht erzwingt |
+
+%%note Gegenrichtung beachten
+Gilt in der Gegenrichtung „genau 1“ (ein Sensor gehört zu genau einer Station), reicht statt der neuen Entität eine Referenz auf der Gegenseite, die immer gesetzt ist: Sensor → Station.
+%%/note
+
+%%/slides
+
+%%book
+
+### Kardinalitäten im logischen Entwurf
+
+Entsprechend der 1. Normalform müssen wir Kardinalitäten nach ihrer Ordnung unterschiedlich abbilden. Einfache Kardinalitäten (0 oder 1) lassen sich als Referenz in der Entität speichern, höhere Kardinalitäten größer 1 brauchen eine neue Entität, die beide Seiten referenziert. Dabei spielt es eine Rolle, ob die Referenz immer gesetzt sein muss oder leer bleiben darf.
+
+| Kardinalität | Abbildung |
+|---|---|
+| 1 zu 1 | Referenz in der Entität, von der die Relation startet (`>>`). Sie muss immer gesetzt sein. |
+| 1 zu 0..1 | Referenz in der Entität. Sie darf leer bleiben. |
+| 1 zu 0..* | Neue Entität, die beide Seiten referenziert. |
+| 1 zu 1..* | Neue Entität, die beide Seiten referenziert. Mindestens ein Eintrag sollte vorhanden sein; diese Konsistenzregel lässt sich im DBMS nicht erzwingen (es entsteht ein Henne-Ei-Problem). |
+
+Die Tabelle betrachtet nur eine Leserichtung. Ist in der Gegenrichtung genau eine Entität beteiligt, wird keine neue Entität gebraucht: „Eine Station hat `1..*` Sensoren“ und „ein Sensor gehört zu genau `1` Station“ werden zusammen durch eine Referenz vom Sensor auf seine Station abgebildet, die immer gesetzt ist. Eine eigene Entität ist nur nötig, wenn beide Richtungen mehr als eine Entität erlauben. Wie solche Referenzen in Tabellen technisch umgesetzt werden, zeigt [Relationale Datenbanken (S13)](13a_RelationaleDatenbanken.page.html).
+
+%%/book
+
+
+%%# Anwendung: Umweltmonitoring
+
+%%## Beispiel – Umweltmonitoring
+
+%%slides
+
+%%col 55 45
+
+Wir modellieren ein Messnetz auf Jasmund (Rügen):
+
+- *Stationen* stehen an Orten, hier A im Weltnaturerbe und B außerhalb
 - Jede Station hat mehrere *Sensoren*
-- Sensoren erzeugen viele *Messungen*
+- Sensoren erzeugen im Laufe der Zeit viele *Messungen*
 - Jede Messung hat `timestamp`, `value`, `unit`
 
-Die Frage ist nicht zuerst: *Wie lautet das SQL?*\
-Die Frage ist zuerst: *Welche Entitaeten und Beziehungen existieren?*
+Das ist das Ergebnis der Anforderungsanalyse. Daraus entwerfen wir jetzt Schritt für Schritt die Datenbank: erst konzeptionell, dann logisch.
+
+%%sep
+
+![](images/10b_Geometrieprobleme/jasmund_osm.jpg){.nostretch fig-align="center" width="58%"}
+
+%%/col
+
+%%slide_ref @osmjasmund Karte: © OpenStreetMap-Mitwirkende, ODbL
 
 %%/slides
 
 %%book
 
-## Beispiel: Entitaeten und Attribute
+Zum Abschluss wenden wir den Entwurf auf ein Messnetz auf Jasmund (Rügen) an, wo das UNESCO-Weltnaturerbe „Alte Buchenwälder Deutschlands“ einen Teil der Stubnitz schützt. Das Gebiet kennen wir aus [Geometrieprobleme (S10)](10b_Geometrieprobleme.page.html). Messstationen stehen im Feld, Station A innerhalb des Weltnaturerbes, Station B außerhalb. An jeder Station hängen mehrere Sensoren, die laufend Messungen mit Zeitstempel, Wert und Einheit liefern. Diese Beschreibung ist das Ergebnis der Anforderungsanalyse. Bevor wir über Tabellen, Datentypen oder SQL sprechen, klären wir, welche fachlichen Objekte und Beziehungen es gibt.
 
-Aus einer fachlichen Beschreibung lassen sich Entitaetstypen meist ueber die Dinge ableiten, ueber die dauerhaft Informationen gespeichert werden sollen. Im Umweltmonitoring sind das zunaechst `Station`, `Sensor` und `Measurement`. Zu jeder Station wollen wir etwa Namen und Standort kennen, zu jedem Sensor Typ und Hoehe und zu jeder Messung Zeitpunkt, Wert und Einheit.
-
-Die Frage "Ist etwas ein eigener Entitaetstyp oder nur ein Attribut?" ist zentral. `standort` ist nur eine Eigenschaft der Station und braucht deshalb keinen eigenen Kasten. `Sensor` dagegen ist ein eigenstaendiges Ding mit eigener Identitaet und eigenen Eigenschaften. Solche Entscheidungen sind der Kern des konzeptionellen Datenbankentwurfs.
+![Weltnaturerbe auf Jasmund (dunkelgrün) mit den Stationen A und B; Karte © OpenStreetMap-Mitwirkende [@osmjasmund]](images/10b_Geometrieprobleme/jasmund_osm.jpg){.nostretch fig-align="center" width="55%"}
 
 %%/book
 
+
 %%slides
 
-## Beispiel: Entitaeten und Attribute
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+
+## Beispiel – Entitäten und Attribute
 
 %%col 33 33 34
 
-**Station**
+### Station
 
 - `station_id` (PK)
 - `name`
@@ -349,7 +642,7 @@ Die Frage "Ist etwas ein eigener Entitaetstyp oder nur ein Attribut?" ist zentra
 
 %%sep
 
-**Sensor**
+### Sensor
 
 - `sensor_id` (PK)
 - `typ`
@@ -357,7 +650,7 @@ Die Frage "Ist etwas ein eigener Entitaetstyp oder nur ein Attribut?" ist zentra
 
 %%sep
 
-**Measurement**
+### Measurement
 
 - `measurement_id` (PK)
 - `timestamp`
@@ -366,370 +659,144 @@ Die Frage "Ist etwas ein eigener Entitaetstyp oder nur ein Attribut?" ist zentra
 
 %%/col
 
+%%note Entität oder Attribut?
+`standort` ist nur eine Eigenschaft der Station. `Sensor` hat eine eigene Identität und eigene Eigenschaften und wird deshalb ein eigener Entitätstyp.
+%%/note
+
 %%/slides
 
 %%book
 
-## Beispiel: Beziehungen und Kardinalitaeten
+### Beispiel – Konzeptioneller Entwurf des Monitorings
 
-Beziehungen erkennt man in natuerlicher Sprache oft an Verben wie "hat", "gehoert zu" oder "produziert". Im Monitoring-Beispiel hat eine Station mehrere Sensoren, und ein Sensor produziert viele Messungen. Aus diesen Aussagen entstehen nicht nur Verbindungslinien im Diagramm, sondern auch Kardinalitaeten an beiden Enden.
+Aus einer fachlichen Beschreibung lassen sich Entitätstypen meist über die Dinge ableiten, über die dauerhaft Informationen gespeichert werden sollen. Im Umweltmonitoring sind das `Station`, `Sensor` und `Measurement`. Zu jeder Station wollen wir Namen und Standort kennen, zu jedem Sensor Typ und Höhe und zu jeder Messung Zeitpunkt, Wert und Einheit. Jeder Entitätstyp erhält eine eindeutige ID als Primärschlüssel.
 
-Die Formulierung in beide Richtungen ist didaktisch und fachlich wichtig. "Eine Station hat `1..*` Sensoren" bedeutet zugleich: "Ein Sensor gehoert zu genau `1` Station." Ebenso gilt: "Ein Sensor produziert `0..*` Messungen" und "eine Messung gehoert zu genau `1` Sensor." Diese doppelte Sicht hilft spaeter beim Pruefen, ob ein Fremdschluessel optional oder verpflichtend sein muss.
+Die Frage „Ist etwas ein eigener Entitätstyp oder nur ein Attribut?“ ist zentral. `standort` ist nur eine Eigenschaft der Station und braucht deshalb keinen eigenen Kasten. `Sensor` dagegen ist ein eigenständiges Ding mit eigener Identität und eigenen Eigenschaften. Solche Entscheidungen sind der Kern des konzeptionellen Datenbankentwurfs.
 
 %%/book
 
+
 %%slides
 
-## Beispiel: Beziehungen und Kardinalitaeten
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
+
+## Beispiel – Beziehungen und Kardinalitäten
 
 %%col 50 50
 
-**Station ⇄ Sensor**
+### Station ⇄ Sensor
 
 - Eine Station hat `1..*` Sensoren
-- Ein Sensor gehoert zu genau `1` Station
+- Ein Sensor gehört zu genau `1` Station
 
 %%sep
 
-**Sensor ⇄ Measurement**
+### Sensor ⇄ Measurement
 
-- Ein Sensor produziert `0..*` Messungen
-- Eine Messung gehoert zu genau `1` Sensor
+- Ein Sensor liefert `0..*` Messungen
+- Eine Messung gehört zu genau `1` Sensor
 
 %%/col
 
-> **Agentic workflow:** Wenn AI spaeter SQL erzeugt, muessen diese beiden Beziehungen als Fremdschluessel sichtbar sein: `sensor.station_id` und `measurement.sensor_id`.
 
 %%/slides
 
 %%book
 
-## Beispiel: Textuelles ER-Diagramm
-
-Ein ER-Modell muss nicht zwingend als Grafik vorliegen, um nuetzlich zu sein. Schon eine praezise Textform kann ein belastbares Entwurfsartefakt sein, solange Entitaetstypen, Attribute, Schluessel und Beziehungen eindeutig beschrieben sind. Gerade fuer agentische Workflows ist das hilfreich, weil ein Sprachmodell mit einer klaren Textspezifikation oft direkt weiterarbeiten kann.
-
-Fuer den Unterricht ist die Textform ausserdem ein gutes Zwischengeruest: Sie zwingt dazu, alle Modellentscheidungen explizit auszuformulieren. Wer einen fachlichen Zusammenhang nicht in Text beschreiben kann, hat ihn meist auch im Diagramm noch nicht wirklich verstanden.
+Beziehungen erkennt man in natürlicher Sprache oft an Verben wie „hat“, „gehört zu“ oder „liefert“. Im Monitoring-Beispiel hat eine Station mehrere Sensoren, und ein Sensor liefert viele Messungen. Da eine Kardinalität nur in einer Leserichtung gilt, formulieren wir jede Beziehung in beide Richtungen: „Eine Station hat `1..*` Sensoren“ und „ein Sensor gehört zu genau `1` Station“; ebenso „ein Sensor liefert `0..*` Messungen“ und „eine Messung gehört zu genau `1` Sensor“. Ein neuer Sensor hat noch keine Messungen, daher `0..*`. Diese doppelte Sicht bestimmt im logischen Entwurf, wie die Beziehungen abgebildet werden.
 
 %%/book
 
-%%slides
-
-## Beispiel: Textuelles ER-Diagramm
-%%div eyebrow
-{{< ai4sc-icon arrow-left-right >}}
-%%/div
-
-```text
-<<Entity>> Station
-- station_id : int (PK)
-- name : str
-- standort : str
-
-<<Entity>> Sensor
-- sensor_id : int (PK)
-- typ : str
-- hoehe : float
-
-<<Entity>> Measurement
-- measurement_id : int (PK)
-- timestamp : datetime
-- value : float
-- unit : str
-
-Station 1 <<hat>> 1..* Sensor
-Sensor 1 <<produziert>> 0..* Measurement
-```
-
-Dieses Textmodell reicht bereits als praezise Spezifikation fuer einen AI-Prompt.
-
-%%/slides
-
-%%book
-
-## Vom ER-Modell zur Tabelle
-
-Beim Uebergang zum logischen Schema wird jeder Entitaetstyp typischerweise zu einer Tabelle. Die Attribute werden zu Spalten, und der markierte Primaerschluessel wird zum `PRIMARY KEY` der Tabelle. Beziehungen werden meist dadurch umgesetzt, dass auf der passenden Seite ein Fremdschluessel eingefuegt wird.
-
-Welche Seite den Fremdschluessel traegt, haengt von der Kardinalitaet ab. Wenn ein Sensor zu genau einer Station gehoert, traegt `Sensor` den Fremdschluessel `station_id`. Wenn eine Messung zu genau einem Sensor gehoert, traegt `Measurement` den Fremdschluessel `sensor_id`. Genau hier wird sichtbar, warum ein gutes ER-Modell die eigentliche Spezifikation ist: Das SQL darf die fachliche Aussage nur technisch ausdruecken, nicht eigenmaechtig veraendern.
-
-%%/book
 
 %%slides
 
-## Vom ER-Modell zur Tabelle
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-%%col 50 50
+## Beispiel – ER-Diagramm
 
-**Entitaeten werden zu Tabellen**
+%%col 35 65
 
-- `Station` -> `stations`
-- `Sensor` -> `sensors`
-- `Measurement` -> `measurements`
+Das ER-Diagramm fasst Entitäten, Attribute, Beziehungen und Kardinalitäten zusammen.
+
+Das ist der konzeptionelle Entwurf. Im nächsten Schritt normalisieren wir ihn.
 
 %%sep
 
-**Beziehungen werden zu FK**
-
-- `sensors.station_id`
-- `measurements.sensor_id`
-- Kardinalitaet bestimmt `NULL`/`NOT NULL`
+![](images/12c_Datenbanken_Entwurf/monitoring_er.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
 
-Die SQL-Struktur darf nie mehrdeutig sein als das ER-Modell.
-
 %%/slides
 
 %%book
 
-## Normalisierung
+Das vollständige konzeptionelle Modell des Monitorings zeigt die drei Entitätstypen mit ihren Attributen und die beiden Beziehungen mit Kardinalitäten. Es ist der konzeptionelle Entwurf; im nächsten Schritt normalisieren wir ihn zum logischen Entwurf.
 
-Der konzeptionelle Entwurf ist noch nicht automatisch ein gutes relationales Schema. Beim Uebergang zum logischen Entwurf werden Redundanzen reduziert und nicht-atomare Strukturen aufgeloest. Genau das meint Normalisierung.
+![Konzeptionelles ER-Modell des Umweltmonitorings](images/12c_Datenbanken_Entwurf/monitoring_er.svg){.ragged}
 
-Normalisierung ist dabei kein Selbstzweck. Sie soll verhindern, dass dieselbe Information an vielen Stellen wiederholt wird oder dass mehrere Werte in einer einzigen Tabellenzelle versteckt werden. Im Monitoring-Beispiel waere es unguenstig, Sensorlisten als JSON in einer Stations-Tabelle zu speichern oder den Stationsnamen in jeder einzelnen Messzeile mitzuschleppen.
-
-%%/book
-
-%%slides
-
-## Warum wir normalisieren
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-- Relationale Tabellen speichern *atomare* Werte
-- Redundanzen verursachen Pflegefehler
-- Hohe Kardinalitaeten brauchen eigene Abbildungen
-- Das logische Modell ist oft feiner als das ER-Modell
-
-%%/slides
-
-%%book
-
-## Warum wir normalisieren
-
-Relationale Tabellen erwarten atomare Werte: In jede Zelle gehoert genau ein klar interpretierbarer Wert. Sobald wir Listen, eingebettete Strukturen oder mehrfach wiederholte Informationen in einer Tabelle sammeln, entstehen Pflegeprobleme. Eine Aenderung am Stationsnamen muesste dann vielleicht in tausenden Messzeilen nachvollzogen werden, und widerspruechliche Werte waeren fast unvermeidlich.
-
-Im Monitoring-Beispiel fuehrt Normalisierung deshalb zu einer feineren logischen Struktur als das alltagssprachliche Fachmodell. Zwar sprechen wir fachlich locker ueber "eine Station mit Sensoren und Messungen", aber relational zerlegen wir diese Welt in mehrere Tabellen, damit jede Information genau dort lebt, wo sie hingehoert.
+Das Modell muss nicht zwingend als Grafik vorliegen. Eine präzise Textform, die Entitätstypen, Attribute, Schlüssel und Beziehungen eindeutig beschreibt, ist ebenso ein belastbares Entwurfsartefakt. Wer einen fachlichen Zusammenhang nicht in Text beschreiben kann, hat ihn meist auch im Diagramm noch nicht verstanden.
 
 %%/book
 
-%%slides
-
-## Normalformen in einem Satz
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-- *1NF:* keine Listen oder verschachtelten Attribute
-- *2NF:* Attribute gehoeren voll zur Entitaet
-- *3NF:* keine transitiven Redundanzen
-- Hoehere Normalformen sind Spezialfaelle
-
-*Im Alltag reichen meist 1NF bis 3NF als Denkrahmen.*
-
-%%/slides
-
-%%book
-
-## Normalformen in einem Satz
-
-Die ersten drei Normalformen reichen fuer einen ersten Entwurfsblick meist aus. *1NF* fordert atomare Werte ohne Listen oder verschachtelte Strukturen. *2NF* verlangt bei zusammengesetzten Schluesseln, dass Nichtschluesselattribute vom ganzen Schluessel abhaengen und nicht nur von einem Teil. *3NF* verbietet schliesslich transitive Abhaengigkeiten, also Redundanzen, bei denen ein Nichtschluesselattribut indirekt ein anderes bestimmt.
-
-Im Monitoring-Beispiel ist 2NF oft schnell erfuellt, weil die Tabellen einfache technische IDs als Primaerschluessel tragen. 3NF wird dagegen relevant, sobald man versucht, Stations- oder Sensoreigenschaften in die Mess-Tabelle zu kopieren. Dann haengen diese Daten nicht direkt von der Messung selbst ab, sondern eigentlich vom referenzierten Sensor oder von der referenzierten Station.
-
-%%/book
 
 %%slides
 
-## 1NF im Monitoring-Beispiel
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-%%col 50 50
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Welche Entitäten hat das Monitoring-Beispiel nach der Normalisierung?" imgR="images/12c_Datenbanken_Entwurf/monitoring_er.svg"}
 
-```sql
--- Falsch
-CREATE TABLE Station (
-  id INT PRIMARY KEY,
-  sensoren JSON
-);
-```
+
+
+## Logischer Entwurf des Monitorings
+
+%%col 40 60
+
+Durch Normalisierung erhalten wir *vier Entitäten*:
+
+- *Station*: Name und Standort
+- *Sensor*: gehört zu genau einer Station und hat genau einen Typ
+- *SensorTyp*: Typ mit Einheit (z. B. Temperatur in °C, Pegel in cm)
+- *Measurement*: Wert zu Sensor und Zeitpunkt
+- Höhere Kardinalitäten sind aufgelöst: Jede Referenz zeigt auf genau eine Entität
 
 %%sep
 
-```sql
--- Besser
-CREATE TABLE Sensor (
-  sensor_id INT PRIMARY KEY,
-  station_id INT NOT NULL,
-  typ TEXT
-);
-```
+![](images/12c_Datenbanken_Entwurf/monitoring_logisch.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
 
-*Warum?* Eine Liste von Sensoren gehoert nicht als komplexes Attribut in eine Tabellenzelle.
-
 %%/slides
 
 %%book
 
-## 1NF im Monitoring-Beispiel
+### Logischer Entwurf des Monitorings
 
-Die erste Normalform verbietet mehrwertige oder komplex verschachtelte Attribute in einer einzelnen Tabellenzelle. Eine Spalte `sensoren JSON` in der Tabelle `Station` waere deshalb fuer ein relationales Schema problematisch, weil in einer Zelle ploetzlich viele Sensorobjekte versteckt waeren. Solche Daten lassen sich schwer pruefen, schwer abfragen und nur unsauber mit Fremdschluesseln absichern.
+Um den konzeptionellen Entwurf des Monitorings in einen logischen Entwurf zu überführen, normalisieren wir ihn. Wir haben die drei Entitäten `Station`, `Sensor` und `Measurement` mit einer `1..*`-Relation von `Station` zu `Sensor` und einer `0..*`-Relation von `Sensor` zu `Measurement`. In der Gegenrichtung gehört jeder Sensor zu genau einer Station und jede Messung zu genau einem Sensor. Beide Relationen bilden wir deshalb als Referenz ab, die immer gesetzt ist: vom Sensor auf seine Station und von der Messung auf ihren Sensor.
 
-Die bessere Loesung ist eine eigene Tabelle `Sensor`, in der jeder Sensor eine eigene Zeile bekommt und ueber `station_id` mit seiner Station verbunden wird. So bleibt jeder Wert atomar, und die Beziehung wird offen und kontrollierbar im Schema sichtbar.
+Wenden wir die Normalformen auf das Monitoring an: Die Messung identifizieren wir über Sensor und Zeitpunkt. Ihre Einheit hängt nur vom Sensor ab, denn ein Sensor misst immer in derselben Einheit; nach der 2. Normalform gehört sie zum Sensor. Dort hängt sie wiederum vom Sensortyp ab, denn ein Temperatursensor misst in °C und ein Pegelsensor in cm; nach der 3. Normalform bilden Typ und Einheit die Entität `SensorTyp`. Wir erhalten den logischen Entwurf:
+
+![Logischer Entwurf des Umweltmonitorings](images/12c_Datenbanken_Entwurf/monitoring_logisch.svg){.ragged}
+
+Im logischen Entwurf gibt es nur noch 1:1-Relationen; alle höheren Kardinalitäten sind aufgelöst, und die Redundanz bei Typ und Einheit ist beseitigt. Im physikalischen Entwurf würde man noch weitere Informationen hinzufügen, etwa Zugriffsrechte oder Suchindizes. Für Suchindizes gilt die Regel, dass häufig gesuchte Attribute beschleunigt werden; für Messdaten ist das typischerweise die Kombination aus Sensor und Zeitpunkt.
 
 %%/book
 
+
 %%slides
 
-## 3NF im Monitoring-Beispiel
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-%%col 50 50
+## Zusammenfassung
 
-```sql
--- Problematisch
-Measurement(
-  measurement_id,
-  sensor_id,
-  sensor_typ,
-  station_name,
-  value
-)
-```
-
-%%sep
-
-```sql
--- Besser
-Station(...)
-Sensor(..., station_id)
-Measurement(..., sensor_id)
-```
-
-%%/col
-
-Redundante Stations- oder Sensordaten in jeder Messzeile fuehren schnell zu Inkonsistenzen.
+- Gute Datenbanken beginnen mit *konzeptioneller Modellierung*, wie Software mit UML
+- ER-Diagramme beschreiben Entitäten, Attribute, Beziehungen und Kardinalitäten
+- Normalisierung zerlegt das Modell so, dass jede Information genau an einer Stelle steht
+- Kardinalitäten bestimmen, wie Beziehungen im logischen Entwurf abgebildet werden
 
 %%/slides
 
 %%book
 
-## 3NF im Monitoring-Beispiel
+### Zusammenfassung
 
-Die dritte Normalform verhindert, dass Informationen mehrfach und indirekt gespeichert werden. Wenn in jeder Messzeile neben `sensor_id` auch noch `sensor_typ` und `station_name` stehen, wiederholen sich diese Angaben fuer jede einzelne Messung. Aendert sich spaeter der Stationsname oder wird ein Sensortyp korrigiert, muessen sehr viele Zeilen angepasst werden.
+Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit UML-Modellen beginnt. ER-Diagramme beschreiben Entitäten, Attribute, Beziehungen und Kardinalitäten; sie sind das Informationsmodell. Der logische Entwurf normalisiert dieses Modell, so dass jede Information genau an einer Stelle steht, und bildet Beziehungen entsprechend ihrer Kardinalität ab. Danach setzen wir das Modell als Tabellen um, und [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) zeigt Abfragen, die nur auf gut entworfenen Tabellen sinnvoll funktionieren.
 
-Ein sauber normalisiertes Schema trennt deshalb `Station`, `Sensor` und `Measurement`. Die Messung verweist nur auf den Sensor, und der Sensor verweist auf die Station. So liegt jede Information genau an einer Stelle, und Inkonsistenzen werden deutlich unwahrscheinlicher.
-
-%%/book
-
-%%book
-
-## ER-Diagramm zu Prompt
-
-Hier wird die neue agentische Perspektive explizit: Das ER-Modell ist nicht nur ein Entwurfsdokument, sondern direkt die Grundlage fuer den Prompt, mit dem AI die DDL generieren soll.
-
-%%/book
-
-%%slides
-
-## ER-Diagramm zu Prompt
-%%div eyebrow
-{{< ai4sc-icon clipboard-list >}}
-%%/div
-
-Ein guter Prompt enthaelt drei Teile:
-
-1. *Entitaeten* mit Attributen und Primaerschluesseln
-2. *Beziehungen* mit Kardinalitaeten
-3. *Constraints* wie `NOT NULL`, Eindeutigkeit, erlaubte Werte
-
-AI schreibt danach SQL.\
-Sie pruefen, ob das SQL wirklich dem Modell entspricht.
-
-%%/slides
-
-%%slides
-
-## Beispielprompt fuer Claude Code
-%%div eyebrow
-{{< ai4sc-icon clipboard-list >}}
-%%/div
-
-```text
-Erzeuge SQL CREATE TABLE Statements fuer folgendes ER-Modell:
-
-- Station(station_id PK, name, standort)
-- Sensor(sensor_id PK, typ, hoehe, station_id FK -> Station)
-- Measurement(measurement_id PK, timestamp, value, unit,
-  sensor_id FK -> Sensor)
-
-Beziehungen:
-- Eine Station hat 1..* Sensoren.
-- Ein Sensor produziert 0..* Measurements.
-
-Constraints:
-- station_id und sensor_id sind NOT NULL.
-- Jede Measurement gehoert genau zu einem Sensor.
-```
-
-%%/slides
-
-%%slides
-
-## Verifikation nach der AI-Antwort
-%%div eyebrow
-{{< ai4sc-icon clipboard-list >}}
-%%/div
-
-Prueft systematisch:
-
-- Jede *Entitaet* -> eigene Tabelle?
-- Jede Beziehung -> passender Fremdschluessel?
-- Stimmen `NULL` vs. `NOT NULL` mit der Kardinalitaet?
-- Sind Primaerschluessel eindeutig erkennbar?
-- Hat die AI stillschweigend etwas erfunden oder weggelassen?
-
-> **Agentic workflow:** Lest bei AI-SQL nicht nur die Syntax. Vergleicht Zeile fuer Zeile mit dem ER-Modell als Referenz.
-
-%%/slides
-
-%%slides
-
-## Bruecke zu den naechsten Sitzungen
-
-- `03c_Softwareentwurf` (S03): Modelle beschreiben Struktur vor Code
-- `13a_RelationaleDatenbanken` (S13): Tabellen setzen das ER-Modell technisch um
-- `13b_Datenbanken_SQL_Select` (S13): Abfragen funktionieren nur sinnvoll auf gut entworfenen Tabellen
-
-*Ohne sauberen Entwurf wird spaeter auch gutes SQL schwer.*
-
-%%/slides
-
-%%slides
-
-## Was Sie mitnehmen sollten
-
-- Gute Datenbanken beginnen mit *konzeptioneller Modellierung*
-- ER-Diagramme beschreiben Entitaeten, Beziehungen und Kardinalitaeten
-- UML und ER haben denselben Modellierungsgedanken auf verschiedenen Ebenen
-- AI kann SQL generieren, aber das *ER-Modell bleibt die Spezifikation*
-
-%%/slides
-
-%%book
 
 ## Quiz
 
@@ -741,45 +808,136 @@ Prueft systematisch:
 
     ### Warum liegt diese Sitzung vor SQL?
 
-    - [x] Weil das ER-Modell die Spezifikation fuer spaetere Tabellen ist
-    - [ ] Weil SQL keine Entitaeten speichern kann
+    - [x] Weil das ER-Modell die Spezifikation für spätere Tabellen ist
+    - [ ] Weil SQL keine Entitäten speichern kann
     - [ ] Weil Datenbanken ohne SQL nicht existieren
-    - [ ] Weil AI nur Diagramme, aber kein SQL erzeugen kann
+    - [ ] Weil SQL-Abfragen ohne Diagramm nicht laufen
+
+
+    ### Welche Schritte gehören zum klassischen Datenbankentwurf?
+
+    - [x] Anforderungsanalyse, Konzeptioneller Entwurf, Logischer Entwurf
+    - [ ] Nur Konzeptioneller und Physikalischer Entwurf
+    - [x] Physikalischer Entwurf, Implementation und Test
+    - [ ] Nur Implementation und Wartung
+
+
+    ### Was ist der Hauptunterschied zwischen konzeptionellem und logischem Entwurf?
+
+    - [x] Der konzeptionelle Entwurf ist ein Grobentwurf, der logische ein Detailentwurf
+    - [ ] Der konzeptionelle Entwurf verwendet SQL, der logische nicht
+    - [ ] Es gibt keinen Unterschied
+    - [ ] Der logische Entwurf kommt vor dem konzeptionellen
+
+
+    ### Sortiere die Schritte des Datenbankentwurfs in der richtigen Reihenfolge:
+
+    1. Anforderungsanalyse
+    2. Konzeptioneller Entwurf
+    3. Logischer Entwurf
+    4. Physikalischer Entwurf
+    5. Implementation und Test
 
 
     ### Was beschreibt ein ER-Diagramm?
 
-    - [x] Entitaeten, Attribute und Beziehungen
-    - [x] Kardinalitaeten zwischen Entitaeten
+    - [x] Entitäten, Attribute und Beziehungen
+    - [x] Kardinalitäten zwischen Entitäten
     - [ ] Konkrete SQL-Syntax
     - [ ] Methoden und Vererbung
+
+
+    ### Was kennzeichnet eine Entität in der UML-Notation für ER-Diagramme?
+
+    - [x] Die Anmerkung `<<Entity>>`
+    - [ ] Der Name `Entity`
+    - [ ] Die Anmerkung `<Table>`
+    - [ ] Das Symbol `ER`
+    - [ ] Keine besondere Kennzeichnung
+
+
+    ### Welche UML-Elemente werden in ER-Diagrammen NICHT verwendet?
+
+    - [x] Methoden und Vererbung
+    - [ ] Attribute und Klassen
+    - [x] Polymorphie und Kapselung
+    - [ ] Assoziationen
+
+
+    ### Was bedeutet das Zeichen `>>` an einer Relation?
+
+    - [x] Die Relation wird von links nach rechts gelesen
+    - [ ] Die Relation ist bidirektional
+    - [ ] Es ist ein Fehler in der Notation
+    - [ ] Die Relation wird von rechts nach links gelesen
+
+
+    ### Was bedeutet die Kardinalität „1 zu 0..*“ in „Sensor liefert >> Measurement“?
+
+    - [x] Ein Sensor liefert keine bis beliebig viele Messungen
+    - [ ] Ein Sensor liefert mindestens eine Messung
+    - [ ] Ein Sensor liefert genau eine Messung
+    - [ ] Eine Messung stammt von beliebig vielen Sensoren
 
 
     ### Welche Aussage passt zum Umweltmonitoring-Beispiel?
 
     - [x] Eine Station hat viele Sensoren
-    - [x] Ein Sensor produziert viele Messungen
-    - [ ] Eine Messung gehoert zu vielen Sensoren
-    - [ ] Sensoren brauchen keinen Fremdschluessel zur Station
+    - [x] Ein Sensor liefert viele Messungen
+    - [ ] Eine Messung gehört zu vielen Sensoren
+    - [ ] Ein Sensor gehört zu mehreren Stationen
 
 
-    ### Was sollte in einem AI-Prompt fuer `CREATE TABLE` enthalten sein?
+    ### Was ist das Ziel der Normalisierung?
 
-    - [x] Entitaeten mit Attributen
-    - [x] Beziehungen mit Kardinalitaeten
-    - [x] Constraints wie `NOT NULL`
-    - [ ] Nur die gewuenschten Tabellennamen
+    - [x] Redundanzen minimieren
+    - [x] Datenintegrität sicherstellen
+    - [ ] Abfragen verlangsamen
+    - [ ] Möglichst viele Tabellen erstellen
 
 
-    ### Was prueft man nach AI-generiertem SQL zuerst?
+    ### Was verlangt die 1. Normalform (1NF)?
 
-    - [x] Ob jede Entitaet als Tabelle auftaucht
-    - [x] Ob jede Beziehung als Fremdschluessel sichtbar ist
-    - [ ] Ob die SQL-Datei besonders lang ist
-    - [ ] Ob die AI kreative Zusatzspalten erfunden hat
+    - [x] Alle Attributwerte sind atomar
+    - [ ] Alle Attribute sind Primärschlüssel
+    - [x] Keine komplexen Attribute wie Listen
+    - [ ] Mindestens drei Tabellen
+
+
+    ### `Position` hat den Schlüssel `bestell_nr` + `artikel_nr` und speichert auch `artikel_name`. Welche Normalform ist verletzt?
+
+    - [ ] 1NF
+    - [x] 2NF
+    - [ ] 3NF
+    - [ ] Keine Verletzung
+
+
+    ### Sortiere die Normalformen nach ihrer Strenge (von weniger zu mehr streng):
+
+    1. 1NF (Erste Normalform)
+    2. 2NF (Zweite Normalform)
+    3. 3NF (Dritte Normalform)
+    4. BCNF (Boyce-Codd-Normalform)
+
+
+    ### Die Entität `Bestellung` hat das Attribut `artikel: list[Artikel]`. Was ist daran falsch?
+
+    - [x] Das Attribut verletzt die 1NF (nicht atomar)
+    - [ ] Der Datentyp `int` der `bestell_nr` ist falsch
+    - [ ] Es fehlt ein Primärschlüssel
+    - [ ] Der Name der Entität ist ungültig
+
+
+    ### Die Bestellung speichert `kunde_nr` und `kunde_name`. Welche Normalform ist verletzt?
+
+    - [ ] 1NF
+    - [ ] 2NF
+    - [x] 3NF
+    - [ ] Keine Verletzung
 ```
 
 %%/book
+
 
 %%references
 %%final
