@@ -63,14 +63,14 @@ Abbilden des ER-Modells auf SQL-Befehle zum Erzeugen der Tabellen:
 
 %%book
 
-Im [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html) haben wir ein Messnetz auf Jasmund modelliert: Stationen stehen im Feld, jede Station hat mehrere Sensoren, und jeder Sensor liefert im Lauf der Zeit viele Messungen. Nach der 2. und 3. Normalform und der Abbildung der Beziehungen ergab sich der logische Entwurf mit vier Entitätstypen:
+Im [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html) haben wir ein Messnetz auf Jasmund modelliert: Stationen stehen im Feld, jede Station hat mehrere Sensoren, und jeder Sensor liefert im Lauf der Zeit viele Messungen. Ausgehend vom Entity-Relationship-Modell (ER-Modell) ergab sich nach der 2. und 3. Normalform und der Abbildung der Beziehungen der logische Entwurf mit vier Entitätstypen:
 
 ![Logischer Entwurf des Umweltmonitorings](images/13c_Datenbanken_SQL_Create/monitoring_logisch.svg){.ragged}
 
 Ein `Sensor` verweist mit `station_id` auf seine `Station` und mit `sensortype_id` auf seinen `SensorType`, der Typname und Einheit trägt. Eine `Measurement` ist durch Sensor und Zeitpunkt eindeutig bestimmt; ihr Schlüssel besteht deshalb aus `sensor_id` und `timestamp`. Dieser Entwurf ist die Spezifikation für dieses Kapitel. Der letzte Schritt des Datenbankentwurfs ist, ihn in einer Datenbank zu implementieren. Dazu bilden wir ihn auf SQL-Befehle ab, die die Tabellen erzeugen:
 
 - Wir erstellen die Tabellen.
-- Für jedes Attribut jeder Relation suchen wir einen sinnvollen Datentyp.
+- Für jedes Attribut jeder Tabelle suchen wir einen sinnvollen Datentyp.
 - Wir legen fest, ob Attribute leer (`NULL`) sein dürfen oder nicht.
 - Wir legen die Primärschlüssel und die Fremdschlüssel fest.
 - Wir deklarieren bei Bedarf zusätzliche Suchindizes zur Performanceoptimierung.
@@ -94,7 +94,7 @@ Erlaubt Operationen auf den Definitionen von Datenstrukturen:
 - `CREATE`: Tabellen erzeugen
 - `ALTER`: Tabellen verändern
 - `DROP`: Tabellen löschen
-- `TRUNC`: Daten, aber nicht die Tabelle löschen
+- `TRUNCATE`: Daten, aber nicht die Tabelle löschen (nicht in SQLite)
 
 %%sep
 
@@ -120,7 +120,7 @@ Die Strukturen, auf die sich diese Operationen beziehen, sind:
 - `VIEW`: Ansichten, die als gespeicherte SQL-Abfrage auf andere Tabellen definiert sind. Ihr Inhalt wird bei jeder Abfrage neu aus den zugrunde liegenden Tabellen berechnet.
 - `MATERIALIZED VIEW`: Tabellen, die sich ebenfalls aus einer gespeicherten Abfrage ableiten, deren Ergebnis aber gespeichert wird. SQLite unterstützt sie nicht direkt; `CREATE TABLE … AS SELECT …` am Ende dieses Kapitels erzeugt eine solche abgeleitete Tabelle, die sich aber nicht automatisch aktualisiert.
 
-Daneben gibt es die Data Manipulation Language (DML), die auf den Daten arbeitet: `INSERT` fügt Zeilen ein, `DELETE` löscht Zeilen, und `SELECT` fragt Daten ab, wie wir es bei [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) gesehen haben. In diesem Kapitel geht es vor allem um die DDL, denn sie legt fest, welche Regeln für alle späteren Daten gelten.
+Daneben gibt es die Data Manipulation Language (DML), die auf den Daten arbeitet: `INSERT` fügt Zeilen ein, `UPDATE` ändert sie, `DELETE` löscht sie, und `SELECT` fragt Daten ab, wie wir es bei [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) gesehen haben. In diesem Kapitel geht es vor allem um die DDL, denn sie legt fest, welche Regeln für alle späteren Daten gelten.
 
 %%/book
 
@@ -131,7 +131,7 @@ Daneben gibt es die Data Manipulation Language (DML), die auf den Daten arbeitet
 
 %%col 40 60
 
-- Entität → Tabelle
+- Entitätstyp → Tabelle
 - Attribut → Spalte mit Datentyp
 - Regel für eine Spalte → Constraint hinter der Spalte
 - Regel für mehrere Spalten oder Beziehung → Constraint am Ende
@@ -155,7 +155,7 @@ CREATE TABLE table_name (
 
 ### Tabellen erstellen in SQL
 
-Der Befehl `CREATE TABLE` folgt immer demselben Muster: Auf den Tabellennamen folgt in Klammern eine Liste der Spalten. Jede Spalte hat einen Namen, einen Datentyp und optional Constraints, also Bedingungen, die jeder Wert in dieser Spalte erfüllen muss. Am Ende der Liste können Constraints stehen, die die ganze Tabelle betreffen, etwa einen Fremdschlüssel oder eine Eindeutigkeit über mehrere Spalten.
+Der Befehl `CREATE TABLE` folgt immer demselben Muster: Auf den Tabellennamen folgt in Klammern eine Liste der Spalten. Jede Spalte hat einen Namen, einen Datentyp und optional Constraints, also Bedingungen, die jeder Wert in dieser Spalte erfüllen muss. Am Ende der Liste können Constraints stehen, die die ganze Tabelle betreffen, etwa ein Fremdschlüssel oder eine Eindeutigkeitsbedingung über mehrere Spalten.
 
 ```sql
 CREATE TABLE table_name (
@@ -166,7 +166,7 @@ CREATE TABLE table_name (
 );
 ```
 
-Beim Übertragen aus dem ER-Modell wird jede Entität zu einer Tabelle und jedes Attribut zu einer Spalte. Regeln für eine einzelne Spalte, etwa dass ein Wert nicht fehlen darf, schreiben wir direkt hinter die Spalte. Beziehungen und Regeln, die mehrere Spalten betreffen, stehen als Tabellen-Constraints am Ende.
+Beim Übertragen aus dem logischen Entwurf wird jeder Entitätstyp zu einer Tabelle und jedes Attribut zu einer Spalte. Regeln für eine einzelne Spalte, etwa dass ein Wert nicht fehlen darf, schreiben wir direkt hinter die Spalte. Beziehungen und Regeln, die mehrere Spalten betreffen, stehen als Tabellen-Constraints am Ende.
 
 %%/book
 
@@ -180,7 +180,7 @@ Beim Übertragen aus dem ER-Modell wird jede Entität zu einer Tabelle und jedes
 | `INTEGER` (0/1) | `bool` | Wahrheitswerte |
 | `INTEGER` | `int` | Ganzzahl |
 | `REAL` | `float` | Gleitkommazahl |
-| `NUMERIC` | – | Interpretiert beliebige Dateneingaben als Zahl |
+| `NUMERIC` | – | Wandelt zahlartigen Text in eine Zahl um, anderer Text bleibt Text |
 | `TEXT` | `str` | Text-String, gespeichert in UTF-8 oder UTF-16 |
 | `BLOB` | `bytes` | Beliebiger Block an Binärdaten |
 | `NULL` | `None` | Keine Daten |
@@ -200,12 +200,12 @@ Als Nächstes bilden wir die generischen Datentypen des logischen Entwurfs auf d
 | `INTEGER` (0/1) | `bool` | Wahrheitswerte |
 | `INTEGER` | `int` | Ganzzahl |
 | `REAL` | `float` | Gleitkommazahl |
-| `NUMERIC` | – | Interpretiert beliebige Dateneingaben als Zahl |
+| `NUMERIC` | – | Wandelt zahlartigen Text in eine Zahl um, anderer Text bleibt Text |
 | `TEXT` | `str` | Text-String, gespeichert in UTF-8 oder UTF-16 |
 | `BLOB` | `bytes` | Beliebiger Block an Binärdaten |
 | `NULL` | `None` | Keine Daten |
 
-Eine Besonderheit ist `NUMERIC`: Zahlen, die als Text eingegeben werden, wandelt SQLite automatisch in die passende Zahlendarstellung um. `NULL` ist kein Datentyp für eine Spalte, sondern der Wert für fehlende Daten. Einen eigenen Typ für Wahrheitswerte gibt es nicht, sie werden als `INTEGER` mit 0 und 1 gespeichert. Auch einen Datumstyp hat SQLite nicht. Den Zeitpunkt einer Messung speichern wir deshalb als Text im ISO-Format, etwa `'2026-12-01 08:00'`; so lassen sich Zeitpunkte auch als Text richtig sortieren.
+Eine Besonderheit ist `NUMERIC`: Text, der wie eine Zahl aussieht, etwa `'3.0'`, wandelt SQLite in die passende Zahl um (hier die Ganzzahl `3`); anderer Text wie `'abc'` bleibt Text. Diese Regeln heißen in SQLite **Typaffinität**: Der Typ einer Spalte ist nur eine Empfehlung, nach der SQLite Werte umzuwandeln versucht [@sqlite_datatypes]. `NULL` ist kein Datentyp für eine Spalte, sondern der Wert für fehlende Daten. Einen eigenen Typ für Wahrheitswerte gibt es nicht, sie werden als `INTEGER` mit 0 und 1 gespeichert; beim Lesen erhalten wir in Python deshalb `int` statt `bool` zurück. Auch einen Datumstyp hat SQLite nicht. Den Zeitpunkt einer Messung speichern wir deshalb als Text im ISO-Format, etwa `'2026-12-01 08:00'`; so lassen sich Zeitpunkte auch als Text richtig sortieren.
 
 Der logische Entwurf gibt die Typen bereits generisch an. Für unser Modell wird `int` zu `INTEGER` (alle Schlüssel), `str` zu `TEXT` (`name`, `location`, `unit`), `float` zu `REAL` (`height`, `value`) und `datetime` zu `TEXT` im ISO-Format (`timestamp`). Ein falscher Typ ist kein Stilproblem: Wer eine Messgröße als `TEXT` anlegt, kann später nicht mehr sinnvoll damit rechnen oder vergleichen.
 
@@ -220,7 +220,7 @@ Der logische Entwurf gibt die Typen bereits generisch an. Für unser Modell wird
 
 Erste Übersetzung des logischen Entwurfs:
 
-- jede Entität eine Tabelle
+- jeder Entitätstyp eine Tabelle
 - jedes Attribut eine Spalte mit Datentyp
 - noch keine Schlüssel und keine Pflichtfelder
 
@@ -251,7 +251,7 @@ CREATE TABLE sensors (
 
 ### Beispiel: Tabellen ohne Constraints
 
-Mit diesen Datentypen können wir den logischen Entwurf in einer ersten Fassung übersetzen. Jede Entität wird zu einer Tabelle, jedes Attribut zu einer Spalte. Für Tabellennamen nutzen wir wie in [Relationale Datenbanken (S13)](13a_RelationaleDatenbanken.page.html) den Plural (`stations`, `sensors`); aus `SensorType` wird `sensor_types`. Für die vier Entitäten ergeben sich folgende Befehle:
+Mit diesen Datentypen können wir den logischen Entwurf in einer ersten Fassung übersetzen. Jeder Entitätstyp wird zu einer Tabelle, jedes Attribut zu einer Spalte. Für Tabellennamen nutzen wir wie in [Relationale Datenbanken (S13)](13a_RelationaleDatenbanken.page.html) den Plural (`stations`, `sensors`); aus `SensorType` wird `sensor_types`. Für die vier Entitätstypen ergeben sich folgende Befehle:
 
 ```sql
 CREATE TABLE stations (
@@ -295,19 +295,20 @@ Diese Befehle könnten wir bereits an SQLite senden, und die Datenbank würde di
 
 - Primär- und Fremdschlüssel sind meist `INTEGER`-Spalten
 - Der Primärschlüssel jeder Tabelle wird mit `PRIMARY KEY` markiert
-- Constraints prüft die Datenbank bei jedem Einfügen und Ändern
+- Ein `INTEGER PRIMARY KEY` vergibt SQLite automatisch, wenn er beim Einfügen fehlt
+- Constraints prüft die Datenbank bei jedem Einfügen, Ändern und Löschen
 
 %%sep
 
 - `NOT NULL`: Wert darf nicht fehlen
-- `AUTOINCREMENT`: Primärschlüssel wird automatisch vergeben
+- `AUTOINCREMENT`: Schlüssel gelöschter Zeilen werden nie wieder vergeben
 - `UNIQUE`: Werte müssen eindeutig sein
 - `CHECK`: zusätzliche logische Bedingung für neue Werte
 - `FOREIGN KEY`: Wert muss als Schlüssel in der referenzierten Tabelle existieren
 
 %%/col
 
-%%note SQLite prüft Fremdschlüssel nur auf Anfrage
+%%note SQLite prüft Fremdschlüssel erst nach dem Einschalten
 Ohne `PRAGMA foreign_keys = ON;` nach dem Verbinden nimmt SQLite auch Zeilen an, die auf nicht existierende Schlüssel zeigen.
 %%/note
 
@@ -315,10 +316,10 @@ Ohne `PRAGMA foreign_keys = ON;` nach dem Verbinden nimmt SQLite auch Zeilen an,
 
 %%book
 
-Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Daneben gibt es weitere Constraints, die die Datenbank bei jedem Einfügen und Ändern von Daten prüft:
+Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Eine Spalte `INTEGER PRIMARY KEY` ist in SQLite ein zweiter Name für die interne Zeilennummer `rowid`: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins [@sqlite_createtable]. Daneben gibt es weitere Constraints, die die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft:
 
 - `NOT NULL`: Der Wert darf nicht fehlen.
-- `AUTOINCREMENT`: Ein numerischer Primärschlüssel wird automatisch vergeben, wenn wir beim Einfügen keinen angeben.
+- `AUTOINCREMENT`: Ergänzt einen `INTEGER PRIMARY KEY` um die Garantie, dass ein Schlüssel nie wieder vergeben wird, auch nachdem die Zeile mit dem größten Schlüssel gelöscht wurde. Ohne `AUTOINCREMENT` kann der Schlüssel einer gelöschten letzten Zeile erneut vergeben werden. Für die Garantie führt SQLite die Hilfstabelle `sqlite_sequence` [@sqlite_autoinc].
 - `UNIQUE`: Die Werte müssen eindeutig sein, Dopplungen sind nicht erlaubt.
 - `CHECK`: Eine zusätzliche logische Bedingung, die jeder neue Wert erfüllen muss.
 - `FOREIGN KEY`: Der Wert muss als Schlüssel in der referenzierten Tabelle existieren.
@@ -335,7 +336,14 @@ con.execute("PRAGMA foreign_keys = ON")
 cur = con.cursor()
 ```
 
-Die zweite Zeile ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das mit `PRAGMA foreign_keys = ON` für die Verbindung einschalten. Ohne diese Zeile stehen die `FOREIGN KEY`-Constraints zwar in der DDL, werden aber nicht durchgesetzt.
+Der Aufruf `con.execute("PRAGMA foreign_keys = ON")` ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das für die Verbindung einschalten [@sqlite_foreignkeys]. Ohne diesen Aufruf stehen die `FOREIGN KEY`-Constraints zwar in der DDL, werden aber nicht durchgesetzt.
+
+Einige der folgenden Befehle sind in SQLite noch jung: `RENAME COLUMN` gibt es seit Version 3.25 und `DROP COLUMN` seit 3.35 [@sqlite_altertable], die Systemtabelle `sqlite_schema` unter diesem Namen seit 3.33 [@sqlite_schematab] und `STRICT`-Tabellen seit 3.37 [@sqlite_strict]. Welche Version das Python-Modul `sqlite3` mitbringt, zeigt:
+
+```{python}
+#| echo: true
+sqlite3.sqlite_version
+```
 
 %%/book
 
@@ -350,17 +358,18 @@ Gegenüber der ersten Fassung neu:
 
 - `PRIMARY KEY AUTOINCREMENT` für jede ID
 - `NOT NULL` für Pflichtattribute
-- `FOREIGN KEY` für jede Referenz: Ein Sensor gehört zu genau `1` Station und hat genau `1` Typ, deshalb sind beide Referenzen auch `NOT NULL`
+- `UNIQUE`: jeder Typname nur einmal
+- `FOREIGN KEY` für jede Referenz: Ein Sensor gehört zu genau einer Station und hat genau einen Typ, deshalb sind beide Referenzen auch `NOT NULL`
 
 `height` bleibt optional: Der Entwurf verlangt sie nicht.
 
 %%sep
 
 ```sql
-CREATE TABLE stations (
-    station_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    location TEXT NOT NULL
+CREATE TABLE sensor_types (
+    sensortype_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    unit TEXT NOT NULL
 );
 
 CREATE TABLE sensors (
@@ -383,9 +392,9 @@ CREATE TABLE sensors (
 
 ### Beispiel: Primär- und Fremdschlüssel
 
-Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit `PRIMARY KEY`. Mit `AUTOINCREMENT` bekommen neue Zeilen, die ohne Schlüssel eingefügt werden, automatisch den nächsten freien Wert. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte `station_id` in `sensors` verweist auf den Primärschlüssel `station_id` in `stations`, die Spalte `sensortype_id` auf `sensor_types`. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als `NOT NULL`, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Einspaltige `INTEGER PRIMARY KEY` brauchen kein `NOT NULL`, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht.
+Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit `PRIMARY KEY`. Mit `AUTOINCREMENT` wird kein Schlüssel einer gelöschten Zeile wieder vergeben. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte `station_id` in `sensors` verweist auf den Primärschlüssel `station_id` in `stations`, die Spalte `sensortype_id` auf `sensor_types`. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als `NOT NULL`, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Den Typnamen markieren wir zusätzlich als `UNIQUE`: Jeder Sensortyp steht genau einmal in `sensor_types`, sonst könnte es „Temperatur“ einmal in `°C` und einmal in `K` geben, genau die Widersprüche, die die 3. Normalform vermeiden soll. Einspaltige `INTEGER PRIMARY KEY` brauchen kein `NOT NULL`, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht.
 
-Ein SQL-Text mit mehreren Befehlen lässt sich nicht mit `cur.execute()` senden, dafür gibt es `cur.executescript()`. Auf der Folie fehlt aus Platzgründen die Tabelle `sensor_types`, die nach demselben Muster aufgebaut ist:
+Ein SQL-Text mit mehreren Befehlen lässt sich nicht mit `cur.execute()` senden, dafür gibt es `cur.executescript()`. Die Tabelle `stations` ist nach demselben Muster aufgebaut:
 
 ```{python}
 #| echo: true
@@ -399,7 +408,7 @@ CREATE TABLE stations (
 
 CREATE TABLE sensor_types (
     sensortype_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL UNIQUE,
     unit TEXT NOT NULL
 );
 
@@ -426,7 +435,7 @@ cur.execute("""
 """).fetchall()
 ```
 
-Neben unseren drei Tabellen erscheint `sqlite_sequence`. Diese Tabelle legt SQLite selbst an, sobald eine Tabelle `AUTOINCREMENT` nutzt; dort merkt es sich den zuletzt vergebenen Schlüssel.
+Neben unseren drei Tabellen erscheint `sqlite_sequence`. Diese Tabelle legt SQLite selbst an, sobald eine Tabelle `AUTOINCREMENT` nutzt; dort merkt es sich den größten je vergebenen Schlüssel.
 
 %%/book
 
@@ -443,6 +452,7 @@ Eine Messung ist durch Sensor und Zeitpunkt eindeutig bestimmt:
 - `PRIMARY KEY(sensor_id, timestamp)` als Tabellen-Constraint
 - `sensor_id` ist zugleich Fremdschlüssel auf `sensors`
 - `NOT NULL` an beiden Schlüsselspalten: SQLite erlaubt sonst `NULL` in einem zusammengesetzten Primärschlüssel
+- Alternative: `WITHOUT ROWID` hinter der Klammer, die Tabelle ohne interne Zeilennummer verlangt ebenfalls Werte im Schlüssel
 
 %%sep
 
@@ -467,7 +477,9 @@ CREATE TABLE measurements (
 
 Eine Messung hat im logischen Entwurf keine eigene ID. Sie ist durch Sensor und Zeitpunkt eindeutig bestimmt, ihr Primärschlüssel besteht deshalb aus den beiden Spalten `sensor_id` und `timestamp`. Einen Schlüssel aus mehreren Spalten können wir nicht hinter eine einzelne Spalte schreiben, sondern nur als Tabellen-Constraint `PRIMARY KEY(sensor_id, timestamp)` am Ende der Tabelle. Damit kann derselbe Sensor zu einem Zeitpunkt nur einen Wert speichern. Die Spalte `sensor_id` ist gleichzeitig Teil des Schlüssels und Fremdschlüssel auf `sensors`. Eine Spalte `unit` gibt es nicht: Die Einheit hängt nach der 3. Normalform vom Sensortyp ab und steht in `sensor_types`.
 
-Das `NOT NULL` an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger `INTEGER PRIMARY KEY` ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen `NULL` an, sogar mehrfach, sofern die Spalten nicht ausdrücklich `NOT NULL` sind oder die Tabelle `WITHOUT ROWID` angelegt ist.
+Das `NOT NULL` an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger `INTEGER PRIMARY KEY` ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen `NULL` an, sogar mehrfach, sofern die Spalten nicht ausdrücklich `NOT NULL` sind oder die Tabelle `WITHOUT ROWID` angelegt ist [@sqlite_createtable].
+
+`WITHOUT ROWID` steht wie `STRICT` hinter der schließenden Klammer. Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer `rowid`, über die SQLite die Zeilen intern ablegt. Eine Tabelle `WITHOUT ROWID` hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht und in dem sie kein `NULL` zulässt. Das spart Speicher und Zeit bei Tabellen, deren Primärschlüssel kein einfacher `INTEGER` ist, wie bei den Messungen [@sqlite_withoutrowid].
 
 ```{python}
 #| echo: true
@@ -494,9 +506,8 @@ CREATE TABLE measurements (
 %%col 40 60
 
 - `CHECK`: erlaubte Werte, z. B. keine negative Höhe
-- `DEFAULT`: Standardwert, wenn beim Einfügen nichts angegeben ist
-- `STRICT`: SQLite erzwingt die Datentypen. Ohne `STRICT` speichert eine `REAL`-Spalte auch den Text `'hoch'`.
-- `WITHOUT ROWID`: Tabelle ohne die interne Zeilennummer `rowid`, braucht einen `PRIMARY KEY`, z. B. `measurements` mit Schlüssel aus `sensor_id` und `timestamp`
+- `DEFAULT`: Standardwert, wenn beim Einfügen nichts angegeben ist, hier die Montagehöhe 2 m unserer Sensoren
+- `STRICT`: Werte, die sich nicht verlustfrei in den Spaltentyp umwandeln lassen, lehnt SQLite ab (ohne `STRICT` speichert eine `REAL`-Spalte auch `'hoch'`)
 
 %%sep
 
@@ -505,7 +516,7 @@ CREATE TABLE sensors (
     sensor_id INTEGER PRIMARY KEY AUTOINCREMENT,
     station_id INTEGER NOT NULL,
     sensortype_id INTEGER NOT NULL,
-    height REAL NOT NULL DEFAULT 2.0
+    height REAL DEFAULT 2.0
         CHECK (height >= 0),
     FOREIGN KEY(station_id)
         REFERENCES stations(station_id),
@@ -522,7 +533,7 @@ CREATE TABLE sensors (
 
 ### Erweiterte Funktionen von `CREATE TABLE`
 
-Mit `CHECK` können wir Regeln aus dem Fachmodell ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. `DEFAULT` legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. `STRICT` hinter der schließenden Klammer ist eine Besonderheit von SQLite. Normalerweise behandelt SQLite den Datentyp einer Spalte nur als Empfehlung und speichert auch Text in einer `REAL`-Spalte. Eine `STRICT`-Tabelle lehnt solche Werte ab. Ebenfalls hinter der Klammer steht `WITHOUT ROWID`: Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer `rowid`, über die SQLite die Zeilen intern ablegt. Eine Tabelle `WITHOUT ROWID` hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht. Das spart Speicher bei Tabellen, deren Primärschlüssel kein einfacher `INTEGER` ist, wie bei den Messungen mit dem Schlüssel aus `sensor_id` und `timestamp`; an den fachlichen Regeln ändert es nichts.
+Mit `CHECK` können wir Regeln aus dem Entwurf ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. `DEFAULT` legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. Hier ist es die Montagehöhe von 2 m, in der unsere Sensoren hängen; die Höhe bleibt dabei optional wie im Entwurf. `STRICT` hinter der schließenden Klammer ist eine Besonderheit von SQLite. Wegen der Typaffinität speichert SQLite normalerweise auch Text in einer `REAL`-Spalte. Eine `STRICT`-Tabelle wandelt nur noch Werte um, die sich verlustfrei umwandeln lassen (der Text `'2.5'` wird zur Zahl `2.5`), und lehnt alle anderen ab [@sqlite_strict].
 
 Wir probieren das in einer zweiten, leeren Datenbank `test` aus, damit unsere Tabelle `sensors` von oben unverändert bleibt:
 
@@ -547,7 +558,7 @@ CREATE TABLE sensors (
     sensor_id INTEGER PRIMARY KEY AUTOINCREMENT,
     station_id INTEGER NOT NULL,
     sensortype_id INTEGER NOT NULL,
-    height REAL NOT NULL DEFAULT 2.0
+    height REAL DEFAULT 2.0
         CHECK (height >= 0),
     FOREIGN KEY(station_id)
         REFERENCES stations(station_id),
@@ -652,18 +663,7 @@ INSERT INTO sensors VALUES(1, 1, 1, 2.0);
 """)
 ```
 
-Ein Primärschlüssel muss eindeutig sein. Versuchen wir, eine zweite Station mit dem Schlüssel 1 anzulegen, lehnt die Datenbank das ab:
-
-```{python}
-#| echo: true
-#| error: true
-cur.execute("""
-    INSERT INTO stations
-    VALUES(1, 'Station B', 'Jasmund, außerhalb')
-""")
-```
-
-Wollen wir von der Spaltenreihenfolge abweichen oder Werte weglassen, geben wir die Spaltennamen mit an. Eine weggelassene Spalte bekommt `NULL` oder ihren `DEFAULT`-Wert, sofern die Constraints das erlauben. Den Primärschlüssel müssen wir dank `AUTOINCREMENT` nicht angeben:
+Wollen wir von der Spaltenreihenfolge abweichen oder Werte weglassen, geben wir die Spaltennamen mit an. Eine weggelassene Spalte bekommt `NULL` oder ihren `DEFAULT`-Wert, sofern die Constraints das erlauben. Den Primärschlüssel müssen wir nicht angeben, weil `station_id` ein `INTEGER PRIMARY KEY` ist:
 
 ```{python}
 #| echo: true
@@ -681,6 +681,78 @@ Welchen Schlüssel die Datenbank vergeben hat, wissen wir dann nicht. Wir brauch
 cur.lastrowid
 ```
 
+%%/book
+
+%%slides
+
+
+## Beispiel – Abgelehnte Zeilen und `DELETE`
+
+%%col 40 60
+
+### Abgelehnte Zeilen
+
+Die Constraints der DDL lehnen fachlich falsche Zeilen ab, mit der Fehlermeldung von SQLite.
+
+%%sep
+
+```sql
+INSERT INTO sensors(station_id, sensortype_id, height)
+    VALUES(7, 1, 2.0);
+-- FOREIGN KEY constraint failed
+
+INSERT INTO sensor_types(name, unit)
+    VALUES('Temperatur', 'K');
+-- UNIQUE constraint failed: sensor_types.name
+```
+
+%%/col
+
+%%col 40 60
+
+### Zeilen löschen
+
+`DELETE FROM` löscht die Zeilen, die die `WHERE`-Bedingung erfüllen; ohne `WHERE` alle Zeilen, die Tabelle bleibt bestehen.
+
+%%sep
+
+```sql
+DELETE FROM measurements WHERE sensor_id = 1;
+DELETE FROM measurements;
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel: Abgelehnte Zeilen und `DELETE`
+
+Die Constraints aus der DDL zeigen ihre Wirkung beim Einfügen. Ein Primärschlüssel muss eindeutig sein. Versuchen wir, eine zweite Station mit dem Schlüssel 1 anzulegen, lehnt die Datenbank das ab:
+
+```{python}
+#| echo: true
+#| error: true
+cur.execute("""
+    INSERT INTO stations
+    VALUES(1, 'Station B', 'Jasmund, außerhalb')
+""")
+```
+
+Ebenso lehnt die Datenbank einen zweiten Sensortyp „Temperatur“ ab, hier mit einer anderen Einheit. Der `UNIQUE`-Constraint auf dem Typnamen verhindert genau diesen Widerspruch:
+
+```{python}
+#| echo: true
+#| error: true
+cur.execute("""
+    INSERT INTO sensor_types(name, unit)
+    VALUES('Temperatur', 'K')
+""")
+```
+
+Auch die Verletzung des Primärschlüssels von oben meldet SQLite als `UNIQUE constraint failed`, denn ein Primärschlüssel ist immer auch eindeutig.
+
 Der Fremdschlüssel in `sensors` sorgt dafür, dass ein Sensor nur an einer existierenden Station hängen kann. Eine Station 7 gibt es nicht:
 
 ```{python}
@@ -692,7 +764,7 @@ cur.execute("""
 """)
 ```
 
-Hier sehen wir, wie die Datenbank die Integrität der Daten absichert. Dasselbe gilt für die Messungen: Eine Messung für den nicht existierenden Sensor 99 lehnt der Fremdschlüssel ab:
+Dasselbe gilt für die Messungen: Eine Messung für den nicht existierenden Sensor 99 lehnt der Fremdschlüssel ab:
 
 ```{python}
 #| echo: true
@@ -703,7 +775,7 @@ cur.execute("""
 """)
 ```
 
-Für den existierenden Sensor 1 klappt das Einfügen, ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt dagegen den Primärschlüssel:
+Für den existierenden Sensor 1 gelingt das Einfügen, ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt dagegen den Primärschlüssel:
 
 ```{python}
 #| echo: true
@@ -917,7 +989,7 @@ con.close()
 
 - Straßen-, Wasser- und Kanalnetze bestehen aus Knoten und Kanten
 - Als Tabellen geht das: `knoten` und `kanten` mit zwei Fremdschlüsseln
-- Ein Weg über n Abschnitte braucht aber n Joins oder eine rekursive Abfrage
+- Jeder weitere Abschnitt eines Weges braucht aber einen weiteren Join oder eine rekursive Abfrage
 - Graphdatenbanken speichern und durchsuchen Netze direkt
 
 %%sep
@@ -1028,12 +1100,12 @@ Die Grundregel lautet deshalb nicht „SQL immer zuerst“, sondern: erst das In
     - [ ] `MAKE TABLE`
 
 
-    ### Was bewirkt `AUTOINCREMENT` bei einem Primärschlüssel?
+    ### Was bewirkt `AUTOINCREMENT` bei einem `INTEGER PRIMARY KEY` in SQLite?
 
-    - [x] Automatische Zuweisung eindeutiger Werte
-    - [ ] Automatisches Löschen alter Einträge
-    - [x] Erleichtert das Einfügen neuer Datensätze
-    - [ ] Verhindert Datenänderungen
+    - [x] Schlüssel gelöschter Zeilen werden nie wieder vergeben
+    - [ ] Ohne `AUTOINCREMENT` vergibt SQLite keine Schlüssel automatisch
+    - [ ] Alte Zeilen werden automatisch gelöscht
+    - [ ] Die Zeilen können nicht mehr geändert werden
 
 
     ### Ein Sensor gehört laut logischem Entwurf zu genau einer Station. Was muss in `CREATE TABLE sensors` stehen?
