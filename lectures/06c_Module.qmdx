@@ -35,7 +35,7 @@ Größere Programme verteilen wir auf Module und Packages: eine Datei pro Klasse
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Sie lassen eine KI das Geometrie-Projekt aus der letzten Vorlesung schreiben. Welche Struktur bekommen Sie zurück und welche wollen Sie?" capR="Vier mögliche Strukturen für dieselben sieben Klassen" imgR="images/06c_Module/fehlformen_frage.png"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Du lässt eine KI das Geometrie-Projekt aus der letzten Vorlesung schreiben. Welche Struktur bekommst du zurück und welche willst du?" capR="Vier mögliche Strukturen für dieselben sieben Klassen" imgR="images/06c_Module/fehlformen_frage.png"}
 
 
 ## Zielsetzung
@@ -66,15 +66,9 @@ Um dies organisiert und übersichtlich zu halten, wird Code in mehrere Dateien m
 
 Modulgrenzen sind Architekturentscheidungen: wo ein Modul endet und das nächste beginnt, legt fest, wie KI-generierter Code in das Projekt eingebettet wird.
 
-%%/book
 
-%%book
+Speichern wir jede Klasse der Geometrieelemente aus dem Teil der [Objekte: Implementierung (S06)](06b_Objects.page.html) aus der letzten Vorlesung so hätten wir dann z.B. eine Projektstruktur entsprechend:
 
-Speichern wir jede Klasse der Geometrieelemente aus dem Teil der [Klassendefinition](06b_Objects.ipynb) aus der letzten Vorlesung so hätten wir dann z.B. eine Projektstruktur entsprechend:
-
-%%/book
-
-%%book
 
 - 📁 geometry
     - 📄 [ImmutablePoint.py](geometry/points/ImmutablePoint.py)
@@ -85,9 +79,6 @@ Speichern wir jede Klasse der Geometrieelemente aus dem Teil der [Klassendefinit
     - 📄 [Tetragon.py](geometry/shapes/Tetragon.py)
     - 📄 [Triangle.py](geometry/shapes/Triangle.py)
 
-%%/book
-
-%%book
 
 Dabei enthält jede Datei nur den Code der gleichnamigen Klasse, auch wenn dies nur wenige Zeilen sind, wie im Fall der Klassen `Triangle`, `Tetragon` und `Pentagon`. Entscheidend ist, dass wenn ein Programmierer nach dem Code für eine Klasse sucht, er genau sieht in welcher Datei dieser zu finden ist und nicht groß suchen muss.
 
@@ -95,9 +86,6 @@ Noch größere Projekte gliedern wir zusätzlich in *Unterpakete*, indem wir wei
 
 Die Summe aller Module formt dann ein *Package*. In diesem Fall das Package `geometry`, welches wir in verschiedenen Implementierungen wieder verwenden können.
 
-%%/book
-
-%%book
 
 - 📁 geometry
     - 📁 points
@@ -140,7 +128,7 @@ Jede `.py`-Datei ist ein *Modul*. Unterordner gruppieren Module (`points`, `shap
 
 %%col 50 50
 
-*Allgemeine Struktur*
+### Allgemeine Struktur
 
 ![](images/06c_Module/tree_main_import.svg){.ragged .nostretch fig-align="center" width="85%"}
 
@@ -154,7 +142,7 @@ import helpers
 
 %%sep
 
-*Beispiel Stadtprojekt*
+### Beispiel Stadtprojekt
 
 ![](images/06c_Module/tree_city.svg){.ragged .nostretch fig-align="center" width="85%"}
 
@@ -233,7 +221,7 @@ Gegen diese Fehlformen helfen einfache Faustregeln. Die Struktur folgt der Objek
 - Eine Datei hat nicht mehr als 1000 Zeilen
 
 %%note Gliederung im Prompt nennen
-Struktur B aus der Hörsaalfrage folgt diesen Regeln. Nennen Sie die gewünschten Module und ihre Aufgaben im Prompt und prüfen Sie die erzeugte Struktur gegen diese Regeln.
+Struktur B aus der Hörsaalfrage folgt diesen Regeln. Nenne die gewünschten Module und ihre Aufgaben im Prompt und prüfe die erzeugte Struktur gegen diese Regeln.
 %%/note
 
 %%sep
@@ -354,9 +342,6 @@ Wenn Code über mehrere Dateien verteilt ist, ist unklar, wo das Programm beginn
 
 In der Regel hat `main()` keine Parameter; Kommandozeilenargumente liest das Programm über `sys.argv` ein.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -364,15 +349,9 @@ def main():
 	print("This is the main function")
 ```
 
-%%/book
-
-%%book
 
 Allerdings möchte man vermeiden, dass die Funktion `main()` auch aufgerufen wird, wenn die Python-Datei zum Beispiel als Bibliothek eingebunden wird, wo man nur an den Funktionen interessiert ist. Deshalb nutzt man am Ende einer Datei mit einer `main()`-Funktion die folgende Verzweigung.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -380,9 +359,6 @@ if __name__ == "__main__":
 	main()
 ```
 
-%%/book
-
-%%book
 
 Sie nutzt aus, dass der Wert der Standardvariable `__name__` in der Hauptdatei immer `'__main__'` lautet. In einer importierten Datei ist `__name__` dagegen der Modulname und eben nicht `'__main__'`.
 
@@ -417,14 +393,14 @@ if __name__ == "__main__":
 
 %%col 50 50
 
-*Vor `main()` erlaubt*
+### Vor `main()` erlaubt
 
 - [Imports und Konstanten]{.pro}
 - [Funktions- und Klassendefinitionen]{.pro}
 
 %%sep
 
-*Vor `main()` vermeiden*
+### Vor `main()` vermeiden
 
 - [Globale Variablen]{.con}
 - [Funktionsaufrufe (Nebeneffekte)]{.con}
@@ -441,24 +417,15 @@ Der Programmfluss bleibt übersichtlich, das Programm ist einfach zu ändern und
 
 Für den Aufbau einer Datei mit `main()` gilt eine einfache Regel: Vor `main()` stehen nur Imports, Konstanten sowie Funktions- und Klassendefinitionen. Globale Variablen und Funktionsaufrufe vermeiden wir an dieser Stelle, weil sie beim Import der Datei sofort ausgeführt würden und Nebeneffekte hätten. So bleibt der Programmfluss übersichtlich, das Programm ist einfach zu ändern und lässt sich besser wiederverwenden.
 
-%%/book
-
-%%book
 
 
 ### Importieren von Modulen
 
-%%/book
-
-%%book
 
 Um zu vermeiden, dass ständig unnötiger Code geladen wird, lädt Python diesen Code nicht automatisch. Wollen wir also den Code in unseren Dateien, Modulen und Packages nutzen, so müssen wir Python vorher anweisen, diesen zu laden. Dieses *Importieren* weist man mit dem Befehl `import` an.
 
 Ein einfacher Import ist der Import ganzer Module oder Packages. Dies geschieht, indem wir `import` und danach den Namen schreiben.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -475,21 +442,12 @@ if __name__ == "__main__":
 	main()
 ```
 
-%%/book
-
-%%book
 
 Der Nachteil dieses Imports ist, dass wir für Klassen in Untermodulen den kompletten Pfad angeben müssen. In dem Beispiel oben also `geometry.points.ImmutablePoint.ImmutablePoint`.
 
-%%/book
-
-%%book
 
 Deshalb importiert man meist einzelne Module, indem man den Pfad eines Moduls angibt, wie zum Beispiel `geometry.points.ImmutablePoint`. Hierbei kann man den importierten Modulen auch neue Namen geben, wie `point` oder `line` im Beispiel unten.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -506,17 +464,11 @@ if __name__ == "__main__":
 	main()
 ```
 
-%%/book
-
-%%book
 
 Alternativ lassen sich auch Teile eines Moduls mit dem Platzhalter `*` und dem Befehl `from` importieren. Alle Elemente werden mit dem Platzhalter `*` importiert, auch die Importe des Moduls selbst (hier `math`); das kann zu Namenskonflikten führen. Deshalb gibt man meist einzelne Namen wie die Klasse `Line` direkt an, wie im folgenden Beispiel.
 
-%%/book
 
-%%book
-
-Python sucht Module nicht "magisch", sondern entlang seiner Importpfade. Diese stehen zur Laufzeit in `sys.path`. Dazu gehören typischerweise
+Python sucht Module nicht „magisch“, sondern entlang seiner Importpfade. Diese stehen zur Laufzeit in `sys.path`. Dazu gehören typischerweise
 
 - das Verzeichnis des gestarteten Programms (in Notebooks das aktuelle Arbeitsverzeichnis)
 - die installierten Pakete der Python-Umgebung
@@ -532,9 +484,6 @@ Wichtig ist die Unterscheidung:
 
 Wenn also `geometry` im Suchpfad liegt, kann Python ein Modul wie `geometry.points.ImmutablePoint` finden. Liegt das Projekt nicht im Suchpfad oder ist die Package-Struktur unklar, schlägt der Import fehl.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -560,7 +509,7 @@ if __name__ == "__main__":
 
 %%col 33 34 33
 
-*Ganzer Pfad*
+### Ganzer Pfad
 
 ```python
 import paket.modul
@@ -576,7 +525,7 @@ geometry.points.ImmutablePoint.ImmutablePoint(...)
 
 %%sep
 
-*Mit Alias*
+### Mit Alias
 
 ```python
 import paket.modul as m
@@ -592,7 +541,7 @@ point.ImmutablePoint(...)
 
 %%sep
 
-*Einzelne Namen*
+### Einzelne Namen
 
 ```python
 from paket.modul import Klasse
@@ -673,9 +622,6 @@ import geometrie
 
 Python beinhaltet viele [Standardpakete](https://python.readthedocs.io/en/latest/library/index.html) für typische Aufgaben. Für die Bau- und Umweltinformatik sind die folgenden am sinnvollsten:
 
-%%/book
-
-%%book
 
 | Package | Aufgabe |
 | ------ | ------------- |
@@ -697,17 +643,11 @@ Python beinhaltet viele [Standardpakete](https://python.readthedocs.io/en/latest
 |traceback| Funktionen um den Stack aufzulisten                    |
 | urllib | Funktionen, um URLs im Internet zu laden und zu verarbeiten |
 
-%%/book
-
-%%book
 
 Von der Liste haben wir die Bibliotheken `math` und `time` schon kennengelernt und benutzt; `logging`, `timeit` und `traceback` folgen in späteren Kapiteln. Die anderen Pakete bieten allerdings weitere sinnvolle Funktionen.
 
 Wollen wir zum Beispiel auflisten, was in einem Verzeichnis liegt, oder prüfen, ob ein Pfad eine Datei ist, so nutzen wir das Paket `os`.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -763,9 +703,6 @@ Wir möchten zum Beispiel die Wetterdaten einer Wetterstation in Deutschland ana
 
 Dann kann man die Wetterdaten mit Python mit Hilfe des Paketes `urllib` von der API laden. Das JSON-Format können wir mit dem `json` Paket verarbeiten. Wir laden dazu zuerst vom Deutschen Wetterdienst ein binäres Datenpaket vom Datentyp `bytes`. Dieses konvertieren wir mit der Funktion `loads` aus dem `json` Paket in ein Python `dict`. Um das schöner lesbar auszugeben, nutzen wir die Funktion `pprint` aus dem Paket `pprint` (pretty-print).
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -816,17 +753,11 @@ wetter[stationID]['days'][0]
 
 ### Externe Pakete installieren und importieren
 
-%%/book
-
-%%book
 
 Die Stärke von Python ist die riesige Auswahl an vorhandenen Paketen. Für die meisten Anwendungszwecke gibt es passende Python-Packages. Die wichtigste öffentliche Quelle dafür ist [PyPI](https://pypi.org/), der Python Package Index.
 
-Die Standardbibliothek gehört bereits zu Python und ist sofort verfügbar. Pakete aus PyPI werden zusätzlich in die aktive Python-Umgebung installiert. Genau diese Trennung sollte man im Projekt immer im Blick behalten: "mit Python mitgeliefert" ist nicht dasselbe wie "erst nachinstalliert".
+Die Standardbibliothek gehört bereits zu Python und ist sofort verfügbar. Pakete aus PyPI werden zusätzlich in die aktive Python-Umgebung installiert. Genau diese Trennung sollte man im Projekt immer im Blick behalten: „mit Python mitgeliefert“ ist nicht dasselbe wie „erst nachinstalliert“.
 
-%%/book
-
-%%book
 
 Die Installation neuer Pakete erfolgt im Terminal, nicht innerhalb eines Python-Skripts. Dafür nutzt man typischerweise einen Befehl wie `pip install <paketname>`.
 
@@ -838,24 +769,15 @@ Zum Beispiel wollen wir die eben geladenen Wetterdaten anzeigen. Das Beispiel so
 
 Alle drei installieren wir mit `pip`, und zwar in einem Aufruf. Mit der Option `--quiet` reduzieren wir die Ausgabe.
 
-%%/book
-
-%%book
 
 ```{bash}
 #| echo: true
 pip install pandas plotly dash --quiet
 ```
 
-%%/book
-
-%%book
 
 Jetzt laden wir die installierten Pakete, wobei man üblicherweise `pandas` die Abkürzung `pd` zuweist und Plotly Express die Abkürzung `px`.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -863,15 +785,9 @@ import pandas as pd
 import plotly.express as px
 ```
 
-%%/book
-
-%%book
 
 Nun wandeln wir die tageweise Wettervorhersage `days` der Daten von der Wetterstation mit der `stationID` zuerst in eine Tabelle um, da diese von Plotly Express verarbeitet werden kann. Tabellen heißen in Pandas DataFrames. Wir erzeugen also aus der Wettervorhersage eine neue Objektinstanz vom Typ `DataFrame` via
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -879,15 +795,9 @@ df = pd.DataFrame(wetter[stationID]['days'])
 df
 ```
 
-%%/book
-
-%%book
 
 Nun plotten wir die Daten `df` als Liniendiagramm mit Hilfe von Plotly, wobei wir als `x`-Achse das Datum wählen (`dayDate`) und als `y`-Achse die minimale Temperatur `temperatureMin` und maximale Temperatur `temperatureMax`.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -957,9 +867,6 @@ fig.write_image("data/06c_Module/wetter_temperatur.png", width=600, height=420, 
 
 Optional können wir dieses Diagramm anschließend in einer Webseite auf einem Webserver anzeigen. Hier nutzen wir das Paket `dash`, das erlaubt, eine Webseite mit Python-Befehlen zu erzeugen und darin interaktive Diagramme von Plotly anzuzeigen.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -969,15 +876,9 @@ import dash
 app = dash.Dash()
 ```
 
-%%/book
-
-%%book
 
 Dann erzeugen wir eine Webseite mit einer Überschrift (`H1`), welche den Plot als `Graph` enthält.
 
-%%/book
-
-%%book
 
 ```{python}
 #| echo: true
@@ -988,29 +889,17 @@ app.layout = dash.html.Div(children = [
 ])
 ```
 
-%%/book
-
-%%book
 
 Und starten den Webserver.
 
-%%/book
-
-%%book
 
 ```python
 app.run()
 ```
 
-%%/book
-
-%%book
 
 Dies startet einen Webserver, auf den wir in einem Browser unter `http://127.0.0.1:8050/` zugreifen können. Er zeigt eine Webseite mit einem interaktiven Diagramm der Wetterdaten.
 
-%%/book
-
-%%book
 
 ![](images/06c_Module/wetter.png)
 
@@ -1150,7 +1039,7 @@ Ein Paketmanager lädt Packages aus PyPI und installiert sie mit allen Packages,
 
 %%col 50 50
 
-*pip*
+### pip
 
 - Installiert in die gerade aktive Python-Umgebung
 - Merkt sich nicht, welche Packages und Versionen ein Projekt braucht
@@ -1162,7 +1051,7 @@ pip install pandas plotly dash
 
 %%sep
 
-*uv*
+### uv
 
 - Installiert in eine eigene Umgebung pro Projekt (`.venv`)
 - Trägt die Packages in `pyproject.toml` ein und die Version in `uv.lock`
@@ -1199,5 +1088,6 @@ uv add pandas plotly dash
 %%/col
 
 %%/slides
+
 
 %%final

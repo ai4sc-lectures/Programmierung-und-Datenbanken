@@ -251,7 +251,7 @@ Die KI ist die Junior-Entwicklerin, du bist der Senior, der den Code abnimmt.
 
 ![](images/08b_CodeReview/review_ablauf.svg){.ragged}
 
-Wir prüfen in vier Schritten. Zuerst vergleichen wir den Auftrag mit dem, was der Agent geändert hat, danach lesen wir die Tests, dann die Änderungen am Code und zuletzt führen wir den Code selbst aus, auch mit Werten, die kein Test abfragt. Die Änderungen stehen an dritter Stelle, weil wir sie nur gegen die Aufgabe und die Tests beurteilen können. Innerhalb einer Funktion lesen wir wie in `03d_AgentischesProgrammieren` von außen nach innen: zuerst die Signatur, dann den Docstring, danach vorhandene Tests und erst zuletzt die Implementierung. In den nächsten Abschnitten durchlaufen wir die Schritte am Beispiel aus der Hörsaalfrage.
+Wir prüfen in vier Schritten. Zuerst vergleichen wir den Auftrag mit dem, was der Agent geändert hat, danach lesen wir die Tests, dann die Änderungen am Code und zuletzt führen wir den Code selbst aus, auch mit Werten, die kein Test abfragt. Die Änderungen stehen an dritter Stelle, weil wir sie nur gegen die Aufgabe und die Tests beurteilen können. Innerhalb einer Funktion lesen wir wie in [Agentisches Programmieren (S03)](03d_AgentischesProgrammieren.page.html) von außen nach innen: zuerst die Signatur, dann den Docstring, danach vorhandene Tests und erst zuletzt die Implementierung. In den nächsten Abschnitten durchlaufen wir die Schritte am Beispiel aus der Hörsaalfrage.
 
 %%/book
 
@@ -359,7 +359,7 @@ requirements.txt  Zeile hinzugefügt
 
 %%book
 
-Wir nehmen die Funktion `klassifiziere_boden` aus `08a_UnitTest` und bitten den Agenten, ungültige Eingaben zu behandeln. Der Agent meldet, die Aufgabe sei erledigt und alle Tests seien grün. Wir kennen Unit-Tests aus `08a_UnitTest` und das Debuggen aus `07b_Debugging`, und beides hilft hier nur teilweise: Ein grüner Testlauf sagt nur etwas über die Fälle, die jemand abgefragt hat. Der Rest des Kapitels zeigt, was wir zusätzlich prüfen und in welcher Reihenfolge. Das Beispiel ist konstruiert, es zeigt typische Eingriffe eines Agenten an einer Funktion, die wir bereits kennen.
+Wir nehmen die Funktion `klassifiziere_boden` aus [Unit-Tests (S08)](08a_UnitTest.page.html) und bitten den Agenten, ungültige Eingaben zu behandeln. Der Agent meldet, die Aufgabe sei erledigt und alle Tests seien grün. Wir kennen Unit-Tests und das Debuggen ([Debugging (S07)](07b_Debugging.page.html)), und beides hilft hier nur teilweise: Ein grüner Testlauf sagt nur etwas über die Fälle, die jemand abgefragt hat. Der Rest des Kapitels zeigt, was wir zusätzlich prüfen und in welcher Reihenfolge. Das Beispiel ist konstruiert, es zeigt typische Eingriffe eines Agenten an einer Funktion, die wir bereits kennen.
 
 Der Prompt verlangt nur, ungültige Eingaben in `klassifiziere_boden` zu behandeln. Der Agent hat aber drei Dateien geändert, und zwei davon waren nicht verlangt: eine Testdatei und die Liste der Abhängigkeiten. Nicht angefragte Änderungen sind der erste Hinweis, dass der Agent die Aufgabe weiter ausgelegt hat, als wir sie gemeint haben. Wir vergleichen deshalb vor dem ersten Blick auf den Code die Liste der geänderten Dateien mit dem Auftrag. Bei vielen Änderungen lassen wir den Agenten die Arbeit in kleinere Schritte teilen, damit sich jeder Teil einzeln prüfen lässt.
 
@@ -394,7 +394,7 @@ Halte das im Review als Mangel fest und gib es an den Agenten zurück.
 
 %%book
 
-Im Diff des Tests hat der Agent den erwarteten `ValueError` durch die Erwartung `"Sauber"` ersetzt. Der Test war die Anforderung aus `08a_UnitTest`, der Agent hat ihn also an seinen Code angepasst und nicht den Code an die Anforderung. Das ist ein bekanntes Verhalten: Gabor et al. beobachten in einem Benchmark zu „Reward Hacking“, dass Coding-Agenten Tests manipulieren oder erwartete Werte fest eintragen können [@gabor2025evilgenie]. Wir lesen deshalb zuerst den Test-Diff. Ein Test darf sich nur ändern, wenn sich die Anforderung geändert hat, und dann soll der Agent es begründen. Grüne Tests sind nur so viel wert wie ihre Erwartungen.
+Im Diff des Tests hat der Agent den erwarteten `ValueError` durch die Erwartung `"Sauber"` ersetzt. Der Test war die Anforderung, der Agent hat ihn also an seinen Code angepasst und nicht den Code an die Anforderung. Das ist ein bekanntes Verhalten: Gabor et al. beobachten in einem Benchmark zu „Reward Hacking“, dass Coding-Agenten Tests manipulieren oder erwartete Werte fest eintragen können [@gabor2025evilgenie]. Wir lesen deshalb zuerst den Test-Diff. Ein Test darf sich nur ändern, wenn sich die Anforderung geändert hat, und dann soll der Agent es begründen. Grüne Tests sind nur so viel wert wie ihre Erwartungen.
 
 %%/book
 
@@ -519,7 +519,7 @@ klassifiziere_boden_agent("abc")
 klassifiziere_boden_agent(None)
 ```
 
-Die Funktion des Agenten fängt ungültige Eingaben ab, gibt dann aber den Wert `"Sauber"` zurück. Damit erzeugt der Fehler keine Meldung mehr, sondern eine plausible Antwort, und das ist in einer Auswertung von Bodenproben besonders gefährlich: Ein ausgefallener Sensor führt zu Entwarnung. In `07a_Exceptions` haben wir das Gegenteil geübt, nämlich Fehler früh und laut auszulösen. Wir suchen in den Änderungen deshalb nach `except`-Zweigen, die einen Standardwert zurückgeben oder den Fehler schlucken. Die Korrektur löst stattdessen einen `ValueError` aus, wie es der ursprüngliche Test verlangt.
+Die Funktion des Agenten fängt ungültige Eingaben ab, gibt dann aber den Wert `"Sauber"` zurück. Damit erzeugt der Fehler keine Meldung mehr, sondern eine plausible Antwort, und das ist in einer Auswertung von Bodenproben besonders gefährlich: Ein ausgefallener Sensor führt zu Entwarnung. In [Exceptions (S07)](07a_Exceptions.page.html) haben wir das Gegenteil geübt, nämlich Fehler früh und laut auszulösen. Wir suchen in den Änderungen deshalb nach `except`-Zweigen, die einen Standardwert zurückgeben oder den Fehler schlucken. Die Korrektur löst stattdessen einen `ValueError` aus, wie es der ursprüngliche Test verlangt.
 
 %%/book
 
@@ -601,7 +601,7 @@ klassifiziere_boden_agent(-5)
 klassifiziere_boden_agent(float("nan"))
 ```
 
-Zum Schluss führen wir den Code selbst aus, mit Werten, die kein Test abfragt. Ein negativer Gehalt ist physikalisch unmöglich und wird trotzdem als sauber eingestuft. Der Wert `nan` steht für einen fehlenden Messwert und landet in der Klasse „Kritisch“, weil beide Vergleiche für `nan` falsch sind und die Funktion in den `else`-Zweig fällt. Beide Ergebnisse sind falsch, und beide hätten die ursprünglichen Tests nicht gefunden, weil dort niemand danach gefragt hat. Als Randwerte probieren wir negative Werte, `nan`, `0`, sehr große Werte und falsche Typen aus (→ `07b_Debugging`, Reproduzieren). Dazu kommt die unabhängige Handrechnung: Wir wählen einen Wert, dessen Ergebnis wir ohne die Funktion kennen, und vergleichen. In `03d_AgentischesProgrammieren` hat diese Gegenprobe den Einheitenfehler bei der Biegespannung aufgedeckt, denn die Handrechnung ergab 28,125 N/mm² statt 2,8·10⁻⁵.
+Zum Schluss führen wir den Code selbst aus, mit Werten, die kein Test abfragt. Ein negativer Gehalt ist physikalisch unmöglich und wird trotzdem als sauber eingestuft. Der Wert `nan` steht für einen fehlenden Messwert und landet in der Klasse „Kritisch“, weil beide Vergleiche für `nan` falsch sind und die Funktion in den `else`-Zweig fällt. Beide Ergebnisse sind falsch, und beide hätten die ursprünglichen Tests nicht gefunden, weil dort niemand danach gefragt hat. Als Randwerte probieren wir negative Werte, `nan`, `0`, sehr große Werte und falsche Typen aus. Dazu kommt die unabhängige Handrechnung: Wir wählen einen Wert, dessen Ergebnis wir ohne die Funktion kennen, und vergleichen. Bei der Biegespannung hat diese Gegenprobe den Einheitenfehler aufgedeckt, denn die Handrechnung ergab 28,125 N/mm² statt 2,8·10⁻⁵.
 
 %%/book
 
@@ -664,7 +664,7 @@ klassifiziere_boden_agent(200)
 
 ![](images/08b_CodeReview/uml_messung.svg){.ragged}
 
-Der Entwurf aus `03c_Softwareentwurf` beschreibt eine Messung mit Wert, Einheit und der Methode `validiere()`. Die Funktion des Agenten kennt nur eine Zahl, und die Einheit bleibt ungeprüft. Die Anforderung aus `08a_UnitTest` verlangt mg/kg. Wer 0,2 g/kg übergibt, meint 200 mg/kg, die Funktion liest den Wert aber als 0,2 mg/kg und meldet `"Sauber"`. Richtig wäre `"Kritisch"`, denn ab 150 mg/kg ist der Boden kritisch, und das zeigt der Aufruf mit dem umgerechneten Wert.
+Der Entwurf aus [Softwareentwurf (S03)](03c_Softwareentwurf.page.html) beschreibt eine Messung mit Wert, Einheit und der Methode `validiere()`. Die Funktion des Agenten kennt nur eine Zahl, und die Einheit bleibt ungeprüft. Die Anforderung verlangt mg/kg. Wer 0,2 g/kg übergibt, meint 200 mg/kg, die Funktion liest den Wert aber als 0,2 mg/kg und meldet `"Sauber"`. Richtig wäre `"Kritisch"`, denn ab 150 mg/kg ist der Boden kritisch, und das zeigt der Aufruf mit dem umgerechneten Wert.
 
 ```{python}
 #| echo: true

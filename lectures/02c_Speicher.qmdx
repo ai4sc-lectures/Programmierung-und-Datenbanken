@@ -14,7 +14,6 @@ format:
     output-file: 02c_Speicher.page.pdf
 resources:
   - images/02c_Speicher/mj_title_poster.jpg
-  - data/02c_Speicher
   - images/02c_Speicher/manim_*_last.png
 ---
 
@@ -25,6 +24,11 @@ resources:
 > I never wrote things down to remember; I always wrote things down so I could forget.
 >
 > — Matthew McConaughey
+
+
+### TL;DR
+
+In diesem Kapitel klären wir, was eine Variable im Speicher ist: Ein Name steht im Programm für die Adresse einer Speicherzelle, und `id()` zeigt diese Adresse. Wir unterscheiden veränderliche (mutable) und unveränderliche (immutable) Datentypen und sehen, dass eine neue Zuweisung nur die Adresse eines Namens ändert, eine Änderung des Inhalts aber alle Namen mit derselben Adresse betrifft. Unabhängige Daten erhalten wir mit einer Kopie, die eine eigene Adresse bekommt.
 
 %%/book
 
@@ -38,7 +42,7 @@ resources:
 
 %%book
 
-In `01c_Computerhardware` haben wir gesehen, dass der Arbeitsspeicher aus Zellen besteht, die jeweils eine Adresse haben, und dass die CPU nur mit diesen Adressen arbeitet. In `02b_Datentypen` haben wir Variablen mit Namen und Datentyp kennengelernt. Dieses Kapitel verbindet beides: Wir klären, was eine Variable im Speicher ist. Damit beantworten wir eine Frage, die in jedem Programm mit Messdaten auftaucht: Wenn wir eine Messreihe unter einem zweiten Namen weiterverwenden und dort sortieren, ist dann auch die ursprüngliche Messreihe sortiert?
+In [Computerhardware (S01)](01c_Computerhardware.page.html) haben wir gesehen, dass der Arbeitsspeicher aus Zellen besteht, die jeweils eine Adresse haben, und dass die CPU nur mit diesen Adressen arbeitet. In [Datentypen (S02)](02b_Datentypen.page.html) haben wir Variablen mit Namen und Datentyp kennengelernt. Dieses Kapitel verbindet beides: Wir klären, was eine Variable im Speicher ist. Damit beantworten wir eine Frage, die in jedem Programm mit Messdaten auftaucht: Wenn wir eine Messreihe unter einem zweiten Namen weiterverwenden und dort sortieren, ist dann auch die ursprüngliche Messreihe sortiert?
 
 %%/book
 
@@ -82,7 +86,7 @@ print(a)
 print(id(a))
 ```
 
-Bei `print(a)` sucht Python den Namen in der Namentabelle, folgt der Adresse und liest den Wert aus der Zelle. Die eingebaute Funktion `id()` gibt die Adresse selbst aus; Python schreibt sie als Dezimalzahl, die Abbildung zeigt sie wie in `01c_Computerhardware` hexadezimal. Welche Zahl genau herauskommt, ist bei jedem Programmlauf anders und spielt keine Rolle.
+Bei `print(a)` sucht Python den Namen in der Namentabelle, folgt der Adresse und liest den Wert aus der Zelle. Die eingebaute Funktion `id()` gibt die Adresse selbst aus; Python schreibt sie als Dezimalzahl, die Abbildung zeigt sie hexadezimal. Welche Zahl genau herauskommt, ist bei jedem Programmlauf anders und spielt keine Rolle.
 
 %%video images/02c_Speicher/manim_name_adresse width=90% Der Name `a` steht im Quelltext; im laufenden Programm steht er in der Namentabelle mit der Adresse der Zelle, in der `21.5` liegt.
 
@@ -188,13 +192,13 @@ Das ist wichtig, weil es in Programmen mit Messdaten ständig vorkommt: Eine Mes
 
 Ob sich der Wert an einer Adresse ändern lässt, hängt vom Datentyp ab.
 
-%%scol 50 50 
+%%col 50 50
 %%def Mutability
 Modifizierbarkeit beschreibt die Veränderbarkeit von Datenstrukturen.
 
-- Ist ein Datentyp *mutable* können Variablen von diesem Typ direkt verändert werden.
-- Ist er *immutable* kann man diese nur durch eine komplette Neubelegung verändern.
-- Um Programmierfehler zu verhindern und Zugriffssicherheit (Datenschutz) zu gewährleisten, unterscheiden einige Programmiersprachen sehr strikt zwischen mutable und  immutable Datentypen.
+- Ist ein Datentyp *mutable*, können Variablen von diesem Typ direkt verändert werden.
+- Ist er *immutable*, kann man diese nur durch eine komplette Neubelegung verändern.
+- Um Programmierfehler zu verhindern und Zugriffssicherheit (Datenschutz) zu gewährleisten, unterscheiden einige Programmiersprachen sehr strikt zwischen mutable und immutable Datentypen.
 
 %%/def
 %%sep
@@ -204,7 +208,7 @@ Modifizierbarkeit beschreibt die Veränderbarkeit von Datenstrukturen.
 | `set`              | `frozenset`                |
 | `dict`             | `str`                      |
 | `bytearray`        | `bytes`                    |
-%%/scol
+%%/col
 %%/slides
 
 %%book
@@ -214,11 +218,11 @@ Grundsätzlich unterscheidet man in Programmiersprachen zwischen veränderlichen
 %%def Mutability
 Modifizierbarkeit beschreibt die Veränderbarkeit von Datenstrukturen.
 
-- Ist ein Datentyp *mutable* können Variablen von diesem Typ direkt verändert werden.
-- Ist er *immutable* kann man diese nur durch eine komplette Neubelegung verändern.
+- Ist ein Datentyp *mutable*, können Variablen von diesem Typ direkt verändert werden.
+- Ist er *immutable*, kann man diese nur durch eine komplette Neubelegung verändern.
 %%/def
 
-Um Programmierfehler zu verhindern und Zugriffssicherheit (Datenschutz) zu gewährleisten, unterscheiden einige Programmiersprachen sehr strikt zwischen mutable und immutable Datentypen. KI-Tools entscheiden auch hier automatisch: z.B. `list` statt `tuple` für eine Messreihe, die nach der Erfassung unveränderlich sein sollte. Die Wahl zwischen mutable und immutable ist damit dieselbe Art von Modellierungsentscheidung wie die Wahl zwischen `int` und `float` im Einstiegsbeispiel von `02b_Datentypen`.
+Um Programmierfehler zu verhindern und Zugriffssicherheit (Datenschutz) zu gewährleisten, unterscheiden einige Programmiersprachen sehr strikt zwischen mutable und immutable Datentypen. KI-Tools entscheiden auch hier automatisch: z.B. `list` statt `tuple` für eine Messreihe, die nach der Erfassung unveränderlich sein sollte. Die Wahl zwischen mutable und immutable ist damit dieselbe Art von Modellierungsentscheidung wie die Wahl zwischen `int` und `float` bei den Datentypen.
 
 | Mutabel (änderbar) | Immutabel (nicht änderbar) |
 |--------------------|----------------------------|
@@ -240,7 +244,7 @@ Eine neue Zuweisung ändert nur die Adresse eines Namens. Eine Änderung des Inh
 
 %%col 50 50
 
-**Neue Zuweisung**
+### Neue Zuweisung
 
 ```python
 auswertung = messwerte
@@ -252,7 +256,7 @@ print(messwerte)   # [3.2, 1.1, 4.5]
 
 %%sep
 
-**Inhalt ändern**
+### Inhalt ändern
 
 ```python
 auswertung = messwerte
@@ -342,6 +346,7 @@ Jetzt geben die beiden `print(id(…))` verschiedene Adressen aus, und das Sorti
 ![Nach `.copy()` stehen die beiden Namen für zwei verschiedene Adressen; sortiert ist nur die Kopie.](images/02c_Speicher/mem_kopie.svg){.ragged fig-align="center" width="90%"}
 
 %%/book
+
 
 %%references
 %%final

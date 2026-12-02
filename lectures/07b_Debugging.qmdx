@@ -166,8 +166,6 @@ Auch mit zwei Werten liefert das Modul 1,00 m statt 0,50 m. Damit haben wir eine
 - Schreibe den kleinsten Input auf, der das Fehlverhalten auslöst
 - Entferne alle Abhängigkeiten, die nicht zum Fehler beitragen
 - Prüfe, ob der Fehler immer oder nur unter bestimmten Bedingungen auftritt
-
-Ohne Exception (siehe [Exceptions (S07)](07a_Exceptions.page.html)) beginnt die Suche beim falschen Ergebnis.
 %%sep
 ```{python}
 #| echo: true
@@ -225,8 +223,6 @@ Die Assertion schlägt mit einem `AssertionError` fehl. Damit ist das Problem au
 - Schreibe einen Unit-Test direkt für die verdächtige Funktion
 - Prüfe die Stufen nacheinander vom Input zum Output, ohne das gesamte Programm
 - Nur der Test für `bereinige` schlägt fehl
-
-Wie Unit-Tests aufgebaut werden, zeigt [Unit-Tests (S08)](08a_UnitTest.page.html).
 %%sep
 ```{python}
 #| echo: true
@@ -266,7 +262,7 @@ Die Ausgabe bestätigt, dass die Funktion den Wert `0.0` entfernt, ohne uns dar�
 %%slides
 
 %%col 50 50
-**Frage dich:**
+### Frage dich
 
 - Was erwartest du als Ergebnis?
 - Was gibt der Code tatsächlich zurück?
@@ -291,7 +287,7 @@ Eine gute Hypothese beschreibt die Abweichung zwischen Erwartung und Beobachtung
 
 Bei der Suche nach der verletzten Annahme hilft eine Liste typischer Kandidaten. Code trifft stillschweigend Annahmen über den Datentyp (etwa der Text `"1.2"` statt der Zahl `1.2`), über die Reihenfolge der Parameter, über Randfälle und über Indizes, bei denen leicht ein Off-by-one-Fehler entsteht.
 
-Wir gleichen die Kandidaten mit unserer Beobachtung ab. Die Werte sind Zahlen, `bereinige` hat nur einen Parameter und arbeitet nicht mit Indizes. Es bleibt der Randfall: In Python gilt auch `0.0` als falsch (siehe [Verzweigung (S05)](05b_Verzweigung.page.html)), obwohl es hier ein gültiger Messwert ist. Unsere Hypothese lautet daher: Die Bedingung `if w` verwirft nicht nur `None`, sondern auch `0.0`. Die beiden folgenden Zellen prüfen die Wahrheitswerte direkt.
+Wir gleichen die Kandidaten mit unserer Beobachtung ab. Die Werte sind Zahlen, `bereinige` hat nur einen Parameter und arbeitet nicht mit Indizes. Es bleibt der Randfall: In Python gilt auch `0.0` als falsch, obwohl es hier ein gültiger Messwert ist. Unsere Hypothese lautet daher: Die Bedingung `if w` verwirft nicht nur `None`, sondern auch `0.0`. Die beiden folgenden Zellen prüfen die Wahrheitswerte direkt.
 
 ```{python}
 #| echo: true
@@ -315,8 +311,6 @@ Beide Ausdrücke liefern `False`. Die Bedingung kann also nicht zwischen einem f
 - Falsche Parameterreihenfolge: `f(grenze, pegel)`
 - Randfall nicht behandelt: `0.0` (hier)
 - Off-by-one: `range(n)` statt `range(n + 1)`
-
-In Bedingungen gelten `None`, `0`, `0.0` und leere Sammlungen als falsch (siehe [Verzweigung (S05)](05b_Verzweigung.page.html)).
 %%sep
 ```{python}
 #| echo: true
@@ -545,7 +539,7 @@ Logging ist besonders bei Programmen ohne Bildschirm wichtig, etwa auf Servern, 
 - An einer bestimmten Zeile anhalten
 - Bei einer bestimmten Exception stoppen
 
-**Was der Debugger zeigt:**
+### Was der Debugger zeigt
 
 - Aktuelle Zeile (hervorgehoben)
 - Variablen im aktuellen Gültigkeitsbereich
@@ -707,7 +701,7 @@ Welcher Befehl passt, hängt vom Verdacht ab. Ist eine Funktion verdächtig, nut
 **Step Out** (Heraussteigen)
 : Debugger führt die Funktion zu Ende und kehrt zurück
 %%sep
-**Wann welches nutzen?**
+### Wann welches nutzen
 
 - Funktion verdächtig: Step Into
 - Funktion bekannt korrekt: Step Over
@@ -779,7 +773,7 @@ test_bereinige_behaelt_null()
 verarbeite_daten([0.0, 1.2, 0.8, None, 1.0])
 ```
 
-Der Test besteht, und das Modul liefert mit 0,75 m das erwartete Ergebnis. Die erneute Verifikation endet aber nicht beim ursprünglichen Fehler; wir prüfen auch angrenzende Funktionen und Randfälle. Filtert `bereinige` alle Werte heraus, etwa bei `[None]`, teilt `berechne` durch null. Diesen Randfall lassen wir hier offen und behandeln ihn in [Exceptions (S07)](07a_Exceptions.page.html).
+Der Test besteht, und das Modul liefert mit 0,75 m das erwartete Ergebnis. Die erneute Verifikation endet aber nicht beim ursprünglichen Fehler; wir prüfen auch angrenzende Funktionen und Randfälle. Filtert `bereinige` alle Werte heraus, etwa bei `[None]`, teilt `berechne` durch null. Diesen Randfall lassen wir hier offen; er gehört zur Behandlung von Exceptions.
 
 ```{python}
 #| echo: true
@@ -801,7 +795,7 @@ Zusammengefasst führt die Strategie vom falschen Ergebnis über einen minimalen
 
 - Korrigiere nur die identifizierte Fehlerursache (minimaler Fix)
 - Führe den Unit-Test aus Schritt 2 erneut aus
-- Randfall `[None]`: Division durch null, offen bis [Exceptions (S07)](07a_Exceptions.page.html)
+- Randfall `[None]`: Division durch null
 %%sep
 ```{python}
 #| echo: true

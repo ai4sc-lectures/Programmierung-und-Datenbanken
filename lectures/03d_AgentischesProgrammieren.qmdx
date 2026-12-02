@@ -25,6 +25,10 @@ resources:
 >
 > — Andrej Karpathy, Beitrag auf X, 2025 [@karpathy2025vibe]
 
+### TL;DR
+
+Sprachmodelle erzeugen Code, indem sie Wort für Wort die wahrscheinlichste Fortsetzung vorhersagen, und liefern deshalb plausible, aber nicht garantiert korrekte Ergebnisse. Ein Agent erweitert das Modell um eine Schleife mit Werkzeugen, und der agentische Zyklus aus Prompt, Generieren, Verstehen, Verifizieren und Iterieren legt fest, welche Schritte bei uns bleiben. Am Beispiel der Biegespannung üben wir, einen Prompt als Anforderungsspezifikation zu formulieren und generierten Code von außen nach innen zu lesen. Abschließend betrachten wir, wie begrenzt die Prüfung durch den Menschen bei Kapazität und Fähigkeiten ist.
+
 Karpathy beschreibt mit *vibe coding* eine Arbeitsweise, bei der wir das Programmieren vollständig einer KI überlassen und den entstandenen Code gar nicht mehr ansehen. Für Ingenieurinnen und Ingenieure ist das keine Option, denn sie verantworten die Ergebnisse ihrer Berechnungen unabhängig davon, wer den Code geschrieben hat. In diesem Kapitel klären wir deshalb, was ein KI-Assistent beim Programmieren tatsächlich tut und wo seine Grenzen liegen.
 
 Zunächst betrachten wir, wie ein großes Sprachmodell Text und Code erzeugt und warum es dabei plausible, aber nicht zwingend korrekte Ergebnisse liefert. Darauf aufbauend lernen wir Agenten und den agentischen Zyklus kennen, der die Arbeitsmethode dieses Kurses bildet, und üben zwei seiner Schritte: einen Prompt als Anforderung zu formulieren und generierten Code gezielt zu lesen. Abschließend fragen wir, wie gut Menschen KI-Ergebnisse überhaupt prüfen können. Als roter Faden dient uns ein einfaches Beispiel aus der Tragwerksplanung, die Biegespannung eines Rechteckträgers.
@@ -72,7 +76,8 @@ Ergebnis: 2.8e-05
 
 %%slides
 %%col 50 50
-**Was sehen Sie, wenn Sie den Code lesen?**
+### Was siehst du, wenn du den Code liest?
+
 
 - [Kein Fehler, das Programm läuft durch]{.neutral}
 - [Moment in kNm, Widerstandsmoment in mm³]{.con}
@@ -130,6 +135,7 @@ Wer die Grundlagen der Statik beherrscht, erkennt den Fehler beim Lesen sofort, 
 ![](images/03d_AgentischesProgrammieren/ki_gebiete.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%slides
+
 - KI – Künstlichen Intelligenz
 - KNN – Künstliche Neuronale Netzwerke
 - CV – Computer Vision (Bildverarbeitung) und Large Vision Models (LVM)
@@ -264,7 +270,7 @@ Die Abbildung zeigt den Ablauf an einem Beispiel, wobei die Nummern illustrativ 
 %%slides
 %%col 50 50
 
-#### [Wie ein Ingenieur denkt]{.pro}
+### [Wie ein Ingenieur denkt]{.pro}
 
 1. Übersetzt ein Problem in ein **mentales Modell**
 2. Analysiert darin abstrakte Zusammenhänge <br> (versteht **warum und wann** der Balken sich biegt)
@@ -276,7 +282,7 @@ Die Abbildung zeigt den Ablauf an einem Beispiel, wobei die Nummern illustrativ 
 %%sep
 
 ::: {.fragment }
-#### [Wie ein LLM „denkt"]{.con}
+### [Wie ein LLM „denkt"]{.con}
 
 1. Übersetzt ein Problem in ein **sprachliches Muster**
 2. Hat **kein** mentales Modell abstrakter Zusammenhänge <br> (weiß nur, dass „Balken" und „biegen" korrelieren)
@@ -314,7 +320,7 @@ Ein LLM übersetzt dieselbe Aufgabe dagegen in ein sprachliches Muster. Es weiß
 
 - [Keine Einheitenprüfung]{.con}
 - [Kein Ergebnis einer Ausführung]{.con}
-- [Keine Kenntnis Ihrer Anforderung]{.con}
+- [Keine Kenntnis deiner Anforderung]{.con}
 
 %%div lead
 Das Modell lernt Wortwahrscheinlichkeiten. Es schlägt nichts nach und rechnet nichts nach.
@@ -349,7 +355,7 @@ In keiner dieser Phasen kommen eine Einheitenprüfung, das Ergebnis einer Progra
 %%/col
 
 %%div lead
-Wer garantiert die Korrektheit? Bei einem LLM sind Sie es.
+Wer garantiert die Korrektheit? Bei einem LLM bist du es.
 %%/div
 %%/slides
 
@@ -382,6 +388,7 @@ def get_layout(title="", height=500):
         margin=dict(l=50, r=50, t=80, b=50),
     )
 ```
+
 
 ## Kann KI das allein? → Die Kompetenzfalle
 
@@ -459,7 +466,7 @@ Das Diagramm zeigt diese Grenzen anhand der US-amerikanischen Ingenieur-Grundlag
 
 %%slides
 
-::::::: {.stat-grid style="grid-template-columns: repeat(5, 1fr); gap: 12px;"}
+::::::: {.stat-grid .large style="grid-template-columns: repeat(5, 1fr); gap: 12px;"}
 
 %%%%div stat-card
 %%div stat-value
@@ -544,13 +551,14 @@ Nachdem wir verstanden haben, wie ein Sprachmodell Code erzeugt, wenden wir uns 
 Die ersten Code-Werkzeuge vervollständigten einzelne Zeilen im Editor. Chat-Assistenten konnten ab 2022 ganze Funktionen auf Anfrage schreiben, die wir anschließend selbst in unser Projekt kopierten. Seit 2025 verbreiten sich Coding-Agenten, die Dateien selbst lesen und ändern, Code ausführen und Tests starten. Mit jeder dieser Stufen übernimmt die KI mehr Arbeit, und umso größer wird die Versuchung, ihre Ergebnisse ungeprüft zu übernehmen, also genau das *vibe coding*, das Karpathy beschreibt [@karpathy2025vibe].
 %%/book
 
+
 ## Ein Agent ist ein Sprachmodell in einer Schleife mit Werkzeugen
 
 %%slides
 %%col 55 45v
 ![](images/03d_AgentischesProgrammieren/agent_loop.svg){.ragged .nostretch fig-align="center" width="100%"}
 %%sep
-**Autonomie der Werkzeuge:**
+### Autonomie der Werkzeuge
 
 - GitHub Copilot ergänzt Zeilen beim Tippen. Prüfen: jede Annahme per Tab
 - Cursor bietet Chat und Edits im Editor. Prüfen: den Diff vor der Übernahme
@@ -582,6 +590,7 @@ Der Agent arbeitet seine innere Schleife selbstständig ab, doch die Anforderung
 
 Am Leitbeispiel lässt sich jeder Schritt konkret benennen. Im Prompt legen wir Einheiten und Ausgabegröße fest. Die KI generiert daraufhin eine Funktion `biegespannung(…)` und durchläuft dabei gegebenenfalls selbst die innere Agentenschleife. Beim Verstehen lesen wir den Code und verfolgen die Einheiten im Datenfluss. Beim Verifizieren vergleichen wir das Ergebnis mit einer unabhängigen Handrechnung, die 28,125 N/mm² ergibt. Weicht es ab, ergänzen wir beim Iterieren den fehlenden Constraint und prompten neu, bis die Anforderung nachweislich erfüllt ist. Jeder dieser Schritte verlangt eine eigene Kompetenz, nämlich Anforderungen zu formulieren, Code zu lesen und in Tests zu denken; genau diese Fähigkeiten baut der Kurs auf.
 %%/book
+
 
 ## Der Zyklus ist die Methode des ganzen Kurses
 
@@ -632,7 +641,7 @@ Für unser Beispiel ergibt sich daraus der folgende Prompt:
 > Keine externen Bibliotheken.\
 > Mit Docstring, der die Einheiten nennt, und Typ-Hints.“
 
-Der vage Prompt „Berechne die Biegespannung eines Rechteckträgers“ ließ dagegen alle diese Punkte offen. Die KI musste Einheiten, Funktionsnamen, Rückgabewert und erlaubte Hilfsmittel erraten, und sie riet plausibel, aber nicht passend. Je präziser der Prompt, desto weniger Iterationen sind nötig; wie wir Anforderungen systematisch erheben, vertiefen wir in `04a_Anforderungen`.
+Der vage Prompt „Berechne die Biegespannung eines Rechteckträgers“ ließ dagegen alle diese Punkte offen. Die KI musste Einheiten, Funktionsnamen, Rückgabewert und erlaubte Hilfsmittel erraten, und sie riet plausibel, aber nicht passend. Je präziser der Prompt, desto weniger Iterationen sind nötig; wie wir Anforderungen systematisch erheben, vertiefen wir in [Anforderungen (S04)](04a_Anforderungen.page.html).
 %%/book
 
 
@@ -640,7 +649,7 @@ Der vage Prompt „Berechne die Biegespannung eines Rechteckträgers“ ließ da
 
 %%slides
 %%col 50 50
-**Vager Prompt:**
+### Vager Prompt
 
 > „Schreibe eine Python-Funktion für die Biegespannung eines Rechteckquerschnitts.“
 
@@ -650,14 +659,14 @@ def biegespannung_v1(b, h, M):
     W = b * h**2 / 6
     return M / W
 
-print(f"{biegespannung_v1(200, 400, 150):.1e}")
+biegespannung_v1(200, 400, 150)
 ```
 
 [Läuft, aber 10⁶-fach zu klein]{.con}
 
 %%sep
 
-**Prompt mit Einheiten-Constraint:**
+### Prompt mit Einheiten-Constraint
 
 > „Schreibe `biegespannung(b_mm, h_mm, M_knm)`.\
 > b und h in mm, M in kNm.\
@@ -670,7 +679,7 @@ def biegespannung(b_mm, h_mm, M_knm):
     W_mm3 = b_mm * h_mm**2 / 6
     return M_knm * 1e6 / W_mm3
 
-print(f"{biegespannung(200, 400, 150):.3f}")
+biegespannung(200, 400, 150)
 ```
 
 [Einheiten im Namen, Ergebnis stimmt]{.pro}
@@ -686,7 +695,7 @@ def biegespannung_v1(b, h, M):
     W = b * h**2 / 6
     return M / W
 
-print(f"{biegespannung_v1(200, 400, 150):.1e}")
+biegespannung_v1(200, 400, 150)
 ```
 
 Die Funktion läuft und gibt einen Wert aus, der um den Faktor 10⁶ zu klein ist, weil sie das Moment in kNm unmittelbar durch das Widerstandsmoment in mm³ teilt. Legt der Prompt dagegen Signatur, Eingabeeinheiten und Ergebniseinheit fest („Schreibe `biegespannung(b_mm, h_mm, M_knm)`. b und h in mm, M in kNm. Rechne intern in N und mm, Ergebnis in N/mm².“), entsteht eine Funktion, deren Parameternamen die Einheiten bereits tragen:
@@ -698,21 +707,21 @@ def biegespannung(b_mm, h_mm, M_knm):
     W_mm3 = b_mm * h_mm**2 / 6
     return M_knm * 1e6 / W_mm3
 
-print(f"{biegespannung(200, 400, 150):.3f}")
+biegespannung(200, 400, 150)
 ```
 
 Hier steht die Umrechnung `M_knm * 1e6` explizit im Code, und der Docstring nennt die Einheit des Ergebnisses, sodass die Funktion die erwarteten 28,125 N/mm² liefert. Beide Funktionen sind syntaktisch einwandfrei und laufen ohne Fehlermeldung; der Unterschied liegt allein in der Spezifikation. Der Einheitenfehler ist daher weniger ein Versagen des Modells als die Folge eines unvollständigen Prompts, und für die vollständige Spezifikation sind wir als Ingenieurinnen und Ingenieure verantwortlich.
 %%/book
 
 
-## Lesen Sie zuerst, was die Funktion verspricht, dann wie sie rechnet
+## Lies zuerst, was die Funktion verspricht, dann wie sie rechnet
 
 %%slides
 %%col 50 50
 
 1. Tragen die Parameternamen die Einheiten?
 2. Nennt der Docstring die Einheit des Ergebnisses?
-3. Stimmt ein Wert, den Sie von Hand nachrechnen? b = 200 mm, h = 400 mm, M = 150 kNm ergibt 28,125 N/mm².
+3. Stimmt ein Wert, den du von Hand nachrechnest? b = 200 mm, h = 400 mm, M = 150 kNm ergibt 28,125 N/mm².
 
 Erst wenn alle drei Fragen mit Ja beantwortet sind, lohnt sich der Blick in die Implementierung.
 %%sep
@@ -731,15 +740,15 @@ def biegespannung(b_mm, h_mm, M_knm):
 %%book
 Auch ein guter Prompt garantiert keinen korrekten Code, daher folgt auf das Generieren das Verstehen. Dabei hilft eine feste Lesereihenfolge, die von außen nach innen vorgeht: zuerst die Signatur mit Parametern und Rückgabetyp, dann der Docstring, danach vorhandene Tests und erst zuletzt die Implementierung. Signatur und Docstring beschreiben, was eine Funktion verspricht, während die Implementierung beschreibt, wie sie es umsetzt. Stimmt bereits das Versprechen nicht, ist die Umsetzung zweitrangig.
 
-Für unser Beispiel lassen sich daraus drei Prüffragen ableiten. Die erste lautet, ob die Parameternamen die Einheiten tragen, die zweite, ob der Docstring die Einheit des Ergebnisses nennt. Bei `biegespannung_v1(b, h, M)` scheitert schon die erste Frage, denn die Namen sagen nichts über Einheiten aus, und ein Docstring fehlt ganz. Bei `biegespannung(b_mm, h_mm, M_knm)` stehen die Einheiten in den Namen, und der Docstring nennt N/mm² als Ergebnis. Die dritte Frage übernimmt die Rolle eines Tests, indem sie das Versprechen an einem Wert prüft, den wir unabhängig von der KI kennen: Mit b = 200 mm, h = 400 mm und M = 150 kNm muss die Funktion 28,125 N/mm² liefern. Erst wenn alle drei Fragen mit Ja beantwortet sind, lohnt sich der genaue Blick in die Implementierung; liefert die Funktion etwas anderes, ergänzen wir den Prompt um den fehlenden Constraint. Wie sich solche Prüfwerte als automatische Unit Tests formulieren lassen, behandeln wir in `08a_UnitTest`.
+Für unser Beispiel lassen sich daraus drei Prüffragen ableiten. Die erste lautet, ob die Parameternamen die Einheiten tragen, die zweite, ob der Docstring die Einheit des Ergebnisses nennt. Bei `biegespannung_v1(b, h, M)` scheitert schon die erste Frage, denn die Namen sagen nichts über Einheiten aus, und ein Docstring fehlt ganz. Bei `biegespannung(b_mm, h_mm, M_knm)` stehen die Einheiten in den Namen, und der Docstring nennt N/mm² als Ergebnis. Die dritte Frage übernimmt die Rolle eines Tests, indem sie das Versprechen an einem Wert prüft, den wir unabhängig von der KI kennen: Mit b = 200 mm, h = 400 mm und M = 150 kNm muss die Funktion 28,125 N/mm² liefern. Erst wenn alle drei Fragen mit Ja beantwortet sind, lohnt sich der genaue Blick in die Implementierung; liefert die Funktion etwas anderes, ergänzen wir den Prompt um den fehlenden Constraint. Wie sich solche Prüfwerte als automatische Unit Tests formulieren lassen, behandeln wir in [Unit-Tests (S08)](08a_UnitTest.page.html).
 %%/book
 
 
-## KI schreibt den Code, Sie verantworten ihn
+## KI schreibt den Code, du verantwortest ihn
 
 %%slides
 %%div lead
-Die KI ist die Junior-Entwicklerin, Sie sind der Senior, der den Code abnimmt.
+Die KI ist die Junior-Entwicklerin, du bist der Senior, der den Code abnimmt.
 %%/div
 
 %%col 33 33 33
@@ -843,6 +852,7 @@ Hinzu kommt, dass wir den eigenen Nutzen von KI schlecht einschätzen. Die METR-
 
 %%slides
 %%col 40 40 20
+
 - [Nutzer überschätzen ihre Fähigkeit, KI-Output zu prüfen [@fernandes2026ai]]{.con}
 - [KI-Nutzung führt zu Cognitive Offloading und sinkendem kritischen Denken [@gerlich2025cognitive]]{.con}
 - [→ Deskilling: Erfahrene verlieren Fähigkeiten [@budzyn2025endoscopist]]{.con}
@@ -884,7 +894,7 @@ fig = fig_skill
 [Daten: Deskilling [@budzyn2025endoscopist]; No-Skilling [@shen2026skill]]{style="font-size: 0.7em"}
 
 %%sep
-Teufelskreis **Deskilling**
+### Teufelskreis Deskilling
 
 > ::: {style="text-align: center"}
 > | Mehr KI-Assistenz
@@ -918,6 +928,7 @@ Zusammen ergibt sich ein Teufelskreis: Mehr KI-Assistenz führt zu Cognitive Off
 
 %%slides
 
+
 # Lessons Learned {background="#66ccffff" background-video-loop="true" background-video-muted="true" background-video="images/03d_AgentischesProgrammieren/mj_beanstalkofbooks.mp4" credit="cf. 'Jack and the Beanstalk' by Arthur Rackham" .fragment .scramble-auto}
 
 
@@ -928,18 +939,19 @@ Zusammen ergibt sich ein Teufelskreis: Mehr KI-Assistenz führt zu Cognitive Off
 %%slide_ref @north2011wissen North, K. (2011): Wissensorientierte Unternehmensführung. Wertschöpfung durch Wissen.
 
 
-## Lessons Learned - Was ist Ihre Kompetenz vs. ChatGPT
+## Lessons Learned - Was ist deine Kompetenz vs. ChatGPT
 
 ![](images/03d_AgentischesProgrammieren/wissenstreppe_chatgpt.svg){.ragged}
 
 %%slide_ref @north2011wissen North, K. (2011): Wissensorientierte Unternehmensführung. Wertschöpfung durch Wissen.
 
-ChatGPT und vergleichbare Modelle decken die Stufen von den Zeichen bis zum Wissen ab. Agenten wie Claude Code übernehmen zusätzlich das Handeln: Sie führen Code aus, ändern Dateien und starten Tests. Ob eine Handlung richtig ist, beurteilen sie nicht verlässlich. Kompetenz und Wettbewerbsfähigkeit sind nicht nur Ihre Aufgaben sondern Ihr einziger Vorteil.
+ChatGPT und vergleichbare Modelle decken die Stufen von den Zeichen bis zum Wissen ab. Agenten wie Claude Code übernehmen zusätzlich das Handeln: Sie führen Code aus, ändern Dateien und starten Tests. Ob eine Handlung richtig ist, beurteilen sie nicht verlässlich. Kompetenz und Wettbewerbsfähigkeit sind nicht nur deine Aufgaben, sondern dein einziger Vorteil.
 
 
 %%/slides
 
 %%book
+
 
 ## Zusammenfassung
 
@@ -950,6 +962,7 @@ Warum ist all das für Ingenieurinnen und Ingenieure wichtig? Eine Antwort gibt 
 ChatGPT und vergleichbare Modelle decken die Stufen von den Zeichen bis zum Wissen ab. Agenten wie Claude Code übernehmen zusätzlich das Handeln, denn sie führen Code aus, ändern Dateien und starten Tests. Ob eine Handlung richtig ist, beurteilen sie jedoch nicht verlässlich, und genau an dieser Stelle beginnt die Kompetenz. Für unser Beispiel heißt das: Den Code für die Biegespannung schreibt die KI in Sekunden, aber zu erkennen, dass 2,8·10⁻⁵ N/mm² nicht stimmen kann, und die Anforderung so zu formulieren, dass 28,125 N/mm² herauskommt, bleibt unsere Aufgabe. Diese Kompetenz ist zugleich unser entscheidender Vorteil gegenüber dem Werkzeug.
 
 Die wichtigsten Punkte dieses Kapitels lassen sich so zusammenfassen. Sprachmodelle erzeugen plausiblen, aber nicht garantiert korrekten Code, weil ihr Training Wortwahrscheinlichkeiten belohnt und keine Rechnung prüft. Ein gut strukturierter Prompt mit Rolle, Kontext, Aufgabe, Constraint und Ausgabeformat ist eine Anforderungsspezifikation. Im agentischen Zyklus übernimmt die KI das Generieren, während wir als Auftraggeber, Leser und Verifizierer für Anforderung und Ergebnis verantwortlich bleiben.
+
 
 ## Quiz
 
@@ -987,7 +1000,7 @@ Die wichtigsten Punkte dieses Kapitels lassen sich so zusammenfassen. Sprachmode
     - [ ] Der Name des Modells
     - [ ] Eine Entschuldigung an die KI
 
-    ### In welcher Reihenfolge lesen Sie KI-generierten Code am besten?
+    ### In welcher Reihenfolge liest du KI-generierten Code am besten?
     - [x] Signatur → Docstring → Tests → Implementierung
     - [ ] Implementierung → Tests → Docstring → Signatur
     - [ ] Tests → Implementierung → Signatur → Docstring
