@@ -509,7 +509,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Objekte: Implementierung</span></a>
+ <span class="menu-text">Objekte</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -597,7 +597,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+ <span class="menu-text">UI-Design</span></a>
   </div>
 </li>
       </ul>
@@ -644,7 +644,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">SQL SELECT</span></a>
+ <span class="menu-text">Tabellen mit SQL Abfragen</span></a>
   </div>
 </li>
       </ul>
@@ -743,7 +743,7 @@ window.Quarto = {
 <section id="fehlerfrei-ausgeführt-heißt-nicht-richtig-gerechnet" class="level2">
 <h2 class="anchored" data-anchor-id="fehlerfrei-ausgeführt-heißt-nicht-richtig-gerechnet">Fehlerfrei ausgeführt heißt nicht richtig gerechnet</h2>
 <p>Wir beginnen mit einem Prompt, wie ihn viele von uns in einen Chat-Assistenten tippen würden: „Berechne die Biegespannung eines Rechteckträgers.“ Der Assistent liefert daraufhin den folgenden Code, der ohne jede Fehlermeldung durchläuft:</p>
-<div id="0ee7a8ed" class="cell" data-execution_count="3">
+<div id="0ee7a8ed" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>b, h <span class="op">=</span> <span class="dv">200</span>, <span class="dv">400</span>     <span class="co"># Breite, Höhe in mm</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="dv">150</span>             <span class="co"># Moment in kNm</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> b <span class="op">*</span> h<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">6</span>    <span class="co"># Widerstandsmoment in mm³</span></span>
@@ -958,7 +958,7 @@ Mit Docstring, der die Einheiten nennt, und Typ-Hints.“</p>
 <section id="der-fehlende-constraint-verursacht-den-einheitenfehler" class="level2">
 <h2 class="anchored" data-anchor-id="der-fehlende-constraint-verursacht-den-einheitenfehler">Der fehlende Constraint verursacht den Einheitenfehler</h2>
 <p>Wie stark der Prompt das Ergebnis bestimmt, zeigt der direkte Vergleich zweier Varianten. Der vage Prompt „Schreibe eine Python-Funktion für die Biegespannung eines Rechteckquerschnitts.“ nennt keine Einheiten und führt zu einer Funktion wie dieser:</p>
-<div id="c9ee6b0b" class="cell" data-execution_count="9">
+<div id="c9ee6b0b" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> biegespannung_v1(b, h, M):</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> b <span class="op">*</span> h<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">6</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> M <span class="op">/</span> W</span>
@@ -969,7 +969,7 @@ Mit Docstring, der die Einheiten nennt, und Typ-Hints.“</p>
 </div>
 </div>
 <p>Die Funktion läuft und gibt einen Wert aus, der um den Faktor 10⁶ zu klein ist, weil sie das Moment in kNm unmittelbar durch das Widerstandsmoment in mm³ teilt. Legt der Prompt dagegen Signatur, Eingabeeinheiten und Ergebniseinheit fest („Schreibe <code>biegespannung(b_mm, h_mm, M_knm)</code>. b und h in mm, M in kNm. Rechne intern in N und mm, Ergebnis in N/mm².“), entsteht eine Funktion, deren Parameternamen die Einheiten bereits tragen:</p>
-<div id="06512ebb" class="cell" data-execution_count="10">
+<div id="06512ebb" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> biegespannung(b_mm, h_mm, M_knm):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Biegespannung in N/mm²; M in kNm."""</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    W_mm3 <span class="op">=</span> b_mm <span class="op">*</span> h_mm<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">6</span></span>

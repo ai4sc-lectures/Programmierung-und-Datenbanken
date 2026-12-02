@@ -460,7 +460,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Objekte: Implementierung</span></a>
+ <span class="menu-text">Objekte</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -548,7 +548,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+ <span class="menu-text">UI-Design</span></a>
   </div>
 </li>
       </ul>
@@ -595,7 +595,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">SQL SELECT</span></a>
+ <span class="menu-text">Tabellen mit SQL Abfragen</span></a>
   </div>
 </li>
       </ul>
@@ -831,7 +831,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>FOREIGN KEY</code>: Der Wert muss als Schlüssel in der referenzierten Tabelle existieren.</li>
 </ul>
 <p>Wir probieren das in SQLite aus. Statt einer Datei <code>monitoring.sqlite</code> nutzen wir eine Datenbank im Arbeitsspeicher (<code>":memory:"</code>), damit jeder Durchlauf mit leeren Tabellen beginnt. Über den Cursor <code>cur</code> senden wir die SQL-Befehle an die Datenbank.</p>
-<div id="ed89e67b" class="cell" data-execution_count="1">
+<div id="ed89e67b" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
@@ -845,7 +845,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="beispiel-primär--und-fremdschlüssel-1">Beispiel: Primär- und Fremdschlüssel</h3>
 <p>Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit <code>PRIMARY KEY</code>. Mit <code>AUTOINCREMENT</code> wird kein Schlüssel einer gelöschten Zeile wieder vergeben. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte <code>station_id</code> in <code>sensors</code> verweist auf den Primärschlüssel <code>station_id</code> in <code>stations</code>, die Spalte <code>sensortype_id</code> auf <code>sensor_types</code>. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als <code>NOT NULL</code>, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Den Typnamen markieren wir zusätzlich als <code>UNIQUE</code>: Jeder Sensortyp steht genau einmal in <code>sensor_types</code>, sonst könnte es „Temperatur“ einmal in <code>°C</code> und einmal in <code>K</code> geben, genau die Widersprüche, die die 3. Normalform vermeiden soll. Einspaltige <code>INTEGER PRIMARY KEY</code> brauchen kein <code>NOT NULL</code>, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht. Nicht jede Regel des Entwurfs lässt sich so ausdrücken: Die Kardinalität <code>1..*</code> verlangt, dass jede Station mindestens einen Sensor hat. Fremdschlüssel und <code>NOT NULL</code> sichern nur die Gegenrichtung, dass jeder Sensor genau eine Station hat; die Mindestzahl von Sensoren je Station muss die Anwendung prüfen.</p>
 <p>Ein SQL-Text mit mehreren Befehlen lässt sich nicht mit <code>cur.execute()</code> senden, dafür gibt es <code>cur.executescript()</code>. Die Tabelle <code>stations</code> ist nach demselben Muster aufgebaut:</p>
-<div id="91af4cf4" class="cell" data-execution_count="2">
+<div id="91af4cf4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE stations (</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
@@ -872,7 +872,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Ob die Tabellen angelegt wurden, prüfen wir mit einer Abfrage auf die Systemtabelle <code>sqlite_schema</code>, in der SQLite alle Tabellen verzeichnet. Dafür nutzen wir hier schon <code>SELECT</code>: Es liest die Spalte <code>name</code> aus allen Zeilen, deren Typ <code>table</code> ist, sortiert nach Namen. Wie Abfragen aufgebaut sind, zeigt das nächste Kapitel.</p>
-<div id="e4a04ce0" class="cell" data-execution_count="3">
+<div id="e4a04ce0" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT name FROM sqlite_schema</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE type = 'table' ORDER BY name</span></span>
@@ -888,7 +888,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Eine Messung hat im logischen Entwurf keine eigene ID. Sie ist durch Sensor und Zeitpunkt eindeutig bestimmt, ihr Primärschlüssel besteht deshalb aus den beiden Spalten <code>sensor_id</code> und <code>timestamp</code>. Einen Schlüssel aus mehreren Spalten können wir nicht hinter eine einzelne Spalte schreiben, sondern nur als Tabellen-Constraint <code>PRIMARY KEY(sensor_id, timestamp)</code> am Ende der Tabelle. Damit kann derselbe Sensor zu einem Zeitpunkt nur einen Wert speichern. Die Spalte <code>sensor_id</code> ist gleichzeitig Teil des Schlüssels und Fremdschlüssel auf <code>sensors</code>. Eine Spalte <code>unit</code> gibt es nicht: Die Einheit hängt nach der 3. Normalform vom Sensortyp ab und steht in <code>sensor_types</code>.</p>
 <p>Das <code>NOT NULL</code> an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger <code>INTEGER PRIMARY KEY</code> ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen <code>NULL</code> an, sogar mehrfach, sofern die Spalten nicht ausdrücklich <code>NOT NULL</code> sind oder die Tabelle <code>WITHOUT ROWID</code> angelegt ist.</p>
 <p><code>WITHOUT ROWID</code> steht wie <code>STRICT</code> hinter der schließenden Klammer. Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer <code>rowid</code>, über die SQLite die Zeilen intern ablegt. Eine Tabelle <code>WITHOUT ROWID</code> hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht und in dem sie kein <code>NULL</code> zulässt. Das spart Speicher und Zeit bei Tabellen, deren Primärschlüssel kein einfacher <code>INTEGER</code> ist, wie bei den Messungen.</p>
-<div id="3b82c944" class="cell" data-execution_count="4">
+<div id="3b82c944" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE measurements (</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">    sensor_id INTEGER NOT NULL,</span></span>
@@ -905,7 +905,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="erweiterte-funktionen-von-create-table">Erweiterte Funktionen von <code>CREATE TABLE</code></h3>
 <p>Mit <code>CHECK</code> können wir Regeln aus dem Entwurf ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. <code>DEFAULT</code> legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. Hier ist es die Montagehöhe von 2 m, in der unsere Sensoren hängen; die Höhe bleibt dabei optional wie im Entwurf. <code>STRICT</code> hinter der schließenden Klammer ist eine Besonderheit von SQLite. Wegen der Typaffinität speichert SQLite normalerweise auch Text in einer <code>REAL</code>-Spalte. Eine <code>STRICT</code>-Tabelle wandelt nur noch Werte um, die sich verlustfrei umwandeln lassen (der Text <code>'2.5'</code> wird zur Zahl <code>2.5</code>), und lehnt alle anderen ab.</p>
 <p>Wir probieren das in einer zweiten, leeren Datenbank <code>test</code> aus, damit unsere Tabelle <code>sensors</code> von oben unverändert bleibt:</p>
-<div id="6b83bb8b" class="cell" data-execution_count="5">
+<div id="6b83bb8b" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>test.executescript(<span class="st">"""</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE stations (</span></span>
@@ -939,14 +939,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Der Sensor wurde ohne Höhe eingefügt, die Datenbank hat den Standardwert eingetragen:</p>
-<div id="c2579921" class="cell" data-execution_count="6">
+<div id="c2579921" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"SELECT * FROM sensors"</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="6">
 <pre><code>[(1, 1, 1, 2.0)]</code></pre>
 </div>
 </div>
 <p>Eine negative Höhe verletzt den <code>CHECK</code>-Constraint:</p>
-<div id="84dcd35d" class="cell" data-execution_count="7">
+<div id="84dcd35d" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"""</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, 1, -1.0)</span></span>
@@ -966,7 +966,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Text in der <code>REAL</code>-Spalte lehnt die <code>STRICT</code>-Tabelle ab:</p>
-<div id="afa78fe2" class="cell" data-execution_count="8">
+<div id="afa78fe2" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"""</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, 1, 'hoch')</span></span>
@@ -986,7 +986,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Ohne <code>STRICT</code> hätte SQLite den Text <code>'hoch'</code> gespeichert, und jede spätere Rechnung mit der Höhe wäre falsch gewesen.</p>
-<div id="46781d3c" class="cell" data-execution_count="9">
+<div id="46781d3c" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>test.close()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
@@ -996,7 +996,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="daten-einfügen-und-löschen" class="level3">
 <h3 class="anchored" data-anchor-id="daten-einfügen-und-löschen">Daten einfügen und löschen</h3>
 <p>Mit <code>INSERT INTO</code>, dem Tabellennamen und <code>VALUES</code> fügen wir Zeilen ein. Ohne Spaltenliste müssen die Werte in genau der Reihenfolge der Spalten stehen, für <code>stations</code> also <code>station_id</code>, <code>name</code>, <code>location</code>. Wir legen Station A im Weltnaturerbe, den Sensortyp Temperatur und an Station A einen Temperatursensor in 2 m Höhe an und geben dabei jeweils den Primärschlüssel 1 selbst vor:</p>
-<div id="696247b6" class="cell" data-execution_count="10">
+<div id="696247b6" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO stations VALUES(1, 'Station A', 'Jasmund, Weltnaturerbe');</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO sensor_types VALUES(1, 'Temperatur', '°C');</span></span>
@@ -1004,28 +1004,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Wollen wir von der Spaltenreihenfolge abweichen oder Werte weglassen, geben wir die Spaltennamen mit an. Eine weggelassene Spalte bekommt <code>NULL</code> oder ihren <code>DEFAULT</code>-Wert, sofern die Constraints das erlauben. Den Primärschlüssel müssen wir nicht angeben, weil <code>station_id</code> ein <code>INTEGER PRIMARY KEY</code> ist:</p>
-<div id="4b06a613" class="cell" data-execution_count="11">
+<div id="4b06a613" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO stations(name, location)</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES('Station B', 'Jasmund, außerhalb')</span></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Welchen Schlüssel die Datenbank vergeben hat, wissen wir dann nicht. Wir brauchen ihn aber, um später mit einem Fremdschlüssel auf diese Station zu verweisen. In Python liefert ihn der Cursor:</p>
-<div id="490050a0" class="cell" data-execution_count="12">
+<div id="490050a0" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cur.lastrowid</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
 <pre><code>2</code></pre>
 </div>
 </div>
 <p>Eine Messung verweist über <code>sensor_id</code> auf einen bestehenden Sensor; ihren Primärschlüssel bilden Sensor und Zeitpunkt:</p>
-<div id="acd925a6" class="cell" data-execution_count="13">
+<div id="acd925a6" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO measurements(sensor_id, timestamp, value)</span></span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, '2026-12-01 08:00', 4.2)</span></span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Zum Löschen von Zeilen dient <code>DELETE FROM</code> mit einer <code>WHERE</code>-Bedingung, die angibt, welche Zeilen gelöscht werden. Ohne <code>WHERE</code> löscht <code>DELETE FROM</code> alle Zeilen der Tabelle, die Tabelle selbst bleibt aber bestehen. Station B hat keine Sensoren, wir können sie also löschen:</p>
-<div id="804f284a" class="cell" data-execution_count="14">
+<div id="804f284a" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"DELETE FROM stations WHERE station_id = 2"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Station A dagegen ließe sich nicht löschen, solange ein Sensor auf sie verweist: Auch beim Löschen prüft die Datenbank die Fremdschlüssel.</p>
@@ -1033,7 +1033,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="beispiel-abgelehnte-zeilen-1" class="level3">
 <h3 class="anchored" data-anchor-id="beispiel-abgelehnte-zeilen-1">Beispiel: Abgelehnte Zeilen</h3>
 <p>Die Constraints aus der DDL zeigen ihre Wirkung, sobald fachlich falsche Daten eingefügt werden. Der Fremdschlüssel in <code>sensors</code> sorgt dafür, dass ein Sensor nur an einer existierenden Station hängen kann. Eine Station 7 gibt es nicht:</p>
-<div id="28e42158" class="cell" data-execution_count="15">
+<div id="28e42158" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(7, 1, 2.0)</span></span>
@@ -1053,7 +1053,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Einen zweiten Sensortyp „Temperatur“, hier mit einer anderen Einheit, lehnt der <code>UNIQUE</code>-Constraint auf dem Typnamen ab. Er verhindert genau den Widerspruch, den die 3. Normalform vermeiden soll:</p>
-<div id="28b9bc92" class="cell" data-execution_count="16">
+<div id="28b9bc92" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensor_types(name, unit)</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES('Temperatur', 'K')</span></span>
@@ -1073,7 +1073,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt den zusammengesetzten Primärschlüssel der Messungen:</p>
-<div id="e5b9a3d8" class="cell" data-execution_count="17">
+<div id="e5b9a3d8" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO measurements(sensor_id, timestamp, value)</span></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, '2026-12-01 08:00', 4.3)</span></span>
@@ -1097,11 +1097,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="tabelle-aus-bestehenden-daten-erstellen-1" class="level3">
 <h3 class="anchored" data-anchor-id="tabelle-aus-bestehenden-daten-erstellen-1">Tabelle aus bestehenden Daten erstellen</h3>
 <p>Manchmal wollen wir eine Tabelle sichern oder das Ergebnis einer <code>SELECT</code>-Abfrage als neue Tabelle speichern, sie also „materialisieren“. Dafür gibt es <code>CREATE TABLE … AS</code> mit einem <code>SELECT</code>. So erzeugen wir zum Beispiel eine Kopie der Stationen, bevor wir Änderungen vornehmen:</p>
-<div id="db55e4e2" class="cell" data-execution_count="18">
+<div id="db55e4e2" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"CREATE TABLE stations_kopie AS SELECT * FROM stations"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Die Kopie enthält dieselben Spalten und Daten, aber nicht dieselben Regeln. Das sehen wir an der DDL, die SQLite für die neue Tabelle in <code>sqlite_schema</code> gespeichert hat:</p>
-<div id="e15f7d14" class="cell" data-execution_count="19">
+<div id="e15f7d14" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>Markdown(<span class="st">"```sql</span><span class="ch">\n</span><span class="st">"</span> <span class="op">+</span> cur.execute(<span class="st">"""</span></span>
@@ -1120,7 +1120,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="tabellen-ändern-und-löschen" class="level3">
 <h3 class="anchored" data-anchor-id="tabellen-ändern-und-löschen">Tabellen ändern und löschen</h3>
 <p>Um eine Tabelle umzubenennen, nutzen wir <code>ALTER TABLE … RENAME TO</code>. Auf ähnliche Weise benennen wir Spalten mit <code>RENAME COLUMN</code> um und fügen mit <code>ADD COLUMN</code> neue Spalten hinzu:</p>
-<div id="8de670d3" class="cell" data-execution_count="20">
+<div id="8de670d3" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="st">ALTER TABLE stations_kopie RENAME TO stations_archiv;</span></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="st">ALTER TABLE stations_archiv RENAME COLUMN location TO site;</span></span>
@@ -1128,21 +1128,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Die neue Spalte wird angelegt, aber nicht gefüllt: Alle bestehenden Zeilen bekommen <code>NULL</code> oder den Wert, den wir mit <code>DEFAULT</code> angeben.</p>
-<div id="f6d7acef" class="cell" data-execution_count="21">
+<div id="f6d7acef" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"SELECT * FROM stations_archiv"</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="21">
 <pre><code>[(1, 'Station A', 'Jasmund, Weltnaturerbe', None)]</code></pre>
 </div>
 </div>
 <p>Mit <code>DROP COLUMN</code> löschen wir eine Spalte samt ihren Werten wieder:</p>
-<div id="9382395e" class="cell" data-execution_count="22">
+<div id="9382395e" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"ALTER TABLE stations_archiv DROP COLUMN operator"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Mit <code>DROP TABLE</code> löschen wir eine Tabelle vollständig, also Struktur und Daten. Der Zusatz <code>IF EXISTS</code> verhindert eine Fehlermeldung, falls es die Tabelle nicht gibt:</p>
-<div id="773fb905" class="cell" data-execution_count="23">
+<div id="773fb905" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"DROP TABLE IF EXISTS stations_archiv"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="e2be19b0" class="cell" data-execution_count="24">
+<div id="e2be19b0" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT name FROM sqlite_schema</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE type = 'table' ORDER BY name</span></span>
@@ -1156,7 +1156,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Ändert sich das Schema einer Datenbank, die schon im Betrieb ist, spricht man von Schema-Evolution. Dafür gibt es eigene Werkzeuge und Vorgehensweisen; sie sind nicht Teil dieser Vorlesung. Zum Schluss schließen wir die Verbindung zur Datenbank:</p>
-<div id="217a1211" class="cell" data-execution_count="25">
+<div id="217a1211" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>con.close()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
