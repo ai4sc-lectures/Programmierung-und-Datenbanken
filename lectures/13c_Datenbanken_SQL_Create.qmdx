@@ -26,7 +26,7 @@ resources:
 
 ### TL;DR
 
-Der logische Entwurf aus dem Datenbankentwurf ist die Spezifikation, die SQL-DDL mit `CREATE TABLE` ist ihre Implementierung. In diesem Kapitel übersetzen wir den Entwurf des Umweltmonitorings auf Jasmund mit Stationen, Sensortypen, Sensoren und Messungen Schritt für Schritt in SQLite-Tabellen: Datentypen, Primär- und Fremdschlüssel, `NOT NULL`, `UNIQUE`, `CHECK` und `STRICT`. Jede Regel des Entwurfs muss dabei als Constraint in der DDL stehen, denn was dort fehlt, setzt die Datenbank nicht durch. Danach füllen wir die Tabellen mit `INSERT`, sehen kurz `CREATE TABLE … AS`, `ALTER TABLE` und `DROP TABLE` und klären, für welche Daten (Netze, BIM-Bauteile) relationale Tabellen nicht die beste Wahl sind.
+Der logische Entwurf aus dem Datenbankentwurf ist die Spezifikation, die SQL-DDL mit `CREATE TABLE` ist ihre Implementierung. In diesem Kapitel übersetzen wir den Entwurf des Umweltmonitorings auf Jasmund mit Stationen, Sensortypen, Sensoren und Messungen Schritt für Schritt in SQLite-Tabellen: Datentypen, Primär- und Fremdschlüssel, `NOT NULL`, `UNIQUE`, `CHECK` und `STRICT`. Jede Regel des Entwurfs muss dabei als Constraint in der DDL stehen, denn was dort fehlt, setzt die Datenbank nicht durch. Danach füllen wir die Tabellen mit `INSERT`, löschen Zeilen mit `DELETE` und sehen kurz `CREATE TABLE … AS`, `ALTER TABLE` und `DROP TABLE`.
 
 %%/book
 
@@ -977,110 +977,6 @@ Im Unterschied dazu löscht `DELETE FROM` ohne `WHERE` nur die Zeilen und lässt
 #| output: false
 con.close()
 ```
-
-%%/book
-
-%%slides
-
-
-## SQL ist nicht universell: Netzwerke
-
-%%col 45 55
-
-- Straßen-, Wasser- und Kanalnetze bestehen aus Knoten und Kanten
-- Als Tabellen geht das: `knoten` und `kanten` mit zwei Fremdschlüsseln
-- Jeder weitere Abschnitt eines Weges braucht aber einen weiteren Join oder eine rekursive Abfrage
-- Graphdatenbanken speichern und durchsuchen Netze direkt
-
-%%sep
-
-```sql
-CREATE TABLE knoten (
-    knoten_id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL
-);
-
-CREATE TABLE kanten (
-    kante_id INTEGER PRIMARY KEY,
-    von INTEGER NOT NULL REFERENCES knoten(knoten_id),
-    nach INTEGER NOT NULL REFERENCES knoten(knoten_id),
-    laenge_m REAL NOT NULL CHECK (laenge_m > 0)
-);
-```
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Grenzen relationaler Tabellen: Netze
-
-Relationale Tabellen sind stark, wenn sich Daten klar in Zeilen und Spalten mit festen Beziehungen ordnen lassen. Straßennetze, Wasserversorgungs- und Kanalnetze, die wir bei den [Graphproblemen (S10)](10a_Graphprobleme.page.html) betrachtet haben, lassen sich zwar auch als Tabellen speichern: eine Tabelle `knoten` und eine Tabelle `kanten`, in der jede Kante mit zwei Fremdschlüsseln auf ihren Start- und Endknoten verweist.
-
-```sql
-CREATE TABLE knoten (
-    knoten_id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL
-);
-
-CREATE TABLE kanten (
-    kante_id INTEGER PRIMARY KEY,
-    von INTEGER NOT NULL REFERENCES knoten(knoten_id),
-    nach INTEGER NOT NULL REFERENCES knoten(knoten_id),
-    laenge_m REAL NOT NULL CHECK (laenge_m > 0)
-);
-```
-
-Die typischen Fragen an ein Netz sind aber Wege, Erreichbarkeit und kürzeste Routen. Jeder Schritt entlang eines Weges ist in SQL ein weiterer Join der Tabelle `kanten` mit sich selbst; ein Weg über beliebig viele Abschnitte braucht eine rekursive Abfrage. Graphdatenbanken, die wir bei den [Datenbanktypen (S12)](12b_Datenbanktypen.page.html) kennengelernt haben, speichern Knoten und Kanten direkt und haben Abfragen für Wege eingebaut.
-
-%%/book
-
-%%slides
-
-
-## SQL ist nicht universell: BIM-Bauteile
-
-%%col 45 55
-
-- Jeder Bauteiltyp hat andere Eigenschaften: Wand (Dicke, Material), Fenster (U-Wert, Öffnungsart)
-- In einer Tabelle: eine Spalte je Eigenschaft, in den meisten Zeilen `NULL`
-- Dokumentdatenbanken speichern jedes Bauteil als Dokument mit nur seinen Eigenschaften
-
-%%sep
-
-```json
-{"id": "W-12", "typ": "Wand",
- "dicke_m": 0.24, "material": "Kalksandstein"}
-
-{"id": "F-03", "typ": "Fenster",
- "u_wert": 1.1, "oeffnung": "Dreh-Kipp"}
-```
-
-%%/col
-
-%%note Ingenieurprinzip
-Erst das Informationsmodell verstehen, dann den Datenbanktyp wählen.
-%%/note
-
-%%/slides
-
-%%book
-
-### Grenzen relationaler Tabellen: BIM-Bauteile
-
-Auch Bauwerksmodelle (BIM) passen nicht gut in ein starres Tabellenschema. Jeder Bauteiltyp hat andere Eigenschaften: Eine Wand hat eine Dicke und ein Material, ein Fenster einen U-Wert und eine Öffnungsart, eine Pumpe eine Förderhöhe. In einer einzigen Tabelle bräuchten wir eine Spalte für jede Eigenschaft, die bei den meisten Zeilen leer bliebe. Mit einer Tabelle je Bauteiltyp wächst die Zahl der Tabellen mit jedem neuen Typ, und das Schema muss sich im Projektverlauf ständig ändern. Eine Dokumentdatenbank speichert jedes Bauteil als eigenes Dokument, etwa im JSON-Format, mit genau den Eigenschaften, die es hat:
-
-```json
-{"id": "W-12", "typ": "Wand",
- "dicke_m": 0.24, "material": "Kalksandstein"}
-
-{"id": "F-03", "typ": "Fenster",
- "u_wert": 1.1, "oeffnung": "Dreh-Kipp"}
-```
-
-Die Grundregel lautet deshalb nicht „SQL immer zuerst“, sondern: erst das Informationsmodell verstehen, dann den passenden Datenbanktyp wählen.
-
 
 
 ## Quiz
