@@ -24,7 +24,7 @@ resources:
 >
 > - Linus Torvalds
 
-(Gute Programmierer kümmern sich um Datenstrukturen und ihre Beziehungen.)
+(Schlechte Programmierer kümmern sich um den Code. Gute Programmierer kümmern sich um Datenstrukturen und ihre Beziehungen.)
 
 ### TL;DR
 
@@ -71,11 +71,11 @@ Eine Datenbank wird entworfen, bevor sie implementiert wird. Der konzeptionelle 
 
 Das klassische Entwurfsvorgehen ähnelt dem Wasserfallmodell beim Softwareentwurf:
 
-1. *Anforderungsanalyse*: Welche Anforderungen und Anwendungsfälle stellen sich an die DB?
+1. *Anforderungsanalyse*: Welche Anforderungen und Anwendungsfälle stellen sich an die Datenbank?
 2. *Konzeptioneller Entwurf*: Grobentwurf im ER-Diagramm mit Entitäten, Attributen und Beziehungen
-3. *Logischer Entwurf*: Detailentwurf des konkreten Datenbankschemas für ein spezielles DBMS, normalisiert
-4. *Physikalischer Entwurf*: Primärindexe und Suchindexe zur Zugriffsoptimierung
-5. *Implementation und Test*: Erstellung der Datenbank mit SQL
+3. *Logischer Entwurf*: Detailentwurf, Abbildung auf das relationale Datenmodell, normalisiert
+4. *Physischer Entwurf*: Festlegungen für das Datenbankmanagementsystem (DBMS), z. B. Indizes zur Zugriffsoptimierung
+5. *Implementierung und Test*: Erstellung der Datenbank mit SQL
 6. *Einsatz und Wartung*: Verwendung der Datenbank
 
 %%sep
@@ -92,14 +92,14 @@ Das klassische Entwurfsvorgehen von Datenbanken ähnelt dem Wasserfallmodell bei
 
 - Anforderungsanalyse: Welche Anforderungen und Anwendungsfälle stellen sich an die Datenbank?
 - Konzeptioneller Entwurf: Grobentwurf, in dem im ER-Diagramm die benötigten Entitäten, Attribute und Beziehungen abgebildet werden.
-- Logischer Entwurf: Detailentwurf des konkreten Datenbankschemas für ein spezielles DBMS, das die wirklichen Tabellen in der Datenbank abbildet und normalisiert wird.
-- Physikalischer Entwurf: Finale Festlegung von Primärindexen und zusätzlichen Suchindexen zur Zugriffsoptimierung.
-- Implementation und Test: Erstellung der Datenbank mit SQL.
+- Logischer Entwurf: Detailentwurf, der das Modell auf das relationale Datenmodell abbildet und normalisiert.
+- Physischer Entwurf: Endgültige Festlegungen für ein bestimmtes Datenbankmanagementsystem (DBMS), etwa Indizes zur Zugriffsoptimierung.
+- Implementierung und Test: Erstellung der Datenbank mit SQL.
 - Einsatz und Wartung: Verwendung der Datenbank.
 
 ![Schritte im Datenbankentwurf](images/12c_Datenbanken_Entwurf/entwurfsvorgehen.svg){.ragged}
 
-Entscheidend ist, dass es mit dem konzeptionellen Entwurf einen Grobentwurf gibt, in dem die fachlich notwendigen Entitäten entworfen werden, und einen nachfolgenden Detailentwurf mit dem logischen und physikalischen Entwurf, in dem die eigentlichen Tabellen in einem DBMS abgeleitet werden. Grob- und Detailentwurf unterscheiden sich meist, wie wir im Folgenden sehen.
+Entscheidend ist, dass es mit dem konzeptionellen Entwurf einen Grobentwurf gibt, in dem die fachlich notwendigen Entitäten entworfen werden, und einen nachfolgenden Detailentwurf mit dem logischen und physischen Entwurf, in dem die eigentlichen Tabellen abgeleitet werden. Grob- und Detailentwurf unterscheiden sich meist, wie wir im Folgenden sehen.
 
 %%/book
 
@@ -170,16 +170,19 @@ Eine **Beziehung** (Relationship) ist ein Zusammenhang zwischen zwei oder mehr E
 %%col 40 60
 
 - *Chen-Notation* von Peter Chen, dem Entwickler der ER-Diagramme, 1976
-- *IDEF1X*: Standard bei US-Behörden, 1985
+- *IDEF1X*: 1985 entwickelt, ab 1993 Standard bei US-Behörden (FIPS 184)
 - *Bachman-Notation* von Charles Bachman, 1969
 - *Krähenfuß-Notation* von Gordon Everest, 1976
 - *(min, max)-Notation* von Jean-Raymond Abrial, 1974
-- *UML* als Standard, den die ISO-Normen als Ersatz für ER-Diagramme verwenden
+- *UML*: als ISO/IEC 19505 genormt, heute häufig statt eigener ER-Notationen verwendet
 
 %%sep
 
+![Nach Wikipedia, ERD_Darstellungen.png](images/12c_Datenbanken_Entwurf/notationen.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
+
+%%slide_ref @bachman1969 Bachman (1969); @abrial1974; @everest1976; @fips184; @iso19505
 
 %%/slides
 
@@ -187,7 +190,7 @@ Eine **Beziehung** (Relationship) ist ein Zusammenhang zwischen zwei oder mehr E
 
 ### Diagrammarten
 
-Es gibt verschiedene Varianten von ER-Diagrammen. Gemein ist allen, dass sie Entitäten, Attribute und Beziehungen mit Kardinalitäten darstellen; sie unterscheiden sich vor allem in der Notation, also im Gebrauch von Symbolen. Die Chen-Notation stammt von Peter Chen (1976), IDEF1X war ein Standard bei US-Behörden (1985), die Bachman-Notation geht auf Charles Bachman (1969) zurück, die Krähenfuß-Notation auf Gordon Everest (1976) und die (min, max)-Notation auf Jean-Raymond Abrial (1974). Die ISO-Normen verwenden heute UML als Ersatz für ER-Diagramme.
+Es gibt verschiedene Varianten von ER-Diagrammen. Gemeinsam ist allen, dass sie Entitäten, Attribute und Beziehungen mit Kardinalitäten darstellen; sie unterscheiden sich vor allem in der Notation, also im Gebrauch von Symbolen. Die Chen-Notation stammt von Peter Chen (1976) [@chen1976], die Bachman-Notation geht auf Charles Bachman (1969) zurück [@bachman1969], die Krähenfuß-Notation auf Gordon Everest (1976) [@everest1976] und die (min, max)-Notation auf Jean-Raymond Abrial (1974) [@abrial1974]. IDEF1X wurde 1985 entwickelt und war ab 1993 als FIPS PUB 184 Standard bei US-Behörden [@fips184]. UML ist als ISO/IEC 19505 genormt [@iso19505] und wird heute häufig statt eigener ER-Notationen verwendet.
 
 ![ER-Diagramme in unterschiedlichen Notationen (nach Wikipedia, ERD_Darstellungen.png)](images/12c_Datenbanken_Entwurf/notationen.svg){.ragged}
 
@@ -203,12 +206,12 @@ Wir benutzen im Folgenden die UML-Notation, die auf den UML-Klassendiagrammen au
 
 | Objektorientierung | ER-Diagramme | Relationale Datenbank |
 |------------------------------|------------------------------|------------------------------|
-| Objektinstanz | Entität | Datentupel |
-| Klassen | Entitätstyp | Relationen |
-| Klassendefinition | Entity-Relationship-Modell | Relationenschema |
+| Objekt | Entität | Datentupel |
+| Klasse | Entitätstyp | Relation |
+| Klassendiagramm | ER-Modell | Datenbankschema |
 | Attribute | Attribute | Attribute |
 | Assoziation | Beziehung | Referenz |
-| Multiplizitäten | Kardinalitäten | – |
+| Multiplizität | Kardinalität | – |
 
 %%/slides
 
@@ -216,7 +219,7 @@ Wir benutzen im Folgenden die UML-Notation, die auf den UML-Klassendiagrammen au
 
 ### Begriffsunterschiede
 
-Objektorientierung, ER-Diagramme und relationale Datenbanken benennen ähnliche Konzepte unterschiedlich. Einer Objektinstanz entspricht im ER-Diagramm eine Entität und in der relationalen Datenbank ein Datentupel. Klassen heißen dort Entitätstypen beziehungsweise Relationen, eine Klassendefinition entspricht dem Entity-Relationship-Modell beziehungsweise einem Relationenschema. Attribute heißen überall gleich. Eine Assoziation heißt im ER-Diagramm Beziehung und wird in der Datenbank zu einer Referenz. Die Multiplizitäten der UML heißen im ER-Diagramm Kardinalitäten; die relationale Datenbank kennt sie nicht als eigenes Konzept.
+Objektorientierung, ER-Diagramme und relationale Datenbanken benennen ähnliche Konzepte unterschiedlich. Einem Objekt entspricht im ER-Diagramm eine Entität und in der relationalen Datenbank ein Datentupel. Eine Klasse heißt dort Entitätstyp beziehungsweise Relation, ein Klassendiagramm entspricht dem ER-Modell beziehungsweise dem Datenbankschema. Attribute heißen überall gleich. Eine Assoziation heißt im ER-Diagramm Beziehung und wird in der Datenbank zu einer Referenz. Die Multiplizitäten der UML heißen im ER-Diagramm Kardinalitäten; die relationale Datenbank kennt sie nicht als eigenes Konzept.
 
 %%/book
 
@@ -230,10 +233,10 @@ Objektorientierung, ER-Diagramme und relationale Datenbanken benennen ähnliche 
 
 Eine Tabelle speichert nur Daten in einem festen Schema. Daraus folgt:
 
-- *Methoden*: Datenbanken bieten (meist) keine Methoden an. Das Verhalten bleibt im Programm, das die Datenbank nutzt.
+- *Methoden*: meist keine; das Verhalten bleibt im Programm, das die Datenbank nutzt
 - *Vererbung*: Das Konzept gibt es im ER-Modell und in Tabellen nicht, damit auch keine *Generalisierung* und keinen *Polymorphismus*
 - *Aggregation*: wird zu einer einfachen Beziehung
-- *Kapselung*: keine Sichtbarkeiten (`+`, `-`) wie in UML; den Zugriff regeln Benutzerrechte auf ganze Tabellen
+- *Kapselung*: keine Sichtbarkeiten (`+`, `-`) wie in UML; den Zugriff regeln Benutzerrechte auf Tabellen und Spalten
 
 %%sep
 
@@ -249,7 +252,7 @@ Eine Tabelle speichert nur Daten in einem festen Schema. Daraus folgt:
 
 ![Objektorientierung und relationale Datenbank im Vergleich](images/12c_Datenbanken_Entwurf/oop_vs_rdb.svg){.ragged}
 
-Beide Welten modellieren mit Attributen, die Objektorientierung als Objekte, die relationale Datenbank als Relationen. Eine Tabelle speichert aber nur Daten in einem festen Schema, daraus ergeben sich die Unterschiede. Datenbanken bieten (meist) keine Methoden an. Das Verhalten bleibt im Programm, das die Datenbank nutzt. Vererbung gibt es als Konzept weder im ER-Modell noch in relationalen Tabellen. Damit entfallen auch Generalisierung und Polymorphismus, die auf Vererbung aufbauen. Aggregation und Komposition werden zu einfachen Beziehungen, denn das ER-Modell kennt nur die Beziehung, nicht ihre Art. Kapselung gibt es in beiden Welten, aber unterschiedlich: Die Objektorientierung regelt sie über Sichtbarkeiten einzelner Attribute und Methoden (`+`, `-`), die Datenbank über Benutzerrechte auf ganze Tabellen. Im ER-Diagramm selbst gibt es deshalb keine Sichtbarkeiten.
+Beide Welten modellieren mit Attributen, die Objektorientierung als Objekte, die relationale Datenbank als Relationen. Eine Tabelle speichert aber nur Daten in einem festen Schema; daraus ergeben sich die Unterschiede. Datenbanken bieten meist keine Methoden an, das Verhalten bleibt im Programm, das die Datenbank nutzt. Vererbung gibt es als Konzept weder im ER-Modell noch in relationalen Tabellen. Damit entfallen auch Generalisierung und Polymorphismus, die auf Vererbung aufbauen. Aggregation und Komposition werden zu einfachen Beziehungen, denn das ER-Modell kennt nur die Beziehung, nicht ihre Art. Kapselung gibt es in beiden Welten, aber unterschiedlich: Die Objektorientierung regelt sie über Sichtbarkeiten einzelner Attribute und Methoden (`+`, `-`), die Datenbank über Benutzerrechte auf Tabellen, Spalten und Sichten. Im ER-Diagramm selbst gibt es deshalb keine Sichtbarkeiten.
 
 %%/book
 
@@ -268,7 +271,7 @@ Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nu
 - wie diese [Objekte]{style="color: var(--red-text, #8E524C)"} in Form von **[Klassen]{style="color: var(--red-text, #8E524C)"}** definiert sind,
 - welche **Attribute** [und Methoden]{.fragment .strike} sie besitzen,
 - [wie diese Klassen aufeinander aufbauen (Vererbung),]{.fragment .strike}
-- wie sie miteinander in statischer Beziehung stehen (**Referenzen**)
+- wie sie miteinander in statischer Beziehung stehen (**Assoziationen**)
 - [und wie sie dynamisch interagieren (Verhalten).]{.fragment .strike}
 
 Der [Softwareentwurf]{style="color: var(--red-text, #8E524C)"} gleicht dabei stark dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen, z. B. Bauplänen. Die übliche Modellierungssprache sind [UML-Diagramme]{style="color: var(--red-text, #8E524C)"}.
@@ -281,7 +284,7 @@ Im Datenbankentwurf wird eine Datenbank so entworfen, dass sie nur aus [Entität
 
 - wie diese [Entitätstypen]{style="color: var(--green-text, #52664D)"} in Form von **[Tabellen]{style="color: var(--green-text, #52664D)"}** definiert sind,
 - welche **Attribute** [die Entitäten in Form von Spalten]{style="color: var(--green-text, #52664D)"} besitzen,
-- wie sie miteinander in statischer Beziehung stehen (**[Beziehungen]{style="color: var(--green-text, #52664D)"}**).
+- wie sie miteinander in statischer Beziehung stehen (**[Beziehungstypen]{style="color: var(--green-text, #52664D)"}**).
 
 Der [Datenbankentwurf]{style="color: var(--green-text, #52664D)"} gleicht dabei stark dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen, z. B. Bauplänen. Die übliche Modellierungssprache sind [Entity-Relationship-Diagramme]{style="color: var(--green-text, #52664D)"}.
 
@@ -291,9 +294,9 @@ Der [Datenbankentwurf]{style="color: var(--green-text, #52664D)"} gleicht dabei 
 
 ### Vom Softwareentwurf zum Datenbankentwurf
 
-Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nur aus Objekten besteht. Man modelliert, wie diese Objekte in Form von Klassen definiert sind, welche Attribute und Methoden sie besitzen, wie die Klassen aufeinander aufbauen (Vererbung), wie sie in statischer Beziehung stehen (Referenzen) und wie sie dynamisch interagieren (Verhalten). Die übliche Modellierungssprache sind UML-Diagramme.
+Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nur aus Objekten besteht. Man modelliert, wie diese Objekte in Form von Klassen definiert sind, welche Attribute und Methoden sie besitzen, wie die Klassen aufeinander aufbauen (Vererbung), wie sie in statischer Beziehung stehen (Assoziationen) und wie sie dynamisch interagieren (Verhalten). Die übliche Modellierungssprache sind UML-Diagramme.
 
-Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank wird so entworfen, dass sie nur aus Entitäten besteht: Man modelliert, wie die Entitätstypen in Form von Tabellen definiert sind, welche Attribute sie in Form von Spalten besitzen und wie sie in statischer Beziehung stehen (Beziehungen). Beide Entwürfe gleichen dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen. Die übliche Modellierungssprache des Datenbankentwurfs sind Entity-Relationship-Diagramme.
+Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank wird so entworfen, dass sie nur aus Entitäten besteht: Man modelliert, wie die Entitätstypen in Form von Tabellen definiert sind, welche Attribute sie in Form von Spalten besitzen und wie sie in statischer Beziehung stehen (Beziehungstypen). Beide Entwürfe gleichen dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen. Die übliche Modellierungssprache des Datenbankentwurfs sind Entity-Relationship-Diagramme.
 
 %%/book
 
@@ -303,15 +306,15 @@ Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank
 
 ## UML-Notation für ER-Diagramme
 
-%%col 45 55
+%%col 40 60
 
-- Klassen erhalten die Anmerkung `<<Entity>>`, um sie von normalen Klassen abzugrenzen
+- Klassen erhalten den Stereotyp `«entity»`, um sie von normalen Klassen abzugrenzen
 - Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt
 - *PK* kennzeichnet Primärschlüssel
 - Beziehungen werden mit Assoziationen modelliert
-- Die Leserichtung von Beziehungstypen wird mit `<<` oder `>>` angegeben
+- Die Leserichtung von Beziehungstypen wird mit `<<` oder `>>` angegeben (Kurskonvention)
 - Zahlen an Beziehungen geben die *Kardinalität* an
-- *Methoden gibt es nicht!*
+- Keine Methoden
 
 %%sep
 
@@ -325,9 +328,7 @@ Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank
 
 ### UML-Notation für ER-Diagramme
 
-ER-Diagramme und UML-Klassendiagramme dienen demselben Zweck auf verschiedenen Ebenen: Beide sind Informationsmodelle. Deshalb verwenden wir für ER-Diagramme die UML-Notation, die auf den UML-Klassendiagrammen basiert. Klassen erhalten die Anmerkung `<<Entity>>`, um sie von normalen Klassen abzugrenzen. Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt, Primärschlüssel mit PK gekennzeichnet. Beziehungen zwischen Entitäten werden mit Assoziationen modelliert. Die Leserichtung eines Beziehungstyps wird mit `<<` oder `>>` angegeben, und Zahlen an den Beziehungen geben die Kardinalität an.
-
-Ein wichtiger Unterschied zu UML-Klassendiagrammen ist, dass es in ER-Diagrammen keine Methoden, Vererbung, Polymorphie oder Klassenhierarchien und keine Sichtbarkeiten (`+`, `-`) gibt. Die entsprechenden Symbole verwenden wir also nicht.
+ER-Diagramme und UML-Klassendiagramme dienen demselben Zweck auf verschiedenen Ebenen: Beide sind Informationsmodelle. Deshalb verwenden wir für ER-Diagramme die UML-Notation, die auf den UML-Klassendiagrammen basiert. Klassen erhalten den Stereotyp `«entity»`, um sie von normalen Klassen abzugrenzen. Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt, Primärschlüssel mit PK gekennzeichnet. Beziehungen zwischen Entitäten werden mit Assoziationen modelliert. Die Leserichtung eines Beziehungstyps geben wir mit `<<` oder `>>` an (UML selbst nutzt dafür ein kleines Dreieck am Beziehungsnamen), und Zahlen an den Beziehungen geben die Kardinalität an.
 
 ![Person und Ort in UML-Notation](images/12c_Datenbanken_Entwurf/er_notation.svg){.ragged}
 
@@ -341,15 +342,15 @@ Ein einfaches Beispiel zeigt die Abbildung. Wir haben eine Person, die in einem 
 
 ## Kardinalitäten (Multiplizitäten)
 
-%%col 45 55
+%%col 40 60
 
-Beschreiben die minimale und maximale Anzahl an Beziehungen zwischen Entitäten:
+Die Zahl steht an der Entität, die gezählt wird; beide Enden zusammen ergeben den Typ:
 
 - *geboren in*: eine Person in genau einem Ort (`1`), ein Ort für beliebig viele Personen (`0..*`)
 - *gestorben in*: eine Person in höchstens einem Ort (`0..1`)
 - *macht Urlaub in*: eine Person in beliebig vielen Orten (`0..*`)
 - *war in*: eine Person in mindestens einem Ort (`1..*`)
-- Die Zahl steht an der Entität, die gezählt wird; beide Enden zusammen ergeben den Typ, z. B. N:1 (*geboren in*) oder M:N (*macht Urlaub in*)
+- *geboren in* ist damit N:1, *macht Urlaub in* M:N
 
 %%sep
 
@@ -388,7 +389,7 @@ Erst beide Enden zusammen beschreiben die Beziehung vollständig. Die Maxima erg
 - Unterschiedliche DBMS bieten unterschiedliche Datentypen
 - Komplexe Attribute (Listen, Dictionaries) können nicht direkt gespeichert werden
 - M:N-Beziehungen können nicht als Attribut einer der beiden Entitäten gespeichert werden
-- Redundante Daten (z. B. Sensortyp oder Adressen) mit immer den gleichen Werten kosten unnötig Speicher und sind schlecht zu pflegen (Aktualisierung an vielen Stellen)
+- Redundante Daten (z. B. Adressen) mit immer den gleichen Werten kosten unnötig Speicher und sind schlecht zu pflegen (Aktualisierung an vielen Stellen)
 - Deshalb sind konzeptionelle Datenmodelle oft nicht direkt in einer Datenbank abbildbar
 
 %%/slides
@@ -406,14 +407,14 @@ Der konzeptionelle Entwurf ist noch nicht automatisch ein gutes relationales Sch
 ## Normalisierung
 
 %%def Normalisierung
-Die Normalisierung ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physikalisches Datenmodell. Sie hat den Zweck, Redundanzen (mehrfaches Festhalten des gleichen Sachverhalts) zu minimieren.
+Die Normalisierung ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physisches Datenmodell. Sie hat den Zweck, Redundanzen (mehrfaches Festhalten des gleichen Sachverhalts) zu minimieren.
 %%/def
 
 Dazu werden in neue Tabellen ausgelagert:
 
 - komplexe Attribute
 - M:N-Beziehungen
-- redundante Daten (z. B. Sensortyp)
+- redundante Daten (z. B. Kundenadressen)
 
 %%/slides
 
@@ -421,7 +422,7 @@ Dazu werden in neue Tabellen ausgelagert:
 
 ### Normalisierung
 
-Die **Normalisierung** ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physikalisches Datenmodell. Sie hat den Zweck, Redundanzen, also das mehrfache Festhalten des gleichen Sachverhalts, zu minimieren. Dazu werden neue Tabellen erzeugt und durch Referenzen verknüpft, und zwar für komplexe Attribute (Listen, Dictionaries), für M:N-Beziehungen und für redundante Daten wie den Sensortyp. So vermeidet die Normalisierung Änderungs-, Einfüge- und Löschanomalien: Eine Information, die nur an einer Stelle steht, kann nicht an einer anderen Stelle veraltet sein.
+Die **Normalisierung** ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physisches Datenmodell. Sie hat den Zweck, Redundanzen, also das mehrfache Festhalten des gleichen Sachverhalts, zu minimieren. Dazu werden neue Tabellen erzeugt und durch Referenzen verknüpft, und zwar für komplexe Attribute (Listen, Dictionaries), für M:N-Beziehungen und für redundante Daten wie wiederholte Kundenadressen. So vermeidet die Normalisierung Fehler beim Ändern, Einfügen und Löschen (Anomalien): Eine Information, die nur an einer Stelle steht, kann nicht an einer anderen Stelle veraltet sein.
 
 %%/book
 
@@ -435,12 +436,14 @@ Normalformen stellen fortschreitend strengere Bedingungen an das Datenbankschema
 
 - *1. Normalform:* Alle Attributwerte sind atomar (nicht komplex)
 - *2. Normalform:* Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll abhängig
-- *3. Normalform:* Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig
-- *Boyce-Codd-Normalform:* Jedes Attribut, von dem andere abhängen, ist ein Schlüsselkandidat
+- *3. Normalform:* Nicht-Schlüssel-Attribute hängen nicht über ein anderes Nicht-Schlüssel-Attribut vom Schlüssel ab
+- *Boyce-Codd-Normalform:* Jedes Attribut, von dem andere abhängen, ist ein Kandidatenschlüssel (identifiziert jeden Eintrag eindeutig)
 - *4. Normalform:* Keine voneinander unabhängigen mehrwertigen Abhängigkeiten in einer Tabelle
 - *5. Normalform:* Jede verlustfreie Zerlegung ergibt sich schon aus den Schlüsseln
 
-*Meistens sind nur die ersten drei Normalformen im Datenbank-Alltag relevant.*
+Die ersten drei behandeln wir an einem Beispiel; im Datenbankalltag reichen sie meist aus.
+
+%%slide_ref @codd1970 Codd (1970); @codd1972; @codd1974; @fagin1977; @fagin1979
 
 %%/slides
 
@@ -450,12 +453,12 @@ Normalformen stellen fortschreitend strengere Bedingungen an das Datenbankschema
 
 Man unterscheidet verschiedene Normalformen mit fortschreitend strengeren Bedingungen an das Datenbankschema:
 
-- 1NF, 1. Normalform: Alle Attributwerte sind atomar. Das heißt, dass jede Information innerhalb einer Tabelle eine eigene Tabellenspalte bekommt und zusammenhängende Informationen, wie zum Beispiel die Postleitzahl und der Ort, oder komplexe Attribute wie Listen oder Dictionaries nicht in einer Tabellenspalte gespeichert werden.
-- 2NF, 2. Normalform: Nicht-Schlüssel-Attribute sind von allen Primärschlüsseln voll funktional abhängig. Das heißt, dass nur Informationen, die funktional zusammenhängen, in einer Entität gespeichert werden. Zum Beispiel wird zu einer Bestellposition, die über Bestellnummer und Artikelnummer identifiziert wird, nicht der Artikelname gespeichert: Er hängt nur von der Artikelnummer ab und gehört in eine eigene Entität Artikel. Wenn man ein ER-Diagramm erstellt und über die Entitäten nachdenkt, wendet man die 2. Normalform meist automatisch an.
-- 3NF, 3. Normalform: Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig. Das heißt, dass redundante Attribute, die zusammengehören, zusammen abgespeichert werden. Zum Beispiel wird zu einer Rechnung nicht der Name des Kunden gespeichert, sondern dieser gehört zu einer separaten Entität Kunde, da ein Kunde ja mehrere Rechnungen haben kann. Ebenso treten Postleitzahlen und Ortsnamen paarweise auf und sollten eine separate Entität bilden.
-- BCNF, Boyce-Codd-Normalform: Jedes Attribut, von dem andere Attribute abhängen (Determinante), ist ein Schlüsselkandidat. Ein Beispiel ist eine Adresstabelle mit Straße, Ort und Postleitzahl, deren Schlüssel Straße und Ort sind. Nimmt man vereinfachend an, dass eine Postleitzahl genau einen Ort bestimmt, hängt der Ort, ein Teil des Schlüssels, von der Postleitzahl ab, obwohl sie kein Schlüssel ist. Die 3NF ist erfüllt, die BCNF nicht.
-- 4NF, 4. Normalform: Eine Tabelle enthält keine voneinander unabhängigen mehrwertigen Abhängigkeiten. Speichert eine Tabelle zu jedem Mitarbeiter sowohl seine Sprachen als auch seine Projekte, muss sie jede Kombination aus Sprache und Projekt aufführen, obwohl beides nichts miteinander zu tun hat. Korrekt sind zwei Tabellen: Mitarbeiter und Sprache sowie Mitarbeiter und Projekt.
-- 5NF, 5. Normalform: Jede Verbundabhängigkeit folgt aus den Schlüsselkandidaten. Eine Tabelle lässt sich also nur dann verlustfrei in kleinere Tabellen zerlegen, wenn das schon durch ihre Schlüssel vorgegeben ist.
+- 1NF, 1. Normalform: Alle Attributwerte sind atomar [@codd1970]. Das heißt, dass jede Information innerhalb einer Tabelle eine eigene Tabellenspalte bekommt und zusammenhängende Informationen, wie zum Beispiel die Postleitzahl und der Ort, oder komplexe Attribute wie Listen oder Dictionaries nicht in einer Tabellenspalte gespeichert werden.
+- 2NF, 2. Normalform: Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll funktional abhängig [@codd1972]. Das heißt, dass nur Informationen, die funktional zusammenhängen, in einer Entität gespeichert werden. Zum Beispiel wird zu einer Bestellposition, die über Bestellnummer und Artikelnummer identifiziert wird, nicht der Artikelname gespeichert: Er hängt nur von der Artikelnummer ab und gehört in eine eigene Entität `Item`. Wenn man ein ER-Diagramm erstellt und über die Entitäten nachdenkt, wendet man die 2. Normalform meist automatisch an.
+- 3NF, 3. Normalform: Nicht-Schlüssel-Attribute hängen nicht transitiv, also nicht über ein anderes Nicht-Schlüssel-Attribut, vom Schlüssel ab [@codd1972]. Das heißt, dass redundante Attribute, die zusammengehören, zusammen abgespeichert werden. Zum Beispiel wird zu einer Bestellung nicht der Name des Kunden gespeichert, sondern dieser gehört zu einer separaten Entität `Customer`, da ein Kunde mehrere Bestellungen aufgeben kann. Ebenso treten Postleitzahlen und Ortsnamen paarweise auf und sollten eine separate Entität bilden.
+- BCNF, Boyce-Codd-Normalform: Jedes Attribut, von dem andere Attribute abhängen (eine Determinante), ist ein Kandidatenschlüssel, also eine minimale Attributkombination, die jeden Eintrag eindeutig identifiziert [@codd1974]. Ein Beispiel ist eine Adresstabelle mit Straße, Ort und Postleitzahl, deren Schlüssel Straße und Ort sind. Nimmt man vereinfachend an, dass eine Postleitzahl genau einen Ort bestimmt, hängt der Ort, ein Teil des Schlüssels, von der Postleitzahl ab, obwohl sie kein Schlüssel ist. Die 3NF ist erfüllt, die BCNF nicht.
+- 4NF, 4. Normalform: Eine Tabelle enthält keine voneinander unabhängigen mehrwertigen Abhängigkeiten [@fagin1977]. Speichert eine Tabelle zu jedem Mitarbeiter sowohl seine Sprachen als auch seine Projekte, muss sie jede Kombination aus Sprache und Projekt aufführen, obwohl beides nichts miteinander zu tun hat. Korrekt sind zwei Tabellen: Mitarbeiter und Sprache sowie Mitarbeiter und Projekt.
+- 5NF, 5. Normalform: Jede Verbundabhängigkeit folgt aus den Kandidatenschlüsseln [@fagin1979]. Eine Verbundabhängigkeit besteht, wenn sich eine Tabelle verlustfrei in kleinere Tabellen zerlegen und durch Zusammenfügen wieder herstellen lässt. In der 5NF ist eine solche Zerlegung nur dort möglich, wo sie schon durch die Schlüssel vorgegeben ist.
 
 Meistens sind nur die ersten drei Normalformen im Datenbankentwurf relevant. Höhere Normalformen führen zu sehr vielen kleinteiligen Tabellen, die auch für einfache Anfragen immer durch Joins zusammengesetzt werden müssen, was die Benutzbarkeit stark einschränkt. Am Beispiel einer Bestellung wenden wir die ersten drei Normalformen nacheinander an. Jede Stufe baut auf dem Ergebnis der vorigen auf.
 
@@ -469,7 +472,7 @@ Meistens sind nur die ersten drei Normalformen im Datenbankentwurf relevant. Hö
 
 *1. Normalform:* Alle Attributwerte sind atomar (nicht komplex).
 
-*Verletzt:* Die Bestellung speichert ihre Artikel als Liste im Attribut `artikel`. Ein Attributwert ist damit nicht atomar.
+*Verletzt:* Die Bestellung speichert ihre Artikel als Liste im Attribut `items`. Ein Attributwert ist damit nicht atomar.
 
 ![](images/12c_Datenbanken_Entwurf/nf1.svg){.ragged .nostretch fig-align="center" width="62%"}
 
@@ -479,11 +482,11 @@ Meistens sind nur die ersten drei Normalformen im Datenbankentwurf relevant. Hö
 
 ### Erste Normalform
 
-Die erste Normalform verlangt atomare Attributwerte: Jedes Attribut speichert genau einen Wert, keine Liste und keine verschachtelte Struktur. Eine Bestellung, die ihre Artikel als Liste im Attribut `artikel` speichert, verletzt diese Regel. In einem Wert wären dann viele Artikel versteckt, die sich weder einzeln beschreiben noch einzeln abfragen lassen.
+Die erste Normalform verlangt atomare Attributwerte: Jedes Attribut speichert genau einen Wert, keine Liste und keine verschachtelte Struktur. Eine Bestellung, die ihre Artikel als Liste im Attribut `items` speichert, verletzt diese Regel. In einem Wert wären dann viele Artikel versteckt, die sich weder einzeln beschreiben noch einzeln abfragen lassen.
 
-Die Lösung macht jede Zeile der Liste zu einer eigenen Entität `Position`. Eine Position wird über Bestellnummer und Artikelnummer identifiziert und speichert Artikelname und Menge. Die Bestellung „enthält“ `1..*` Positionen.
+Die Lösung macht jeden Listeneintrag zu einer eigenen Entität `OrderItem`. Eine Position wird über Bestellnummer und Artikelnummer identifiziert und speichert Artikelname und Menge. Die Bestellung „enthält“ `1..*` Positionen.
 
-![Erste Normalform: die Artikelliste wird zur Entität Position](images/12c_Datenbanken_Entwurf/nf1.svg){.ragged}
+![Erste Normalform: die Artikelliste wird zur Entität OrderItem](images/12c_Datenbanken_Entwurf/nf1.svg){.ragged}
 
 %%/book
 
@@ -495,7 +498,7 @@ Die Lösung macht jede Zeile der Liste zu einer eigenen Entität `Position`. Ein
 
 *2. Normalform:* Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll abhängig.
 
-*Verletzt:* Eine Position aus der 1. Normalform wird über `bestell_nr` + `artikel_nr` identifiziert. `artikel_name` hängt nur von `artikel_nr` ab, also nur von *einem Teil* des Schlüssels.
+*Verletzt:* Eine Position aus der 1. Normalform wird über `order_id` und `item_id` identifiziert. `item_name` hängt nur von `item_id` ab, also nur von *einem Teil* des Schlüssels.
 
 ![](images/12c_Datenbanken_Entwurf/nf2.svg){.ragged .nostretch fig-align="center" width="62%"}
 
@@ -505,11 +508,11 @@ Die Lösung macht jede Zeile der Liste zu einer eigenen Entität `Position`. Ein
 
 ### Zweite Normalform
 
-Die zweite Normalform betrifft Entitäten mit zusammengesetztem Schlüssel. Sie verlangt, dass alle Nicht-Schlüssel-Attribute vom gesamten Schlüssel abhängen und nicht nur von einem Teil davon. Die Position aus der 1. Normalform hat den Schlüssel `bestell_nr` + `artikel_nr`. Die Menge hängt vom ganzen Schlüssel ab: Erst Bestellung und Artikel zusammen legen fest, wie viele Stück bestellt wurden. Der Artikelname hängt dagegen nur von der Artikelnummer ab. Er wiederholt sich in jeder Bestellung desselben Artikels, und eine Namensänderung müsste in allen diesen Positionen nachgezogen werden.
+Die zweite Normalform betrifft Entitäten mit zusammengesetztem Schlüssel. Sie verlangt, dass alle Nicht-Schlüssel-Attribute vom gesamten Schlüssel abhängen und nicht nur von einem Teil davon. Die Position aus der 1. Normalform hat den Schlüssel aus `order_id` und `item_id`. Die Menge hängt vom ganzen Schlüssel ab: Erst Bestellung und Artikel zusammen legen fest, wie viele Stück bestellt wurden. Der Artikelname hängt dagegen nur von der Artikelnummer ab. Er wiederholt sich in jeder Bestellung desselben Artikels, und eine Namensänderung müsste in allen diesen Positionen nachgezogen werden.
 
-Die Lösung lagert den Artikelnamen in eine eigene Entität `Artikel` aus. Jede Position „betrifft“ genau einen Artikel. Die Bestellung bleibt unverändert.
+Die Lösung lagert den Artikelnamen in eine eigene Entität `Item` aus. Jede Position „betrifft“ genau einen Artikel. Die Bestellung bleibt unverändert.
 
-![Zweite Normalform: der Artikelname wandert in die Entität Artikel](images/12c_Datenbanken_Entwurf/nf2.svg){.ragged}
+![Zweite Normalform: der Artikelname wandert in die Entität Item](images/12c_Datenbanken_Entwurf/nf2.svg){.ragged}
 
 %%/book
 
@@ -519,11 +522,11 @@ Die Lösung lagert den Artikelnamen in eine eigene Entität `Artikel` aus. Jede 
 
 ## Dritte Normalform
 
-*3. Normalform:* Nicht-Schlüssel-Attribute sind nur vom Primärschlüssel abhängig.
+*3. Normalform:* Nicht-Schlüssel-Attribute hängen nicht über ein anderes Nicht-Schlüssel-Attribut vom Schlüssel ab.
 
-*Verletzt:* In der Bestellung hängen `kunde_name`, `plz` und `ort` von `kunde_nr` ab, also von einem *Nicht-Schlüssel-Attribut*, und nur darüber von `bestell_nr` (transitive Abhängigkeit).
+*Verletzt:* In der Bestellung hängen `customer_name`, `zip_code` und `city` von `customer_id` ab, also von einem Nicht-Schlüssel-Attribut, und nur darüber von `order_id` (transitive Abhängigkeit).
 
-![](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged .nostretch fig-align="center" width="52%"}
+![](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged .nostretch fig-align="center" width="47%"}
 
 %%/slides
 
@@ -531,11 +534,11 @@ Die Lösung lagert den Artikelnamen in eine eigene Entität `Artikel` aus. Jede 
 
 ### Dritte Normalform
 
-Die dritte Normalform verbietet transitive Abhängigkeiten. Der Unterschied zur zweiten Normalform: Dort hängt ein Attribut von einem Teil des Schlüssels ab, hier von einem anderen Nicht-Schlüssel-Attribut. Nach der 2. Normalform erfüllt die Bestellung die 2NF, denn sie hat den einfachen Schlüssel `bestell_nr`. Sie enthält aber neben der Kundennummer auch Name, Postleitzahl und Ort des Kunden. Diese Angaben hängen nicht von der Bestellung ab, sondern vom Kunden. Da ein Kunde mehrere Bestellungen aufgibt, wiederholen sie sich in jeder seiner Bestellungen, und ein Umzug müsste in allen nachgezogen werden.
+Die dritte Normalform verbietet transitive Abhängigkeiten. Der Unterschied zur zweiten Normalform: Dort hängt ein Attribut von einem Teil des Schlüssels ab, hier von einem anderen Nicht-Schlüssel-Attribut. Die Bestellung erfüllt bereits die 2. Normalform, denn sie hat den einfachen Schlüssel `order_id`. Sie enthält aber neben der Kundennummer auch Name, Postleitzahl und Ort des Kunden. Diese Angaben hängen nicht von der Bestellung ab, sondern vom Kunden. Da ein Kunde mehrere Bestellungen aufgibt, wiederholen sie sich in jeder seiner Bestellungen, und ein Umzug müsste in allen nachgezogen werden.
 
-Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität `Kunde` aus. Ein Kunde „gibt“ `0..*` Bestellungen „auf“, und die Bestellung speichert nur noch die Kundennummer. Position und Artikel bleiben unverändert. Streng genommen steckt im Kunden noch eine weitere transitive Abhängigkeit: Der Ort hängt von der Postleitzahl ab, und PLZ und Ort könnten eine eigene Entität bilden.
+Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität `Customer` aus. Ein Kunde „gibt“ `0..*` Bestellungen „auf“, und die Bestellung speichert nur noch die Kundennummer. Position und Artikel bleiben unverändert. Streng genommen steckt im Kunden noch eine weitere transitive Abhängigkeit: Der Ort hängt von der Postleitzahl ab, und PLZ und Ort könnten eine eigene Entität bilden.
 
-![Dritte Normalform: Kundendaten wandern in die Entität Kunde](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged}
+![Dritte Normalform: Kundendaten wandern in die Entität Customer](images/12c_Datenbanken_Entwurf/nf3.svg){.ragged}
 
 %%/book
 
@@ -545,11 +548,13 @@ Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität `Kunde` au
 
 ## Kardinalitäten im logischen Entwurf
 
+Eine Referenz speichert den Schlüssel der anderen Entität.
+
 | Beziehung | Abbildung im logischen Entwurf |
 |---|---|
-| 1:1 | Referenz in einer der beiden Entitäten; jede Entität wird höchstens einmal referenziert |
+| 1:1 | Referenz in einer der beiden Entitäten; jede Entität wird höchstens einmal referenziert: Person → Personalausweis |
 | N:1 | Referenz auf der N-Seite: Person → Geburtsort; bei `1` *immer* gesetzt, bei `0..1` darf sie *leer* bleiben |
-| M:N | neue Entität, die beide Seiten referenziert: *Urlaub* (Person, Ort) für *macht Urlaub in* |
+| M:N | neue Entität, die beide Seiten referenziert: *Vacation* (Person, Place) für *macht Urlaub in* |
 
 %%note Mindestens eins
 `1..*` (eine Person *war in* mindestens einem Ort) ist eine Konsistenzregel. Referenzen allein können sie nicht erzwingen.
@@ -561,13 +566,13 @@ Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität `Kunde` au
 
 ### Kardinalitäten im logischen Entwurf
 
-Entsprechend der 1. Normalform müssen wir Beziehungen nach ihrem Typ unterschiedlich abbilden. Entscheidend sind die Maxima an beiden Enden.
+Beziehungen bilden wir nach ihrem Typ unterschiedlich ab; entscheidend sind die Maxima an beiden Enden. Eine Referenz speichert dabei den Schlüssel der anderen Entität. Bei M:N folgt die Abbildung aus der 1. Normalform: Eine Liste von Referenzen in einer der beiden Entitäten wäre kein atomarer Wert.
 
 | Beziehung | Abbildung |
 |---|---|
-| 1:1 | Referenz in einer der beiden Entitäten. Jede Entität darf höchstens einmal referenziert werden. |
+| 1:1 | Referenz in einer der beiden Entitäten. Jede Entität darf höchstens einmal referenziert werden. Beispiel: Jeder Personalausweis verweist auf genau eine Person. |
 | N:1 | Referenz auf der N-Seite, die auf genau eine Entität der 1-Seite zeigt. Bei der Kardinalität `1` muss sie immer gesetzt sein, bei `0..1` darf sie leer bleiben. Beispiel: Jede Person speichert eine Referenz auf ihren Geburtsort. |
-| M:N | Neue Entität, die beide Seiten referenziert. Beispiel: *macht Urlaub in* wird zur Entität `Urlaub` mit einer Referenz auf die Person und einer auf den Ort; jeder Urlaub ist ein Eintrag. |
+| M:N | Neue Entität, die beide Seiten referenziert. Beispiel: *macht Urlaub in* wird zur Entität `Vacation` mit einer Referenz auf die Person und einer auf den Ort; jeder Urlaub ist ein Eintrag. |
 
 Eine Untergrenze wie `1..*` („eine Person war in mindestens einem Ort“) ist eine Konsistenzregel: Referenzen allein können nicht erzwingen, dass zu jeder Person mindestens ein Eintrag existiert. Wie Referenzen in Tabellen technisch umgesetzt werden, zeigt [Relationale Datenbanken (S13)](13a_RelationaleDatenbanken.page.html).
 
@@ -615,21 +620,21 @@ Zum Abschluss wenden wir den Entwurf auf ein Messnetz auf Jasmund (Rügen) an, w
 
 ## Beispiel – Entitäten und Attribute
 
-%%col 33 33 34
+%%col 33 33 33
 
 ### Station
 
 - `station_id` (PK)
 - `name`
-- `standort`
+- `location`
 
 %%sep
 
 ### Sensor
 
 - `sensor_id` (PK)
-- `typ`
-- `hoehe`
+- `type`
+- `height`
 
 %%sep
 
@@ -642,8 +647,8 @@ Zum Abschluss wenden wir den Entwurf auf ein Messnetz auf Jasmund (Rügen) an, w
 
 %%/col
 
-%%note Entität oder Attribut?
-`standort` ist nur eine Eigenschaft der Station. `Sensor` hat eine eigene Identität und eigene Eigenschaften und wird deshalb ein eigener Entitätstyp.
+%%note Entität und Attribut
+`location` ist nur eine Eigenschaft der Station. `Sensor` hat eine eigene Identität und eigene Eigenschaften und wird deshalb ein eigener Entitätstyp.
 %%/note
 
 %%/slides
@@ -652,9 +657,9 @@ Zum Abschluss wenden wir den Entwurf auf ein Messnetz auf Jasmund (Rügen) an, w
 
 ### Beispiel – Konzeptioneller Entwurf des Monitorings
 
-Aus einer fachlichen Beschreibung lassen sich Entitätstypen meist über die Dinge ableiten, über die dauerhaft Informationen gespeichert werden sollen. Im Umweltmonitoring sind das `Station`, `Sensor` und `Measurement`. Zu jeder Station wollen wir Namen und Standort kennen, zu jedem Sensor Typ und Höhe und zu jeder Messung Zeitpunkt, Wert und Einheit. Jeder Entitätstyp erhält eine eindeutige ID als Primärschlüssel.
+Aus einer fachlichen Beschreibung lassen sich Entitätstypen meist über die Objekte ableiten, über die dauerhaft Informationen gespeichert werden sollen. Im Umweltmonitoring sind das `Station`, `Sensor` und `Measurement`. Zu jeder Station wollen wir Namen und Standort kennen, zu jedem Sensor Typ und Höhe und zu jeder Messung Zeitpunkt, Wert und Einheit. Jeder Entitätstyp erhält eine eindeutige ID als Primärschlüssel.
 
-Die Frage „Ist etwas ein eigener Entitätstyp oder nur ein Attribut?“ ist zentral. `standort` ist nur eine Eigenschaft der Station und braucht deshalb keinen eigenen Kasten. `Sensor` dagegen ist ein eigenständiges Ding mit eigener Identität und eigenen Eigenschaften. Solche Entscheidungen sind der Kern des konzeptionellen Datenbankentwurfs.
+Die Frage „Ist etwas ein eigener Entitätstyp oder nur ein Attribut?“ ist zentral. `location` ist nur eine Eigenschaft der Station und braucht deshalb keinen eigenen Entitätstyp. `Sensor` dagegen ist ein eigenständiges Objekt mit eigener Identität und eigenen Eigenschaften. Solche Entscheidungen sind der Kern des konzeptionellen Datenbankentwurfs.
 
 %%/book
 
@@ -666,14 +671,14 @@ Die Frage „Ist etwas ein eigener Entitätstyp oder nur ein Attribut?“ ist ze
 
 %%col 50 50
 
-### Station ⇄ Sensor
+### Station und Sensor
 
 - Eine Station hat `1..*` Sensoren
 - Ein Sensor gehört zu genau `1` Station
 
 %%sep
 
-### Sensor ⇄ Measurement
+### Sensor und Measurement
 
 - Ein Sensor liefert `0..*` Messungen
 - Eine Messung gehört zu genau `1` Sensor
@@ -695,7 +700,7 @@ Beziehungen erkennt man in natürlicher Sprache oft an Verben wie „hat“, „
 
 ## Beispiel – ER-Diagramm
 
-%%col 35 65
+%%col 40 60
 
 Das ER-Diagramm fasst Entitäten, Attribute, Beziehungen und Kardinalitäten zusammen.
 
@@ -715,7 +720,6 @@ Das vollständige konzeptionelle Modell des Monitorings zeigt die drei Entitäts
 
 ![Konzeptionelles ER-Modell des Umweltmonitorings](images/12c_Datenbanken_Entwurf/monitoring_er.svg){.ragged}
 
-Das Modell muss nicht zwingend als Grafik vorliegen. Eine präzise Textform, die Entitätstypen, Attribute, Schlüssel und Beziehungen eindeutig beschreibt, ist ebenso ein belastbares Entwurfsartefakt. Wer einen fachlichen Zusammenhang nicht in Text beschreiben kann, hat ihn meist auch im Diagramm noch nicht verstanden.
 
 %%/book
 
@@ -729,7 +733,9 @@ Das Modell muss nicht zwingend als Grafik vorliegen. Eine präzise Textform, die
 
 ## Monitoring – 2. Normalform
 
-*Verletzt:* Eine Messung ist durch Sensor und Zeitpunkt bestimmt (Schlüssel `sensor_id` + `timestamp`). `unit` hängt nur von `sensor_id` ab: Ein Sensor misst immer in derselben Einheit.
+Eine Messung ist durch Sensor und Zeitpunkt eindeutig bestimmt. Wir ersetzen `measurement_id` deshalb durch den Schlüssel aus `sensor_id` und `timestamp`.
+
+*Verletzt:* `unit` hängt nur von `sensor_id` ab, einem Teil des Schlüssels: Ein Sensor misst immer in derselben Einheit.
 
 ![](images/12c_Datenbanken_Entwurf/monitoring_2nf.svg){.ragged .nostretch fig-align="center" width="62%"}
 
@@ -751,7 +757,7 @@ Welche Entitäten hat das Monitoring-Beispiel nach der Normalisierung? Wir wende
 
 ## Monitoring – 3. Normalform
 
-*Verletzt:* Im Sensor aus der 2. Normalform hängt `unit` von `typ` ab, einem *Nicht-Schlüssel-Attribut*: Jeder Temperatursensor misst in °C, jeder Pegelsensor in cm.
+*Verletzt:* Im Sensor aus der 2. Normalform hängt `unit` von `type` ab, einem Nicht-Schlüssel-Attribut: Jeder Temperatursensor misst in °C, jeder Pegelsensor in cm.
 
 ![](images/12c_Datenbanken_Entwurf/monitoring_3nf.svg){.ragged .nostretch fig-align="center" width="52%"}
 
@@ -761,9 +767,9 @@ Welche Entitäten hat das Monitoring-Beispiel nach der Normalisierung? Wir wende
 
 ### Monitoring – 3. Normalform
 
-Der Sensor erfüllt nun die 2. Normalform, denn er hat den einfachen Schlüssel `sensor_id`. Er enthält aber eine transitive Abhängigkeit: Die Einheit hängt nicht direkt vom Sensor ab, sondern von seinem Typ. Typ und Einheit bilden deshalb die Entität `SensorTyp`, auf die jeder Sensor über `sensortyp_id` verweist. Ein Sensor mit Typ Temperatur und Einheit cm ist damit nicht mehr möglich.
+Der Sensor erfüllt nun die 2. Normalform, denn er hat den einfachen Schlüssel `sensor_id`. Er enthält aber eine transitive Abhängigkeit: Die Einheit hängt nicht direkt vom Sensor ab, sondern von seinem Typ. Typ und Einheit bilden deshalb die Entität `SensorType`, auf die jeder Sensor über `sensortype_id` verweist. Ein Sensor mit Typ Temperatur und Einheit cm ist damit nicht mehr möglich.
 
-![Monitoring, 3. Normalform: Typ und Einheit bilden die Entität SensorTyp](images/12c_Datenbanken_Entwurf/monitoring_3nf.svg){.ragged}
+![Monitoring, 3. Normalform: Typ und Einheit bilden die Entität SensorType](images/12c_Datenbanken_Entwurf/monitoring_3nf.svg){.ragged}
 
 %%/book
 
@@ -775,11 +781,11 @@ Der Sensor erfüllt nun die 2. Normalform, denn er hat den einfachen Schlüssel 
 
 %%col 40 60
 
-Nach 2NF, 3NF und der Abbildung der Beziehungen erhalten wir *vier Entitätstypen*:
+Nach der 2. und 3. Normalform und der Abbildung der Beziehungen erhalten wir vier Entitätstypen:
 
 - *Station*: Name und Standort
 - *Sensor*: Referenzen auf seine Station und seinen Typ
-- *SensorTyp*: Typ mit Einheit (z. B. Temperatur in °C)
+- *SensorType*: Typ mit Einheit (z. B. Temperatur in °C)
 - *Measurement*: Wert zu Sensor und Zeitpunkt
 - Alle Beziehungen sind N:1, also Referenzen auf der N-Seite
 
@@ -795,16 +801,16 @@ Nach 2NF, 3NF und der Abbildung der Beziehungen erhalten wir *vier Entitätstype
 
 ### Logischer Entwurf des Monitorings
 
-Zum Schluss bilden wir die Beziehungen ab. Eine Station hat `1..*` Sensoren, und ein Sensor gehört zu genau `1` Station: Das ist eine N:1-Beziehung, also speichert der Sensor eine Referenz `station_id` auf seine Station, die immer gesetzt ist. Ebenso verweist er mit `sensortyp_id` auf seinen Typ, und die Messung verweist über `sensor_id`, einen Teil ihres Schlüssels, auf ihren Sensor. Wir erhalten den logischen Entwurf:
+Zum Schluss bilden wir die Beziehungen ab. Eine Station hat `1..*` Sensoren, und ein Sensor gehört zu genau `1` Station: Das ist eine N:1-Beziehung, also speichert der Sensor eine Referenz `station_id` auf seine Station, die immer gesetzt ist. Ebenso verweist er mit `sensortype_id` auf seinen Typ, und die Messung verweist über `sensor_id`, einen Teil ihres Schlüssels, auf ihren Sensor. Wir erhalten den logischen Entwurf:
 
 ![Logischer Entwurf des Umweltmonitorings](images/12c_Datenbanken_Entwurf/monitoring_logisch.svg){.ragged}
 
-Jede Referenz zeigt auf genau eine Entität; M:N-Beziehungen kommen im Monitoring nicht vor, und die Redundanz bei Typ und Einheit ist beseitigt. Im physikalischen Entwurf würde man noch weitere Informationen hinzufügen, etwa Zugriffsrechte oder Suchindizes. Für Suchindizes gilt die Regel, dass häufig gesuchte Attribute beschleunigt werden; für Messdaten ist das typischerweise die Kombination aus Sensor und Zeitpunkt.
+Jede Referenz zeigt auf genau eine Entität; M:N-Beziehungen kommen im Monitoring nicht vor, und die Redundanz bei Typ und Einheit ist beseitigt. Im physischen Entwurf würde man noch weitere Informationen hinzufügen, etwa Zugriffsrechte oder Suchindizes. Für Suchindizes gilt die Regel, dass häufig gesuchte Attribute beschleunigt werden; für Messdaten ist das typischerweise die Kombination aus Sensor und Zeitpunkt.
 
 
 ### Zusammenfassung
 
-Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit UML-Modellen beginnt. ER-Diagramme beschreiben Entitäten, Attribute, Beziehungen und Kardinalitäten; sie sind das Informationsmodell. Der logische Entwurf normalisiert dieses Modell, so dass jede Information genau an einer Stelle steht, und bildet Beziehungen entsprechend ihrer Kardinalität ab. Danach setzen wir das Modell als Tabellen um, und [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) zeigt Abfragen, die nur auf gut entworfenen Tabellen sinnvoll funktionieren.
+Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit UML-Modellen beginnt. ER-Diagramme beschreiben Entitäten, Attribute, Beziehungen und Kardinalitäten; sie sind das Informationsmodell. Der logische Entwurf normalisiert dieses Modell, sodass jede Information genau an einer Stelle steht, und bildet Beziehungen entsprechend ihrer Kardinalität ab. Danach setzen wir das Modell als Tabellen um, und [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) zeigt Abfragen, die nur auf gut entworfenen Tabellen sinnvoll funktionieren.
 
 
 ## Quiz
@@ -828,8 +834,8 @@ Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit 
     1. Anforderungsanalyse
     2. Konzeptioneller Entwurf
     3. Logischer Entwurf
-    4. Physikalischer Entwurf
-    5. Implementation und Test
+    4. Physischer Entwurf
+    5. Implementierung und Test
     6. Einsatz und Wartung
 
 
@@ -851,7 +857,7 @@ Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit 
 
     ### Wie wird eine Entität in der UML-Notation gekennzeichnet?
 
-    - [x] Mit `<<Entity>>`
+    - [x] Mit dem Stereotyp `«entity»`
     - [ ] Mit dem Namen `Entity`
     - [ ] Mit `<Table>`
     - [ ] Gar nicht
@@ -873,7 +879,7 @@ Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit 
     - [ ] Sie ist ein Fehler
 
 
-    ### Sensor `1` — liefert >> — `0..*` Measurement. Wie viele Messungen liefert ein Sensor?
+    ### Sensor `1` liefert >> `0..*` Measurement. Wie viele Messungen liefert ein Sensor?
 
     - [x] Keine bis beliebig viele
     - [ ] Mindestens eine
@@ -913,7 +919,7 @@ Gute Datenbanken beginnen mit konzeptioneller Modellierung, so wie Software mit 
     - [ ] Keine
 
 
-    ### Die Position (Schlüssel `bestell_nr` und `artikel_nr`) speichert den Artikelnamen. Welche Normalform ist verletzt?
+    ### Die Position (Schlüssel `order_id` und `item_id`) speichert den Artikelnamen. Welche Normalform ist verletzt?
 
     - [ ] 1NF
     - [x] 2NF
