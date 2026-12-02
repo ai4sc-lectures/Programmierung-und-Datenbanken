@@ -8,7 +8,7 @@
 
 <meta name="author" content="Joern Ploennigs · AI4SC">
 
-<title>SQL SELECT – Ingenieursinformatik</title>
+<title>Tabellen mit SQL Abfragen – Ingenieursinformatik</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -329,7 +329,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">SQL SELECT</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">Tabellen mit SQL Abfragen</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
@@ -618,7 +618,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">SQL SELECT</span></a>
+ <span class="menu-text">Tabellen mit SQL Abfragen</span></a>
   </div>
 </li>
       </ul>
@@ -698,9 +698,9 @@ div.csl-indent {
   await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
 </script>
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">SQL SELECT</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">Tabellen mit SQL Abfragen</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">SQL SELECT</h1>
+<h1 class="title">Tabellen mit SQL Abfragen</h1>
 </div>
 
 
@@ -841,7 +841,7 @@ div.csl-indent {
 <section id="daten-laden-und-speichern" class="level3">
 <h3 class="anchored" data-anchor-id="daten-laden-und-speichern">Daten laden und speichern</h3>
 <p>Wir öffnen jede CSV-Datei mit <code>urllib.request.urlopen</code> und lesen sie mit <code>pd.read_csv</code> als DataFrame ein. Bei den Baustellen wandeln wir Baubeginn und Bauende in das Textformat <code>JJJJ-MM-TT hh:mm:ss</code> um, damit SQLite sie vergleichen und mit <code>julianday</code> rechnen kann.</p>
-<div id="44b9beec" class="cell" data-execution_count="1">
+<div id="44b9beec" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -946,7 +946,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<div id="5093b4e4" class="cell" data-execution_count="2">
+<div id="5093b4e4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">"https://geo.sv.rostock.de/download/opendata/adressenliste/adressenliste.csv"</span>) <span class="im">as</span> f:</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    adressenliste <span class="op">=</span> pd.read_csv(f, usecols<span class="op">=</span>[<span class="st">"gemeinde_schluessel"</span>, <span class="st">"gemeindeteil_name"</span>, <span class="st">"strasse_name"</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                                            <span class="st">"strasse_schluessel"</span>, <span class="st">"hausnummer"</span>, <span class="st">"hausnummer_zusatz"</span>, <span class="st">"postleitzahl"</span>])</span>
@@ -1025,7 +1025,7 @@ div.csl-indent {
 </div>
 </div>
 </div>
-<div id="8ad61bf9" class="cell" data-execution_count="3">
+<div id="8ad61bf9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">"https://geo.sv.rostock.de/download/opendata/gemeinden_mecklenburg-vorpommern/gemeinden_mecklenburg-vorpommern.csv"</span>) <span class="im">as</span> f:</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    gemeinden <span class="op">=</span> pd.read_csv(f, usecols<span class="op">=</span>[<span class="st">"kreis_name"</span>, <span class="st">"kreis_schluessel"</span>, <span class="st">"gemeindeverband_name"</span>,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                        <span class="st">"gemeindeverband_schluessel"</span>, <span class="st">"gemeinde_name"</span>, <span class="st">"gemeinde_schluessel"</span>])</span>
@@ -1099,7 +1099,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Die drei Tabellen haben eine unterschiedliche Struktur und enthalten jeweils nur einen Teil der Informationen: Eine Baustelle kennt ihre Straße nur über den <code>strasse_schluessel</code>, den Straßennamen und die Gemeinde finden wir erst in den anderen Tabellen. Wir speichern alle drei in einer eigenen SQLite-Datenbank <code>con_hro</code>. SQLite braucht keinen Server und ist in Python enthalten: <code>sqlite3.connect(":memory:")</code> legt die Datenbank im Arbeitsspeicher an (mit einem Dateinamen wie <code>"baustellen.sqlite"</code> stattdessen in einer Datei), und die DataFrame-Methode <code>to_sql</code> schreibt jede Tabelle unter dem angegebenen Namen hinein; <code>index=False</code> lässt den DataFrame-Index weg.</p>
-<div id="34e034b3" class="cell" data-execution_count="4">
+<div id="34e034b3" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>con_hro <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>baustellen.to_sql(<span class="st">"baustellen"</span>, con_hro, index<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>adressenliste.to_sql(<span class="st">"adressenliste"</span>, con_hro, index<span class="op">=</span><span class="va">False</span>)</span>
@@ -1109,7 +1109,7 @@ div.csl-indent {
 <section id="projektion-und-selektion" class="level3">
 <h3 class="anchored" data-anchor-id="projektion-und-selektion">Projektion und Selektion</h3>
 <p>Eine Projektion auf Sparte, Koordinaten und Maßnahme:</p>
-<div id="019cf950" class="cell" data-execution_count="5">
+<div id="019cf950" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"SELECT sparte, latitude, longitude, baumassnahme FROM baustellen"</span>, con_hro).head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <div>
@@ -1168,7 +1168,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Eine Selektion mit zwei Bedingungen liefert alle Baustellen des Straßenbaus und des Hochbaus:</p>
-<div id="305f82ad" class="cell" data-execution_count="6">
+<div id="305f82ad" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT strasse_schluessel, sparte, baumassnahme, baubeginn, bauende</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen</span></span>
@@ -1240,7 +1240,7 @@ div.csl-indent {
 <section id="aggregation-sortierung-und-begrenzung" class="level3">
 <h3 class="anchored" data-anchor-id="aggregation-sortierung-und-begrenzung">Aggregation, Sortierung und Begrenzung</h3>
 <p><code>COUNT(*)</code> liefert die Anzahl der Baustellen. Weil die Ergebnisse Zeile für Zeile übertragen werden, ist diese Anzahl vorher nicht bekannt.</p>
-<div id="8396c960" class="cell" data-execution_count="7">
+<div id="8396c960" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"SELECT COUNT(*) AS anzahl FROM baustellen"</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <div>
@@ -1265,7 +1265,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Mehrere Aggregationen und Berechnungen lassen sich in einer Abfrage kombinieren. <code>julianday</code> wandelt einen Zeitpunkt in eine Tageszahl um, die Differenz von Bauende und Baubeginn ist also die Baudauer in Tagen.</p>
-<div id="2db4f778" class="cell" data-execution_count="8">
+<div id="2db4f778" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl, MIN(baubeginn) AS erster_beginn, MAX(bauende) AS letztes_ende,</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer</span></span>
@@ -1300,7 +1300,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Mit <code>GROUP BY sparte</code> erhalten wir diese Kennwerte je Sparte, mit <code>ORDER BY</code> und <code>LIMIT</code> die drei Sparten mit der längsten mittleren Baudauer:</p>
-<div id="8ea3b936" class="cell" data-execution_count="9">
+<div id="8ea3b936" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT sparte, COUNT(*) AS anzahl,</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer</span></span>
@@ -1351,7 +1351,7 @@ div.csl-indent {
 <section id="verbund-mit-straßen-und-gemeinden" class="level3">
 <h3 class="anchored" data-anchor-id="verbund-mit-straßen-und-gemeinden">Verbund mit Straßen und Gemeinden</h3>
 <p>Um den Straßennamen jeder Baustelle zu erfahren, verbinden wir <code>baustellen</code> und <code>adressenliste</code> über den <code>strasse_schluessel</code>. Zählen wir die Zeilen des Verbunds, erleben wir eine Überraschung:</p>
-<div id="a58d40ec" class="cell" data-execution_count="10">
+<div id="a58d40ec" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
@@ -1380,7 +1380,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Das Ergebnis hat ein Vielfaches der Baustellen als Zeilen. Die Adressenliste enthält jede Straße einmal je Hausnummer, also wird jede Baustelle mit jeder Adresse ihrer Straße kombiniert. <code>DISTINCT</code> entfernt die doppelten Zeilen, wenn wir nur Spalten auswählen, die je Straße gleich sind:</p>
-<div id="beb4b86c" class="cell" data-execution_count="11">
+<div id="beb4b86c" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.baumassnahme, a.gemeindeteil_name, a.strasse_name</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
@@ -1443,7 +1443,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Für die Gemeinde verbinden wir zusätzlich <code>gemeinden</code> über den <code>gemeinde_schluessel</code>:</p>
-<div id="948c56fa" class="cell" data-execution_count="12">
+<div id="948c56fa" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="st">       a.gemeindeteil_name, a.strasse_name, g.gemeinde_name</span></span>
@@ -1538,7 +1538,7 @@ div.csl-indent {
 </div>
 </div>
 <p>Derselbe Verbund lässt sich als <code>NATURAL JOIN</code> schreiben, weil die Schlüsselspalten in allen drei Tabellen gleich heißen und sonst keine Spalte doppelt vorkommt:</p>
-<div id="f521d624" class="cell" data-execution_count="13">
+<div id="f521d624" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen NATURAL JOIN adressenliste NATURAL JOIN gemeinden</span></span>
@@ -1582,7 +1582,7 @@ div.csl-indent {
 <section id="ergebnis-auf-einer-karte" class="level3">
 <h3 class="anchored" data-anchor-id="ergebnis-auf-einer-karte">Ergebnis auf einer Karte</h3>
 <p><code>pd.read_sql</code> liefert das Ergebnis direkt als DataFrame. Da es Breiten- und Längengrad enthält, können wir die Baustellen als GeoJSON-FeatureCollection ausgeben und mit einem GeoJSON-Werkzeug auf einer Karte anzeigen.</p>
-<div id="a17bc37a" class="cell" data-execution_count="14">
+<div id="a17bc37a" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_geojson(df, lat, lon, properties<span class="op">=</span><span class="va">None</span>):</span>
@@ -1595,7 +1595,7 @@ div.csl-indent {
 <span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        })</span>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.dumps({<span class="st">"type"</span>: <span class="st">"FeatureCollection"</span>, <span class="st">"features"</span>: features})</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="53ba6a2f" class="cell" data-execution_count="15">
+<div id="53ba6a2f" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>baustellen_mit_strasse <span class="op">=</span> pd.read_sql(<span class="st">"""</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="st">       a.strasse_name, g.gemeinde_name</span></span>
@@ -1656,7 +1656,7 @@ Midjourney: Moorlandschaft an der Ostseeküste, cf.&nbsp;Caspar David Friedrich
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> sensor_types <span class="kw">AS</span> t <span class="kw">ON</span> se.sensortype_id <span class="op">=</span> t.sensortype_id</span>
 <span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> t.name</span>
 <span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> rohwerte <span class="kw">DESC</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="826b2cde" class="cell" data-execution_count="18">
+<div id="826b2cde" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div>
 
@@ -1725,7 +1725,7 @@ Midjourney: Moorlandschaft an der Ostseeküste, cf.&nbsp;Caspar David Friedrich
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> stations <span class="kw">AS</span> st <span class="kw">ON</span> se.station_id <span class="op">=</span> st.station_id</span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> se.sensortype_id <span class="op">=</span> <span class="dv">1</span></span>
 <span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> st.station_id</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="1df4c108" class="cell" data-execution_count="19">
+<div id="1df4c108" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display" data-execution_count="19">
 <div>
 
@@ -1804,7 +1804,7 @@ Midjourney: Moorlandschaft an der Ostseeküste, cf.&nbsp;Caspar David Friedrich
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> stations <span class="kw">AS</span> st <span class="kw">ON</span> se.station_id <span class="op">=</span> st.station_id</span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> se.sensortype_id <span class="op">=</span> <span class="dv">1</span></span>
 <span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> st.station_id</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="5236950b" class="cell" data-execution_count="20">
+<div id="5236950b" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-display" data-execution_count="20">
 <div>
 

@@ -8009,245 +8009,245 @@
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#sql-abfragen",
     "href": "13c_Datenbanken_SQL_Select.page.html#sql-abfragen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "SQL-Abfragen",
     "text": "SQL-Abfragen\n\nAnfrageoperationen\nIn Tabellen mit SQL anlegen (S13) haben wir mit SQL Tabellen angelegt und gefüllt; jetzt fragen wir sie ab. Eine Datei lesen wir sequentiell von vorne nach hinten. Bei einer relationalen Datenbank gehen wir anders vor: Wir beschreiben mit einer Anfrageoperation, welche Daten wir haben wollen, und die Datenbank berechnet daraus eine neue Tabelle, die Ergebnistabelle. Weil das Ergebnis wieder eine Tabelle ist, lassen sich Anfrageoperationen wie Rechenarten hintereinander ausführen und kombinieren, so wie wir aus Addition und Multiplikation größere Ausdrücke bilden. Dieses System aus Berechnungen über Tabellen heißt Relationenalgebra. Ihre wichtigsten Operationen sind Projektion (Spalten auswählen), Selektion (Zeilen auswählen), Verbund (Tabellen verknüpfen), Umbenennung und Aggregation.\n\n\nProjektion\nFür die Grundoperationen verwenden wir eine kleine Relation Gemeinden mit den Attributen GemeindeID, Name und Einwohner und drei Gemeinden aus dem Landkreis Rostock. Die Projektion wählt bestimmte Spalten einer Tabelle aus, indem wir sie explizit aufzählen. Projizieren wir Gemeinden auf GemeindeID und Name, behält die Ergebnistabelle alle drei Zeilen, verliert aber die Spalte Einwohner.\n\n\n\nProjektion in SQL\nIn SQL schreiben wir die Projektion als SELECT … FROM …. Hinter SELECT stehen die Spalten, die zurückkommen sollen; der Platzhalter * wählt alle Spalten. Hinter FROM steht die Tabelle, aus der wir auswählen. SELECT GemeindeID, Name FROM Gemeinden liefert also die Tabelle mit den Spalten GemeindeID und Name und allen drei Gemeinden.\n\n\nSelektion\nDie Selektion wählt Zeilen aus, und zwar alle Zeilen, für die eine Bedingung erfüllt ist. Für die Bedingungen nutzen wir dieselben Vergleichsoperatoren wie in Python. Mit der Bedingung Einwohner &gt; 5000 bleiben Dummerstorf (7.329) und Sanitz (5.831) übrig, Graal-Müritz (4.278) fällt heraus. Die Spalten bleiben dabei unverändert.\n\n\n\nSelektion in SQL\nIn SQL hängen wir die Selektion als WHERE-Klausel an: SELECT … FROM … WHERE …. SELECT * FROM Gemeinden WHERE Einwohner &gt; 5000 liefert alle Spalten der beiden Gemeinden mit mehr als 5000 Einwohnern. Projektion und Selektion lassen sich in einer Abfrage kombinieren, indem wir hinter SELECT Spalten aufzählen und hinter WHERE eine Bedingung angeben.",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#tabellen-verbinden",
     "href": "13c_Datenbanken_SQL_Select.page.html#tabellen-verbinden",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Tabellen verbinden",
     "text": "Tabellen verbinden\n\nNatürlicher Verbund\nInformationen liegen meist auf mehrere Tabellen verteilt. Neben Gemeinden nehmen wir die Relation Bauwerke {BauwerksID, Bauwerkstyp, GemeindeID} hinzu. Ihr Attribut GemeindeID ist ein Fremdschlüssel: Es verweist auf den Primärschlüssel GemeindeID der Gemeinden und sagt, in welcher Gemeinde ein Bauwerk steht. Der Verbund (englisch Join) kombiniert die Zeilen beider Tabellen überall dort, wo Fremdschlüssel und Primärschlüssel übereinstimmen. Beim natürlichen Verbund werden dafür die Spalten mit gleichem Namen verglichen, hier GemeindeID.\n\n\n\nNatürlicher Verbund – Ergebnis\nDas Ergebnis enthält je Bauwerk eine Zeile, ergänzt um Name und Einwohnerzahl der Gemeinde. Die gemeinsame Spalte GemeindeID erscheint nur einmal. Graal-Müritz steht zweimal im Ergebnis, weil dort zwei Bauwerke stehen. Sanitz fehlt dagegen ganz: Zeilen, deren Schlüsselwert in der anderen Tabelle nicht vorkommt, haben keinen Partner und tauchen im Ergebnis nicht auf. Das ist beim Prüfen einer Abfrage wichtig, denn ein Verbund kann Zeilen verdoppeln und Zeilen verschwinden lassen.\n\n\n\nNatürlicher Verbund in SQL\nIn SQL schreiben wir den natürlichen Verbund als NATURAL JOIN zwischen die beiden Tabellen: SELECT * FROM Bauwerke NATURAL JOIN Gemeinden liefert genau die Ergebnistabelle von oben. NATURAL JOIN vergleicht alle Spalten, die in beiden Tabellen gleich heißen. Das ist bequem, aber riskant: Kommt später in beiden Tabellen eine weitere gleichnamige Spalte hinzu, zum Beispiel Name für den Namen eines Bauwerks, vergleicht der Verbund auch diese und das Ergebnis ändert sich, ohne dass sich die Abfrage geändert hat.\n\n\nKombination von Bedingungen\nVerbund und Selektion lassen sich kombinieren, und Bedingungen lassen sich wie in Python mit AND, OR und NOT verknüpfen. Die Abfrage sucht Hotels in Gemeinden mit mehr als 5000 Einwohnern. Von den drei Zeilen des Verbunds erfüllt nur das Hotel in Dummerstorf beide Bedingungen. Zeichenketten stehen in SQL in einfachen Anführungszeichen ('Hotel'); doppelte Anführungszeichen bezeichnen im SQL-Standard Spalten- oder Tabellennamen.\n\n\nKreuzprodukt von Tabellen\nTrennen wir die Tabellen hinter FROM nur durch ein Komma, bildet SQL das Kreuzprodukt: Jede Zeile der einen Tabelle wird mit jeder Zeile der anderen kombiniert, ohne dass Spalten verglichen werden. SELECT * FROM Bauwerke, Gemeinden liefert 3 × 3 = 9 Zeilen, von denen die meisten fachlich unsinnig sind, etwa die Tankstelle zusammen mit Dummerstorf, obwohl sie in Graal-Müritz steht.\n\n\n\nKreuzprodukt von Bauwerken und Gemeinden: alle 9 Kombinationen\n\n\n\n\nVerbund mit JOIN … ON\nMit JOIN … ON nennen wir die Verknüpfungsbedingung ausdrücklich: SELECT * FROM Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID. Von den 9 Kombinationen des Kreuzprodukts bleiben nur die 3, bei denen Fremd- und Primärschlüssel übereinstimmen. Das Ergebnis enthält dieselben Zeilen wie der natürliche Verbund, die Spalte GemeindeID erscheint aber zweimal, einmal aus jeder Tabelle. Anders als beim NATURAL JOIN hängt die Verknüpfung nicht davon ab, welche Spalten zufällig gleich heißen: Hinter ON steht auf einen Blick, über welche Schlüssel die Tabellen verbunden sind.\n\n\n\nVerbund mit JOIN … ON: von 9 Kombinationen bleiben die 3 mit gleicher GemeindeID\n\n\n\n\nVerbundarten im Vergleich\nJOIN … ON ist ein innerer Verbund (INNER JOIN): Er liefert nur Zeilen, die in beiden Tabellen einen Partner haben. Oft brauchen wir aber auch die Zeilen ohne Partner, etwa alle Gemeinden einschließlich derer ohne Bauwerk. Dafür gibt es äußere Verbünde (Outer Joins). Um alle Fälle zu zeigen, nehmen wir ein viertes Bauwerk hinzu, eine Brücke mit der BauwerksID 5003, die noch keiner Gemeinde zugeordnet ist (GemeindeID ist NULL).\nSELECT g.Name, b.Bauwerkstyp\nFROM Gemeinden AS g\nLEFT JOIN Bauwerke AS b ON g.GemeindeID = b.GemeindeID\nDie Abbildung vergleicht die vier Verbundarten für diese Abfrage, wenn wir LEFT JOIN durch die jeweils andere Art ersetzen. Der INNER JOIN liefert die drei Paare aus Gemeinde und Bauwerk; Sanitz und die Brücke fehlen. Der LEFT JOIN behält zusätzlich alle Zeilen der linken Tabelle (Gemeinden) und füllt die Spalten der rechten Tabelle mit NULL auf, deshalb erscheint Sanitz ohne Bauwerk. Der RIGHT JOIN behält umgekehrt alle Zeilen der rechten Tabelle, hier die Brücke ohne Gemeinde. Der FULL OUTER JOIN behält die Zeilen ohne Partner von beiden Seiten. Links und rechts beziehen sich auf die Reihenfolge der Tabellen in der Abfrage: Bauwerke LEFT JOIN Gemeinden liefert dasselbe wie Gemeinden RIGHT JOIN Bauwerke. SQLite unterstützt RIGHT JOIN und FULL OUTER JOIN seit Version 3.39.\n\n\n\nUmbenennung\nIm Verbund von Bauwerken und Gemeinden steht die Spalte Name neben BauwerksID und Bauwerkstyp. Gemeint ist der Name der Gemeinde, ein Leser könnte aber den Namen des Bauwerks vermuten. Die Umbenennung gibt einer Spalte (oder Tabelle) im Ergebnis einen neuen Namen, hier Name → Gemeindename. In SQL benennen wir mit dem Schlüsselwort AS um, sowohl Spalten im SELECT als auch Tabellen im FROM. Kurze Tabellennamen wie tbl1 sparen Schreibarbeit, sobald wir Spalten über Tabelle.Spalte eindeutig ansprechen müssen. SELECT BauwerksID, Bauwerkstyp, Name AS Gemeindename FROM Bauwerke NATURAL JOIN Gemeinden liefert die Tabelle mit der umbenannten Spalte.",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#aggregieren-und-sortieren",
     "href": "13c_Datenbanken_SQL_Select.page.html#aggregieren-und-sortieren",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Aggregieren und Sortieren",
     "text": "Aggregieren und Sortieren\n\nAggregatfunktionen\nAggregatfunktionen fassen die Werte einer Spalte nach einer festen Vorschrift zu einem Wert zusammen, etwa als Summe oder Anzahl. Ohne weitere Angabe ist das Ergebnis eine Tabelle mit einer Zeile und einer Spalte: Die Summe der Einwohner unserer drei Gemeinden ist 7.329 + 4.278 + 5.831 = 17.438. Sollen mehrere Werte herauskommen, zum Beispiel eine Summe je Landkreis, aggregieren wir nach einer Bedingung; jede Ergebniszeile steht dann für einen Fall. Die häufigsten Aggregatfunktionen sind Summen und Zählungen, dazu kommen Mittelwert, Minimum und Maximum.\n\n\n\nAggregatfunktionen in SQL\nIn SQL schreiben wir die Aggregatfunktion um die Spalte herum, die zusammengefasst werden soll. SELECT COUNT(GemeindeID) FROM Gemeinden zählt die Zeilen und liefert 3, SELECT SUM(Einwohner) FROM Gemeinden summiert die Einwohnerzahlen und liefert 17.438. AVG(Einwohner) liefert den Mittelwert 17.438 / 3 ≈ 5.812,67, MIN(Einwohner) den kleinsten Wert 4.278 (Graal-Müritz) und MAX(Einwohner) den größten Wert 7.329 (Dummerstorf). COUNT(*) zählt alle Zeilen, COUNT(Spalte) nur die Zeilen, in denen die Spalte einen Wert hat. Entscheidend ist, dass die Datenbank die Aggregation selbst ausführt: Wir müssen nicht alle Zeilen herunterladen, um eine Anzahl, ein Minimum oder ein Maximum zu erhalten.\n\n\nBedingte Aggregation in SQL\nGROUP BY teilt die Zeilen in Gruppen mit gleichem Attributwert und wendet die Aggregatfunktion auf jede Gruppe einzeln an. Enthält eine Tabelle Mitarbeiter {MitarbeiterID, Name, Honorar} eine Zeile je Honorarzahlung, liefert SELECT MitarbeiterID, Name, AVG(Honorar) FROM Mitarbeiter GROUP BY MitarbeiterID, Name das mittlere Honorar je Mitarbeiter. Jede Spalte hinter SELECT, die nicht aggregiert wird, gehört auch hinter GROUP BY. SQLite und MySQL akzeptieren zwar auch GROUP BY MitarbeiterID allein, der SQL-Standard und etwa PostgreSQL lehnen das ab, wenn MitarbeiterID in dieser Tabelle kein Schlüssel ist.\nDie Animation zeigt die drei Schritte: Die Zeilen werden nach Mitarbeiter in Gruppen sortiert, je Gruppe wird der Mittelwert der Honorare berechnet, und jede Gruppe wird zu einer Ergebniszeile.\n\n\n\nReferenz: Sortieren und Begrenzen\nORDER BY legt die Reihenfolge der Ergebniszeilen fest, ASC aufsteigend (Standard) und DESC absteigend. SELECT * FROM Gemeinden ORDER BY Einwohner DESC sortiert die Gemeinden nach Einwohnern, die größte zuerst. LIMIT schneidet das Ergebnis nach einer Anzahl von Zeilen ab; mit LIMIT 2 bleiben Dummerstorf (7.329) und Sanitz (5.831).\nOhne ORDER BY ist die Reihenfolge der Zeilen in SQL nicht festgelegt. Wer eine Reihenfolge braucht, muss sie also angeben.",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#praxisbeispiel-baustellen-in-rostock",
     "href": "13c_Datenbanken_SQL_Select.page.html#praxisbeispiel-baustellen-in-rostock",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Praxisbeispiel: Baustellen in Rostock",
     "text": "Praxisbeispiel: Baustellen in Rostock\nInformationen sind in der Praxis meist über verschiedene Systeme und Tabellen verteilt und müssen zusammengeführt werden, um daraus anwendbares Wissen abzuleiten. Die Hansestadt Rostock veröffentlicht viele für das Bau- und Umweltingenieurwesen relevante Daten auf dem OpenData-Portal Rostock, darunter die Liste aller Baustellen, die Liste aller Straßen und Adressen und die Liste aller Gemeinden. An diesen echten Daten wenden wir die Operationen dieses Kapitels noch einmal an. Weil wir die Daten tagesaktuell laden, ändern sich die Ergebnisse von Tag zu Tag.\n\nDaten laden und speichern\nWir öffnen jede CSV-Datei mit urllib.request.urlopen und lesen sie mit pd.read_csv als DataFrame ein. Bei den Baustellen wandeln wir Baubeginn und Bauende in das Textformat JJJJ-MM-TT hh:mm:ss um, damit SQLite sie vergleichen und mit julianday rechnen kann.\n\nimport sqlite3\nimport urllib.request\n\nimport pandas as pd\n\nwith urllib.request.urlopen(\"https://geo.sv.rostock.de/download/opendata/baustellen/baustellen.csv\") as f:\n    baustellen = pd.read_csv(f, usecols=[\"latitude\", \"longitude\", \"strasse_schluessel\", \"sparte\", \"von\", \"nach\",\n                                         \"baubeginn\", \"bauende\", \"verkehrsbeeintraechtigungen\", \"baumassnahme\"])\nfor spalte in [\"baubeginn\", \"bauende\"]:\n    baustellen[spalte] = pd.to_datetime(baustellen[spalte], format=\"%Y/%m/%d %H:%M:%S%z\",\n                                        errors=\"coerce\", utc=True).dt.strftime(\"%Y-%m-%d %H:%M:%S\")\nbaustellen.head()\n\n\n\n\n\n\n\n\nlatitude\nlongitude\nstrasse_schluessel\nsparte\nvon\nnach\nbaubeginn\nbauende\nverkehrsbeeintraechtigungen\nbaumassnahme\n\n\n\n\n0\n54.087915\n12.145973\n00560\nFernwärmeleitung\n8\n11\n2026-11-16 06:00:00\n2026-12-18 15:00:00\nSicherungsmaßnahmen entlang der Straße, Sicher...\nHerstellung Hausanschluss Fernwärme\n\n\n1\n54.088943\n12.110151\n09410\nGebäudesanierung\n40\n42\n2026-10-26 06:00:00\n2026-12-03 17:00:00\nhalbseitige Sperrung, Sicherungsmaßnahmen entl...\nGebäudesanierung\n\n\n2\n54.082687\n12.180022\n09940\nGebäudesanierung\n93\nNaN\n2026-08-16 22:00:00\n2026-12-18 23:00:00\nNaN\nNaN\n\n\n3\n54.088934\n12.106022\n03350\nsonstige temporäre Beschilderung\n11\nNaN\n2026-12-09 11:00:00\n2026-12-09 17:00:00\nNaN\nNaN\n\n\n4\n54.084824\n12.128058\n04370\nsonstige temporäre Beschilderung\n49\nNaN\n2026-12-09 09:00:00\n2026-12-09 18:00:00\nNaN\nNaN\n\n\n\n\n\n\n\n\nwith urllib.request.urlopen(\"https://geo.sv.rostock.de/download/opendata/adressenliste/adressenliste.csv\") as f:\n    adressenliste = pd.read_csv(f, usecols=[\"gemeinde_schluessel\", \"gemeindeteil_name\", \"strasse_name\",\n                                            \"strasse_schluessel\", \"hausnummer\", \"hausnummer_zusatz\", \"postleitzahl\"])\nadressenliste.head()\n\n\n\n\n\n\n\n\ngemeinde_schluessel\ngemeindeteil_name\nstrasse_name\nstrasse_schluessel\nhausnummer\nhausnummer_zusatz\npostleitzahl\n\n\n\n\n0\n130030000000\nSeebad Diedrichshagen\nKantenweg\n12900\n61\nNaN\n18119\n\n\n1\n130030000000\nHinrichshagen\nAn der Hauerschneise\n12920\n10\nNaN\n18146\n\n\n2\n130030000000\nLütten Klein\nStockholmer Str.\n8760\n4\nNaN\n18107\n\n\n3\n130030000000\nLütten Klein\nStockholmer Str.\n8760\n5\nNaN\n18107\n\n\n4\n130030000000\nLütten Klein\nStockholmer Str.\n8760\n6\nNaN\n18107\n\n\n\n\n\n\n\n\nwith urllib.request.urlopen(\"https://geo.sv.rostock.de/download/opendata/gemeinden_mecklenburg-vorpommern/gemeinden_mecklenburg-vorpommern.csv\") as f:\n    gemeinden = pd.read_csv(f, usecols=[\"kreis_name\", \"kreis_schluessel\", \"gemeindeverband_name\",\n                                        \"gemeindeverband_schluessel\", \"gemeinde_name\", \"gemeinde_schluessel\"])\ngemeinden.head()\n\n\n\n\n\n\n\n\nkreis_name\nkreis_schluessel\ngemeindeverband_name\ngemeindeverband_schluessel\ngemeinde_name\ngemeinde_schluessel\n\n\n\n\n0\nVorpommern-Rügen\n13073\nAmt West-Rügen\n130735362\nTrent\n130735362092\n\n\n1\nLudwigslust-Parchim\n13076\nAmt Grabow\n130765657\nBrunow\n130765657021\n\n\n2\nNordwestmecklenburg\n13074\nAmt Neukloster-Warin\n130745457\nBibow\n130745457006\n\n\n3\nLudwigslust-Parchim\n13076\nAmt Sternberger Seenlandschaft\n130765664\nSternberg, Stadt\n130765664128\n\n\n4\nLudwigslust-Parchim\n13076\nAmt Sternberger Seenlandschaft\n130765664\nKloster Tempzin\n130765664167\n\n\n\n\n\n\n\nDie drei Tabellen haben eine unterschiedliche Struktur und enthalten jeweils nur einen Teil der Informationen: Eine Baustelle kennt ihre Straße nur über den strasse_schluessel, den Straßennamen und die Gemeinde finden wir erst in den anderen Tabellen. Wir speichern alle drei in einer eigenen SQLite-Datenbank con_hro. SQLite braucht keinen Server und ist in Python enthalten: sqlite3.connect(\":memory:\") legt die Datenbank im Arbeitsspeicher an (mit einem Dateinamen wie \"baustellen.sqlite\" stattdessen in einer Datei), und die DataFrame-Methode to_sql schreibt jede Tabelle unter dem angegebenen Namen hinein; index=False lässt den DataFrame-Index weg.\n\ncon_hro = sqlite3.connect(\":memory:\")\nbaustellen.to_sql(\"baustellen\", con_hro, index=False)\nadressenliste.to_sql(\"adressenliste\", con_hro, index=False)\ngemeinden.to_sql(\"gemeinden\", con_hro, index=False)\n\n\n\nProjektion und Selektion\nEine Projektion auf Sparte, Koordinaten und Maßnahme:\n\npd.read_sql(\"SELECT sparte, latitude, longitude, baumassnahme FROM baustellen\", con_hro).head()\n\n\n\n\n\n\n\n\nsparte\nlatitude\nlongitude\nbaumassnahme\n\n\n\n\n0\nFernwärmeleitung\n54.087915\n12.145973\nHerstellung Hausanschluss Fernwärme\n\n\n1\nGebäudesanierung\n54.088943\n12.110151\nGebäudesanierung\n\n\n2\nGebäudesanierung\n54.082687\n12.180022\nNaN\n\n\n3\nsonstige temporäre Beschilderung\n54.088934\n12.106022\nNaN\n\n\n4\nsonstige temporäre Beschilderung\n54.084824\n12.128058\nNaN\n\n\n\n\n\n\n\nEine Selektion mit zwei Bedingungen liefert alle Baustellen des Straßenbaus und des Hochbaus:\n\npd.read_sql(\"\"\"\nSELECT strasse_schluessel, sparte, baumassnahme, baubeginn, bauende\nFROM baustellen\nWHERE sparte = 'Straßenbau' OR sparte = 'Hochbau'\n\"\"\", con_hro).head()\n\n\n\n\n\n\n\n\nstrasse_schluessel\nsparte\nbaumassnahme\nbaubeginn\nbauende\n\n\n\n\n0\n03340\nStraßenbau\nFahrbahnreinigung\n2026-12-14 06:00:00\n2026-12-14 15:00:00\n\n\n1\n08440\nHochbau\nNeubau\n2025-07-14 05:00:00\n2027-03-31 14:00:00\n\n\n2\n06070\nHochbau\nNeubau Wohnhaus\n2026-03-27 06:00:00\n2027-02-24 16:00:00\n\n\n3\n02690\nStraßenbau\nAsphaltarbeiten\n2026-11-30 06:00:00\n2026-12-11 17:00:00\n\n\n4\nB0105\nStraßenbau\nWartungs- und Instandsetzungsarbeiten an Wechs...\n2025-12-31 23:00:00\n2026-12-31 23:00:00\n\n\n\n\n\n\n\n\n\nAggregation, Sortierung und Begrenzung\nCOUNT(*) liefert die Anzahl der Baustellen. Weil die Ergebnisse Zeile für Zeile übertragen werden, ist diese Anzahl vorher nicht bekannt.\n\npd.read_sql(\"SELECT COUNT(*) AS anzahl FROM baustellen\", con_hro)\n\n\n\n\n\n\n\n\nanzahl\n\n\n\n\n0\n274\n\n\n\n\n\n\n\nMehrere Aggregationen und Berechnungen lassen sich in einer Abfrage kombinieren. julianday wandelt einen Zeitpunkt in eine Tageszahl um, die Differenz von Bauende und Baubeginn ist also die Baudauer in Tagen.\n\npd.read_sql(\"\"\"\nSELECT COUNT(*) AS anzahl, MIN(baubeginn) AS erster_beginn, MAX(bauende) AS letztes_ende,\n       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer\nFROM baustellen\n\"\"\", con_hro)\n\n\n\n\n\n\n\n\nanzahl\nerster_beginn\nletztes_ende\nmittlere_dauer\n\n\n\n\n0\n274\n2023-02-19 23:00:00\n2029-01-25 23:00:00\n137.731068\n\n\n\n\n\n\n\nMit GROUP BY sparte erhalten wir diese Kennwerte je Sparte, mit ORDER BY und LIMIT die drei Sparten mit der längsten mittleren Baudauer:\n\npd.read_sql(\"\"\"\nSELECT sparte, COUNT(*) AS anzahl,\n       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer\nFROM baustellen\nGROUP BY sparte\nORDER BY mittlere_dauer DESC\nLIMIT 3\n\"\"\", con_hro)\n\n\n\n\n\n\n\n\nsparte\nanzahl\nmittlere_dauer\n\n\n\n\n0\nHochbau\n25\n534.333333\n\n\n1\nAbwasserleitung\n1\n492.958333\n\n\n2\nLichtsignalanlage\n2\n391.500000\n\n\n\n\n\n\n\n\n\nVerbund mit Straßen und Gemeinden\nUm den Straßennamen jeder Baustelle zu erfahren, verbinden wir baustellen und adressenliste über den strasse_schluessel. Zählen wir die Zeilen des Verbunds, erleben wir eine Überraschung:\n\npd.read_sql(\"\"\"\nSELECT COUNT(*) AS anzahl\nFROM baustellen AS b\nJOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel\n\"\"\", con_hro)\n\n\n\n\n\n\n\n\nanzahl\n\n\n\n\n0\n10422\n\n\n\n\n\n\n\nDas Ergebnis hat ein Vielfaches der Baustellen als Zeilen. Die Adressenliste enthält jede Straße einmal je Hausnummer, also wird jede Baustelle mit jeder Adresse ihrer Straße kombiniert. DISTINCT entfernt die doppelten Zeilen, wenn wir nur Spalten auswählen, die je Straße gleich sind:\n\npd.read_sql(\"\"\"\nSELECT DISTINCT b.sparte, b.baumassnahme, a.gemeindeteil_name, a.strasse_name\nFROM baustellen AS b\nJOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel\n\"\"\", con_hro).head()\n\n\n\n\n\n\n\n\nsparte\nbaumassnahme\ngemeindeteil_name\nstrasse_name\n\n\n\n\n0\nFernwärmeleitung\nHerstellung Hausanschluss Fernwärme\nStadtmitte\nAm Wendländer Schilde\n\n\n1\nGebäudesanierung\nGebäudesanierung\nKröpeliner-Tor-Vorstadt\nWaldemarstr.\n\n\n2\nGebäudesanierung\nNaN\nBrinckmansdorf\nZorenappelweg\n\n\n3\nsonstige temporäre Beschilderung\nNaN\nKröpeliner-Tor-Vorstadt\nHansastr.\n\n\n4\nsonstige temporäre Beschilderung\nNaN\nStadtmitte\nKarlstr.\n\n\n\n\n\n\n\nFür die Gemeinde verbinden wir zusätzlich gemeinden über den gemeinde_schluessel:\n\npd.read_sql(\"\"\"\nSELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,\n       a.gemeindeteil_name, a.strasse_name, g.gemeinde_name\nFROM baustellen AS b\nJOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel\nJOIN gemeinden AS g ON a.gemeinde_schluessel = g.gemeinde_schluessel\n\"\"\", con_hro).head()\n\n\n\n\n\n\n\n\nsparte\nlatitude\nlongitude\nbaumassnahme\nbaubeginn\nbauende\ngemeindeteil_name\nstrasse_name\ngemeinde_name\n\n\n\n\n0\nFernwärmeleitung\n54.087915\n12.145973\nHerstellung Hausanschluss Fernwärme\n2026-11-16 06:00:00\n2026-12-18 15:00:00\nStadtmitte\nAm Wendländer Schilde\nRostock, Hanse- und Universitätsstadt\n\n\n1\nGebäudesanierung\n54.088943\n12.110151\nGebäudesanierung\n2026-10-26 06:00:00\n2026-12-03 17:00:00\nKröpeliner-Tor-Vorstadt\nWaldemarstr.\nRostock, Hanse- und Universitätsstadt\n\n\n2\nGebäudesanierung\n54.082687\n12.180022\nNaN\n2026-08-16 22:00:00\n2026-12-18 23:00:00\nBrinckmansdorf\nZorenappelweg\nRostock, Hanse- und Universitätsstadt\n\n\n3\nsonstige temporäre Beschilderung\n54.088934\n12.106022\nNaN\n2026-12-09 11:00:00\n2026-12-09 17:00:00\nKröpeliner-Tor-Vorstadt\nHansastr.\nRostock, Hanse- und Universitätsstadt\n\n\n4\nsonstige temporäre Beschilderung\n54.084824\n12.128058\nNaN\n2026-12-09 09:00:00\n2026-12-09 18:00:00\nStadtmitte\nKarlstr.\nRostock, Hanse- und Universitätsstadt\n\n\n\n\n\n\n\nDerselbe Verbund lässt sich als NATURAL JOIN schreiben, weil die Schlüsselspalten in allen drei Tabellen gleich heißen und sonst keine Spalte doppelt vorkommt:\n\npd.read_sql(\"\"\"\nSELECT COUNT(*) AS anzahl\nFROM baustellen NATURAL JOIN adressenliste NATURAL JOIN gemeinden\n\"\"\", con_hro)\n\n\n\n\n\n\n\n\nanzahl\n\n\n\n\n0\n10422\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarnungNATURAL JOIN mit Vorsicht benutzen\n\n\n\nDer NATURAL JOIN verknüpft über alle gleichnamigen Spalten. Enthielten zwei der Tabellen zusätzlich etwa eine gleichnamige Spalte name, würde er auch diese vergleichen und ein ganz anderes Ergebnis liefern, ohne dass sich die Abfrage geändert hat.\n\n\n\n\nErgebnis auf einer Karte\npd.read_sql liefert das Ergebnis direkt als DataFrame. Da es Breiten- und Längengrad enthält, können wir die Baustellen als GeoJSON-FeatureCollection ausgeben und mit einem GeoJSON-Werkzeug auf einer Karte anzeigen.\n\nimport json\n\ndef to_geojson(df, lat, lon, properties=None):\n    features = []\n    for _, row in df.iterrows():\n        features.append({\n            \"type\": \"Feature\",\n            \"geometry\": {\"type\": \"Point\", \"coordinates\": [row[lon], row[lat]]},\n            \"properties\": {k: row[k] for k in properties or []},\n        })\n    return json.dumps({\"type\": \"FeatureCollection\", \"features\": features})\n\n\nbaustellen_mit_strasse = pd.read_sql(\"\"\"\nSELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,\n       a.strasse_name, g.gemeinde_name\nFROM baustellen AS b\nJOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel\nJOIN gemeinden AS g ON a.gemeinde_schluessel = g.gemeinde_schluessel\n\"\"\", con_hro)\ngeo_json = to_geojson(baustellen_mit_strasse, lat=\"latitude\", lon=\"longitude\",\n                      properties=[\"strasse_name\", \"sparte\", \"baumassnahme\", \"baubeginn\", \"bauende\"])\ngeo_json[:300]\n\n'{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [12.1459725199158, 54.087914810089]}, \"properties\": {\"strasse_name\": \"Am Wendl\\\\u00e4nder Schilde\", \"sparte\": \"Fernw\\\\u00e4rmeleitung\", \"baumassnahme\": \"Herstellung Hausanschluss Fernw\\\\u00e4rme\"'\n\n\n\n\n\nBaustellen in Rostock auf einer Karte (Beispielansicht)",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#beispiel-das-wetscapes2.0-messnetz",
     "href": "13c_Datenbanken_SQL_Select.page.html#beispiel-das-wetscapes2.0-messnetz",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Das WETSCAPES2.0-Messnetz",
     "text": "Beispiel – Das WETSCAPES2.0-Messnetz\nZum Schluss fragen wir eine große, echte Messdatenbank ab. Der Forschungsverbund WETSCAPES2.0 (DFG-Sonderforschungsbereich/Transregio 410) untersucht wiedervernässte Moore in Mecklenburg-Vorpommern. An 154 Messorten in unserem Auszug, vor allem entlang der Flusstalmoore von Recknitz, Trebel und Peene, messen 604 Sensoren Grundwasserstand und -temperatur, Bodentemperatur sowie Lufttemperatur und -feuchte. Die Sensoren senden ihre Werte per Funk in eine Zeitreihen-Datenbank, die seit 2025 rund 9 Millionen Messwerte gesammelt hat (DFG SFB/Transregio 410 WETSCAPES2.0 2026).\nFür die Vorlesung haben wir aus dieser Datenbank einen festen Auszug gezogen: 4,3 Millionen Rohwerte der fünf Messgrößen von Juni 2025 bis November 2026, zusammengefasst zu 164.491 Tagesmitteln je Sensor. Die Druckwerte der Grundwassersonden haben wir dabei wie die Abruf-App des Projekts mit Kabellänge und Rohrhöhe in einen Grundwasserstand relativ zur Geländeoberfläche umgerechnet (in cm, negativ heißt unter Flur). Die Karte zeigt die Messorte; je größer der Punkt, desto mehr Rohwerte liegen von diesem Ort vor.\nPlotly JSON\n\nMessorte des WETSCAPES2.0-Messnetzes, Punktgröße nach Anzahl der Rohwerte; Karte © OpenStreetMap-Mitwirkende, © CARTO\n\nBeispiel – Die Messdatenbank\nDie Daten liegen in denselben vier Tabellen wie das Messnetz aus dem Datenbankentwurf (S12). stations enthält die Messorte mit Breiten- und Längengrad; das sind die Geodaten, über die wir Messwerte später auf eine Karte bringen. sensor_types enthält die fünf Messgrößen mit ihrer Einheit. Ein Gerät im Feld misst oft mehrere Größen, eine Grundwassersonde zum Beispiel Wasserstand und Wassertemperatur; in sensors steht deshalb je Gerät und Messgröße ein eigener Sensor, der über Fremdschlüssel auf seinen Messort und seinen Typ verweist. measurements enthält je Sensor und Tag den Mittelwert value und die Anzahl der Rohwerte anzahl, aus denen er gebildet wurde. Angelegt sind die Tabellen wie im vorigen Kapitel mit CREATE TABLE samt Primär- und Fremdschlüsseln und NOT NULL; nur die Attribute weichen vom Entwurf ab, weil die Daten aus einem echten Messnetz stammen (Koordinaten statt Ortsbeschreibung, Gerätekennung statt Montagehöhe).\n\n\n\nDie WETSCAPES2.0-Messdatenbank mit Beispielzeilen\n\n\n\n\nBeispiel – Messungen je Messgröße\nDie erste Abfrage verschafft einen Überblick: Wie viele Sensoren, Tagesmittel und Rohwerte gibt es je Messgröße? Sie verbindet Messungen über die Sensoren mit den Sensortypen und gruppiert nach Messgröße. COUNT(DISTINCT se.sensor_id) zählt jeden Sensor nur einmal, COUNT(*) zählt die Tagesmittel und SUM(m.anzahl) addiert die Rohwerte, aus denen sie gebildet wurden.\nSELECT t.name AS messgroesse,\n       COUNT(DISTINCT se.sensor_id) AS sensoren,\n       COUNT(*) AS tagesmittel,\n       SUM(m.anzahl) AS rohwerte\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id\nGROUP BY t.name\nORDER BY rohwerte DESC\n\n\n\n\n\n\n\n\n\nmessgroesse\nsensoren\ntagesmittel\nrohwerte\n\n\n\n\n0\nBodentemperatur\n151\n33955\n904948\n\n\n1\nGrundwassertemperatur\n125\n34256\n872410\n\n\n2\nLuftfeuchte\n105\n31763\n840456\n\n\n3\nLufttemperatur\n105\n31762\n840453\n\n\n4\nGrundwasserstand\n118\n32755\n820804\n\n\n\n\n\n\n\nJede Messgröße stützt sich auf über 800.000 Rohwerte. Die Datenbank berechnet diese Zusammenfassung, ohne dass wir die Millionen Einzelwerte in ein Programm laden müssen.\n\n\nBeispiel – Grundwasserstand je Messort\nWie nass sind die Moore? Die Abfrage mittelt den Grundwasserstand über alle Tage je Messort. Weil sie über JOIN auch die Tabelle stations einbezieht, enthält jede Ergebniszeile neben dem Mittelwert den Breiten- und Längengrad des Messorts. Damit lässt sich das Ergebnis direkt als Karte darstellen.\nSELECT st.name, st.latitude, st.longitude,\n       AVG(m.value) AS grundwasser_cm\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN stations AS st ON se.station_id = st.station_id\nWHERE se.sensortype_id = 1\nGROUP BY st.station_id\n\n\n\n\n\n\n\n\n\nname\nlatitude\nlongitude\ngrundwasser_cm\n\n\n\n\n0\nAnklamer Stadtbruch AS_4\n53.80835\n13.88251\n16.159063\n\n\n1\nClose to Drammendorf Eddy-Covariance-Tower\n54.37064\n13.24511\n76.882784\n\n\n2\nKarrendorfer Wiesen KW_1\n54.16296\n13.39696\n1.248367\n\n\n3\nKarrendorfer Wiesen KW_2\n54.15928\n13.38410\n-18.844556\n\n\n4\nKarrendorfer Wiesen KW_3\n54.15759\n13.38919\n-56.097667\n\n\n\n\n\n\n\nPlotly JSON\n\nMittlerer Grundwasserstand je Messort in cm relativ zur Geländeoberfläche (negativ: unter Flur); Karte © OpenStreetMap-Mitwirkende, © CARTO\nAn den meisten Messorten liegt das Grundwasser im Mittel nahe der Geländeoberfläche, wie es für wiedervernässte Moore gewünscht ist; einige Orte liegen deutlich tiefer. Das ist eine Erkenntnis aus der Abfrage: Wer Messdaten auswertet, prüft sie zuerst auf Plausibilität.\n\n\nBeispiel – Sommer und Winter je Messort\nWie stark sinkt das Grundwasser im Sommer? strftime('%m', m.day) liefert den Monat eines Tages. CASE WHEN … THEN m.value END gibt den Messwert nur für die Sommermonate Juni bis August zurück und sonst NULL, und AVG ignoriert NULL-Werte. So berechnet eine einzige Abfrage je Messort den Sommer- und den Wintermittelwert (Dezember bis Februar) und ihre Differenz.\nSELECT st.name, st.latitude, st.longitude,\n       AVG(CASE WHEN strftime('%m', m.day) IN ('06', '07', '08')\n                THEN m.value END)\n     - AVG(CASE WHEN strftime('%m', m.day) IN ('12', '01', '02')\n                THEN m.value END) AS differenz_cm\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN stations AS st ON se.station_id = st.station_id\nWHERE se.sensortype_id = 1\nGROUP BY st.station_id\n\n\n\n\n\n\n\n\n\nname\nlatitude\nlongitude\ndifferenz_cm\n\n\n\n\n0\nAnklamer Stadtbruch AS_4\n53.80835\n13.88251\nNaN\n\n\n1\nClose to Drammendorf Eddy-Covariance-Tower\n54.37064\n13.24511\nNaN\n\n\n2\nKarrendorfer Wiesen KW_1\n54.16296\n13.39696\nNaN\n\n\n3\nKarrendorfer Wiesen KW_2\n54.15928\n13.38410\nNaN\n\n\n4\nKarrendorfer Wiesen KW_3\n54.15759\n13.38919\nNaN\n\n\n\n\n\n\n\nPlotly JSON\n\nGrundwasserstand im Sommer minus Winter je Messort in cm; Karte © OpenStreetMap-Mitwirkende, © CARTO\nAn fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im Mittel um etwa 20 cm. Messorte, für die nur Sommer- oder nur Winterwerte vorliegen, liefern als Differenz NULL und fehlen auf der Karte.",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#quiz",
     "href": "13c_Datenbanken_SQL_Select.page.html#quiz",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Quiz",
     "text": "Quiz\n\n    ---\n    shuffleQuestions: true\n    shuffleAnswers: true\n    ---\n\n    ### Welche Anfrageoperation wählt bestimmte Spalten einer Tabelle aus?\n\n    - [x] Projektion\n    - [ ] Selektion\n    - [ ] Verbund\n    - [ ] Umbenennung\n\n\n    ### Was liefert diese Abfrage?\n    ```sql\n    SELECT * FROM Gemeinden WHERE Einwohner &gt; 5000\n    ```\n    *Angenommen, `Gemeinden` enthält Dummerstorf (7.329), Graal-Müritz (4.278) und Sanitz (5.831).*\n\n    &gt; `WHERE` filtert Zeilen, `*` wählt alle Spalten.\n\n    - [x] Alle Spalten von Dummerstorf und Sanitz\n    - [ ] Alle Spalten von Graal-Müritz\n    - [ ] Nur die Spalte `Einwohner` aller drei Gemeinden\n    - [ ] Alle Spalten aller drei Gemeinden\n\n\n    ### Die Tabelle `Bauwerke(BauwerksID, Bauwerkstyp, GemeindeID)` verweist über den Fremdschlüssel `GemeindeID` auf den Primärschlüssel von `Gemeinden(GemeindeID, Name, Einwohner)`. Die Abfrage soll zu jedem Bauwerk den Namen seiner Gemeinde liefern. Was gehört in die Lücke?\n    ```sql\n    SELECT b.Bauwerkstyp, g.Name\n    FROM Bauwerke AS b\n    JOIN Gemeinden AS g\n      ____\n    ```\n\n    - [x] `ON b.GemeindeID = g.GemeindeID`\n    - [ ] `ON b.BauwerksID = g.GemeindeID`\n    - [ ] `ON b.BauwerksID = b.GemeindeID`\n    - [ ] `GROUP BY g.GemeindeID`\n\n\n    ### Wie viele Zeilen liefert `SELECT * FROM Bauwerke, Gemeinden`, wenn beide Tabellen je 3 Zeilen haben?\n\n    - [x] 9\n    - [ ] 3\n    - [ ] 6\n    - [ ] 0\n\n\n    ### `Bauwerke` und `Gemeinden` haben beide eine Spalte `GemeindeID`. Welche Aussagen zu `SELECT * FROM Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID` im Vergleich zu `NATURAL JOIN` treffen zu?\n\n    &gt; Zwei Antworten sind richtig\n\n    - [x] Hinter `ON` steht ausdrücklich, über welche Schlüssel verbunden wird\n    - [x] Die Spalte `GemeindeID` erscheint im Ergebnis zweimal\n    - [ ] Das Ergebnis ist immer das volle Kreuzprodukt\n    - [ ] Eine neue gleichnamige Spalte `Name` ändert das Ergebnis\n\n\n    ### Was steht für Sanitz im Ergebnis dieser Abfrage?\n    ```sql\n    SELECT g.Name, b.Bauwerkstyp\n    FROM Gemeinden AS g\n    LEFT JOIN Bauwerke AS b ON g.GemeindeID = b.GemeindeID\n    ```\n    *Angenommen, Sanitz steht in `Gemeinden`, aber kein Bauwerk gehört zu Sanitz.*\n\n    &gt; Ein `LEFT JOIN` behält alle Zeilen der linken Tabelle.\n\n    - [x] Eine Zeile mit `Sanitz` und `NULL` als Bauwerkstyp\n    - [ ] Keine Zeile, Sanitz fällt heraus\n    - [ ] Eine Zeile mit `Sanitz` und dem leeren Text `''` als Bauwerkstyp\n    - [ ] Eine Fehlermeldung\n\n\n    ### Was bewirkt `Name AS Gemeindename` im `SELECT`?\n\n    - [x] Die Spalte heißt im Ergebnis `Gemeindename`\n    - [ ] Die Spalte `Name` wird in der Tabelle `Gemeinden` dauerhaft umbenannt\n    - [ ] Es werden nur Zeilen mit dem Namen `Gemeindename` ausgewählt\n    - [ ] Die Spalte `Name` wird aus dem Ergebnis entfernt\n\n\n    ### Welche Form hat das Ergebnis von `SELECT SUM(Einwohner) FROM Gemeinden` ohne `GROUP BY`?\n\n    - [x] Eine Tabelle mit einer Zeile und einer Spalte\n    - [ ] Eine Tabelle mit einer Zeile je Gemeinde\n    - [ ] Eine Liste aller Einwohnerzahlen\n    - [ ] Eine Tabelle mit einer Zeile und drei Spalten\n\n\n    ### Was berechnet diese Abfrage?\n    ```sql\n    SELECT MitarbeiterID, Name, AVG(Honorar)\n    FROM Mitarbeiter\n    GROUP BY MitarbeiterID, Name\n    ```\n    *Die Tabelle `Mitarbeiter` enthält eine Zeile je Honorarzahlung.*\n\n    &gt; `GROUP BY` bildet für jede Kombination der genannten Spalten eine Gruppe.\n\n    - [x] Das mittlere Honorar je Mitarbeiter\n    - [ ] Das mittlere Honorar über alle Zeilen als einen einzigen Wert\n    - [ ] Die Summe aller Honorare\n    - [ ] Das höchste Honorar je Mitarbeiter\n\n\n    ### Was liefert diese Abfrage?\n    ```sql\n    SELECT * FROM Gemeinden\n    ORDER BY Einwohner DESC\n    LIMIT 2\n    ```\n\n    &gt; `DESC` sortiert absteigend, `LIMIT 2` behält die ersten zwei Zeilen.\n\n    - [x] Die zwei Gemeinden mit den meisten Einwohnern\n    - [ ] Die zwei Gemeinden mit den wenigsten Einwohnern\n    - [ ] Die ersten zwei gespeicherten Gemeinden, absteigend sortiert\n    - [ ] Alle Gemeinden absteigend sortiert, aber nur die ersten zwei Spalten",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.page.html#referenzen",
     "href": "13c_Datenbanken_SQL_Select.page.html#referenzen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Referenzen",
     "text": "Referenzen\n\n\nDFG SFB/Transregio 410 WETSCAPES2.0. 2026. „Automated environmental data from rewetted peatlands in Mecklenburg-Vorpommern“. https://retrieval.wetscapes.uni-rostock.de/.",
     "crumbs": [
       "Datenmanagement",
-      "SQL SELECT"
+      "Tabellen mit SQL Abfragen"
     ]
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#hörsaalfrage",
     "href": "13c_Datenbanken_SQL_Select.slide.html#hörsaalfrage",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nDu lässt ein KI-Tool eine SQL-Abfrage zu „Welche Messwerte sind kritisch?“ schreiben. Woran erkennst du, ob sie das richtige Ergebnis liefert?\n\n\n\n\nMidjourney: Engineer comparing result tables at a desk"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#anfrageoperationen-1",
     "href": "13c_Datenbanken_SQL_Select.slide.html#anfrageoperationen-1",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Anfrageoperationen",
     "text": "Anfrageoperationen\n\nDie Tabellen werden nicht wie Dateien sequentiell ausgelesen, sondern wir führen Anfrageoperationen aus\nDiese berechnen aus einer Menge an Tabellen eine neue Ergebnistabelle\nDiese Operationen sind dabei ähnlich wie bekannte Rechenarten kombinierbar\nWir nutzen also ein System aus Berechnungen über Tabellen: eine Relationenalgebra"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#projektion",
     "href": "13c_Datenbanken_SQL_Select.slide.html#projektion",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Projektion",
     "text": "Projektion\n\n\n\nGegeben sei die Relation Gemeinden {GemeindeID, Name, Einwohner}\nProjektion bedeutet das Auswählen bestimmter Spalten durch explizite Auflistung\nBeispiel: GemeindeID, Name"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#projektion-in-sql",
     "href": "13c_Datenbanken_SQL_Select.slide.html#projektion-in-sql",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Projektion in SQL",
     "text": "Projektion in SQL\n\n\nSELECT … FROM …\n\nSELECT wählt die benötigten Spalten (mit * werden alle Spalten gewählt)\nFROM legt die Relationen fest, aus denen ausgewählt wird\n\n\nSELECT GemeindeID, Name\nFROM Gemeinden"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#selektion",
     "href": "13c_Datenbanken_SQL_Select.slide.html#selektion",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Selektion",
     "text": "Selektion\n\n\n\nGegeben sei die Relation Gemeinden {GemeindeID, Name, Einwohner}\nSelektion bedeutet das Auswählen bestimmter Zeilen anhand einer Bedingung\nFür die Bedingungen werden wie gehabt Vergleichsoperatoren genutzt\nBedingung: Einwohner &gt; 5000"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#selektion-in-sql",
     "href": "13c_Datenbanken_SQL_Select.slide.html#selektion-in-sql",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Selektion in SQL",
     "text": "Selektion in SQL\n\n\nSELECT … FROM … WHERE …\n\nWHERE filtert in den ausgewählten Tabellen nach bestimmten Bedingungen\n\n\nSELECT * FROM Gemeinden\nWHERE Einwohner &gt; 5000"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-1",
     "href": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-1",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Natürlicher Verbund",
     "text": "Natürlicher Verbund\nBei einem JOIN kombinieren wir die Einträge aus beiden Tabellen dort, wo Fremdschlüssel und Primärschlüssel übereinstimmen."
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-ergebnis",
     "href": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-ergebnis",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Natürlicher Verbund – Ergebnis",
     "text": "Natürlicher Verbund – Ergebnis\n\n\nDie Verknüpfung über übereinstimmende Spalten ergibt eine neue Tabelle, die die passenden Einträge aus beiden Tabellen enthält.\n\n\n\n\n\n\n\nZeilen ohne Partner fallen weg\n\n\nTupel, deren Attributwert in der jeweiligen Spalte der anderen Relation nicht auftaucht, tauchen auch in der Ergebnistabelle nicht auf. Im Beispiel fehlt Sanitz, weil keines der vorhandenen Bauwerke dort gebaut ist."
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-in-sql",
     "href": "13c_Datenbanken_SQL_Select.slide.html#natürlicher-verbund-in-sql",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Natürlicher Verbund in SQL",
     "text": "Natürlicher Verbund in SQL\n\n\nSELECT … FROM … NATURAL JOIN …\n\nNATURAL JOIN verbindet zwei Tabellen über den natürlichen Verbund\n\n\nSELECT * FROM Bauwerke\nNATURAL JOIN Gemeinden"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#kombination-von-bedingungen",
     "href": "13c_Datenbanken_SQL_Select.slide.html#kombination-von-bedingungen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Kombination von Bedingungen",
     "text": "Kombination von Bedingungen\nBedingungen können wie in Python mit AND und OR kombiniert werden.\nSELECT * FROM Bauwerke\nNATURAL JOIN Gemeinden\nWHERE Einwohner &gt; 5000 AND Bauwerkstyp = 'Hotel'"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#kreuzprodukt-von-tabellen",
     "href": "13c_Datenbanken_SQL_Select.slide.html#kreuzprodukt-von-tabellen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Kreuzprodukt von Tabellen",
     "text": "Kreuzprodukt von Tabellen\n\n\nSELECT … FROM Table1, Table2\n\nTrennt man die Tabellen statt mit NATURAL JOIN mit einem Komma, wird ein Kreuzprodukt gebildet\nJede Zeile der einen Tabelle wird mit jeder Zeile der anderen kombiniert, ohne Vergleich von Spalten\nBeispiel: SELECT * FROM Bauwerke, Gemeinden liefert 3 × 3 = 9 Zeilen"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#verbund-mit-join-on",
     "href": "13c_Datenbanken_SQL_Select.slide.html#verbund-mit-join-on",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Verbund mit JOIN … ON",
     "text": "Verbund mit JOIN … ON\n\n\nSELECT … FROM Table1\nJOIN Table2\n  ON Table1.Foreign = Table2.Primary\n\nON nennt die Verknüpfungsbedingung direkt am Verbund\nVon allen Kombinationen bleiben nur die, bei denen Fremd- und Primärschlüssel übereinstimmen\nBeispiel: Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#verbundarten-im-vergleich",
     "href": "13c_Datenbanken_SQL_Select.slide.html#verbundarten-im-vergleich",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Verbundarten im Vergleich",
     "text": "Verbundarten im Vergleich\n\n\nSELECT g.Name, b.Bauwerkstyp\nFROM Gemeinden AS g\nLEFT JOIN Bauwerke AS b\n  ON g.GemeindeID = b.GemeindeID\n\nzusätzliches Bauwerk 5003 Brücke ohne Gemeinde (GemeindeID ist NULL)\ngelb: Zeilen ohne Partner, die nur der äußere Verbund liefert\ngrau: fehlender Partner wird mit NULL aufgefüllt"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#umbenennung",
     "href": "13c_Datenbanken_SQL_Select.slide.html#umbenennung",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Umbenennung",
     "text": "Umbenennung\n\n\n\nManchmal haben gleiche Attributnamen in verschiedenen Tabellen verschiedene Bedeutungen, besonders beim Erzeugen von Verbunden\nVerbund: Bauwerke ⋈ Gemeinden, Spalten: BauwerksID, Bauwerkstyp, Name\nName ist hier der Name der Gemeinde, nicht des Bauwerks\nUmbenennung: Name → Gemeindename\nIn SQL mit AS, sowohl im SELECT als auch im FROM:\n\nSELECT tbl1.attr1 AS Identifikationsnummer\nFROM Table1 AS tbl1\n\nSELECT BauwerksID, Bauwerkstyp,\n       Name AS Gemeindename\nFROM Bauwerke\nNATURAL JOIN Gemeinden"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#aggregatfunktionen-1",
     "href": "13c_Datenbanken_SQL_Select.slide.html#aggregatfunktionen-1",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Aggregatfunktionen",
     "text": "Aggregatfunktionen\n\n\n\nFassen Spaltenwerte nach einer bestimmten Vorgehensweise zusammen\nBilden dabei standardmäßig eine 1×1-Tabelle als Ergebnis\nSoll mehr als nur ein Wert erscheinen, muss nach einer bestimmten Bedingung aggregiert werden\nGibt es eine Bedingung, repräsentieren die Zeilen verschiedene Fälle\nHäufige Aggregatfunktionen: Summenbildungen oder Zählungen"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#aggregatfunktionen-in-sql",
     "href": "13c_Datenbanken_SQL_Select.slide.html#aggregatfunktionen-in-sql",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Aggregatfunktionen in SQL",
     "text": "Aggregatfunktionen in SQL\n\n\n\n\n\n\n\n\nSELECT COUNT(GemeindeID)\nFROM Gemeinden\n\n3\n\n\nSELECT SUM(Einwohner)\nFROM Gemeinden\n\n17438\n\n\n\n\nSELECT AVG(Einwohner)\nFROM Gemeinden\n\n5812.67\n\n\nSELECT MIN(Einwohner)\nFROM Gemeinden\n\n4278\n\n\nSELECT MAX(Einwohner)\nFROM Gemeinden\n\n7329"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#bedingte-aggregation-in-sql",
     "href": "13c_Datenbanken_SQL_Select.slide.html#bedingte-aggregation-in-sql",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Bedingte Aggregation in SQL",
     "text": "Bedingte Aggregation in SQL\n\n\n\nAggregiert man nach einem bestimmten Attribut, werden nur jeweils die Tupel zusammengefasst (summiert, gezählt, gemittelt, …), die den gleichen Attributwert haben\nHierfür ist in SQL der Befehl GROUP BY zuständig\nBeispiel: Mitarbeiter {MitarbeiterID, Name, Honorar} mit einer Zeile je Honorarzahlung; gesucht ist das mittlere Honorar je Mitarbeiter\n\nSELECT MitarbeiterID, Name, AVG(Honorar)\nFROM Mitarbeiter\nGROUP BY MitarbeiterID, Name"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#referenz-sortieren-und-begrenzen",
     "href": "13c_Datenbanken_SQL_Select.slide.html#referenz-sortieren-und-begrenzen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Referenz: Sortieren und Begrenzen",
     "text": "Referenz: Sortieren und Begrenzen\n\n\nSortierung\nAn ein SELECT kann ORDER BY mit einem Attribut und ASC (aufsteigend) oder DESC (absteigend) angehängt werden. Dadurch wird die Ergebnistabelle nach dieser Spalte sortiert.\n\nSELECT * FROM Gemeinden\nORDER BY Einwohner DESC\n\n\n\nBegrenzung der Ergebnismenge\nLIMIT schneidet die Ergebnistabelle nach einer gewissen Anzahl an Zeilen ab. Hier: die zwei Gemeinden mit der höchsten Einwohnerzahl (Dummerstorf, Sanitz).\n\nSELECT * FROM Gemeinden\nORDER BY Einwohner DESC\nLIMIT 2"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#beispiel-das-wetscapes2.0-messnetz",
     "href": "13c_Datenbanken_SQL_Select.slide.html#beispiel-das-wetscapes2.0-messnetz",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Das WETSCAPES2.0-Messnetz",
     "text": "Beispiel – Das WETSCAPES2.0-Messnetz\n\n\n\nDer Forschungsverbund WETSCAPES2.0 untersucht wiedervernässte Moore in Mecklenburg-Vorpommern\n154 Messorte mit 604 Sensoren für Grundwasser, Boden und Luft\nDie Sensoren funken ihre Werte laufend in eine Zeitreihen-Datenbank: rund 9 Millionen Messwerte seit 2025\nUnser Auszug: 4,3 Millionen Rohwerte aus fünf Messgrößen, als 164.491 Tagesmittel\n\n\nPlotly JSON\n\n\n\nDaten: WETSCAPES2.0, CC BY 4.0\n\n\n\n[DFG SFB/Transregio 410 WETSCAPES2.0, 2026]"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#beispiel-die-messdatenbank",
     "href": "13c_Datenbanken_SQL_Select.slide.html#beispiel-die-messdatenbank",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Die Messdatenbank",
     "text": "Beispiel – Die Messdatenbank\n\n\nDas Messnetz besteht aus vier Tabellen:\n\nstations: Messorte mit Koordinaten\nsensor_types: Messgröße und Einheit\nsensors: ein Sensor je Gerät und Messgröße\nmeasurements: Tagesmittel value und die Anzahl der Rohwerte anzahl"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#beispiel-messungen-je-messgröße",
     "href": "13c_Datenbanken_SQL_Select.slide.html#beispiel-messungen-je-messgröße",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Messungen je Messgröße",
     "text": "Beispiel – Messungen je Messgröße\n\n\nSELECT t.name AS messgroesse,\n       COUNT(DISTINCT se.sensor_id) AS sensoren,\n       COUNT(*) AS tagesmittel,\n       SUM(m.anzahl) AS rohwerte\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id\nGROUP BY t.name\nORDER BY rohwerte DESC\n\n\n\n\n\n\n\n\n\n\nmessgroesse\nsensoren\ntagesmittel\nrohwerte\n\n\n\n\n0\nBodentemperatur\n151\n33955\n904948\n\n\n1\nGrundwassertemperatur\n125\n34256\n872410\n\n\n2\nLuftfeuchte\n105\n31763\n840456\n\n\n3\nLufttemperatur\n105\n31762\n840453\n\n\n4\nGrundwasserstand\n118\n32755\n820804"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#beispiel-grundwasserstand-je-messort",
     "href": "13c_Datenbanken_SQL_Select.slide.html#beispiel-grundwasserstand-je-messort",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Grundwasserstand je Messort",
     "text": "Beispiel – Grundwasserstand je Messort\n\n\nSELECT st.name, st.latitude, st.longitude,\n       AVG(m.value) AS grundwasser_cm\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN stations AS st ON se.station_id = st.station_id\nWHERE se.sensortype_id = 1\nGROUP BY st.station_id\n\nJOIN bringt Messwerte und Koordinaten zusammen\neine Zeile je Messort, als Punkt auf der Karte\n\n\nPlotly JSON"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#beispiel-sommer-und-winter-je-messort",
     "href": "13c_Datenbanken_SQL_Select.slide.html#beispiel-sommer-und-winter-je-messort",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Beispiel – Sommer und Winter je Messort",
     "text": "Beispiel – Sommer und Winter je Messort\n\n\nSELECT st.name, st.latitude, st.longitude,\n       AVG(CASE WHEN strftime('%m', m.day) IN ('06', '07', '08')\n                THEN m.value END)\n     - AVG(CASE WHEN strftime('%m', m.day) IN ('12', '01', '02')\n                THEN m.value END) AS differenz_cm\nFROM measurements AS m\nJOIN sensors AS se ON m.sensor_id = se.sensor_id\nJOIN stations AS st ON se.station_id = st.station_id\nWHERE se.sensortype_id = 1\nGROUP BY st.station_id\n\nPlotly JSON"
   },
   {
     "objectID": "13c_Datenbanken_SQL_Select.slide.html#referenzen",
     "href": "13c_Datenbanken_SQL_Select.slide.html#referenzen",
-    "title": "SQL SELECT",
+    "title": "Tabellen mit SQL Abfragen",
     "section": "Referenzen",
     "text": "Referenzen\n\n\nDFG SFB/Transregio 410 WETSCAPES2.0 (2026). Automated environmental data from rewetted peatlands in Mecklenburg-Vorpommern. https://retrieval.wetscapes.uni-rostock.de/."
   }
