@@ -37,7 +37,7 @@ Relationale Datenbanken bilden das Fundament moderner Informationssysteme und si
 %%slides
 
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie wird aus einem ER-Modell eine echte Datenbank?" capR="Midjourney: Relational Database" imgR="images/13a_RelationaleDatenbanken/mj_databank2.png"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie wird aus einem ER-Modell eine echte Datenbank?" capR="Midjourney: Baum aus vernetzten Datenkästen" imgR="images/13a_RelationaleDatenbanken/mj_databank2.png"}
 
 %%/slides
 
@@ -75,10 +75,12 @@ Eine relationale Datenbank ist ein *Datenbanksystem*, das Informationen in *Tabe
 
 %%sep
 
-| Spalte 1 | Spalte 2 | Spalte 3 |
-|----------|----------|----------|
-| Zeile 1  | ...      | ...      |
-| Zeile 2  | ...      | ...      |
+**stations**
+
+| station_id | name             | standort |
+|-----------:|------------------|----------|
+| 1          | Messstation Nord | Rostock  |
+| 2          | Messstation Süd  | Sanitz   |
 
 %%/col
 
@@ -89,7 +91,7 @@ Eine relationale Datenbank ist ein *Datenbanksystem*, das Informationen in *Tabe
 
 ### Tabellenstruktur und Grundbegriffe
 
-Jede Tabelle in einer relationalen Datenbank besitzt einen eindeutigen Namen (*Relationennamen*), der ihren Inhalt beschreibt. Die *Relation* selbst steht für die Gesamtheit aller Datentupel in dieser Tabelle. Ein *Tupel* entspricht einer einzelnen Zeile und besteht aus einer Abfolge von Attributwerten. Die Bedeutung dieser Werte wird durch das *Relationenschema* festgelegt, das die Spaltennamen und deren Anordnung festlegt.
+Jede Tabelle in einer relationalen Datenbank besitzt einen eindeutigen Namen (*Relationennamen*), der ihren Inhalt beschreibt. Die *Relation* selbst steht für die Gesamtheit aller Datentupel in dieser Tabelle. Ein *Tupel* entspricht einer einzelnen Zeile und besteht aus einer Abfolge von Attributwerten. Die Bedeutung dieser Werte ergibt sich aus dem *Relationenschema*, das die Spaltennamen und deren Anordnung festlegt.
 
 ![](images/13a_RelationaleDatenbanken/relationenschema.svg){.ragged}
 
@@ -107,7 +109,7 @@ Jede Tabelle in einer relationalen Datenbank besitzt einen eindeutigen Namen (*R
 - *Relation* steht für die aktuelle Menge der Datentupel
 - Jedes *Tupel* (eine Zeile) besteht aus einer Abfolge von Attributwerten
 - Reihenfolge und Bedeutung festgelegt durch *Relationenschema*
-- Die Spalten müssen den Attributen aus dem ER-Modell entsprechen
+- Jedes Attribut aus dem ER-Modell wird zu einer Spalte
 
 %%sep
 
@@ -161,10 +163,12 @@ Der Zusammenhang zwischen Tabellen entsteht über *Schlüsselattribute*. Das sin
 
 Schlüssel können als einzelnes Attribut definiert werden oder sich aus einer Menge von Attributen zusammensetzen. Besonders verbreitet sind:
 
-- *Einzelnes Attribut* (zum Beispiel `HausID`) oder *Menge von Attributen* (Straße und Hausnummer)
+- *Einzelnes Attribut* (zum Beispiel `HausID`) oder *Menge von Attributen* (Gemeinde, Straße und Hausnummer; Straße und Hausnummer allein sind nur innerhalb einer Gemeinde eindeutig)
 - *Unique ID (UID)*: eindeutig in der Tabelle
 - *Globally Unique ID (GUID)*: eindeutig in der gesamten Datenbank
 - *Universally Unique Identifier (UUID)*: weltweit eindeutig, ISO-Standard
+
+Der Baustellen-Datensatz der Hansestadt Rostock vergibt zum Beispiel für jede Baustelle eine `uuid`. Zwei Baustellen in derselben Straße mit gleicher Sparte bleiben damit unterscheidbar, auch wenn sich die Reihenfolge der Zeilen ändert.
 
 %%/book
 
@@ -188,10 +192,11 @@ Schlüssel können als einzelnes Attribut definiert werden oder sich aus einer M
 
 Schlüsseltypen:
 
-- *Einzelnes Attribut* (HausID) oder *Menge von Attributen* (Straße+Hausnummer)
+- *Einzelnes Attribut* (HausID) oder *Menge von Attributen* (Gemeinde + Straße + Hausnummer)
 - *Unique ID (UID)*: eindeutig in der Tabelle
 - *Globally Unique ID (GUID)*: eindeutig in der gesamten Datenbank
 - *Universally Unique Identifier (UUID)*: weltweit eindeutig, ISO-Standard
+    - Beispiel: Jede Baustelle im Rostocker OpenData-Datensatz hat eine `uuid`
 
 %%/col
 
@@ -206,7 +211,7 @@ Schlüsseltypen:
 
 Die Stärke relationaler Datenbanken liegt in der Möglichkeit, Tabellen über Schlüssel zu verknüpfen. Dabei werden die eigenen Schlüssel einer Tabelle als *Primärschlüssel* bezeichnet, während Schlüssel anderer Tabellen als *Fremdschlüssel* fungieren. Der Fremdschlüssel verweist dabei immer auf den Primärschlüssel in der anderen Tabelle.
 
-Diese Verknüpfung lässt sich am Beispiel von Gemeinden und Bauwerken veranschaulichen. Die Bauwerke-Tabelle enthält neben der eigenen BauwerksID auch die GemeindeID als Fremdschlüssel. Dadurch wird eine logische Verbindung zur Gemeinden-Tabelle hergestellt, ohne dass Gemeindeinformationen in der Bauwerke-Tabelle wiederholt werden müssen. So können wir beispielsweise alle Hotels in Dummerstorf finden, indem wir Bauwerke mit dem Typ „Hotel“ und der entsprechenden GemeindeID abfragen.
+Diese Verknüpfung lässt sich am Beispiel von Gemeinden und Bauwerken veranschaulichen. Die Bauwerke-Tabelle enthält neben der eigenen BauwerksID auch die GemeindeID als Fremdschlüssel. Dadurch wird eine logische Verbindung zur Gemeinden-Tabelle hergestellt, ohne dass Gemeindeinformationen in der Bauwerke-Tabelle wiederholt werden müssen. So können wir beispielsweise alle Hotels in Dummerstorf finden, indem wir Bauwerke mit dem Typ „Hotel“ und der entsprechenden GemeindeID abfragen. Die Einwohnerzahlen in den Beispieltabellen sind Beispielwerte.
 
 %%col 50 50
 
@@ -243,13 +248,18 @@ Fremdschlüssel: GemeindeID
 
 ## Verweise über Schlüssel
 
-- Die *Schlüssel anderer Tabellen* kann man nutzen, um auf Tupel in diesen zu verweisen
-- Die *eigenen Schlüssel* einer Tabelle heißen *Primärschlüssel* (Primary Key, PK)
-- Die *Schlüssel anderer Tabellen* heißen *Fremdschlüssel* (Foreign Key, FK)
-- Die *Tabellen werden über Schlüssel in Beziehung gesetzt*
-- So wird der Entwurf aus S12 in Tabellenkonsistenz übersetzt
+%%col 35 65
 
-![](images/13a_RelationaleDatenbanken/pk_fk_verweis.svg){.ragged .nostretch fig-align="center" width="80%"}
+- Die *eigenen Schlüssel* einer Tabelle heißen *Primärschlüssel* (Primary Key, PK)
+- Die Schlüssel anderer Tabellen heißen *Fremdschlüssel* (Foreign Key, FK)
+- Über den Fremdschlüssel verweist ein Tupel auf ein Tupel der anderen Tabelle
+- So werden Tabellen über Schlüssel in Beziehung gesetzt
+
+%%sep
+
+![](images/13a_RelationaleDatenbanken/pk_fk_verweis.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
 
 %%/slides
 
@@ -262,13 +272,15 @@ Fremdschlüssel: GemeindeID
 *Integrität* heißt: Die gespeicherten Daten sind korrekt und widerspruchsfrei. Eine *Integritätsbedingung* ist eine Regel, die das Datenbanksystem bei jeder Änderung prüft; Änderungen, die sie verletzen, weist es ab.
 %%/def
 
-Schlüssel definieren wichtige Integritätsbedingungen, die die Qualität und Konsistenz der Daten sicherstellen. Primärschlüssel gewährleisten die *lokale Integrität* der einzelnen Tabelle, indem sie verhindern, dass derselbe Schlüsselwert mehrfach vorkommt. Fremdschlüssel hingegen sichern die *globale Integrität* des gesamten Datenbanksystems, indem sie gewährleisten, dass alle Verweise zwischen Tabellen gültig bleiben.
+Schlüssel definieren wichtige Integritätsbedingungen, die die Qualität und Konsistenz der Daten sicherstellen. Primärschlüssel gewährleisten die *Entitätsintegrität*, also die lokale Integrität der einzelnen Tabelle, indem sie verhindern, dass derselbe Schlüsselwert mehrfach vorkommt oder fehlt. Fremdschlüssel hingegen sichern die *referenzielle Integrität*, also die globale Integrität des gesamten Datenbanksystems, indem sie gewährleisten, dass alle Verweise zwischen Tabellen gültig bleiben.
+
+Die beiden Beispiele auf der Folie zeigen, was das Datenbanksystem abweist. Eine zweite Gemeinde mit der `GemeindeID` 2 verletzt die Entitätsintegrität, denn der Schlüsselwert 2 ist bereits vergeben. Ein Bauwerk mit der `GemeindeID` 9 verletzt die referenzielle Integrität, solange es keine Gemeinde mit der `GemeindeID` 9 gibt: Der Verweis würde ins Leere zeigen. Dieselbe Regel greift beim Löschen: Gemeinde 2 kann nicht gelöscht werden, solange die Tankstelle und die Kirche auf sie verweisen, denn sonst zeigten diese Verweise ins Leere.
 
 Theoretisch knüpft dies an grundlegende Regeln des relationalen Modells nach Codd an: Informationen werden in Tabellen dargestellt, jedes Tupel muss gezielt adressierbar sein und fehlende Werte dürfen nicht mit echten Fachwerten verwechselt werden. Diese Regeln sind kein Selbstzweck, sondern helfen uns später dabei, SQL-Schemata systematisch auf Vollständigkeit und Konsistenz zu prüfen.
 
 Im Ingenieurwesen ist diese Integrität von entscheidender Bedeutung. In einer Baudatenbank muss beispielsweise sichergestellt sein, dass jeder Verweis auf ein Baumaterial tatsächlich zu einem existierenden Material führt. Ein ungültiger Verweis könnte zu Fehlern in der Kostenberechnung oder Materialbeschaffung führen. Ebenso kritisch ist in der Umwelttechnik die korrekte Zuordnung von Messdaten zu ihren Herkunftsstationen, um falsche Schlüsse über Umweltbedingungen zu vermeiden.
 
-Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht „leer“, sondern „Wert unbekannt“ oder „hier nicht anwendbar“. Dadurch arbeitet SQL mit einer dreiwertigen Logik, in der Vergleiche auch „unbekannt“ ergeben können. Integritätsbedingungen reduzieren solche Unklarheiten, beseitigen sie aber nicht automatisch.
+Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht „leer“, sondern „Wert unbekannt“ oder „hier nicht anwendbar“. Dadurch arbeitet SQL mit einer dreiwertigen Logik, in der Vergleiche auch „unbekannt“ ergeben können. Integritätsbedingungen reduzieren solche Unklarheiten, beseitigen sie aber nicht automatisch. Muss ein Attribut außerhalb des Schlüssels immer bekannt sein, etwa der Name einer Gemeinde, legen wir dafür zusätzlich die Bedingung `NOT NULL` fest.
 
 %%/book
 
@@ -283,7 +295,7 @@ Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht „leer“, 
 
 %%col 50 50
 
-### Primärschlüssel: lokale Integrität
+### Primärschlüssel: Entitätsintegrität (lokal)
 
 - Gilt innerhalb einer Tabelle
 - Kein Schlüsselwert doppelt, keiner `NULL`
@@ -291,11 +303,12 @@ Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht „leer“, 
 
 %%sep
 
-### Fremdschlüssel: globale Integrität
+### Fremdschlüssel: referenzielle Integrität (global)
 
 - Gilt zwischen Tabellen
 - Jeder Verweis zeigt auf eine vorhandene Zeile
 - Beispiel: Ein Bauwerk mit `GemeindeID` 9 wird abgewiesen, solange es keine Gemeinde 9 gibt
+- Beispiel: Gemeinde 2 kann nicht gelöscht werden, solange Bauwerke auf sie verweisen
 
 %%/col
 
@@ -369,7 +382,7 @@ Eine Station hat viele Sensoren (`1` zu `1..*`). Der Verweis kann nur in einer d
 %%/col
 
 
-## Lesson Learned {background="#66ccffff" cols40x60 txtL="" capR="https://youtu.be/arj7oStGLkU" imgR="images/13a_RelationaleDatenbanken/procrastbrain.png"}
+## Lesson Learned {background="#66ccffff" cols40x60 txtL="" capR="Tim Urban: Inside the Mind of a Master Procrastinator (TED)" imgR="images/13a_RelationaleDatenbanken/procrastbrain.png"}
 
 
 ## Lessons Learned – Prokrastination {background="#66ccffff"}
@@ -398,7 +411,7 @@ Eine Station hat viele Sensoren (`1` zu `1..*`). Der Verweis kann nur in einer d
     shuffleAnswers: true
     ---
 
-    ### Was implementiert eine relationale Tabelle in dieser Vorlesungsperspektive?
+    ### Was setzt eine relationale Tabelle um?
 
     - [x] Eine Entität oder Beziehung aus dem ER-Modell
     - [ ] Eine beliebige Liste ohne Fachbezug
@@ -426,19 +439,19 @@ Eine Station hat viele Sensoren (`1` zu `1..*`). Der Verweis kann nur in einer d
     - [ ] Es braucht keine Spalte für die Beziehung
     - [ ] Die Beziehung wird nur im ER-Diagramm gespeichert
 
-    ### Welche Integritätsbedingung erzwingt, dass ein Wert vorhanden sein muss?
+    ### Warum eignen sich Zeilennummern nicht als Schlüssel?
 
-    - [x] `NOT NULL`
-    - [ ] `ORDER BY`
-    - [ ] `LIMIT`
-    - [ ] `DISTINCT`
+    - [x] Wird eine Zeile gelöscht, rücken die folgenden nach und ihre Nummern ändern sich
+    - [ ] Zeilennummern können doppelt vorkommen
+    - [ ] Zeilennummern dürfen nicht gespeichert werden
+    - [ ] Zeilennummern sind zu lang
 
-    ### Welche Integritätsbedingung verhindert doppelte Werte in einer Spalte?
+    ### In welcher Tabelle steht bei einer 1:n-Beziehung der Fremdschlüssel?
 
-    - [x] `UNIQUE`
-    - [ ] `GROUP BY`
-    - [ ] `JOIN`
-    - [ ] `VALUES`
+    - [x] In der Tabelle der „n“-Seite, zum Beispiel `sensors.station_id`
+    - [ ] In der Tabelle der „1“-Seite, zum Beispiel `stations.sensor_ids`
+    - [ ] In beiden Tabellen
+    - [ ] In keiner Tabelle, nur im ER-Diagramm
 
 
 ```
