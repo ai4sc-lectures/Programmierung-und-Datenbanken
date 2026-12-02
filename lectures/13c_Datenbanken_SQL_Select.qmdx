@@ -1204,12 +1204,18 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     - [ ] Alle Spalten aller drei Gemeinden
 
 
-    ### `Bauwerke` verweist über den Fremdschlüssel `GemeindeID` auf `Gemeinden`. Im Ergebnis von `SELECT * FROM Bauwerke NATURAL JOIN Gemeinden` fehlt die Gemeinde Sanitz, obwohl sie in `Gemeinden` steht. Warum?
+    ### Die Tabelle `Bauwerke(BauwerksID, Bauwerkstyp, GemeindeID)` verweist über den Fremdschlüssel `GemeindeID` auf den Primärschlüssel von `Gemeinden(GemeindeID, Name, Einwohner)`. Die Abfrage soll zu jedem Bauwerk den Namen seiner Gemeinde liefern. Was gehört in die Lücke?
+    ```sql
+    SELECT b.Bauwerkstyp, g.Name
+    FROM Bauwerke AS b
+    JOIN Gemeinden AS g
+      ____
+    ```
 
-    - [x] Kein Bauwerk verweist auf Sanitz, die Zeile hat keinen Partner
-    - [ ] Sanitz hat zu wenige Einwohner
-    - [ ] Sanitz hat keinen Fremdschlüssel, der auf ein Bauwerk verweist
-    - [ ] Der Primärschlüssel von Sanitz ist `NULL`
+    - [x] `ON b.GemeindeID = g.GemeindeID`
+    - [ ] `ON b.BauwerksID = g.GemeindeID`
+    - [ ] `ON b.BauwerksID = b.GemeindeID`
+    - [ ] `GROUP BY g.GemeindeID`
 
 
     ### Wie viele Zeilen liefert `SELECT * FROM Bauwerke, Gemeinden`, wenn beide Tabellen je 3 Zeilen haben?
