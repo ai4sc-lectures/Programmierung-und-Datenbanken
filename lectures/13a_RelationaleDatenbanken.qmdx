@@ -1,5 +1,5 @@
 ---
-title: "13a Relationale Datenbanken"
+title: "Relationale Datenbanken"
 image-credit: "cf. 'White Relief' by Ben Nicholson, 1935"
 format:
   ai4sc-style-html:
@@ -24,52 +24,55 @@ resources:
 >
 > — Gregory Bateson
 
-%%/book
+### TL;DR
 
-%%book
+Relationale Tabellen sind die Implementierung des ER-Entwurfs aus S12: Entitäten werden zu Tabellen, Attribute zu Spalten, Beziehungen zu Fremdschlüsseln. Primärschlüssel sichern die Integrität der einzelnen Tabelle, Fremdschlüssel die des gesamten Datenbanksystems.
 
 
 ## Einführung in relationale Datenbanken
 
 Relationale Datenbanken bilden das Fundament moderner Informationssysteme und sind aus der heutigen Ingenieurspraxis nicht mehr wegzudenken. In dieser Sitzung betrachten wir Tabellen nicht isoliert, sondern als direkte *Implementierung* des ER-Entwurfs aus S12. Die Leitfrage lautet deshalb: Wie wird aus Entitäten, Attributen und Beziehungen ein belastbares Datenbankschema, das später mit SQL abgefragt werden kann?
 
+%%/book
+
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie wird aus einem ER-Modell eine echte Datenbank?" capR="Midjourney: Relational Database" imgR="images/13a_RelationaleDatenbanken/mj_databank2.png"}
+
+%%/slides
+
+
+%%# Tabellen und Schlüssel
+
+
+
+%%## Relationale Datenbanken - Grundkonzepte
+
+
+%%book
+
 Aus Sicht der Informatik ist eine Relation nicht einfach nur "eine Tabelle", sondern formal eine Teilmenge des kartesischen Produkts mehrerer Wertebereiche. Die Tabelle ist die technische Darstellung dieser Relation. So verbinden wir die mathematische Idee mit einer praktischen Struktur, die in Datenbanksystemen gespeichert und verarbeitet werden kann.
+
 %%def Relationale Datenbank
 Eine relationale Datenbank ist ein *Datenbanksystem*, das Informationen in *Tabellen* (Relationen) speichert, wobei die Daten als *Tupel* (Zeilen) organisiert sind und jede Spalte (Attribut) einen definierten Datentyp besitzt.
 %%/def
+
 Wichtig ist außerdem die Unterscheidung zwischen *Relationenschema* und *Relation*: Das Schema beschreibt Struktur und Attribute einer Tabelle, die Relation ist die aktuelle Menge der Tupel. Für uns ist zentral: Tabellen setzen Entitäten und Beziehungen aus dem ER-Modell technisch um. Für Ingenieure bedeutet dies beispielsweise, dass Projektdaten, Materiallisten und Kostenkalkulationen in separaten, aber verknüpften Tabellen gespeichert werden können.
 
 %%/book
 
 %%slides
 
-
-## Relationale Datenbanken {background="#E2F0D9" cols40x60 txtL="Wie wird aus dem ER-Modell aus S12 eine echte Datenbank?" capR="Midjourney: Relational Database" imgR="images/13a_RelationaleDatenbanken/mj_databank2.png"}
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-%%/slides
-
-%%slides
-
-
-## Relationale Datenbanken - Grundkonzepte
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-Aus S12 kennen wir bereits Entitäten, Attribute und Beziehungen. Jetzt geht es darum, daraus eine Datenbankstruktur zu machen, die sowohl fachlich korrekt als auch technisch überprüfbar ist.
-
 %%def Relationale Datenbank
 Eine relationale Datenbank ist ein *Datenbanksystem*, das Informationen in *Tabellen* (Relationen) speichert, wobei die Daten als *Tupel* (Zeilen) organisiert sind und jede Spalte (Attribut) einen definierten Datentyp besitzt.
 %%/def
+
 %%col 50 50
 
 - Daten sind in Tabellenstrukturen (*Relationenschemata*) organisiert
-- Formal ist eine *Relation* eine Teilmenge eines kartesischen Produkts von Wertebereichen
-- Die Tabelle ist die technische Darstellung dieser Relation
+- *Relation* ist hierbei der Begriff für eine Tabelle
 - Eine *relationale Datenbank* ist eine Menge von Tabellen
-- Jede Tabelle setzt einen Teil des ER-Entwurfs aus S12 um
 
 %%sep
 
@@ -80,105 +83,16 @@ Eine relationale Datenbank ist ein *Datenbanksystem*, das Informationen in *Tabe
 
 %%/col
 
-> **Agentischer Workflow:** Wenn AI eine Datenbankstruktur erzeugt, prüfe zuerst, ob jede geplante Entität wirklich als Tabelle auftaucht.
-
-%%/slides
-
-%%slides
-
-
-## Vom ER-Modell zur Tabelle
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-%%col 50 50
-
-**S12: ER-Entwurf**
-
-- Entität *Gemeinde*
-- Attribute: `GemeindeID`, `Name`, `Einwohner`
-- Entität *Bauwerk*
-- Attribute: `BauwerksID`, `Bauwerkstyp`
-
-%%sep
-
-**S13: relationale Umsetzung**
-
-- Tabelle `gemeinden`
-- Spalten `gemeinde_id`, `name`, `einwohner`
-- Tabelle `bauwerke`
-- Spalten `bauwerks_id`, `bauwerkstyp`, `gemeinde_id`
-
-%%/col
-
-Entitätsmengen werden meist zu Tabellen. Beziehungen erscheinen je nach Kardinalität als Fremdschlüssel oder als eigene Tabelle.
-
-%%/slides
-
-%%slides
-
-
-## Beziehungen werden zu Fremdschlüsseln
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-%%col 50 50
-
-**Im ER-Modell**
-
-- Beziehung: *Bauwerk gehört zu Gemeinde*
-- Kardinalität: viele Bauwerke pro Gemeinde
-- Jede Beziehung braucht eine technische Umsetzung
-
-%%sep
-
-**In der relationalen Datenbank**
-
-- `bauwerke.gemeinde_id` verweist auf `gemeinden.gemeinde_id`
-- Der Verweis ist ein *Fremdschlüssel*
-- Die Kardinalität erscheint als Integritätsregel
-
-%%/col
-
-> **Agentischer Workflow:** Prüfe bei AI-generierten Tabellen immer, ob jede Beziehung aus dem ER-Modell als Fremdschlüssel vorhanden ist.
-
 %%/slides
 
 %%book
 
 
-## Tabellenstruktur und Grundbegriffe
+### Tabellenstruktur und Grundbegriffe
 
 Jede Tabelle in einer relationalen Datenbank besitzt einen eindeutigen Namen (*Relationennamen*), der ihren Inhalt beschreibt. Die *Relation* selbst steht für die Gesamtheit aller Datentupel in dieser Tabelle. Ein *Tupel* entspricht einer einzelnen Zeile und besteht aus einer Abfolge von Attributwerten. Die Bedeutung dieser Werte wird durch das *Relationenschema* festgelegt, welches die Spaltennamen und deren Anordnung definiert.
 
-Die zentrale Brücke zu S12 lautet: Entitäten und Beziehungen aus dem ER-Modell werden jetzt in Tabellen, Spalten und Schlüssel übersetzt. Die Frage ist daher nicht nur, wie eine Tabelle aussieht, sondern ob die konkrete Tabelle das geplante Fachmodell korrekt *implementiert*. Einfache Entitätsmengen führen oft direkt zu Tabellen. Beziehungen, schwache Entitäten oder mehrwertige Attribute benötigen dagegen häufig zusätzliche Tabellen oder explizite Verweise.
-
-%%col 50 50
-
-**Gemeinden Tabelle**
-
-| GemeindeID | Name | Einwohner |
-|---|--------------|-------|
-| 1 | Dummerstorf  | 7.329 |
-| 2 | Graal-Müritz | 4.278 |
-| 3 | Sanitz       | 5.831 |
-Primärschlüssel: GemeindeID
-
-%%sep
-
-**Bauwerke Tabelle**
-
-| BauwerksID | Bauwerkstyp | GemeindeID |
-|------------|-------------|------------|
-| 5000       | Tankstelle  | 2 |
-| 5001       | Hotel       | 1 |
-| 5002       | Kirche      | 2 |
-
-Fremdschlüssel: GemeindeID
-
-%%/col
+![](images/13a_RelationaleDatenbanken/relationenschema.svg){.ragged}
 
 %%/book
 
@@ -186,11 +100,8 @@ Fremdschlüssel: GemeindeID
 
 
 ## Relationale Datenbanken - Grundbegriffe
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-%%col 50 50
+%%col 40 60
 
 - Jede Tabelle hat einen *Relationennamen* (Tabellennamen)
 - *Relationenschema* beschreibt Spaltennamen und Struktur
@@ -201,110 +112,102 @@ Fremdschlüssel: GemeindeID
 
 %%sep
 
-| Attribut 1   | Attribut 2 | Attribut 3 |
-|--------------|------------|------------|
-| Attributwert |     ...    |     ...    |
-| Attributwert |     ...    |     ...    |
+![](images/13a_RelationaleDatenbanken/relationenschema.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
-
-%%/slides
-
-%%slides
-
-
-## Beispiel: OpenData Hanse-Stadt Rostock
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-Informationen sind meist über verschiedene Tabellen verteilt und müssen oft zusammengeführt verarbeitet werden, um daraus anwendbares Wissen abzuleiten.
-
-- Beispiel: https://www.opendata-hro.de
-    - Bebauungspläne
-    - Gemeinden  
-    - Baustellen
-    - Bodenrichtwerte
-    - Adressenliste
 
 %%/slides
 
 %%book
 
 
-## Integritätsbedingungen und Datenqualität
+### Beispiel: OpenData Hanse-Stadt Rostock
 
-Schlüssel definieren wichtige Integritätsbedingungen, die die Qualität und Konsistenz der Daten sicherstellen. Primärschlüssel gewährleisten die *lokale Integrität* der einzelnen Tabelle, indem sie verhindern, dass identische Datensätze mehrfach gespeichert werden. Fremdschlüssel hingegen sichern die *globale Integrität* des gesamten Datenbanksystems, indem sie gewährleisten, dass alle Verweise zwischen Tabellen gültig bleiben.
+Relationale Datenbanken sind nach festen Prinzipien aufgebaut. Meist sind Informationen über verschiedene Tabellen verteilt (Baustellen, Adressen, Aufträge, etc.) und müssen in Zusammenhang gesetzt werden, um daraus anwendbares Wissen abzuleiten. Das OpenData-Portal der Hansestadt Rostock (<https://www.opendata-hro.de>) stellt zum Beispiel Bebauungspläne, Gemeinden, Baustellen, Bodenrichtwerte und eine Adressenliste als einzelne Tabellen bereit.
 
-Theoretisch knüpft dies an grundlegende Regeln des relationalen Modells nach Codd an: Informationen werden in Tabellen dargestellt, jedes Tupel muss gezielt adressierbar sein und fehlende Werte dürfen nicht mit echten Fachwerten verwechselt werden. Diese Regeln sind kein Selbstzweck, sondern helfen uns später dabei, SQL-Schemata systematisch auf Vollständigkeit und Konsistenz zu prüfen.
-
-Für Ingenieure ist diese Integrität von entscheidender Bedeutung. In einer Baudatenbank muss beispielsweise sichergestellt sein, dass jeder Verweis auf ein Baumaterial tatsächlich zu einem existierenden Material führt. Ein ungültiger Verweis könnte zu Fehlern in der Kostenberechnung oder Materialbeschaffung führen. Ebenso kritisch ist in der Umwelttechnik die korrekte Zuordnung von Messdaten zu ihren Herkunftsstationen, um falsche Schlüsse über Umweltbedingungen zu vermeiden.
-
-Die Tabellen werden somit über Schlüssel in Beziehung gesetzt, wodurch ein zusammenhängendes und konsistentes Datenmodell entsteht, das die Grundlage für zuverlässige ingenieurtechnische Entscheidungen bildet. Gerade bei AI-generiertem SQL ist das ein typischer Prüfpunkt: Die Syntax stimmt oft, aber `NOT NULL`, `UNIQUE`, `CHECK` oder passende Fremdschlüssel fehlen überraschend oft.
-
-Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht "leer", sondern "Wert unbekannt" oder "hier nicht anwendbar". Dadurch arbeitet SQL mit einer dreiwertigen Logik, in der Vergleiche auch "unbekannt" ergeben können. Integritätsbedingungen reduzieren solche Unklarheiten, beseitigen sie aber nicht automatisch.
-
-Darum gehört zur agentischen Arbeitsweise bei Datenbanken immer eine Verifikationsrunde: Stimmen alle Tabellen mit dem ER-Modell überein? Sind die Attribute vollständig? Sind Beziehungen und Kardinalitäten als Integritätsbedingungen ausgedrückt? Erst wenn diese Fragen mit Ja beantwortet sind, ist das Schema belastbar genug für spätere SQL-Abfragen in S13b.
+![](images/13a_RelationaleDatenbanken/opendata_hro.svg){.ragged}
 
 %%/book
 
 %%slides
 
 
-## Schlüsselattribute
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+## Beispiel: OpenData Hanse-Stadt Rostock
 
-%%col 50 50
+%%col 40 60
 
-- Gewisse *Attribute (Spalten)* können als *Schlüssel* markiert werden
-- Schlüssel sind meist *eindeutig (unique)* zuordenbar
-- Sie existieren in der Tabelle nur *einmal*
-- Man kann damit die *Zeile (Tupel) identifizieren*
-- Zeilennummern eignen sich nicht (können gelöscht werden)
-- Im ER-Modell sind diese Attribute meist schon als Identifikatoren erkennbar
+Informationen sind meist über verschiedene Tabellen verteilt und müssen oft zusammengeführt verarbeitet werden, um daraus anwendbares Wissen abzuleiten.
+
+- Z.B. Beispiel: [www.opendata-hro.de](https://www.opendata-hro.de) hat Tabellen für
+    - Bebauungspläne
+    - Gemeinden
+    - Baustellen
+    - Bodenrichtwerte
+    - Adressenliste
 
 %%sep
 
-Schlüsseltypen:
-
-- *Einzelnes Attribut* oder *Menge von Attributen*
-- *Unique ID (UID)* - häufig einzelnes Attribut
-- *Globally Unique IDs (GUID)* - global eindeutig
-- *UUID* (universally unique identifier)
+![](images/13a_RelationaleDatenbanken/opendata_hro.svg){.ragged .nostretch fig-align="center" width="100%"}
 
 %%/col
 
 %%/slides
 
+%%book
+
+
+### Eindeutige Schlüssel
+
+Der Zusammenhang zwischen Tabellen entsteht über *Schlüsselattribute*. Das sind spezielle Spalten, die zur eindeutigen Identifikation von Datensätzen dienen. Jeder Wert eines Schlüsselattributs kommt in der Tabelle *nur einmal* vor; dadurch identifiziert er genau ein Tupel. Zeilennummern eignen sich nicht als Schlüssel: Wird eine Zeile gelöscht, rücken die folgenden Zeilen nach und ihre Nummern ändern sich. Ein Verweis auf „Zeile 2“ trifft danach eine andere Zeile als vorher.
+
+Schlüssel können als einzelnes Attribut definiert werden oder sich aus einer Menge von Attributen zusammensetzen. Besonders verbreitet sind:
+
+- *Einzelnes Attribut* (zum Beispiel `HausID`) oder *Menge von Attributen* (Straße und Hausnummer)
+- *Unique ID (UID)*: eindeutig in der Tabelle
+- *Globally Unique ID (GUID)*: eindeutig in der gesamten Datenbank
+- *Universally Unique Identifier (UUID)*: weltweit eindeutig, ISO-Standard
+
+%%/book
+
 %%slides
 
 
-## Schlüsselattribute - Beispiel
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Wie kann ich Einträge in einer Tabelle gezielt ändern?" imgR="images/13a_RelationaleDatenbanken/baustellen_auszug.svg" .ragged}
 
-**Gemeinden Tabelle**
 
-| GemeindeID | Name | Einwohner |
-|------------|------|-----------|
-| 1 | Dummerstorf | 7.329 |
-| 2 | Graal-Müritz | 4.278 |
-| 3 | Sanitz | 5.831 |
+## Schlüsselattribute
 
-Kandidatenschlüssel hier: `GemeindeID`
+%%col 50 50
+
+- Gewisse *Attribute (Spalten)* können als *Schlüssel* markiert werden
+- Ein Schlüssel ist *eindeutig (unique)*: Jeder Schlüsselwert kommt in der Tabelle nur *einmal* vor
+- Damit identifiziert er genau eine *Zeile (Tupel)*
+- Zeilennummern eignen sich nicht: Wird eine Zeile gelöscht, rücken die folgenden nach und ihre Nummern ändern sich
+- Im ER-Modell werden diese Schlüssel schon als PK gekennzeichnet
+
+%%sep
+
+Schlüsseltypen:
+
+- *Einzelnes Attribut* (HausID) oder *Menge von Attributen* (Straße+Hausnummer)
+- *Unique ID (UID)*: eindeutig in der Tabelle
+- *Globally Unique ID (GUID)*: eindeutig in der gesamten Datenbank
+- *Universally Unique Identifier (UUID)*: weltweit eindeutig, ISO-Standard
+
+%%/col
+
+![](images/13a_RelationaleDatenbanken/gemeinden_schluessel.svg){.ragged .nostretch fig-align="center" width="45%"}
 
 %%/slides
 
-%%slides
+%%book
 
 
-## Verweise über Schlüssel
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+### Verweise über Schlüssel
+
+Die Stärke relationaler Datenbanken liegt in der Möglichkeit, Tabellen über Schlüssel zu verknüpfen. Dabei werden die eigenen Schlüssel einer Tabelle als *Primärschlüssel* bezeichnet, während Schlüssel anderer Tabellen als *Fremdschlüssel* fungieren. Der Fremdschlüssel verweist dabei immer auf den Primärschlüssel in der anderen Tabelle.
+
+Diese Verknüpfung lässt sich am Beispiel von Gemeinden und Bauwerken veranschaulichen. Die Bauwerke-Tabelle enthält neben der eigenen BauwerksID auch die GemeindeID als Fremdschlüssel. Dadurch wird eine logische Verbindung zur Gemeinden-Tabelle hergestellt, ohne dass Gemeindeinformationen in der Bauwerke-Tabelle wiederholt werden müssen. Ein Bauingenieur kann so beispielsweise alle Hotels in Dummerstorf finden, indem er Bauwerke mit dem Typ "Hotel" und der entsprechenden GemeindeID abfragt.
 
 %%col 50 50
 
@@ -315,7 +218,6 @@ Kandidatenschlüssel hier: `GemeindeID`
 | 1 | Dummerstorf  | 7.329 |
 | 2 | Graal-Müritz | 4.278 |
 | 3 | Sanitz       | 5.831 |
-
 
 Primärschlüssel: GemeindeID
 
@@ -328,140 +230,157 @@ Primärschlüssel: GemeindeID
 | 5000       | Tankstelle  | 2 |
 | 5001       | Hotel       | 1 |
 | 5002       | Kirche      | 2 |
+
 Fremdschlüssel: GemeindeID
 
 %%/col
 
-%%/slides
+![](images/13a_RelationaleDatenbanken/pk_fk_verweis.svg){.ragged}
+
+%%/book
 
 %%slides
 
 
-## Schlüsselkonzepte
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+## Verweise über Schlüssel
 
 - Die *Schlüssel anderer Tabellen* kann man nutzen, um auf Tupel in diesen zu verweisen
-- Die *Schlüssel anderer Tabellen* heißen *Fremdschlüssel* (Foreign Key)
+- Die *eigenen Schlüssel* einer Tabelle heißen *Primärschlüssel* (Primary Key, PK)
+- Die *Schlüssel anderer Tabellen* heißen *Fremdschlüssel* (Foreign Key, FK)
 - Die *Tabellen werden über Schlüssel in Beziehung gesetzt*
 - So wird der Entwurf aus S12 in Tabellenkonsistenz übersetzt
 
-> Der Fremdschlüssel verweist auf den Primärschlüssel in der anderen Tabelle
+![](images/13a_RelationaleDatenbanken/pk_fk_verweis.svg){.ragged .nostretch fig-align="center" width="80%"}
 
 %%/slides
+
+%%book
+
+
+### Integritätsbedingungen und Datenqualität
+
+%%def Integrität
+*Integrität* heißt: Die gespeicherten Daten sind korrekt und widerspruchsfrei. Eine *Integritätsbedingung* ist eine Regel, die das Datenbanksystem bei jeder Änderung prüft; Änderungen, die sie verletzen, weist es ab.
+%%/def
+
+Schlüssel definieren wichtige Integritätsbedingungen, die die Qualität und Konsistenz der Daten sicherstellen. Primärschlüssel gewährleisten die *lokale Integrität* der einzelnen Tabelle, indem sie verhindern, dass identische Datensätze mehrfach gespeichert werden. Fremdschlüssel hingegen sichern die *globale Integrität* des gesamten Datenbanksystems, indem sie gewährleisten, dass alle Verweise zwischen Tabellen gültig bleiben.
+
+Theoretisch knüpft dies an grundlegende Regeln des relationalen Modells nach Codd an: Informationen werden in Tabellen dargestellt, jedes Tupel muss gezielt adressierbar sein und fehlende Werte dürfen nicht mit echten Fachwerten verwechselt werden. Diese Regeln sind kein Selbstzweck, sondern helfen uns später dabei, SQL-Schemata systematisch auf Vollständigkeit und Konsistenz zu prüfen.
+
+Für Ingenieure ist diese Integrität von entscheidender Bedeutung. In einer Baudatenbank muss beispielsweise sichergestellt sein, dass jeder Verweis auf ein Baumaterial tatsächlich zu einem existierenden Material führt. Ein ungültiger Verweis könnte zu Fehlern in der Kostenberechnung oder Materialbeschaffung führen. Ebenso kritisch ist in der Umwelttechnik die korrekte Zuordnung von Messdaten zu ihren Herkunftsstationen, um falsche Schlüsse über Umweltbedingungen zu vermeiden.
+
+Besondere Aufmerksamkeit verlangt `NULL`: Ein `NULL` bedeutet nicht "leer", sondern "Wert unbekannt" oder "hier nicht anwendbar". Dadurch arbeitet SQL mit einer dreiwertigen Logik, in der Vergleiche auch "unbekannt" ergeben können. Integritätsbedingungen reduzieren solche Unklarheiten, beseitigen sie aber nicht automatisch.
+
+%%/book
 
 %%slides
 
 
 ## Die Rolle von Schlüsseln
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
 
-Schlüssel definieren sogenannte Integritätsbedingungen:
+%%def Integrität
+*Integrität* heißt: Die gespeicherten Daten sind korrekt und widerspruchsfrei. Eine *Integritätsbedingung* ist eine Regel, die das Datenbanksystem bei jeder Änderung prüft; Änderungen, die sie verletzen, weist es ab.
+%%/def
 
 %%col 50 50
 
-**Primärschlüssel**
+### Primärschlüssel: lokale Integrität
 
-- Stehen für die *Integrität der einzelnen Tabelle*
-- *Lokale Integrität*
+- Gilt innerhalb einer Tabelle
+- Kein Schlüsselwert doppelt, keiner leer
+- Beispiel: Eine zweite Gemeinde mit `GemeindeID` 2 wird abgewiesen
 
 %%sep
 
-**Fremdschlüssel**
+### Fremdschlüssel: globale Integrität
 
-- Stehen für die *Integrität des gesamten Datenbanksystems*
-- *Globale Integrität*
+- Gilt zwischen Tabellen
+- Jeder Verweis zeigt auf eine vorhandene Zeile
+- Beispiel: Ein Bauwerk mit `GemeindeID` 9 wird abgewiesen, solange es keine Gemeinde 9 gibt
 
 %%/col
 
 Außerdem gilt: `NULL` ist kein normaler Fachwert. Wenn ein Attribut zwingend bekannt sein muss, braucht es zusätzlich `NOT NULL`.
 
-> **Agentischer Workflow:** Lies bei AI-SQL nicht nur die Tabellennamen. Prüfe, welche Integritätsbedingungen wirklich im `CREATE TABLE` stehen.
-
 %%/slides
+
+%%book
+
+
+### Vom ER-Modell zur Tabelle
+
+Die zentrale Brücke zu S12 lautet: Entitäten und Beziehungen aus dem ER-Modell werden jetzt in Tabellen, Spalten und Schlüssel übersetzt. Die Frage ist daher nicht nur, wie eine Tabelle aussieht, sondern ob die konkrete Tabelle das geplante Fachmodell korrekt *implementiert*. Einfache Entitätsmengen führen oft direkt zu Tabellen. Beziehungen, schwache Entitäten oder mehrwertige Attribute benötigen dagegen häufig zusätzliche Tabellen oder explizite Verweise.
+
+Im Umweltmonitoring aus dem [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html) werden so die Entitäten `Station`, `Sensor` und `Measurement` zu den Tabellen `stations`, `sensors` und `measurements`; die Beziehungen erscheinen als Fremdschlüssel `sensors.station_id` und `measurements.sensor_id`. Die Abbildung zeigt den Ausschnitt `Station` und `Sensor`: Jede Entität wird zu einer Tabelle, jedes Attribut zu einer Spalte, der Identifikator zum Primärschlüssel. Die Beziehung „Station hat Sensoren“ erscheint als zusätzliche Spalte `station_id` in `sensors`.
+
+![](images/13a_RelationaleDatenbanken/er_zu_tabelle.svg){.ragged}
+
+%%/book
 
 %%slides
 
 
-## AI erzeugt oft gültiges SQL
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+## Vom ER-Modell zur Tabelle
 
-AI erzeugt häufig `CREATE TABLE`-Code, der *syntaktisch korrekt* ist, aber fachlich unvollständig bleibt.
+%%col 35 65
 
-Zum Vergleich zuerst ein bewusst einfaches, aber fachlich sauberes Beispiel:
+Die Tabelle ist die Implementierung der Entität:
 
-```sql
-CREATE TABLE gemeinden (
-    gemeinde_id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL,
-    einwohner INTEGER CHECK (einwohner >= 0)
-);
+- *Entität* → Tabelle
+- *Attribut* → Spalte
+- *Identifikator* → Primärschlüssel
+- *Beziehung* → Fremdschlüssel (`sensors.station_id`)
 
-CREATE TABLE bauwerke (
-    bauwerks_id INTEGER PRIMARY KEY,
-    bauwerkstyp TEXT NOT NULL,
-    gemeinde_id INTEGER NOT NULL,
-    FOREIGN KEY (gemeinde_id) REFERENCES gemeinden(gemeinde_id)
-);
-```
+%%sep
 
-Typische Lücken:
+![](images/13a_RelationaleDatenbanken/er_zu_tabelle.svg){.ragged .nostretch fig-align="center" width="100%"}
 
-- fehlendes `NOT NULL`
-- fehlendes `UNIQUE`
-- fehlendes `CHECK`
-- fehlende oder unpräzise `FOREIGN KEY`-Definitionen
-
-Die SQL-Datei sieht dann plausibel aus, setzt den ER-Entwurf aber nur teilweise um.
+%%/col
 
 %%/slides
+
+%%book
+
+
+### Beziehungen werden zu Fremdschlüsseln
+
+Bei einer 1:n-Beziehung stellt sich die Frage, in welcher Tabelle der Verweis steht. Eine Station hat mehrere Sensoren. Stünde der Verweis in `stations`, müsste eine Zelle mehrere Sensornummern aufnehmen (`sensor_ids = "3, 7"`). Das verletzt die erste Normalform aus S12, nach der jede Zelle genau einen atomaren Wert enthält. Umgekehrt gehört jeder Sensor zu genau einer Station: Jede Zeile in `sensors` trägt deshalb genau einen Wert `station_id`, und dieser Verweis ist der Fremdschlüssel. Die Regel lautet also: Bei einer 1:n-Beziehung steht der Fremdschlüssel in der Tabelle der „n“-Seite. Wie aus diesen Tabellen mit SQL ein Schema angelegt wird, zeigt [SQL-DDL aus dem ER-Modell ableiten (S13)](13c_Datenbanken_SQL_Create.page.html).
+
+![](images/13a_RelationaleDatenbanken/fk_n_seite.svg){.ragged}
+
+%%/book
 
 %%slides
 
 
-## Review von AI-generiertem CREATE TABLE
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
+## Beziehungen werden zu Fremdschlüsseln
 
-> **Agentischer Workflow:** Verifiziere systematisch:
->
-> 1. Alle *Entitäten* aus S12 werden zu Tabellen
-> 2. Alle *Attribute* werden zu passenden Spalten mit sinnvollen Datentypen
-> 3. Alle *Beziehungen* erscheinen als Fremdschlüssel
-> 4. Alle *Kardinalitäten* erscheinen als `NOT NULL` oder `UNIQUE`
+%%col 35 65
 
-Nach dieser Prüfung kann in S13b mit `SELECT` auf einer belastbaren Struktur gearbeitet werden. Genau diese Verifikation ist auch ein Beispiel dafür, warum Zeitmanagement in wissensintensiven Aufgaben wichtig bleibt: Prüfen kostet Zeit, spart aber spätere Fehler.
+Eine Station hat viele Sensoren (`1` zu `1..*`). Der Verweis kann nur in einer der beiden Tabellen stehen:
 
-%%/slides
+- In `stations` bräuchte eine Zelle mehrere Sensornummern: verletzt die 1. Normalform
+- In `sensors` trägt jede Zeile genau eine `station_id`
+- Dieser Verweis ist der *Fremdschlüssel*
 
-%%slides
+%%sep
+
+![](images/13a_RelationaleDatenbanken/fk_n_seite.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
 
 
 ## Lesson Learned {background="#66ccffff" cols40x60 txtL="" capR="https://youtu.be/arj7oStGLkU" imgR="images/13a_RelationaleDatenbanken/procrastbrain.png"}
 
-%%/slides
 
-%%slides
-
-
-## Lessons Learned - Prokrastination
+## Lessons Learned - Prokrastination {background="#66ccffff"}
 ![](images/13a_RelationaleDatenbanken/timing0.svg){.ragged}
 
 - Etwas Prokrastination ist normal und oft Teil des Arbeitslebens (folgt aus Priorisierung)
 - Prokrastination ist sehr gefährlich, wenn wir den Aufwand falsch einschätzen und sich als größer herausstellt als die verfügbare Zeit
 
-%%/slides
 
-%%slides
-
-
-## Lessons Learned - Zeitmanagement
+## Lessons Learned - Zeitmanagement {background="#66ccffff"}
 ![](images/13a_RelationaleDatenbanken/timing1.svg){.ragged}
 
 %%/slides
@@ -506,10 +425,10 @@ Nach dieser Prüfung kann in S13b mit `SELECT` auf einer belastbaren Struktur ge
     - [ ] Er ersetzt den Primärschlüssel
     - [ ] Er speichert automatisch alle Beziehungen
 
-    ### Welche Aussage passt zur Beziehung aus S12 "Bauwerk gehört zu Gemeinde"?
+    ### Welche Aussage passt zur Beziehung aus S12 "Sensor gehört zu Station"?
 
-    - [x] `bauwerke.gemeinde_id` verweist auf `gemeinden.gemeinde_id`
-    - [ ] `gemeinden.name` verweist auf `bauwerke.bauwerkstyp`
+    - [x] `sensors.station_id` verweist auf `stations.station_id`
+    - [ ] `stations.name` verweist auf `sensors.typ`
     - [ ] Es braucht keine Spalte für die Beziehung
     - [ ] Die Beziehung wird nur im ER-Diagramm gespeichert
 
@@ -526,27 +445,6 @@ Nach dieser Prüfung kann in S13b mit `SELECT` auf einer belastbaren Struktur ge
     - [ ] `GROUP BY`
     - [ ] `JOIN`
     - [ ] `VALUES`
-
-    ### Welche Lücke tritt bei AI-generiertem `CREATE TABLE` laut Vorlesung häufig auf?
-
-    - [x] Fehlende Constraints wie `NOT NULL`, `UNIQUE` oder `CHECK`
-    - [ ] Falsche Einrückung im SQL-Text
-    - [ ] Zu viele Kommentare
-    - [ ] Es werden nie Fremdschlüssel verwendet
-
-    ### Sortiere die Verifikationsschritte für AI-generiertes SQL:
-
-    1. `Prüfen: alle Entitäten -> Tabellen`
-    2. `Prüfen: alle Attribute -> Spalten mit Datentypen`
-    3. `Prüfen: alle Beziehungen -> Fremdschlüssel`
-    4. `Prüfen: Kardinalitäten -> NOT NULL oder UNIQUE`
-
-    ### Welche Aussage beschreibt die Kardinalität am besten?
-
-    - [x] Sie kann als Constraint wie `NOT NULL` oder `UNIQUE` in Tabellen sichtbar werden
-    - [ ] Sie ist nur im Python-Code relevant
-    - [ ] Sie ersetzt den Datentyp einer Spalte
-    - [ ] Sie spielt nur bei `SELECT`-Abfragen eine Rolle
 
 
 ```
