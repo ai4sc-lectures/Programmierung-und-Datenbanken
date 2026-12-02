@@ -1,4 +1,4 @@
-"""Manim scene for the slides "Natürlicher Verbund" (13b_Datenbanken_SQL_Select.qmdx).
+"""Manim scene for the slides "Natürlicher Verbund" (13c_Datenbanken_SQL_Select.qmdx).
 
 NaturalJoin: Bauwerke NATURAL JOIN Gemeinden. For every Bauwerk the foreign key GemeindeID is matched
 with the primary key GemeindeID of Gemeinden; the two rows are combined into one result row in which
@@ -8,12 +8,12 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 
 Render, from the lectures/ directory:
 
-    manim/render.sh manim/natural_join.py NaturalJoin 1200,760 images/13b_Datenbanken_SQL_Select/manim_natural_join.mp4
+    manim/render.sh manim/natural_join.py NaturalJoin 1200,760 images/13c_Datenbanken_SQL_Select/manim_natural_join.mp4
 
 Still for PDF/Typst (last frame):
 
     uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/natural_join.py NaturalJoin
-    cp <scratchpad>/images/natural_join/NaturalJoin_ManimCE_*.png images/13b_Datenbanken_SQL_Select/manim_natural_join_last.png
+    cp <scratchpad>/images/natural_join/NaturalJoin_ManimCE_*.png images/13c_Datenbanken_SQL_Select/manim_natural_join_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene

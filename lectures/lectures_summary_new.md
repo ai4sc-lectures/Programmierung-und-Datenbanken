@@ -1934,7 +1934,7 @@ The lecture progresses through three layers of database design (conceptual, logi
 - **Cardinality → SQL constraints**: Mapping ER cardinalities to `NOT NULL`, foreign keys, and multi-row relationships
 - **Normalization**: 1NF (no nested lists/JSON in cells), 2NF (full dependency), 3NF (no transitive redundancy) with monitoring examples
 - **ER-to-prompt workflow**: Structuring AI prompts with entities, relationships, and constraints; verification checklist after AI generates SQL
-- **Bridge to next sessions**: Connecting to relational databases (S13a), SQL queries (S13b)
+- **Bridge to next sessions**: Connecting to relational databases (S13a), SQL queries (S13c)
 
 ## Key takaways (What are the resulting takeways/skills teached)
 - **Good databases begin with conceptual modeling** — never jump directly to SQL
@@ -1972,7 +1972,7 @@ The lecture progresses through three layers of database design (conceptual, logi
 - All code examples are minimal **SQL CREATE TABLE** snippets used purely as pedagogical contrast (wrong vs. right)
 - The course uses **UML-style notation** for ER diagrams (`<<Entity>>`, `PK`) rather than traditional Chen or Crow's Foot notation — this bridges students' prior knowledge from the software design lecture
 - The **agentic workflow** is a recurring motif: design first, prompt second, verify third — this pattern extends beyond this lecture into later SQL and AI-assisted development sessions
-- Cross-references are explicit: `03c_Softwareentwurf` (S03), `13a_RelationaleDatenbanken` (S13a), `13b_Datenbanken_SQL_Select` (S13b)
+- Cross-references are explicit: `03c_Softwareentwurf` (S03), `13a_RelationaleDatenbanken` (S13a), `13c_Datenbanken_SQL_Select` (S13c)
 - The lecture includes an embedded `%%quizdown` quiz at the end for formative assessment
 - Language: The lecture is in German; this summary is in English with German terms preserved in parentheses on first reference
 # Summary: 13a Relationale Datenbanken
@@ -2001,7 +2001,7 @@ This lecture introduces the relational database model as the concrete, technical
 
 ## Code Examples (What code examples are shown)
 - **QuizDown multiple-choice questions**: Eight questions and one ordering question testing understanding of tables, keys, `NOT NULL`, `UNIQUE`, foreign keys, AI SQL gaps, and cardinality constraints (no standalone code blocks — quiz answers only)
-- Inline SQL keywords referenced throughout: `CREATE TABLE`, `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `SELECT` (used in S13b follow-up)
+- Inline SQL keywords referenced throughout: `CREATE TABLE`, `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `SELECT` (used in S13c follow-up)
 
 ## Visualizations (What visualizations plotly/svg/etc. are used)
 - `images/partB_2.svg` — Course-part roadmap SVG showing Part B topics: *Fehler und Debugging*, *Objektorientierung u. Softwareentwurf*, *Funktionen und Rekursion*, *Datenbankentwurf*, *Trends und KI*, and *Datenerhaltung* (highlighted section)
@@ -2024,71 +2024,12 @@ This lecture introduces the relational database model as the concrete, technical
 
 ## Remarks
 - Language: The lecture is primarily in **German** with English technical terms (e.g. "relation", "tuple", "primary key", "foreign key") used throughout. German terms are kept in parentheses on first reference per style guidelines.
-- This lecture is **13a** (conceptual/introductory); the follow-up **13b** (*Datenbanken_SQL_Select*) and **13c** (*Datenbanken_SQL_Create*) handle SQL query and DDL creation in depth.
+- This lecture is **13a** (conceptual/introductory); the follow-up **13b** (*Datenbanken_SQL_Create*) and **13c** (*Datenbanken_SQL_Select*) handle DDL creation and SQL query in depth.
 - The lecture contains **no standalone code fences** — it is concept-heavy with inline SQL keywords, relying on table diagrams and quizzes for practice.
 - Cross-references: S12 (ER-Modell) is the foundational prior lecture; S13b/S13c are the SQL follow-ups.
 - The *agentic workflow* sidebar notes (appearing repeatedly) form a recurring meta-theme: always verify AI-generated database schemas against the ER design.
 - The `%%book` block contains the core definitions (`%%def Relationale Datenbank`) and the quiz; `%%slides` blocks carry the conceptual exposition.
 - The `%%final` marker at the end signals the end of the lecture file.
-# Summary: SQL SELECT
-
-This lecture (S13) builds on the database schema design from the previous session (S12) and shifts the focus to querying that schema with SQL. The core thesis is that SQL is a tool, not a learning end in itself — the real skill is translating requirements into queries and then systematically verifying whether the results are correct. The lecture introduces the agentive workflow of AI-assisted SQL: the AI generates the query (`generate`), and the student verifies the output (`verify`).
-
-The lecture covers the fundamental pattern of `SELECT` with `WHERE` and `JOIN`, demonstrates how to load CSV data into SQLite via `pandas`, and walks through the full cycle of prompt engineering for SQL, AI-generated query verification using small known test datasets, and lightweight aggregations. It explicitly connects the verification approach to unit testing principles introduced earlier in the course (S08), reinforcing a test-driven mindset.
-
-## Main topics (What is the structure of the lecture)
-- **S12 → S13 transition**: Moving from schema design to querying, focusing on `SELECT`, `WHERE`, and `JOIN` as core tools
-- **Loading data into SQLite**: Using `pandas` to write CSV DataFrames directly into a local SQLite database
-- **The `SELECT` Grundmuster (basic pattern)**: The three-part structure of `SELECT`, `FROM`, and `WHERE`
-- **Filtering with `WHERE`**: Comparison operators, logical combinators (`AND`, `OR`, `NOT`), and formulating business questions first
-- **`JOIN` to connect tables**: Using primary/foreign keys to link `measurements`, `sensors`, and `stations`; table aliases with `AS` and join conditions with `ON`
-- **Prompting for SQL**: Providing schema, desired result, and conditions in prompts to get reliable AI-generated queries
-- **Verification (`Verifikation`)**: Building a small known-test-dataset to validate AI-generated SQL, analogous to unit tests in S08
-- **Lightweight aggregations**: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` with `GROUP BY`
-- **Sorting and limiting**: `ORDER BY` and `LIMIT` as reference knowledge
-
-## Key takeways (What are the resulting takeways/skills teached)
-- Formulate the business/fachliche question first, then translate it into SQL syntax
-- Use small, hand-crafted test datasets with known expected outputs to verify AI-generated queries before running on real data
-- When AI produces a `JOIN`, verify the key pairs in `ON`, estimate expected row counts, and watch for duplicate rows
-- Always provide the database schema in SQL prompts so the AI doesn't guess
-- Don't trust SQL by reading it — verify by executing (`Merksatz: Don't trust SQL by reading it`)
-- The agentive workflow: AI handles query generation, the student handles result verification
-- Aggregation functions (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) are sufficient for many engineering questions
-
-## Code Examples (What code examples are shown)
-- **Loading CSV into SQLite** (`Python`): Using `sqlite3.connect` and `to_sql()` to write `stations`, `sensors`, and `measurements` DataFrames into a local `.sqlite` file
-- **Basic SELECT projection** (`SQL`): Selecting specific columns (`station_id`, `measured_at`, `pm25`) from `measurements` — used as a debugging starting point
-- **WHERE filtering** (`SQL`): Filtering measurements where `pm25 > 50` — demonstrates conditions and the principle of stating the business question first
-- **Multi-table JOIN** (`SQL`): Joining `measurements`, `sensors`, and `stations` with aliases (`AS m`, `AS se`, `AS st`) and explicit `ON` conditions
-- **Good SQL prompt** (`text`): A full prompt template including schema definition, desired output columns, filter conditions (PM2.5 > 50, last 30 days), and sort order
-- **AI-generated SQL query** (`SQL`): The full query combining `SELECT`, `JOIN`, `WHERE`, `datetime('now', '-30 days')`, and `ORDER BY`
-- **Verification in Python** (`Python`): Using `pd.read_sql(sql, con)` to execute the AI query against test data and comparing with an `expected` DataFrame constructed manually
-- **Aggregation example** (`SQL`): `AVG(pm25)` and `MAX(pm25)` grouped by `station_id` — demonstrates `GROUP BY`
-- **Sort and limit example** (`SQL`): `ORDER BY pm25 DESC` with `LIMIT 5` — reference knowledge for ranking queries
-
-## Visualizations (What visualizations plotly/svg/etc. are used)
-- `images/13b_Datenbanken_SQL_Select/mj_title_band.jpg` — Cover image for the lecture book section (Midjourney-generated "Deep Dive in a Wimmelbild")
-- `images/13b_Datenbanken_SQL_Select/baustellen.png` — Image of "Open Data Baustellen" (construction sites) used as a concrete example for tabular data queries
-- `images/13b_Datenbanken_SQL_Select/mj_title.mp4` — Title slide background video (Midjourney-generated)
-
-## Plots
-- None
-
-## Examples (What examples are used)
-- **PM2.5 air quality measurements**: The running example uses environmental sensor data (PM2.5 particulate matter) from weather stations, with filters for critical thresholds (PM2.5 > 50 µg/m³)
-- **AI as query generator**: The lecture frames the AI tool as a junior developer who writes SQL — the student's job is to review and verify ("Agentischer Workflow")
-- **Mini-dataset with 4 measurements**: A hand-crafted test case with 2 stations, 2 sensors, and 4 measurement rows to manually verify expected query output
-- **Quiz question**: "You ask an AI tool: 'Which measurement values are critical?' How do you know the generated SQL query is really correct?"
-- **Cross-reference to S08**: The verification approach is explicitly connected to unit testing principles (known input → expected output) from an earlier lecture
-
-## Remarks
-- This is session S13 in the course sequence (following S12 on schema design); it is part of a broader database topic (S13b).
-- The lecture intentionally avoids deep SQL syntax — only `SELECT`, `WHERE`, `JOIN`, and basic aggregation are covered in depth. Complex constructs like subqueries or window functions are noted as out of scope.
-- Language: The lecture is in German, with key takeaways and the `Merksatz` presented in English ("Don't trust SQL by reading it").
-- The course uses a custom Quarto style (`ai4sc-style`) with AI/ML focus ("Kompetenz von KI & für KI").
-- No plotly plots or animated visualizations are present in this lecture.
-- The lecture provides reference materials only for `ORDER BY` and `LIMIT`, suggesting these will be revisited later.
 # Summary: Tabellen mit SQL anlegen
 
 This lecture teaches students how to **verify** SQL Data Definition Language (DDL) generated by AI tools against a previously designed Entity–Relationship (ER) model. Rather than teaching students to memorize `CREATE TABLE` syntax, it focuses on the critical skill of reading an ER diagram as a formal specification and checking whether an AI-produced schema faithfully implements it. The approach mirrors the checklist-driven code review mindset introduced in lecture `08b_CodeReview`.
@@ -2138,6 +2079,66 @@ The lecture covers the full workflow from ER model to DDL: understanding DDL bui
 ## Remarks
 - The lecture is taught in **German** with English summary; original German terms (e.g. *Pflichtattribute*, *Kardinalitäten*, *Merksatz*) appear in parentheses on first reference.
 - The opening book quote by **David McGoveran** ("The problem with SQL is that it pretends to implement the relational model, but doesn't") sets a critical, reflective tone.
-- This is lecture **13c**, following `12c_Datenbanken_Entwurf` (ER modeling) and building on `08b_CodeReview` (checklist-driven verification). It is intentionally light on syntax memorization and strong on **critical evaluation** of AI output.
+- This is lecture **13b**, following `12c_Datenbanken_Entwurf` (ER modeling) and building on `08b_CodeReview` (checklist-driven verification). It is intentionally light on syntax memorization and strong on **critical evaluation** of AI output.
 - No plots or interactive visualizations are used; the lecture relies on SQL code blocks, checklists, and conceptual comparisons.
 - `ALTER TABLE` and `DROP TABLE` are explicitly scoped as "reference only" — students need to know the terms but not master them in this session.
+
+# Summary: SQL SELECT
+
+This lecture (S13) builds on the database schema design from the previous session (S12) and shifts the focus to querying that schema with SQL. The core thesis is that SQL is a tool, not a learning end in itself — the real skill is translating requirements into queries and then systematically verifying whether the results are correct. The lecture introduces the agentive workflow of AI-assisted SQL: the AI generates the query (`generate`), and the student verifies the output (`verify`).
+
+The lecture covers the fundamental pattern of `SELECT` with `WHERE` and `JOIN`, demonstrates how to load CSV data into SQLite via `pandas`, and walks through the full cycle of prompt engineering for SQL, AI-generated query verification using small known test datasets, and lightweight aggregations. It explicitly connects the verification approach to unit testing principles introduced earlier in the course (S08), reinforcing a test-driven mindset.
+
+## Main topics (What is the structure of the lecture)
+- **S12 → S13 transition**: Moving from schema design to querying, focusing on `SELECT`, `WHERE`, and `JOIN` as core tools
+- **Loading data into SQLite**: Using `pandas` to write CSV DataFrames directly into a local SQLite database
+- **The `SELECT` Grundmuster (basic pattern)**: The three-part structure of `SELECT`, `FROM`, and `WHERE`
+- **Filtering with `WHERE`**: Comparison operators, logical combinators (`AND`, `OR`, `NOT`), and formulating business questions first
+- **`JOIN` to connect tables**: Using primary/foreign keys to link `measurements`, `sensors`, and `stations`; table aliases with `AS` and join conditions with `ON`
+- **Prompting for SQL**: Providing schema, desired result, and conditions in prompts to get reliable AI-generated queries
+- **Verification (`Verifikation`)**: Building a small known-test-dataset to validate AI-generated SQL, analogous to unit tests in S08
+- **Lightweight aggregations**: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` with `GROUP BY`
+- **Sorting and limiting**: `ORDER BY` and `LIMIT` as reference knowledge
+
+## Key takeways (What are the resulting takeways/skills teached)
+- Formulate the business/fachliche question first, then translate it into SQL syntax
+- Use small, hand-crafted test datasets with known expected outputs to verify AI-generated queries before running on real data
+- When AI produces a `JOIN`, verify the key pairs in `ON`, estimate expected row counts, and watch for duplicate rows
+- Always provide the database schema in SQL prompts so the AI doesn't guess
+- Don't trust SQL by reading it — verify by executing (`Merksatz: Don't trust SQL by reading it`)
+- The agentive workflow: AI handles query generation, the student handles result verification
+- Aggregation functions (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) are sufficient for many engineering questions
+
+## Code Examples (What code examples are shown)
+- **Loading CSV into SQLite** (`Python`): Using `sqlite3.connect` and `to_sql()` to write `stations`, `sensors`, and `measurements` DataFrames into a local `.sqlite` file
+- **Basic SELECT projection** (`SQL`): Selecting specific columns (`station_id`, `measured_at`, `pm25`) from `measurements` — used as a debugging starting point
+- **WHERE filtering** (`SQL`): Filtering measurements where `pm25 > 50` — demonstrates conditions and the principle of stating the business question first
+- **Multi-table JOIN** (`SQL`): Joining `measurements`, `sensors`, and `stations` with aliases (`AS m`, `AS se`, `AS st`) and explicit `ON` conditions
+- **Good SQL prompt** (`text`): A full prompt template including schema definition, desired output columns, filter conditions (PM2.5 > 50, last 30 days), and sort order
+- **AI-generated SQL query** (`SQL`): The full query combining `SELECT`, `JOIN`, `WHERE`, `datetime('now', '-30 days')`, and `ORDER BY`
+- **Verification in Python** (`Python`): Using `pd.read_sql(sql, con)` to execute the AI query against test data and comparing with an `expected` DataFrame constructed manually
+- **Aggregation example** (`SQL`): `AVG(pm25)` and `MAX(pm25)` grouped by `station_id` — demonstrates `GROUP BY`
+- **Sort and limit example** (`SQL`): `ORDER BY pm25 DESC` with `LIMIT 5` — reference knowledge for ranking queries
+
+## Visualizations (What visualizations plotly/svg/etc. are used)
+- `images/13c_Datenbanken_SQL_Select/mj_title_band.jpg` — Cover image for the lecture book section (Midjourney-generated "Deep Dive in a Wimmelbild")
+- `images/13c_Datenbanken_SQL_Select/baustellen.png` — Image of "Open Data Baustellen" (construction sites) used as a concrete example for tabular data queries
+- `images/13c_Datenbanken_SQL_Select/mj_title.mp4` — Title slide background video (Midjourney-generated)
+
+## Plots
+- None
+
+## Examples (What examples are used)
+- **PM2.5 air quality measurements**: The running example uses environmental sensor data (PM2.5 particulate matter) from weather stations, with filters for critical thresholds (PM2.5 > 50 µg/m³)
+- **AI as query generator**: The lecture frames the AI tool as a junior developer who writes SQL — the student's job is to review and verify ("Agentischer Workflow")
+- **Mini-dataset with 4 measurements**: A hand-crafted test case with 2 stations, 2 sensors, and 4 measurement rows to manually verify expected query output
+- **Quiz question**: "You ask an AI tool: 'Which measurement values are critical?' How do you know the generated SQL query is really correct?"
+- **Cross-reference to S08**: The verification approach is explicitly connected to unit testing principles (known input → expected output) from an earlier lecture
+
+## Remarks
+- This is session S13 in the course sequence (following S12 on schema design); it is part of a broader database topic (S13c).
+- The lecture intentionally avoids deep SQL syntax — only `SELECT`, `WHERE`, `JOIN`, and basic aggregation are covered in depth. Complex constructs like subqueries or window functions are noted as out of scope.
+- Language: The lecture is in German, with key takeaways and the `Merksatz` presented in English ("Don't trust SQL by reading it").
+- The course uses a custom Quarto style (`ai4sc-style`) with AI/ML focus ("Kompetenz von KI & für KI").
+- No plotly plots or animated visualizations are present in this lecture.
+- The lecture provides reference materials only for `ORDER BY` and `LIMIT`, suggesting these will be revisited later.

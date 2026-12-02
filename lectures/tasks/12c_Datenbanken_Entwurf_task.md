@@ -90,4 +90,4 @@ Block 2. An environmental monitoring ER example replaces abstract academic examp
 **Cross-references**:
 - → `04c_Objects` (S04): UML introduced there — same modeling spirit
 - → `13a_RelationaleDatenbanken` (S13): relational concepts implement the ER design
-- → `13b_Datenbanken_SQL_Select` (S13): SQL queries work on tables designed here
+- → `13c_Datenbanken_SQL_Select` (S13): SQL queries work on tables designed here

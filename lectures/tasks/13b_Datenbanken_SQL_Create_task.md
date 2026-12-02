@@ -1,4 +1,4 @@
-# Task: 13c_Datenbanken_SQL_Create
+# Task: 13b_Datenbanken_SQL_Create
 
 ## Course Context
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|-------|
-| **New file** | `../13c_Datenbanken_SQL_Create.qmdx` |
+| **New file** | `../13b_Datenbanken_SQL_Create.qmdx` |
 | **Source file** | `../oldx/11b_Datenbanken_SQL_Create.qmdx` |
 | **Block** | Block 6 — Data Management |
 | **Session** | S13 |
@@ -29,11 +29,11 @@
    - REFRAME the specified existing content with the new angle described.
    - Add the specified symbols at the indicated locations.
 4. Write the result to:
-   - `../13c_Datenbanken_SQL_Create.qmdx`
+   - `../13b_Datenbanken_SQL_Create.qmdx`
 
 ---
 
-### 13c_Datenbanken_SQL_Create
+### 13b_Datenbanken_SQL_Create
 
 **Block**: Block 6 — Data Management | **Session**: S13
 **Status**: REFRAMED + REDUCED | **Primary symbols**: 🗄 🔍

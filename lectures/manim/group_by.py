@@ -1,4 +1,4 @@
-"""Manim scene for the slide "Bedingte Aggregation in SQL" (13b_Datenbanken_SQL_Select.qmdx).
+"""Manim scene for the slide "Bedingte Aggregation in SQL" (13c_Datenbanken_SQL_Select.qmdx).
 
 GroupByAvg: the table Mitarbeiter holds one row per fee payment (Honorar). GROUP BY MitarbeiterID, Name
 sorts the rows into one group per employee, AVG(Honorar) is computed per group, and every group collapses
@@ -8,12 +8,12 @@ Palette: light "pastello" theme (_extensions/ai4sc-style/themes/color/pastello.c
 
 Render, from the lectures/ directory:
 
-    manim/render.sh manim/group_by.py GroupByAvg 1200,760 images/13b_Datenbanken_SQL_Select/manim_group_by.mp4
+    manim/render.sh manim/group_by.py GroupByAvg 1200,760 images/13c_Datenbanken_SQL_Select/manim_group_by.mp4
 
 Still for PDF/Typst (last frame):
 
     uv run --with manim manim -s --resolution 1200,760 --media_dir <scratchpad> manim/group_by.py GroupByAvg
-    cp <scratchpad>/images/group_by/GroupByAvg_ManimCE_*.png images/13b_Datenbanken_SQL_Select/manim_group_by_last.png
+    cp <scratchpad>/images/group_by/GroupByAvg_ManimCE_*.png images/13c_Datenbanken_SQL_Select/manim_group_by_last.png
 """
 from manim import *
 from ai4sc_style.manim_ragged import RaggedScene

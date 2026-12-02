@@ -81,4 +81,5 @@ SQL but often lacks constraints — students verify.
 
 **Cross-references**:
 - → `12c_Datenbanken_Entwurf` (S12): ER design implemented here
-- → `13b_Datenbanken_SQL_Select` (S13): querying the tables defined here
+- → `13b_Datenbanken_SQL_Create` (S13): CREATE TABLE implements the tables defined here
+- → `13c_Datenbanken_SQL_Select` (S13): querying the tables defined here

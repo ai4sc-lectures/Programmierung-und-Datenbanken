@@ -1,4 +1,4 @@
-# Task: 13b_Datenbanken_SQL_Select
+# Task: 13c_Datenbanken_SQL_Select
 
 ## Course Context
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|-------|
-| **New file** | `../13b_Datenbanken_SQL_Select.qmdx` |
+| **New file** | `../13c_Datenbanken_SQL_Select.qmdx` |
 | **Source file** | `../oldx/10c_Datenbanken_SQL_Select.qmdx` |
 | **Block** | Block 6 — Data Management |
 | **Session** | S13 |
@@ -29,11 +29,11 @@
    - REFRAME the specified existing content with the new angle described.
    - Add the specified symbols at the indicated locations.
 4. Write the result to:
-   - `../13b_Datenbanken_SQL_Select.qmdx`
+   - `../13c_Datenbanken_SQL_Select.qmdx`
 
 ---
 
-### 13b_Datenbanken_SQL_Select
+### 13c_Datenbanken_SQL_Select
 
 **Block**: Block 6 — Data Management | **Session**: S13
 **Status**: REFRAMED + REDUCED | **Primary symbols**: 🗄 🔍

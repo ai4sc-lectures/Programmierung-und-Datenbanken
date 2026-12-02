@@ -1894,7 +1894,7 @@ Block 2. An environmental monitoring ER example replaces abstract academic examp
 **Cross-references**:
 - → `04c_Objects` (S04): UML introduced there — same modeling spirit
 - → `13a_RelationaleDatenbanken` (S13): relational concepts implement the ER design
-- → `13b_Datenbanken_SQL_Select` (S13): SQL queries work on tables designed here
+- → `13c_Datenbanken_SQL_Select` (S13): SQL queries work on tables designed here
 
 ---
 
@@ -1944,67 +1944,12 @@ SQL but often lacks constraints — students verify.
 
 **Cross-references**:
 - → `12c_Datenbanken_Entwurf` (S12): ER design implemented here
-- → `13b_Datenbanken_SQL_Select` (S13): querying the tables defined here
+- → `13b_Datenbanken_SQL_Create` (S13): CREATE TABLE implements the tables defined here
+- → `13c_Datenbanken_SQL_Select` (S13): querying the tables defined here
 
 ---
 
-### 13b_Datenbanken_SQL_Select
-
-**Block**: Block 6 — Data Management | **Session**: S13
-**Status**: REFRAMED + REDUCED
-**Source file**: `oldx/10c_Datenbanken_SQL_Select.qmdx`
-
-#### Summary: Analyzing Tables with SQL
-
-SQL SELECT queries. SQL is framed explicitly as a tool — not a learning objective.
-The learning objective is "verify that AI-generated SQL returns the expected result."
-Depth in aggregation and complex joins is reduced.
-
-#### Main topics
-
-- Saving tables to SQLite with `pandas`; SELECT, WHERE, JOIN; aggregation (light)
-- **[ADDED]** Prompting for SQL
-- **[ADDED]** Verifying AI-generated SQL against expected results
-- **[REDUCED]** Sorting, limiting, nested queries (reference only)
-
-#### Key takeaways
-
-- SQL is how you ask questions of a relational database — AI generates the query, you
-  verify the result.
-- SELECT, WHERE, JOIN cover the vast majority of engineering query needs.
-- Verification: run the AI-generated SQL on a small known dataset and check the output
-  matches expectations.
-
-#### Change Notes
-
-**Content to ADD**:
-- "Prompting for SQL" pattern (~3 slides): specify schema (from S12–S13), desired
-  result, conditions. "Given Stations/Sensors/Measurements, return all PM2.5 readings
-  above 50 µg/m³ from the last 30 days, sorted by station."
-- Verification approach (~2 slides): "Generate a small dataset where you know the
-  expected output. Run the AI SQL on it. If output matches, the query is correct.
-  Don't trust SQL by reading it."
-
-**Content to REMOVE or REDUCE**:
-- REDUCE aggregate functions: keep COUNT, SUM, AVG, MAX/MIN. Remove window functions,
-  HAVING detail, GROUPING SETS.
-- REDUCE sorting/limiting to one-slide reference. Remove subqueries, CTEs.
-
-**Content to REFRAME**:
-- "Learn SQL syntax" → "SQL is a tool; AI generates it; you verify the result against
-  expected output."
-
-**Agentic workflow integration**:
-- "SQL is the 'generate' step output. Verification: does the result on a known dataset
-  match what the requirement specifies?"
-
-**Cross-references**:
-- → `12c_Datenbanken_Entwurf` (S12): schema designed there is queried here
-- → `08a_UnitTest` (S08): verification approach mirrors unit testing
-
----
-
-### 13c_Datenbanken_SQL_Create
+### 13b_Datenbanken_SQL_Create
 
 **Block**: Block 6 — Data Management | **Session**: S13
 **Status**: REFRAMED + REDUCED
@@ -2057,6 +2002,62 @@ of AI output against the ER, not DDL syntax mastery.
 **Cross-references**:
 - → `12c_Datenbanken_Entwurf` (S12): ER design is the specification for this DDL
 - → `08b_CodeReview` (S08): DDL review follows the same checklist pattern
+
+---
+
+### 13c_Datenbanken_SQL_Select
+
+**Block**: Block 6 — Data Management | **Session**: S13
+**Status**: REFRAMED + REDUCED
+**Source file**: `oldx/10c_Datenbanken_SQL_Select.qmdx`
+
+#### Summary: Analyzing Tables with SQL
+
+SQL SELECT queries. SQL is framed explicitly as a tool — not a learning objective.
+The learning objective is "verify that AI-generated SQL returns the expected result."
+Depth in aggregation and complex joins is reduced.
+
+#### Main topics
+
+- Saving tables to SQLite with `pandas`; SELECT, WHERE, JOIN; aggregation (light)
+- **[ADDED]** Prompting for SQL
+- **[ADDED]** Verifying AI-generated SQL against expected results
+- **[REDUCED]** Sorting, limiting, nested queries (reference only)
+
+#### Key takeaways
+
+- SQL is how you ask questions of a relational database — AI generates the query, you
+  verify the result.
+- SELECT, WHERE, JOIN cover the vast majority of engineering query needs.
+- Verification: run the AI-generated SQL on a small known dataset and check the output
+  matches expectations.
+
+#### Change Notes
+
+**Content to ADD**:
+- "Prompting for SQL" pattern (~3 slides): specify schema (from S12–S13), desired
+  result, conditions. "Given Stations/Sensors/Measurements, return all PM2.5 readings
+  above 50 µg/m³ from the last 30 days, sorted by station."
+- Verification approach (~2 slides): "Generate a small dataset where you know the
+  expected output. Run the AI SQL on it. If output matches, the query is correct.
+  Don't trust SQL by reading it."
+
+**Content to REMOVE or REDUCE**:
+- REDUCE aggregate functions: keep COUNT, SUM, AVG, MAX/MIN. Remove window functions,
+  HAVING detail, GROUPING SETS.
+- REDUCE sorting/limiting to one-slide reference. Remove subqueries, CTEs.
+
+**Content to REFRAME**:
+- "Learn SQL syntax" → "SQL is a tool; AI generates it; you verify the result against
+  expected output."
+
+**Agentic workflow integration**:
+- "SQL is the 'generate' step output. Verification: does the result on a known dataset
+  match what the requirement specifies?"
+
+**Cross-references**:
+- → `12c_Datenbanken_Entwurf` (S12): schema designed there is queried here
+- → `08a_UnitTest` (S08): verification approach mirrors unit testing
 
 ---
 
