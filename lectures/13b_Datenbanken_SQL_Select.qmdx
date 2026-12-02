@@ -13,6 +13,8 @@ format:
     output-file: 13b_Datenbanken_SQL_Select.page.pdf
 resources:
   - images/13b_Datenbanken_SQL_Select/mj_title_poster.jpg
+  - images/13b_Datenbanken_SQL_Select/mj_wetscapes.jpg
+  - images/13b_Datenbanken_SQL_Select/mj_wetscapes.mp4
   - images/13b_Datenbanken_SQL_Select/manim_*_last.png
 ---
 
@@ -691,84 +693,6 @@ LIMIT 2
 
 Ohne `ORDER BY` ist die Reihenfolge der Zeilen in SQL nicht festgelegt. Wer eine Reihenfolge braucht, muss sie also angeben.
 
-%%/book
-
-%%slides
-
-
-## SQL ist mehr als eine Anfragesprache
-
-*Bisher:* nur ein einzelner Aspekt von SQL (`SELECT` …). SQL bietet weit mehr Funktionalitäten:
-
-%%col 33 33 33
-
-### DML
-
-*Data Manipulation Language:* Daten anfragen und verändern
-
-- `SELECT`: Zeilen abfragen
-- `INSERT`: neue Zeilen einfügen
-- `UPDATE`: Werte in bestehenden Zeilen ändern
-- `DELETE`: Zeilen löschen
-
-%%sep
-
-### DDL
-
-*Data Definition Language:* Schemas und Tabellen verwalten
-
-- `CREATE`: Tabelle, Sicht oder Index anlegen
-- `ALTER`: Struktur ändern, z. B. Spalte hinzufügen
-- `DROP`: Tabelle samt Daten entfernen
-
-%%sep
-
-### DCL
-
-*Data Control Language:* Rechte und Transaktionen
-
-- `GRANT`: Nutzer ein Recht geben
-- `REVOKE`: Recht wieder entziehen
-- `COMMIT`: Änderungen dauerhaft speichern
-- `ROLLBACK`: Änderungen seit dem letzten `COMMIT` verwerfen
-
-%%/col
-
-%%/slides
-
-%%book
-
-### SQL ist mehr als eine Anfragesprache
-
-Bisher haben wir nur einen Aspekt von SQL genutzt, das Abfragen mit `SELECT`. SQL umfasst drei Teilsprachen mit jeweils eigenen Befehlen.
-
-Die **Data Manipulation Language (DML)** arbeitet mit den Daten in bestehenden Tabellen. `SELECT` fragt Zeilen ab, `INSERT` fügt neue Zeilen ein, `UPDATE` ändert Werte in Zeilen, die eine `WHERE`-Bedingung erfüllen, und `DELETE` löscht solche Zeilen. Fehlt bei `UPDATE` oder `DELETE` die `WHERE`-Bedingung, betrifft der Befehl alle Zeilen der Tabelle.
-
-```sql
-INSERT INTO Bauwerke (BauwerksID, Bauwerkstyp, GemeindeID) VALUES (5003, 'Schule', 3);
-UPDATE Bauwerke SET Bauwerkstyp = 'Grundschule' WHERE BauwerksID = 5003;
-DELETE FROM Bauwerke WHERE BauwerksID = 5003;
-```
-
-Die **Data Definition Language (DDL)** verwaltet die Struktur der Datenbank. `CREATE` legt Objekte an, vor allem Tabellen mit ihren Spalten, Datentypen und Schlüsseln, aber auch Sichten (`CREATE VIEW`) und Indizes (`CREATE INDEX`). `ALTER` ändert die Struktur eines bestehenden Objekts, etwa durch eine zusätzliche Spalte. `DROP` entfernt ein Objekt vollständig, bei einer Tabelle einschließlich aller ihrer Daten. Wie wir mit DDL ein ER-Modell umsetzen, zeigt [SQL-DDL aus dem ER-Modell ableiten (S13)](13c_Datenbanken_SQL_Create.page.html).
-
-```sql
-CREATE TABLE Bauwerke (BauwerksID INTEGER PRIMARY KEY, Bauwerkstyp TEXT,
-                       GemeindeID INTEGER REFERENCES Gemeinden(GemeindeID));
-ALTER TABLE Bauwerke ADD COLUMN Baujahr INTEGER;
-DROP TABLE Bauwerke;
-```
-
-Die **Data Control Language (DCL)** regelt den Zugriff. `GRANT` gibt einem Nutzer oder einer Rolle ein Recht auf ein Objekt, etwa nur lesend mit `SELECT`, `REVOKE` entzieht es wieder. Die Befehle `COMMIT` und `ROLLBACK` steuern Transaktionen und werden oft als eigene Gruppe (Transaction Control Language, TCL) geführt: Eine Transaktion fasst mehrere Änderungen zusammen, `COMMIT` macht sie dauerhaft, `ROLLBACK` verwirft alle Änderungen seit dem letzten `COMMIT`. So bleibt eine Datenbank konsistent, wenn zum Beispiel von zwei zusammengehörigen Änderungen nur die erste gelingt. SQLite kennt keine Nutzerverwaltung und damit kein `GRANT` und `REVOKE`; diese Befehle gibt es in Server-Datenbanken wie PostgreSQL.
-
-```sql
-GRANT SELECT ON Gemeinden TO auswertung;
-REVOKE SELECT ON Gemeinden FROM auswertung;
-BEGIN;
-UPDATE Bauwerke SET GemeindeID = 3 WHERE BauwerksID = 5002;
-ROLLBACK;
-```
-
 
 ## Praxisbeispiel: Baustellen in Rostock
 
@@ -964,202 +888,104 @@ geo_json[:300]
 %%/book
 
 
-%%# Anwendung: Moormonitoring
+# Anwendung: Wetscapes2.0 {background-video-loop="true" background-video-muted="true" background-video="images/13b_Datenbanken_SQL_Select/mj_wetscapes.mp4" credit="Midjourney: Moorlandschaft an der Ostseeküste, cf. Caspar David Friedrich" .fragment .scramble-auto}
 
-%%## Beispiel – Grundwasser im Erlenbruch
+
+## Beispiel – Das WETSCAPES2.0-Messnetz
 
 %%slides
 
-%%col 40 60
+%%col 38 62
 
-Echte Messdaten aus dem Projekt WETSCAPES der Universität Rostock:
-
-- zwei Erlenbruch-Stationen bei Rostock: *AD* entwässert, *AW* wiedervernässt
-- je ein Sensor für Grundwasserstand (cm) und Grundwassertemperatur (°C)
-- Tagesmittel von Oktober 2017 bis April 2020
-- gespeichert im logischen Entwurf des Messnetzes: Station, Sensor, Sensortyp, Messung
+- Der Forschungsverbund WETSCAPES2.0 untersucht wiedervernässte Moore in Mecklenburg-Vorpommern
+- 154 Messorte mit 604 Sensoren für Grundwasser, Boden und Luft
+- Die Sensoren funken ihre Werte laufend in eine Zeitreihen-Datenbank: rund 9 Millionen Messwerte seit 2025
+- Unser Auszug: 4,3 Millionen Rohwerte aus fünf Messgrößen, als 164.491 Tagesmittel
 
 %%sep
 
-![](images/13b_Datenbanken_SQL_Select/moor_schema.svg){.ragged .nostretch fig-align="center" width="100%"}
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_messnetz.json" 760x540
 
 %%/col
 
-%%slide_ref @koehn2020wetscapesgw Daten: Köhn, Günther, Jurasinski (2020), PANGAEA, CC BY 4.0
+%%slide_ref @wetscapes2data Daten: WETSCAPES2.0, CC BY 4.0
 
 %%/slides
 
 %%book
 
-Zum Schluss fragen wir echte Messdaten ab. Das Projekt WETSCAPES der Universität Rostock hat an Moorstandorten in Mecklenburg-Vorpommern untersucht, wie Entwässerung und Wiedervernässung den Stoffhaushalt verändern. Ein frei verfügbarer Datensatz enthält die Tagesmittel von Grundwasserstand und Grundwassertemperatur an zwei Erlenbruch-Stationen bei Rostock, einer entwässerten (AD) und einer wiedervernässten (AW), von Oktober 2017 bis April 2020 [@koehn2020wetscapesgw]. Das passt genau zum Messnetz aus dem [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html): Stationen haben Sensoren, jeder Sensor hat einen Typ mit Einheit und liefert Messungen mit Zeitpunkt und Wert. Wir legen die Daten deshalb in den vier Tabellen des logischen Entwurfs ab: `stations`, `sensortypes`, `sensors` und `measurements`. Die Sensorhöhe `height` gibt der Datensatz nicht an, sie bleibt `NULL`.
+Zum Schluss fragen wir eine große, echte Messdatenbank ab. Der Forschungsverbund WETSCAPES2.0 (DFG-Sonderforschungsbereich/Transregio 410) untersucht wiedervernässte Moore in Mecklenburg-Vorpommern. An 154 Messorten in unserem Auszug, vor allem entlang der Flusstalmoore von Recknitz, Trebel und Peene, messen 604 Sensoren Grundwasserstand und -temperatur, Bodentemperatur sowie Lufttemperatur und -feuchte. Die Sensoren senden ihre Werte per Funk in eine Zeitreihen-Datenbank, die seit 2025 rund 9 Millionen Messwerte gesammelt hat [@wetscapes2data].
 
-![Die WETSCAPES-Grundwasserdaten im logischen Entwurf des Messnetzes, mit einem Auszug der Messungen](images/13b_Datenbanken_SQL_Select/moor_schema.svg){.ragged}
+Für die Vorlesung haben wir aus dieser Datenbank einen festen Auszug gezogen: 4,3 Millionen Rohwerte der fünf Messgrößen von Juni 2025 bis November 2026, zusammengefasst zu 164.491 Tagesmitteln je Sensor. Die Druckwerte der Grundwassersonden haben wir dabei wie die Abruf-App des Projekts mit Kabellänge und Rohrhöhe in einen Grundwasserstand relativ zur Geländeoberfläche umgerechnet (in cm, negativ heißt unter Flur). Die Karte zeigt die Messorte; je größer der Punkt, desto mehr Rohwerte liegen von diesem Ort vor.
+
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_messnetz.json" 760x540
+
+Messorte des WETSCAPES2.0-Messnetzes, Punktgröße nach Anzahl der Rohwerte; Karte © OpenStreetMap-Mitwirkende, © CARTO
 
 %%/book
 
 %%slides
 
 
-## Beispiel – Daten laden
+## Beispiel – Die Messdatenbank
 
-%%col 40 60
+%%col 35 65
 
-- PANGAEA liefert eine Textdatei: Metadaten (Zitat, Lizenz, Parameter) bis `*/`, danach eine tabulatorgetrennte Tabelle
-- eine Zeile je Station und Tag, die zwei Messgrößen als Spalten
+Derselbe Entwurf wie beim Messnetz im Datenbankentwurf:
+
+- `stations`: Messorte mit Koordinaten
+- `sensortypes`: Messgröße und Einheit
+- `sensors`: ein Sensor je Gerät und Messgröße
+- `measurements`: Tagesmittel `value` und die Anzahl der Rohwerte `anzahl`
 
 %%sep
 
+![](images/13b_Datenbanken_SQL_Select/ws2_schema.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel – Die Messdatenbank
+
+Die Daten liegen in denselben vier Tabellen wie das Messnetz aus dem [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html). `stations` enthält die Messorte mit Breiten- und Längengrad; das sind die Geodaten, über die wir Messwerte später auf eine Karte bringen. `sensortypes` enthält die fünf Messgrößen mit ihrer Einheit. Ein Gerät im Feld misst oft mehrere Größen, eine Grundwassersonde zum Beispiel Wasserstand und Wassertemperatur; in `sensors` steht deshalb je Gerät und Messgröße ein eigener Sensor, der über Fremdschlüssel auf seinen Messort und seinen Typ verweist. `measurements` enthält je Sensor und Tag den Mittelwert `value` und die Anzahl der Rohwerte `anzahl`, aus denen er gebildet wurde.
+
+![Die WETSCAPES2.0-Messdatenbank mit Beispielzeilen](images/13b_Datenbanken_SQL_Select/ws2_schema.svg){.ragged}
+
+%%/book
+
 ```{python}
-#| echo: true
-import io
+#| echo: false
+#| output: false
 import sqlite3
-import urllib.request
 
 import pandas as pd
 
-url = ("https://doi.pangaea.de/10.1594/"
-       "PANGAEA.922501?format=textfile")
-with urllib.request.urlopen(url) as f:
-    text = f.read().decode("utf-8")
-tabelle = text.split("*/\n", 1)[1]
-daten = pd.read_csv(io.StringIO(tabelle), sep="\t")
+con_ws = sqlite3.connect(":memory:")
+for name in ["stations", "sensortypes", "sensors", "measurements"]:
+    datei = f"data/13b_Datenbanken_SQL_Select/wetscapes_{name}.csv" + (".gz" if name == "measurements" else "")
+    pd.read_csv(datei).to_sql(name, con_ws, index=False)
 ```
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Beispiel – Daten laden
-
-PANGAEA liefert den Datensatz als Textdatei: Zuerst stehen die Metadaten (Zitat, Lizenz, Parameter) bis zur Zeile `*/`, danach folgt eine tabulatorgetrennte Tabelle. Wir laden die Datei, schneiden die Metadaten ab und lesen die Tabelle mit `pd.read_csv` ein. Sie hat eine Zeile je Station und Tag und die beiden Messgrößen als Spalten.
-
-```{python}
-#| echo: true
-import io
-import sqlite3
-import urllib.request
-
-import pandas as pd
-
-url = ("https://doi.pangaea.de/10.1594/"
-       "PANGAEA.922501?format=textfile")
-with urllib.request.urlopen(url) as f:
-    text = f.read().decode("utf-8")
-tabelle = text.split("*/\n", 1)[1]
-daten = pd.read_csv(io.StringIO(tabelle), sep="\t")
-```
-
-%%/book
 
 %%slides
 
 
-## Beispiel – Daten aufteilen
-
-%%col 50 50
-
-```{python}
-#| echo: true
-#| output: false
-stations = pd.DataFrame({
-    "station_id": [1, 2], "name": ["AD", "AW"],
-    "location": ["54.135 N, 12.509 E", "54.122 N, 12.493 E"]})
-sensortypes = pd.DataFrame({
-    "sensortype_id": [1, 2], "unit": ["cm", "°C"],
-    "name": ["Grundwasserstand", "Grundwassertemperatur"]})
-sensors = pd.DataFrame({
-    "sensor_id": [11, 12, 21, 22], "station_id": [1, 1, 2, 2],
-    "sensortype_id": [1, 2, 1, 2], "height": [None] * 4})
-```
-
-%%sep
-
-```{python}
-#| echo: true
-#| output: false
-typ = {"GW level rel [cm]": 1, "GW Temp [°C]": 2}
-lang = daten.melt(id_vars=["Site", "Date/Time"],
-                  value_vars=list(typ), var_name="spalte",
-                  value_name="value").dropna()
-measurements = pd.DataFrame({
-    "sensor_id": lang["Site"].map({"AD": 10, "AW": 20})
-                 + lang["spalte"].map(typ),
-    "timestamp": lang["Date/Time"], "value": lang["value"]})
-con_moor = sqlite3.connect(":memory:")
-for name, df in [("stations", stations),
-                 ("sensortypes", sensortypes),
-                 ("sensors", sensors),
-                 ("measurements", measurements)]:
-    df.to_sql(name, con_moor, index=False)
-```
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Beispiel – Daten aufteilen
-
-Für den logischen Entwurf zerlegen wir die Tabelle. Stationen, Sensortypen und Sensoren schreiben wir als kleine Tabellen hin.
-
-```{python}
-#| echo: true
-#| output: false
-stations = pd.DataFrame({
-    "station_id": [1, 2], "name": ["AD", "AW"],
-    "location": ["54.135 N, 12.509 E", "54.122 N, 12.493 E"]})
-sensortypes = pd.DataFrame({
-    "sensortype_id": [1, 2], "unit": ["cm", "°C"],
-    "name": ["Grundwasserstand", "Grundwassertemperatur"]})
-sensors = pd.DataFrame({
-    "sensor_id": [11, 12, 21, 22], "station_id": [1, 1, 2, 2],
-    "sensortype_id": [1, 2, 1, 2], "height": [None] * 4})
-```
-
-`melt` macht aus den zwei Messspalten je eine Zeile pro Sensor, Tag und Wert, und `dropna` entfernt Tage ohne Messwert. Die Sensornummer setzen wir aus Station (10 oder 20) und Sensortyp (1 oder 2) zusammen. Zum Schluss schreiben wir alle vier Tabellen in die Datenbank `con_moor`.
-
-```{python}
-#| echo: true
-#| output: false
-typ = {"GW level rel [cm]": 1, "GW Temp [°C]": 2}
-lang = daten.melt(id_vars=["Site", "Date/Time"],
-                  value_vars=list(typ), var_name="spalte",
-                  value_name="value").dropna()
-measurements = pd.DataFrame({
-    "sensor_id": lang["Site"].map({"AD": 10, "AW": 20})
-                 + lang["spalte"].map(typ),
-    "timestamp": lang["Date/Time"], "value": lang["value"]})
-con_moor = sqlite3.connect(":memory:")
-for name, df in [("stations", stations),
-                 ("sensortypes", sensortypes),
-                 ("sensors", sensors),
-                 ("measurements", measurements)]:
-    df.to_sql(name, con_moor, index=False)
-```
-
-%%/book
-
-%%slides
-
-
-## Beispiel – Entwässert und wiedervernässt im Vergleich
+## Beispiel – Messungen je Messgröße
 
 %%col 45 55
 
 ```sql
-SELECT st.name AS station, t.name AS messgroesse,
-       COUNT(*) AS tage, ROUND(AVG(m.value), 1) AS mittel,
-       ROUND(MIN(m.value), 1) AS minimum,
-       ROUND(MAX(m.value), 1) AS maximum, t.unit
+SELECT t.name AS messgroesse,
+       COUNT(DISTINCT se.sensor_id) AS sensoren,
+       COUNT(*) AS tagesmittel,
+       SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN stations AS st ON se.station_id = st.station_id
 JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
-GROUP BY st.name, t.name, t.unit
-ORDER BY t.name, st.name
+GROUP BY t.name
+ORDER BY rohwerte DESC
 ```
 
 %%sep
@@ -1167,17 +993,16 @@ ORDER BY t.name, st.name
 ```{python}
 #| echo: false
 pd.read_sql("""
-SELECT st.name AS station, t.name AS messgroesse,
-       COUNT(*) AS tage, ROUND(AVG(m.value), 1) AS mittel,
-       ROUND(MIN(m.value), 1) AS minimum,
-       ROUND(MAX(m.value), 1) AS maximum, t.unit
+SELECT t.name AS messgroesse,
+       COUNT(DISTINCT se.sensor_id) AS sensoren,
+       COUNT(*) AS tagesmittel,
+       SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN stations AS st ON se.station_id = st.station_id
 JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
-GROUP BY st.name, t.name, t.unit
-ORDER BY t.name, st.name
-""", con_moor)
+GROUP BY t.name
+ORDER BY rohwerte DESC
+""", con_ws)
 ```
 
 %%/col
@@ -1186,29 +1011,178 @@ ORDER BY t.name, st.name
 
 %%book
 
-### Beispiel – Entwässert und wiedervernässt im Vergleich
+### Beispiel – Messungen je Messgröße
 
-Die Abfrage verbindet alle vier Tabellen über ihre Schlüssel, gruppiert nach Station und Messgröße und berechnet je Gruppe Anzahl, Mittel, Minimum und Maximum.
+Die erste Abfrage verschafft einen Überblick: Wie viele Sensoren, Tagesmittel und Rohwerte gibt es je Messgröße? Sie verbindet Messungen über die Sensoren mit den Sensortypen und gruppiert nach Messgröße. `COUNT(DISTINCT se.sensor_id)` zählt jeden Sensor nur einmal, `COUNT(*)` zählt die Tagesmittel und `SUM(m.anzahl)` addiert die Rohwerte, aus denen sie gebildet wurden.
 
-```{python}
-#| echo: true
-pd.read_sql("""
-SELECT st.name AS station, t.name AS messgroesse,
-       COUNT(*) AS tage, ROUND(AVG(m.value), 1) AS mittel,
-       ROUND(MIN(m.value), 1) AS minimum,
-       ROUND(MAX(m.value), 1) AS maximum, t.unit
+```sql
+SELECT t.name AS messgroesse,
+       COUNT(DISTINCT se.sensor_id) AS sensoren,
+       COUNT(*) AS tagesmittel,
+       SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN stations AS st ON se.station_id = st.station_id
 JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
-GROUP BY st.name, t.name, t.unit
-ORDER BY t.name, st.name
-""", con_moor)
+GROUP BY t.name
+ORDER BY rohwerte DESC
 ```
 
-Im entwässerten Erlenbruch AD liegt der Grundwasserstand im Mittel weit unter dem Bezugsniveau des Datensatzes, im wiedervernässten AW nahe daran. Genau diesen Unterschied soll die Wiedervernässung bewirken. Die Spalte `tage` zeigt außerdem, dass die Reihen Lücken haben: Am Standort AW gibt es für den Grundwasserstand deutlich weniger Tageswerte als für die Temperatur, weil `dropna` die fehlenden Werte entfernt hat. Ein Mittelwert über eine lückenhafte Reihe ist nur so gut wie die Tage, die er abdeckt.
+```{python}
+#| echo: false
+pd.read_sql("""
+SELECT t.name AS messgroesse,
+       COUNT(DISTINCT se.sensor_id) AS sensoren,
+       COUNT(*) AS tagesmittel,
+       SUM(m.anzahl) AS rohwerte
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
+GROUP BY t.name
+ORDER BY rohwerte DESC
+""", con_ws)
+```
+
+Jede Messgröße stützt sich auf über 800.000 Rohwerte. Die Datenbank berechnet diese Zusammenfassung, ohne dass wir die Millionen Einzelwerte in ein Programm laden müssen.
 
 %%/book
 
+%%slides
+
+
+## Beispiel – Grundwasserstand je Messort
+
+%%col 40 60
+
+```sql
+SELECT st.name, st.latitude, st.longitude,
+       AVG(m.value) AS grundwasser_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+```
+
+- `JOIN` bringt Messwerte und Koordinaten zusammen
+- eine Zeile je Messort, als Punkt auf der Karte
+
+%%sep
+
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_grundwasser.json" 760x540
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel – Grundwasserstand je Messort
+
+Wie nass sind die Moore? Die Abfrage mittelt den Grundwasserstand über alle Tage je Messort. Weil sie über `JOIN` auch die Tabelle `stations` einbezieht, enthält jede Ergebniszeile neben dem Mittelwert den Breiten- und Längengrad des Messorts. Damit lässt sich das Ergebnis direkt als Karte darstellen.
+
+```sql
+SELECT st.name, st.latitude, st.longitude,
+       AVG(m.value) AS grundwasser_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+```
+
+```{python}
+#| echo: false
+pd.read_sql("""
+SELECT st.name, st.latitude, st.longitude,
+       AVG(m.value) AS grundwasser_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+""", con_ws).head()
+```
+
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_grundwasser.json" 760x540
+
+Mittlerer Grundwasserstand je Messort in cm relativ zur Geländeoberfläche (negativ: unter Flur); Karte © OpenStreetMap-Mitwirkende, © CARTO
+
+An den meisten Messorten liegt das Grundwasser im Mittel nahe der Geländeoberfläche, wie es für wiedervernässte Moore gewünscht ist; einige Orte liegen deutlich tiefer. Einzelne Ausreißer mit Mittelwerten von mehreren Metern über Flur deuten eher auf fehlerhafte Kalibrierwerte als auf echte Wasserstände hin. Auch das ist eine Erkenntnis aus der Abfrage: Wer Messdaten auswertet, prüft sie zuerst auf Plausibilität.
+
+%%/book
+
+%%slides
+
+
+## Beispiel – Sommer und Winter je Messort
+
+%%col 40 60
+
+```sql
+SELECT st.name, st.latitude, st.longitude,
+       AVG(CASE WHEN strftime('%m', m.day) IN ('06', '07', '08')
+                THEN m.value END)
+     - AVG(CASE WHEN strftime('%m', m.day) IN ('12', '01', '02')
+                THEN m.value END) AS differenz_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+```
+
+%%sep
+
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_saison.json" 760x540
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel – Sommer und Winter je Messort
+
+Wie stark sinkt das Grundwasser im Sommer? `strftime('%m', m.day)` liefert den Monat eines Tages. `CASE WHEN … THEN m.value END` gibt den Messwert nur für die Sommermonate Juni bis August zurück und sonst `NULL`, und `AVG` ignoriert `NULL`-Werte. So berechnet eine einzige Abfrage je Messort den Sommer- und den Wintermittelwert (Dezember bis Februar) und ihre Differenz.
+
+```sql
+SELECT st.name, st.latitude, st.longitude,
+       AVG(CASE WHEN strftime('%m', m.day) IN ('06', '07', '08')
+                THEN m.value END)
+     - AVG(CASE WHEN strftime('%m', m.day) IN ('12', '01', '02')
+                THEN m.value END) AS differenz_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+```
+
+```{python}
+#| echo: false
+pd.read_sql("""
+SELECT st.name, st.latitude, st.longitude,
+       AVG(CASE WHEN strftime('%m', m.day) IN ('06', '07', '08')
+                THEN m.value END)
+     - AVG(CASE WHEN strftime('%m', m.day) IN ('12', '01', '02')
+                THEN m.value END) AS differenz_cm
+FROM measurements AS m
+JOIN sensors AS se ON m.sensor_id = se.sensor_id
+JOIN stations AS st ON se.station_id = st.station_id
+WHERE se.sensortype_id = 1
+GROUP BY st.station_id
+""", con_ws).head()
+```
+
+%%cache_plotly "data/13b_Datenbanken_SQL_Select/ws2_saison.json" 760x540
+
+Grundwasserstand im Sommer minus Winter je Messort in cm; Karte © OpenStreetMap-Mitwirkende, © CARTO
+
+An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im Mittel um etwa 20 cm. Messorte, für die nur Sommer- oder nur Winterwerte vorliegen, liefern als Differenz `NULL` und fehlen auf der Karte.
+
+%%/book
+
+
+%%references
 
 %%final
