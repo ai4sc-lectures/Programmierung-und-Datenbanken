@@ -1022,6 +1022,127 @@ Ein Paketmanager lädt Packages aus PyPI und installiert sie zusammen mit allen 
 
 Der Paketmanager `uv` legt deshalb für jedes Projekt eine eigene Umgebung an (`.venv`). Mit `uv add pandas` installiert er ein Package und trägt es in die Datei `pyproject.toml` ein; die genauen Versionen aller installierten Packages schreibt er in die Datei `uv.lock`. Mit `uv run main.py` baut er vor dem Start auf jedem Rechner dieselbe Umgebung auf. Das hilft besonders bei KI-generiertem Code, der oft Packages importiert, die im Projekt noch nicht stehen.
 
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Was ist in Python ein Modul?
+
+    - [x] Eine einzelne `.py`-Datei
+    - [ ] Ein Ordner mit mehreren Unterordnern
+    - [ ] Ein installiertes Paket aus PyPI
+    - [ ] Eine Funktion mit dem Namen `main`
+
+
+    ### Welche Faustregeln gelten für die Aufteilung eines Projekts in Module?
+
+    - [x] Eine Datei pro Klasse
+    - [x] Hilfsfunktionen kommen in eine Datei pro Thema
+    - [ ] Jede Methode bekommt eine eigene Datei
+    - [ ] Eine Klasse wird auf mehrere Dateien verteilt, damit die Dateien kurz bleiben
+
+
+    ### In einer Projektstruktur muss man fünf Ordnerebenen durchlaufen, bis man `Triangle.py` erreicht, weil jede Datei einen eigenen Ordner hat. Welche Fehlform ist das?
+
+    - [x] Ein Ordner pro Datei, mit entsprechend langen Importpfaden
+    - [ ] Alle Klassen in einer einzigen Datei
+    - [ ] Eine Datei pro Methode
+    - [ ] Gliederung in die Unterpakete `points` und `shapes`
+
+
+    ### Welcher Wert kommt zurück?
+    ```python
+    # sensor_processing.py  [KI-generiert]
+    import statistics
+
+    def clean_readings(values: list[float]) -> list[float]:
+        if len(values) < 2:
+            return values
+        mean = statistics.mean(values)
+        std  = statistics.stdev(values)
+        return [v for v in values if abs(v - mean) <= 2 * std]
+
+    clean_readings([20.0, 20.1, 19.9, 20.0, 99.0])
+    ```
+
+    - [x] Alle fünf Werte, auch `99.0`
+    - [ ] Nur `[20.0, 20.1, 19.9, 20.0]`
+    - [ ] Nur `[99.0]`
+    - [ ] Eine leere Liste
+
+
+    ### Welche Schwächen hat das generierte Modul `sensor_processing.py`?
+
+    - [x] Der Helfer `_is_outlier` wird nie aufgerufen
+    - [x] Bei höchstens fünf Werten liegt mit der Stichproben-Standardabweichung kein Wert außerhalb von 2σ
+    - [ ] Es importiert mehr Packages, als es braucht
+    - [ ] Der Funktionsname weicht vom Prompt ab
+
+
+    ### Was passiert mit `main()` in dieser Datei, wenn sie von einem anderen Modul importiert wird?
+    ```python
+    def main():
+        print("This is the main function")
+
+    if __name__ == "__main__":
+        main()
+    ```
+
+    - [x] `main()` wird nicht aufgerufen, weil `__name__` dann der Modulname ist
+    - [ ] `main()` wird aufgerufen, weil Python jede importierte Datei vollständig ausführt und `__name__` immer `'__main__'` ist
+    - [ ] Der Import schlägt mit einem Fehler fehl
+    - [ ] `main()` wird aufgerufen, aber ohne Ausgabe
+
+
+    ### Was darf laut Best Practice vor `main()` stehen?
+
+    - [x] Imports und Konstanten
+    - [x] Funktions- und Klassendefinitionen
+    - [ ] Globale Variablen
+    - [ ] Funktionsaufrufe mit Nebeneffekten
+
+
+    ### Wie erzeugst du nach diesem Import einen Punkt?
+    ```python
+    import geometry.points.ImmutablePoint as point
+    ```
+
+    - [x] `point.ImmutablePoint(x=1.0, y=2.0)`
+    - [ ] `geometry.points.ImmutablePoint.ImmutablePoint(x=1.0, y=2.0)`
+    - [ ] `ImmutablePoint(x=1.0, y=2.0)`
+    - [ ] `point(x=1.0, y=2.0)`
+
+
+    ### Wo sucht Python den ersten Ordner eines Imports wie `import geometry.points.Point`?
+
+    - [x] In den Ordnern der Liste `sys.path`, zuerst im Ordner des gestarteten Programms
+    - [ ] In allen Ordnern der Festplatte
+    - [ ] Nur in den Unterordnern des aktuellen Moduls
+    - [ ] Nur auf PyPI
+
+
+    ### Welche Aussagen zu Standardbibliothek und PyPI stimmen?
+
+    - [x] `json` gehört zur Standardbibliothek und ist sofort nutzbar
+    - [x] `pandas` muss vor dem Import in die Python-Umgebung installiert werden
+    - [ ] `os` muss zuerst mit `pip install os` installiert werden
+    - [ ] Pakete aus PyPI sind nach der Python-Installation automatisch verfügbar
+
+
+    ### Was gilt für den Paketmanager `uv`?
+
+    - [x] Er legt für jedes Projekt eine eigene Umgebung an
+    - [x] Er schreibt die genauen Versionen aller installierten Packages in `uv.lock`
+    - [ ] Er installiert in die gerade aktive Python-Umgebung und merkt sich nicht, was das Projekt braucht
+    - [ ] Er installiert nur Packages der Standardbibliothek
+```
+
 %%/book
 
 %%slides

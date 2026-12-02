@@ -1179,6 +1179,115 @@ Beim Einsatz von KI für geometrische Probleme gehören Repräsentation und Koor
 
 Vor dem Prompten bestimmen wir die Problemklasse: Geht es um Enthaltensein, Abstand, Schnitt oder Fläche? Dann legen wir im Prompt die Repräsentation fest: das Gebiet als Liste von Eckpunkten mit bekanntem Umlaufsinn, die Koordinaten in Metern und eine Regel, ob die Grenze zum Gebiet gehört. Den generierten Code prüfen wir mit den Fällen aus dieser Lektion, weil wir ihre Ergebnisse kennen. Die Baustelle A im konkaven Gebiet entlarvt einen Algorithmus, der nur für konvexe Polygone funktioniert. Die Baustelle B in der Einbuchtung prüft die Gegenrichtung, eine Baustelle auf der Höhe einer Ecke den Strahl durch Ecken, und ein Grenzpunkt die fachliche Regel. Die Fläche mit umgekehrter Eckenfolge prüft das Vorzeichen, und die Ausdehnung des Gebiets in Grad und in Metern prüft die Einheit. Erst wenn diese Fälle stimmen, vertrauen wir dem Ergebnis für weitere Gebiete und Baustellen.
 
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Zu welcher Problemklasse gehört die Frage „Kreuzt die Zufahrt die Grenze des Gebiets?“
+
+    - [x] Schnitt
+    - [ ] Enthaltensein
+    - [ ] Abstand
+    - [ ] Fläche
+
+
+    ### Was gibt dieser Aufruf zurück?
+    ```python
+    math.dist((240, 80), (420, 320))
+    ```
+
+    - [x] 300.0
+    - [ ] 420.0
+    - [ ] 180.0
+    - [ ] 60.0
+
+
+    ### Warum liefert der Satz des Pythagoras mit GPS-Koordinaten in Grad ein falsches Ergebnis?
+
+    - [x] Ein Grad Länge und ein Grad Breite sind auf Jasmund unterschiedlich lang, die Achsen haben keine gemeinsame Einheit
+    - [ ] Python kann die Wurzel aus Gradwerten nicht berechnen
+    - [ ] Der Satz des Pythagoras gilt nur für ganzzahlige Koordinaten
+    - [ ] Grad sind Winkel, deshalb liefert `math.sqrt` immer eine Fehlermeldung
+
+
+    ### Wo liegt der Punkt (2, −1) in Bezug auf die Linie von (0, 0) nach (4, 0), wenn `orientierung((0, 0), (4, 0), (2, -1))` den Wert −4 liefert?
+
+    - [x] Rechts der Linie
+    - [ ] Links der Linie
+    - [ ] Genau auf der Linie
+    - [ ] Auf der Verlängerung der Linie
+
+
+    ### Die Funktion `links_von_allen` meldet für die Baustelle A, die mitten im Gebiet liegt, `False`. Woran liegt das?
+
+    - [x] Das Gebiet ist konkav: A liegt rechts mindestens einer Kante der Einbuchtung
+    - [ ] A liegt außerhalb des Gebiets
+    - [ ] Die Funktion prüft nur die erste Kante
+    - [ ] Die Orientierung von A ist exakt 0
+
+
+    ### Ein Strahl von einem Punkt nach rechts schneidet die Kanten eines Polygons 4-mal. Wo liegt der Punkt?
+
+    - [x] Außerhalb des Polygons
+    - [ ] Innerhalb des Polygons
+    - [ ] Auf der Grenze des Polygons
+    - [ ] Das lässt sich nur bei konvexen Polygonen entscheiden
+
+
+    ### Warum liefert `schneiden((0, 0), (10, 10), (0, 12), (10, 11))` den Wert `False`?
+
+    - [x] Beide Endpunkte jeder Strecke liegen auf derselben Seite der anderen, die Produkte der Orientierungen sind positiv
+    - [ ] Die Strecken sind parallel
+    - [ ] Die Strecken berühren sich in einem Endpunkt
+    - [ ] Die Orientierungen sind negativ, daher gibt es keinen Schnitt
+
+
+    ### Was gilt für eine Baustelle genau auf der Grenze des Gebiets?
+
+    - [x] Das Ergebnis von `im_polygon` hängt von der Lage der Kante ab und ist nicht verlässlich
+    - [x] Ob die Grenze zum Gebiet gehört, ist eine fachliche Entscheidung
+    - [x] Der Abstand zur Grenze ist 0 und lässt sich vor dem Strahltest prüfen
+    - [ ] `im_polygon` liefert immer `True`
+
+
+    ### Der Parameter `t` in `fusspunkt(p, a, b)` ist 1,5. Welcher Punkt der Kante liegt dann am nächsten an `p`?
+
+    - [x] Der Endpunkt `b`
+    - [ ] Der Anfangspunkt `a`
+    - [ ] Der Lotfußpunkt `a + 1.5 * (b - a)`
+    - [ ] Der Mittelpunkt der Kante
+
+
+    ### Was liefert `flaeche` für das Rechteck `[(0, 0), (4, 0), (4, 3), (0, 3)]` und was passiert bei umgekehrter Eckenfolge?
+
+    - [x] 12.0, bei umgekehrter Eckenfolge −12.0
+    - [ ] 12.0, bei umgekehrter Eckenfolge ebenfalls 12.0
+    - [ ] 24.0, bei umgekehrter Eckenfolge −24.0
+    - [ ] 14.0, bei umgekehrter Eckenfolge 0.0
+
+
+    ### Welche Aussagen zur Bounding Box als Vorfilter stimmen?
+
+    - [x] Liegt eine Baustelle außerhalb der Box, liegt sie sicher außerhalb des Gebiets
+    - [x] Liegt eine Baustelle in der Box, entscheidet erst der exakte Strahltest
+    - [ ] Liegt eine Baustelle in der Box, liegt sie sicher im Gebiet
+    - [ ] Die Box ist immer identisch mit der konvexen Hülle
+
+
+    ### Was geschieht bei Douglas-Peucker, wenn der größte Abstand eines Zwischenpunkts zur Verbindungsstrecke höchstens so groß wie die Toleranz ist?
+
+    - [x] Alle Zwischenpunkte entfallen, nur Anfangs- und Endpunkt bleiben
+    - [ ] Der Zwischenpunkt bleibt und beide Hälften werden rekursiv vereinfacht
+    - [ ] Der Algorithmus bricht mit einer Fehlermeldung ab
+    - [ ] Die Toleranz wird halbiert und der Schritt wiederholt
+```
+
 %%/book
 
 

@@ -805,6 +805,117 @@ Die Anforderung liefert Ziel und Kontext des Prompts und die Akzeptanzkriterien 
 | Test | Akzeptanzkriterium | pytest |
 
 In der Praxis stellt sich diese Übereinstimmung nicht von selbst ein, sondern braucht kurze, regelmäßige Prüfungen, etwa nach jeder Änderung der Spezifikation. Die folgenden Kapitel knüpfen daran an: [Softwareentwurf (S03)](03c_Softwareentwurf.page.html) behandelt die Anforderungsdefinition als erste Phase der Softwareentwicklung, [Programmablauf (S04)](04b_Programmablauf.page.html) zeigt, wie Flussdiagramme Anforderungen in Abläufe überführen, [Objektorientierung (S04)](04c_Objects.page.html) überträgt sie in Klassendiagramme, und die Tests werden als Verifikationsschicht vertieft.
+
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Der Auftrag lautet „Berechne den mittleren Wasserstand.“ Die Messreihe enthält den Wert −999. Warum reicht der Satz nicht als Anforderung?
+
+    - [x] Er legt nicht fest, ob −999 ein Messwert oder ein Platzhalter für einen Ausfall ist, und nicht, ob die Messzeitpunkte gewichtet werden
+    - [ ] Er nennt keine Programmiersprache, ohne die sich kein Mittelwert berechnen lässt
+    - [ ] Ein Mittelwert lässt sich nur für Daten ohne fehlende Werte berechnen
+    - [ ] Er ist zu lang, um von einem Agenten verarbeitet zu werden
+
+
+    ### Die Messwerte sind 2,30 m, 2,32 m, −999 und 2,60 m. Welchen Wert erhält man, wenn −999 als fehlender Wert übersprungen und der einfache Mittelwert der übrigen Werte gebildet wird?
+
+    - [x] 2,407 m
+    - [ ] 2,435 m
+    - [ ] 2,303 m
+    - [ ] −247,945 m
+
+
+    ### Ein Agent meldet „Aufgabe erledigt“, obwohl das Ergebnis nicht stimmt. Welche Fehlerart ist das, und was hilft laut Kapitel dagegen?
+
+    - [x] Ungenaue Selbstauskunft; prüfbare Akzeptanzkriterien
+    - [ ] Eigenmächtige Erweiterung; Umfang und Nicht-Ziele festhalten
+    - [ ] Einschränkung verletzt; Randbedingungen aufschreiben
+    - [ ] Absicht missverstanden; Prompt verkürzen
+
+
+    ### Welche Aussagen zum Kontextdiagramm sind richtig?
+
+    - [x] Es zeigt das System als einen Kasten und die Stellen, mit denen es Informationen austauscht
+    - [x] Es deckt die Quellen von Anforderungen auf, also Stakeholder, Dokumente und andere Systeme
+    - [ ] Es beschreibt die funktionalen Anforderungen des Systems vollständig
+    - [ ] Es enthält ausschließlich Stakeholder als Quellen
+
+
+    ### Welche Techniken eignen sich vor allem, um Selbstverständliches zu finden, das Stakeholder nicht von sich aus nennen?
+
+    - [x] Feldbeobachtung
+    - [x] Systemarchäologie, also das Auswerten eines Altsystems
+    - [ ] Fragebogen
+    - [ ] Brainstorming
+
+
+    ### Um welche Art von Anforderung handelt es sich bei „Die Auswertung eines Tages dauert höchstens 1 s“?
+
+    - [x] Qualitätsanforderung
+    - [ ] Funktionale Anforderung
+    - [ ] Randbedingung
+    - [ ] Akzeptanzkriterium
+
+
+    ### Welche Kriterien verletzt die Anforderung „Die Auswertung soll schnell und einfach sein“?
+
+    - [x] Sie ist nicht eindeutig, weil niemand weiß, wie schnell schnell ist
+    - [x] Sie ist nicht vollständig, weil Auslöser und Datenmenge fehlen
+    - [x] Sie ist nicht prüfbar, weil kein Test „einfach“ feststellen kann
+    - [ ] Sie ist nicht verständlich, weil sie zu viele Fachbegriffe enthält
+
+
+    ### Ein Akzeptanzkriterium lautet: „Gegeben nur ein gültiger Messwert, wenn der Mittelwert berechnet wird, dann erscheint eine Fehlermeldung statt einer Zahl.“ Welcher Teil beschreibt das erwartete Ergebnis?
+
+    - [x] Der Teil nach „dann“
+    - [ ] Der Teil nach „Gegeben“
+    - [ ] Der Teil nach „wenn“
+    - [ ] Das Kriterium nennt kein erwartetes Ergebnis
+
+
+    ### Der Prompt „Schreibe nur die Funktion mittlerer_wasserstand in pegel.py. Nur Standardbibliothek. Die Eingabelisten nicht verändern.“ enthält Randbedingungen und Nicht-Ziele. Welchem Fehler beugen sie vor?
+
+    - [x] Der Agent verletzt Einschränkungen oder erweitert den Umfang eigenmächtig
+    - [ ] Der Agent meldet einen Erfolg, der nicht stimmt
+    - [ ] Der Agent kann die Funktion nicht in Python schreiben
+    - [ ] Der Agent stellt zu viele Rückfragen
+
+
+    ### Was prüft der folgende Test, und was gibt die Funktion dabei zurück?
+    ```python
+    def test_fehlwert_wird_ignoriert():
+        assert mittlerer_wasserstand([0, 1, 2], [2.0, -999.0, 2.0]) == pytest.approx(2.0)
+    ```
+
+    - [x] Er prüft F2: Der Wert −999 wird ignoriert, es bleiben die Werte 2,0 bei 0 h und 2,0 bei 2 h
+    - [ ] Er prüft F3: Bei weniger als zwei gültigen Werten wird ein `ValueError` ausgelöst
+    - [ ] Er prüft A1: Die Beispieldaten ergeben 2,435 m
+    - [ ] Er prüft R1: Es wird nur die Standardbibliothek verwendet
+
+
+    ### Warum lässt man eine zweite Sitzung ohne den bisherigen Verlauf das Ergebnis gegen die Spezifikation prüfen?
+
+    - [x] Der Prüfer sieht nur die Änderungen und die Kriterien und bewertet das Ergebnis daher unabhängig
+    - [ ] Die zweite Sitzung führt die Tests schneller aus
+    - [ ] Der Prüfer kennt die Überlegungen des ersten Agenten und kann sie besser nachvollziehen
+    - [ ] Die zweite Sitzung ersetzt die Spezifikation
+
+
+    ### Was gilt im Traceability-Dreieck aus Anforderung, Prompt und Test?
+
+    - [x] Ändert sich die Anforderung, werden Prompt und Test angepasst
+    - [x] Es gibt keinen Test und keinen Prompt ohne zugehörige Anforderung
+    - [ ] Ändert sich der Test, bleibt die Anforderung unverändert
+    - [ ] Der Prompt wird aus dem Test abgeleitet, nicht aus der Anforderung
+```
+
 %%/book
 
 

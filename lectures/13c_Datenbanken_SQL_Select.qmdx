@@ -1172,6 +1172,132 @@ Grundwasserstand im Sommer minus Winter je Messort in cm; Karte © OpenStreetMap
 
 An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im Mittel um etwa 20 cm. Messorte, für die nur Sommer- oder nur Winterwerte vorliegen, liefern als Differenz `NULL` und fehlen auf der Karte.
 
+
+## Quiz
+
+
+```{quizdown}
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Welche Anfrageoperation wählt bestimmte Spalten einer Tabelle aus?
+
+    - [x] Projektion
+    - [ ] Selektion
+    - [ ] Verbund
+    - [ ] Umbenennung
+
+
+    ### Was liefert diese Abfrage?
+    ```sql
+    SELECT * FROM Gemeinden WHERE Einwohner > 5000
+    ```
+    *Angenommen, `Gemeinden` enthält Dummerstorf (7.329), Graal-Müritz (4.278) und Sanitz (5.831).*
+
+    - [x] Alle Spalten von Dummerstorf und Sanitz
+    - [ ] Alle Spalten von Graal-Müritz
+    - [ ] Nur die Spalte `Einwohner` aller drei Gemeinden
+    - [ ] Alle Spalten aller drei Gemeinden
+
+
+    ### Im natürlichen Verbund von `Bauwerke` und `Gemeinden` fehlt Sanitz. Warum?
+
+    - [x] Kein Bauwerk verweist auf Sanitz, die Zeile hat keinen Partner
+    - [ ] Sanitz hat zu wenige Einwohner
+    - [ ] `NATURAL JOIN` entfernt immer die letzte Zeile
+    - [ ] Der Primärschlüssel von Sanitz ist `NULL`
+
+
+    ### Wie viele Zeilen liefert `SELECT * FROM Bauwerke, Gemeinden`, wenn beide Tabellen je 3 Zeilen haben?
+
+    - [x] 9
+    - [ ] 3
+    - [ ] 6
+    - [ ] 0
+
+
+    ### Welche Aussagen zu `JOIN … ON` im Vergleich zu `NATURAL JOIN` treffen zu?
+
+    - [x] Hinter `ON` steht ausdrücklich, über welche Schlüssel verbunden wird
+    - [x] Die Spalte `GemeindeID` erscheint im Ergebnis zweimal
+    - [ ] Das Ergebnis ist immer das volle Kreuzprodukt
+    - [ ] Eine neue gleichnamige Spalte `Name` ändert das Ergebnis
+
+
+    ### Was steht für Sanitz im Ergebnis dieser Abfrage?
+    ```sql
+    SELECT g.Name, b.Bauwerkstyp
+    FROM Gemeinden AS g
+    LEFT JOIN Bauwerke AS b ON g.GemeindeID = b.GemeindeID
+    ```
+    *Angenommen, kein Bauwerk gehört zu Sanitz.*
+
+    - [x] Eine Zeile mit `Sanitz` und `NULL` als Bauwerkstyp
+    - [ ] Keine Zeile, Sanitz fällt heraus
+    - [ ] Eine Zeile mit `Sanitz` und dem Bauwerkstyp der Brücke
+    - [ ] Eine Fehlermeldung
+
+
+    ### Was bewirkt `Name AS Gemeindename` im `SELECT`?
+
+    - [x] Die Spalte heißt im Ergebnis `Gemeindename`
+    - [ ] Die Spalte `Name` wird in der Tabelle `Gemeinden` dauerhaft umbenannt
+    - [ ] Es werden nur Zeilen mit dem Namen `Gemeindename` ausgewählt
+    - [ ] Die Spalte `Name` wird aus dem Ergebnis entfernt
+
+
+    ### Welche Form hat das Ergebnis von `SELECT SUM(Einwohner) FROM Gemeinden` ohne `GROUP BY`?
+
+    - [x] Eine Tabelle mit einer Zeile und einer Spalte
+    - [ ] Eine Tabelle mit einer Zeile je Gemeinde
+    - [ ] Eine Liste aller Einwohnerzahlen
+    - [ ] Eine Tabelle mit einer Zeile und drei Spalten
+
+
+    ### Was berechnet diese Abfrage?
+    ```sql
+    SELECT MitarbeiterID, Name, AVG(Honorar)
+    FROM Mitarbeiter
+    GROUP BY MitarbeiterID, Name
+    ```
+
+    - [x] Das mittlere Honorar je Mitarbeiter
+    - [ ] Das mittlere Honorar über alle Zeilen als einen einzigen Wert
+    - [ ] Die Summe aller Honorare
+    - [ ] Das höchste Honorar je Mitarbeiter
+
+
+    ### Welche Gemeinden liefert diese Abfrage, wenn `Gemeinden` Dummerstorf (7.329), Graal-Müritz (4.278) und Sanitz (5.831) enthält?
+    ```sql
+    SELECT * FROM Gemeinden
+    ORDER BY Einwohner DESC
+    LIMIT 2
+    ```
+
+    - [x] Dummerstorf und Sanitz
+    - [ ] Graal-Müritz und Sanitz
+    - [ ] Dummerstorf und Graal-Müritz
+    - [ ] Alle drei, nur in anderer Reihenfolge
+
+
+    ### Was liefert `CASE WHEN strftime('%m', m.day) IN ('06', '07', '08') THEN m.value END` für einen Messwert vom Dezember?
+
+    - [x] `NULL`, den `AVG` dann ignoriert
+    - [ ] Den Wert `0`
+    - [ ] Den Messwert unverändert
+    - [ ] Einen Fehler
+
+
+    ### Warum liefert der Verbund von `baustellen` und `adressenliste` über den `strasse_schluessel` ein Vielfaches der Baustellen als Zeilen?
+
+    - [x] Die Adressenliste enthält jede Straße einmal je Hausnummer
+    - [ ] `JOIN` bildet immer das Kreuzprodukt
+    - [ ] Die Baustellen sind doppelt gespeichert
+    - [ ] `COUNT(*)` zählt Spalten statt Zeilen
+```
+
 %%/book
 
 
