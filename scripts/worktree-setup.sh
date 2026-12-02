@@ -29,11 +29,6 @@ mkdir -p lectures/.quarto.nosync _build.nosync          # per-render state, per 
 [ -e lectures/.quarto ] || ln -s .quarto.nosync lectures/.quarto
 [ -e _build ] || ln -s _build.nosync _build
 
-# --- single gitignored file: can't be a shared directory, link it
-if [ "$ROOT" != "$MAIN" ] && [ -e "$MAIN/lectures/AGENTS.md" ]; then
-    ln -sfn "$MAIN/lectures/AGENTS.md" lectures/AGENTS.md
-fi
-
 # --- shared dirs from orca.yaml should exist ---
 for d in lectures/_freeze.nosync lectures/_extensions .claude/skills; do
     [ -e "$d" ] || echo "warning: $d is missing; is it gitignored and present in the main checkout?" >&2
