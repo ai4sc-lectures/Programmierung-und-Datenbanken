@@ -57,45 +57,7 @@ Anfragen an relationale Datenbanken sind Operationen der Relationenalgebra, die 
 
 %%book
 
-Eine Datei lesen wir sequentiell von vorne nach hinten. Bei einer relationalen Datenbank gehen wir anders vor: Wir beschreiben mit einer **Anfrageoperation**, welche Daten wir haben wollen, und die Datenbank berechnet daraus eine neue Tabelle, die **Ergebnistabelle**. Weil das Ergebnis wieder eine Tabelle ist, lassen sich Anfrageoperationen wie Rechenarten hintereinander ausführen und kombinieren, so wie wir aus Addition und Multiplikation größere Ausdrücke bilden. Dieses System aus Berechnungen über Tabellen heißt **Relationenalgebra**. Ihre wichtigsten Operationen sind Projektion (Spalten auswählen), Selektion (Zeilen auswählen), Verbund (Tabellen verknüpfen), Umbenennung und Aggregation.
-
-%%/book
-
-%%slides
-
-
-## Anfragesprachen und SQL
-
-%%col 50 50
-
-### Anfragesprachen
-
-- Historisch haben sich eigene *Anfragesprachen* entwickelt, anstatt nur Zusatz-Funktionen und Bibliotheken in anderen Programmiersprachen
-- Die populärste dieser Sprachen ist die *Structured Query Language (SQL)*
-- Ihre Syntax ist speziell auf die erlaubten Operationen ausgelegt
-- Damit ist sie in der Anwendung deutlich fokussierter als Python
-
-%%sep
-
-### SQL (Structured Query Language)
-
-- *1974* SEQUEL = Structured English Query Language
-- *1986* ANSI-Standard, *1987* ISO-Standard
-- *1992* SQL-92
-- *1999* SQL:1999
-- *2011* SQL:2011
-- *2016* SQL:2016
-- *2023* SQL:2023 (ISO/IEC 9075:2023), der derzeitige ISO-Standard
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Anfragesprachen und SQL
-
-Die Operationen der Relationenalgebra könnten wir als Funktionen einer Bibliothek in einer gewöhnlichen Programmiersprache anbieten. Historisch haben sich stattdessen eigene **Anfragesprachen** durchgesetzt, deren Syntax genau auf diese Operationen zugeschnitten ist. Die mit Abstand verbreitetste ist die **Structured Query Language (SQL)**. Sie geht auf die Sprache SEQUEL (Structured English Query Language) zurück, die 1974 bei IBM vorgestellt wurde, und ist seit 1986 ANSI- und seit 1987 ISO-Standard. Der Standard wurde seither mehrfach erweitert, unter anderem mit SQL-92, SQL:1999, SQL:2011 und SQL:2016; die derzeit gültige Fassung ist SQL:2023 (ISO/IEC 9075:2023). SQL ist deutlich fokussierter als Python: Wir beschreiben, welches Ergebnis wir haben wollen, und die Datenbank entscheidet, wie sie es berechnet. In [Tabellen mit SQL anlegen (S13)](13b_Datenbanken_SQL_Create.page.html) haben wir mit der Data Definition Language (DDL) von SQL Tabellen angelegt und mit `INSERT` gefüllt; in diesem Kapitel geht es um den Teil, dem SQL seinen Namen verdankt, die Anfragen.
+In [Tabellen mit SQL anlegen (S13)](13b_Datenbanken_SQL_Create.page.html) haben wir mit SQL Tabellen angelegt und gefüllt; jetzt fragen wir sie ab. Eine Datei lesen wir sequentiell von vorne nach hinten. Bei einer relationalen Datenbank gehen wir anders vor: Wir beschreiben mit einer **Anfrageoperation**, welche Daten wir haben wollen, und die Datenbank berechnet daraus eine neue Tabelle, die **Ergebnistabelle**. Weil das Ergebnis wieder eine Tabelle ist, lassen sich Anfrageoperationen wie Rechenarten hintereinander ausführen und kombinieren, so wie wir aus Addition und Multiplikation größere Ausdrücke bilden. Dieses System aus Berechnungen über Tabellen heißt **Relationenalgebra**. Ihre wichtigsten Operationen sind Projektion (Spalten auswählen), Selektion (Zeilen auswählen), Verbund (Tabellen verknüpfen), Umbenennung und Aggregation.
 
 %%/book
 
@@ -934,7 +896,7 @@ Messorte des WETSCAPES2.0-Messnetzes, Punktgröße nach Anzahl der Rohwerte; Kar
 Derselbe Entwurf wie beim Messnetz im Datenbankentwurf:
 
 - `stations`: Messorte mit Koordinaten
-- `sensortypes`: Messgröße und Einheit
+- `sensor_types`: Messgröße und Einheit
 - `sensors`: ein Sensor je Gerät und Messgröße
 - `measurements`: Tagesmittel `value` und die Anzahl der Rohwerte `anzahl`
 
@@ -950,7 +912,7 @@ Derselbe Entwurf wie beim Messnetz im Datenbankentwurf:
 
 ### Beispiel – Die Messdatenbank
 
-Die Daten liegen in denselben vier Tabellen wie das Messnetz aus dem [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html). `stations` enthält die Messorte mit Breiten- und Längengrad; das sind die Geodaten, über die wir Messwerte später auf eine Karte bringen. `sensortypes` enthält die fünf Messgrößen mit ihrer Einheit. Ein Gerät im Feld misst oft mehrere Größen, eine Grundwassersonde zum Beispiel Wasserstand und Wassertemperatur; in `sensors` steht deshalb je Gerät und Messgröße ein eigener Sensor, der über Fremdschlüssel auf seinen Messort und seinen Typ verweist. `measurements` enthält je Sensor und Tag den Mittelwert `value` und die Anzahl der Rohwerte `anzahl`, aus denen er gebildet wurde.
+Die Daten liegen in denselben vier Tabellen wie das Messnetz aus dem [Datenbankentwurf (S12)](12c_Datenbanken_Entwurf.page.html). `stations` enthält die Messorte mit Breiten- und Längengrad; das sind die Geodaten, über die wir Messwerte später auf eine Karte bringen. `sensor_types` enthält die fünf Messgrößen mit ihrer Einheit. Ein Gerät im Feld misst oft mehrere Größen, eine Grundwassersonde zum Beispiel Wasserstand und Wassertemperatur; in `sensors` steht deshalb je Gerät und Messgröße ein eigener Sensor, der über Fremdschlüssel auf seinen Messort und seinen Typ verweist. `measurements` enthält je Sensor und Tag den Mittelwert `value` und die Anzahl der Rohwerte `anzahl`, aus denen er gebildet wurde. Angelegt sind die Tabellen wie im vorigen Kapitel mit `CREATE TABLE` samt Primär- und Fremdschlüsseln und `NOT NULL`; nur die Attribute weichen vom Entwurf ab, weil die Daten aus einem echten Messnetz stammen (Koordinaten statt Ortsbeschreibung, Gerätekennung statt Montagehöhe).
 
 ![Die WETSCAPES2.0-Messdatenbank mit Beispielzeilen](images/13c_Datenbanken_SQL_Select/ws2_schema.svg){.ragged}
 
@@ -964,9 +926,40 @@ import sqlite3
 import pandas as pd
 
 con_ws = sqlite3.connect(":memory:")
-for name in ["stations", "sensortypes", "sensors", "measurements"]:
-    datei = f"data/13c_Datenbanken_SQL_Select/wetscapes_{name}.csv" + (".gz" if name == "measurements" else "")
-    pd.read_csv(datei).to_sql(name, con_ws, index=False)
+con_ws.execute("PRAGMA foreign_keys = ON")
+con_ws.executescript("""
+CREATE TABLE stations (
+    station_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL
+);
+CREATE TABLE sensor_types (
+    sensortype_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    unit TEXT NOT NULL
+);
+CREATE TABLE sensors (
+    sensor_id INTEGER PRIMARY KEY,
+    station_id INTEGER NOT NULL,
+    sensortype_id INTEGER NOT NULL,
+    device TEXT NOT NULL,
+    FOREIGN KEY(station_id) REFERENCES stations(station_id),
+    FOREIGN KEY(sensortype_id) REFERENCES sensor_types(sensortype_id)
+);
+CREATE TABLE measurements (
+    sensor_id INTEGER NOT NULL,
+    day TEXT NOT NULL,
+    value REAL NOT NULL,
+    anzahl INTEGER NOT NULL,
+    PRIMARY KEY(sensor_id, day),
+    FOREIGN KEY(sensor_id) REFERENCES sensors(sensor_id)
+);
+""")
+for tabelle, datei in [("stations", "stations.csv"), ("sensor_types", "sensortypes.csv"),
+                       ("sensors", "sensors.csv"), ("measurements", "measurements.csv.gz")]:
+    pd.read_csv(f"data/13c_Datenbanken_SQL_Select/wetscapes_{datei}").to_sql(
+        tabelle, con_ws, index=False, if_exists="append")
 ```
 
 %%slides
@@ -983,7 +976,7 @@ SELECT t.name AS messgroesse,
        SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
+JOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id
 GROUP BY t.name
 ORDER BY rohwerte DESC
 ```
@@ -999,7 +992,7 @@ SELECT t.name AS messgroesse,
        SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
+JOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id
 GROUP BY t.name
 ORDER BY rohwerte DESC
 """, con_ws)
@@ -1022,7 +1015,7 @@ SELECT t.name AS messgroesse,
        SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
+JOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id
 GROUP BY t.name
 ORDER BY rohwerte DESC
 ```
@@ -1036,7 +1029,7 @@ SELECT t.name AS messgroesse,
        SUM(m.anzahl) AS rohwerte
 FROM measurements AS m
 JOIN sensors AS se ON m.sensor_id = se.sensor_id
-JOIN sensortypes AS t ON se.sensortype_id = t.sensortype_id
+JOIN sensor_types AS t ON se.sensortype_id = t.sensortype_id
 GROUP BY t.name
 ORDER BY rohwerte DESC
 """, con_ws)
