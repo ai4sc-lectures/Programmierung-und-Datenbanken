@@ -182,6 +182,8 @@ graph LR
 
 Ein weiteres Beispiel mit nur einer Verzweigung: Vor einer Division muss geprüft werden, ob der Divisor null ist. Je nach Ergebnis der Prüfung wird entweder eine Fehlermeldung ausgegeben oder die Division ausgeführt.
 
+Programmablaufpläne dienen nicht nur der Beschreibung von Programmen. In der Prozessmodellierung beschreiben sie Abläufe, etwa Verfahrensabläufe in der Geothermie, die Prozessoptimierung im IP-Management, Geschäftsprozesse und die Qualitätssicherung. Bei Patenten helfen sie bei algorithmischen Beschreibungen und Verfahrenspatenten und gehören zur technischen Dokumentation.
+
 %%/book
 
 %%slides
@@ -286,7 +288,13 @@ print(z)                 # Variablenausgabe
 
 %%book
 
+Die zentrale Fähigkeit beim Programmieren ist es, ein Problem der echten Welt in einzelne Programmanweisungen zu übersetzen, weil erst dadurch eine Lösung systematisch ausführbar wird. Der erste Schritt besteht darin, die Eingaben und die Ausgaben des Problems zu bestimmen. Das entspricht der Definition einer Funktion mit ihren Eingabeparametern und ihrem Return-Wert.
+
 Nach dem alltagsnahen Einkaufsbeispiel wechseln wir zu einem technischen Beispiel aus dem Baukontext: Welche Ein- und Ausgaben gibt es bei der Volumenberechnung eines Quaders, der ein Haus darstellt?
+
+Wir vereinfachen das Haus zu einem rechteckigen Körper mit Flachdach. Die Eingaben sind die Seitenlängen `a` und `b` sowie die Höhe `h` in Metern, die Ausgabe ist das Volumen in m³. Erste Überlegungen betreffen die Datentypen dieser Ein- und Ausgaben und die verschiedenen Situationen, die auftreten können.
+
+Die Kernfrage lautet dann: „Wie gelangen wir von der gegebenen Eingabe zu der gewünschten Ausgabe?“ Für beliebige Probleme ist das nicht einfach, denn wir müssen uns eine Denkweise aneignen, ein Problem in Schritte zu zerlegen und diese abzuarbeiten. Dabei haben wir als Ingenieure einen Vorteil, weil das Zerlegen und Lösen von Problemen eine Grundfähigkeit von Ingenieuren ist.
 
 %%/book
 
@@ -356,6 +364,14 @@ Ein vollständiges Flussdiagramm eliminiert Mehrdeutigkeit im Prompt und reduzie
 %%book
 
 Als durchgehendes Beispiel dient eine Inspektionsentscheidung für Risse in einem Bauteil. Die Anforderungen aus [Anforderungen (S04)](04a_Anforderungen.page.html) legen fest, welche Messgrößen vorliegen (Rissbreite in mm, Feuchtigkeit ja/nein) und welche Maßnahme je nach Fall zu empfehlen ist. Daraus entstehen drei Entscheidungsdiamanten und vier Unterprogramme im Flussdiagramm.
+
+Die Anforderung lautet: Gemessen wird die Rissgröße in Millimetern. Große Risse verlangen eine Maßnahme, kleine Risse nur bei Feuchtigkeit, und die Maßnahme wird als Text ausgegeben. Im Flussdiagramm entspricht das der Eingabe der gemessenen Rissgröße, den drei Entscheidungen „Riss > 0.3 mm?“, „Riss > 1.0 mm?“ und „Feuchtigkeit?“ sowie den vier möglichen Maßnahmen als Unterprogrammen.
+
+Das Diagramm verläuft so: Nach dem Start wird die Rissgröße gemessen. Ist der Riss größer als 0.3 mm, folgt die zweite Prüfung: Bei mehr als 1.0 mm erfolgt eine Sofortmaßnahme, sonst wird ein Sachverständiger informiert. Ist der Riss höchstens 0.3 mm groß, entscheidet die Feuchtigkeit: Bei Feuchtigkeit wird die Abdichtung geprüft, sonst wird der Riss regelmäßig beobachtet. Alle vier Wege laufen im gemeinsamen Ende zusammen.
+
+Jeder Entscheidungsdiamant lässt sich als Bedingung im Prompt formulieren. Aus „Riss > 0.3 mm?“ wird „Wenn die gemessene Rissgröße ≤ 0.3 mm …“, aus „Riss > 1.0 mm?“ wird „Wenn der Riss > 1.0 mm ist, leite sofort eine Maßnahme ein …“ und aus „Feuchtigkeit?“ wird „Wenn keine Feuchtigkeit vorliegt, empfehle regelmäßige Beobachtung …“.
+
+Zusammengesetzt ergibt sich ein Prompt, der eine Python-Funktion `beurteile_riss(rissgroesse_mm, feuchtigkeit)` verlangt und vier Fälle unterscheidet: kleiner Riss mit Feuchtigkeit (Abdichtung prüfen), kleiner Riss ohne Feuchtigkeit (regelmäßig beobachten), Riss zwischen 0.3 und 1.0 mm (Sachverständigen informieren) und Riss über 1.0 mm (sofort Maßnahmen einleiten). Die Funktion gibt die empfohlene Maßnahme als String zurück.
 
 %%/book
 
