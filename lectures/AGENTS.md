@@ -241,7 +241,7 @@ Temp files, scripts and screenshots go to the scratchpad directory, not `/tmp` a
 - **Standards.** The scope of every DIN/ISO number must match the topic (DIN EN 13791 is concrete strength assessment, not sensor monitoring). Drop it rather than keep a plausible-looking one.
 - **Example numbers need a reason.** Values in a requirements example (availability percentages, crash rates) read as statistics. Use values that follow from the scenario (60 s interval, 2 s response) or phrase the criterion without a number.
 - **Run every claim.** Operator precedence, results, error messages, numerical solutions (IEEE 754 with `struct.pack`, mean = sum / n) are checked in `python3 -c` before they go on a slide; recompute, don't copy. The same goes for quiz answer keys: converted quizzes contained wrong keys (`AND, OR, NOT` instead of `and, or, not`), questions from other sessions and garbled answer rows.
-- **Slide code equals book code.** Snippets run as shown (no missing `import`, same output lines as the `%%book` cell).
+- **Slide code is consistent with book code, but may be shorter.** A slide shows the shortened core of the book example (fewer lines, no tracing or helper code), with the same names and the same result. Snippets run as shown (no missing `import`, same output lines as the `%%book` cell where both show an output).
 - **Examples stay consistent** across slides and `%%book`: attributes in the diagram, prompt, generated code and check table must match.
 - **Prerequisites.** Check them against `lectures_new_structure_plan.md` before writing slides. A deck must not use concepts that a later session introduces (functions, exceptions or recursion in S02). Name the conflict to the user instead of silently keeping or removing it.
 
