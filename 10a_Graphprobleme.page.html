@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>Graphprobleme – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09a_Rekursion.page.html">Problemklassen</a></li><li class="breadcrumb-item"><a href="./10a_Graphprobleme.page.html">Graphprobleme</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#graphprobleme-modellieren" id="toc-graphprobleme-modellieren" class="nav-link" data-scroll-target="#graphprobleme-modellieren">Graphprobleme modellieren</a>
+  <ul class="collapse">
+  <li><a href="#merkmale-eines-graphproblems" id="toc-merkmale-eines-graphproblems" class="nav-link" data-scroll-target="#merkmale-eines-graphproblems">Merkmale eines Graphproblems</a></li>
+  <li><a href="#knoten-kanten-und-gewichte" id="toc-knoten-kanten-und-gewichte" class="nav-link" data-scroll-target="#knoten-kanten-und-gewichte">Knoten, Kanten und Gewichte</a></li>
+  <li><a href="#ein-graph-in-python" id="toc-ein-graph-in-python" class="nav-link" data-scroll-target="#ein-graph-in-python">Ein Graph in Python</a></li>
+  <li><a href="#gerichtete-und-ungerichtete-graphen-1" id="toc-gerichtete-und-ungerichtete-graphen-1" class="nav-link" data-scroll-target="#gerichtete-und-ungerichtete-graphen-1">Gerichtete und ungerichtete Graphen</a></li>
+  <li><a href="#beispiele-aus-dem-ingenieurwesen" id="toc-beispiele-aus-dem-ingenieurwesen" class="nav-link" data-scroll-target="#beispiele-aus-dem-ingenieurwesen">Beispiele aus dem Ingenieurwesen</a></li>
+  </ul></li>
+  <li><a href="#wege-und-erreichbarkeit" id="toc-wege-und-erreichbarkeit" class="nav-link" data-scroll-target="#wege-und-erreichbarkeit">Wege und Erreichbarkeit</a>
+  <ul class="collapse">
+  <li><a href="#problemklassen-auf-graphen" id="toc-problemklassen-auf-graphen" class="nav-link" data-scroll-target="#problemklassen-auf-graphen">Problemklassen auf Graphen</a></li>
+  <li><a href="#breitensuche" id="toc-breitensuche" class="nav-link" data-scroll-target="#breitensuche">Breitensuche</a></li>
+  <li><a href="#tiefensuche" id="toc-tiefensuche" class="nav-link" data-scroll-target="#tiefensuche">Tiefensuche</a></li>
+  <li><a href="#dijkstra-algorithmus" id="toc-dijkstra-algorithmus" class="nav-link" data-scroll-target="#dijkstra-algorithmus">Dijkstra-Algorithmus</a></li>
+  <li><a href="#a-algorithmus" id="toc-a-algorithmus" class="nav-link" data-scroll-target="#a-algorithmus">A*-Algorithmus</a></li>
+  </ul></li>
+  <li><a href="#schwere-probleme-die-rundreise" id="toc-schwere-probleme-die-rundreise" class="nav-link" data-scroll-target="#schwere-probleme-die-rundreise">Schwere Probleme: die Rundreise</a>
+  <ul class="collapse">
+  <li><a href="#rundreisen-gehören-zu-den-schwer-lösbaren-problemen-np-schwer" id="toc-rundreisen-gehören-zu-den-schwer-lösbaren-problemen-np-schwer" class="nav-link" data-scroll-target="#rundreisen-gehören-zu-den-schwer-lösbaren-problemen-np-schwer">Rundreisen gehören zu den schwer lösbaren Problemen (NP-schwer)</a></li>
+  <li><a href="#heuristiken" id="toc-heuristiken" class="nav-link" data-scroll-target="#heuristiken">Heuristiken</a></li>
+  </ul></li>
+  <li><a href="#netze-planen-und-auslasten" id="toc-netze-planen-und-auslasten" class="nav-link" data-scroll-target="#netze-planen-und-auslasten">Netze planen und auslasten</a>
+  <ul class="collapse">
+  <li><a href="#minimaler-spannbaum-alle-orte-verbinden" id="toc-minimaler-spannbaum-alle-orte-verbinden" class="nav-link" data-scroll-target="#minimaler-spannbaum-alle-orte-verbinden">Minimaler Spannbaum: alle Orte verbinden</a></li>
+  <li><a href="#engpässe" id="toc-engpässe" class="nav-link" data-scroll-target="#engpässe">Engpässe</a></li>
+  <li><a href="#checkliste" id="toc-checkliste" class="nav-link" data-scroll-target="#checkliste">Checkliste</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#referenzen" id="toc-referenzen" class="nav-link" data-scroll-target="#referenzen">Referenzen</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="10a_Graphprobleme.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="10a_Graphprobleme.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="10a_Graphprobleme.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09a_Rekursion.page.html">Problemklassen</a></li><li class="breadcrumb-item"><a href="./10a_Graphprobleme.page.html">Graphprobleme</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Graphprobleme</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/10a_Graphprobleme/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>Everything is connected to everything else.</p>
+<p>— Barry Commoner <span class="citation" data-cites="commoner1971">(<a href="#ref-commoner1971" role="doc-biblioref">Commoner 1971</a>)</span></p>
+</blockquote>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Viele Aufgaben im Ingenieurwesen sind Graphprobleme: Orte oder Bauteile sind durch Straßen, Rohre oder Türen verbunden, und gefragt ist nach Wegen, Erreichbarkeit oder Fluss. In diesem Kapitel lernen wir, ein solches Problem zu erkennen und als Graph aus Knoten, Kanten, Gewichten und Richtungen darzustellen. Danach betrachten wir die wichtigsten Algorithmen an einem an Rostock angelehnten Netz: Breitensuche für die kleinste Zahl von Abschnitten, Tiefensuche für die Erreichbarkeit, Dijkstra und A* für den kürzesten Weg mit Gewichten, Kruskal für den minimalen Spannbaum und den maximalen Fluss mit seinem minimalen Schnitt als Engpass des Netzes. Zum Schluss fassen wir in einer Checkliste zusammen, worauf wir bei Code für Graphprobleme achten.</p>
+</section>
+<section id="graphprobleme-modellieren" class="level2">
+<h2 class="anchored" data-anchor-id="graphprobleme-modellieren">Graphprobleme modellieren</h2>
+<section id="merkmale-eines-graphproblems" class="level3">
+<h3 class="anchored" data-anchor-id="merkmale-eines-graphproblems">Merkmale eines Graphproblems</h3>
+<p>In <a href="09b_Algorithmen.page.html">Algorithmen (S09)</a> haben wir gesehen, dass wir ein Problem zuerst einer Problemklasse zuordnen und dann einen passenden Algorithmus wählen. Graphprobleme sind eine der wichtigsten Problemklassen im Bau- und Umweltingenieurwesen. Ihr Kennzeichen ist eine Beziehungsstruktur: Es gibt Entitäten, etwa Kreuzungen, Schächte oder Räume, und Verbindungen zwischen ihnen, etwa Straßen, Rohre oder Türen. Gefragt wird nach Wegen durch dieses Netz, nach der Erreichbarkeit von Teilen des Netzes oder nach dem Fluss, der durch das Netz geht.</p>
+<p>Typische Fragen, die auf ein Graphproblem hindeuten, sind:</p>
+<ul>
+<li>Welcher Weg von A nach B ist am kürzesten oder am schnellsten?</li>
+<li>Sind alle Teile des Netzes miteinander verbunden?</li>
+<li>Welche Bereiche sind von einem Startpunkt aus erreichbar, und in wie vielen Schritten?</li>
+<li>Wohin fließt das Wasser, das an einer Stelle in das Netz gelangt?</li>
+</ul>
+<p>Die Animation zeigt den Übergang vom Stadtplan zum Graphen: Kreuzungen und Orte werden zu Knoten, Straßenabschnitte zu Kanten, und die Gehzeit je Abschnitt wird als Gewicht an die Kante geschrieben. Das Netz ist an Rostock angelehnt: Die Warnow trennt das Ostufer mit Gehlsdorf, Toitenwinkel und Dierkow von der Altstadtseite mit Stadthafen, Neuem Markt, Kröpeliner-Tor-Vorstadt (KTV), Hauptbahnhof (Hbf) und Südstadt. Die Gehzeiten sind vereinfacht, Fähre und Warnowtunnel lassen wir weg. Dann bleibt die Petribrücke zwischen Dierkow und Petritor die einzige Verbindung über den Fluss. Eine solche Kante, ohne die ein Netz in zwei Teile zerfällt, heißt auch in der Graphentheorie <strong>Brücke</strong>. Dieses Netz aus neun Orten und zwölf Abschnitten begleitet uns durch das ganze Kapitel.</p>
+<video poster="images/10a_Graphprobleme/manim_netz_graph_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_netz_graph.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_netz_graph.mp4" type="video/mp4"></video>
+</section>
+<section id="knoten-kanten-und-gewichte" class="level3">
+<h3 class="anchored" data-anchor-id="knoten-kanten-und-gewichte">Knoten, Kanten und Gewichte</h3>
+<p>Formal ist ein <strong>Graph</strong> ein Paar G = (V, E). V ist die Menge der Knoten (englisch <em>vertices</em> oder <em>nodes</em>), E die Menge der Kanten (englisch <em>edges</em>). Jede Kante verbindet zwei Knoten. Ein <strong>Gewicht</strong> ist eine Zahl an der Kante, die eine physikalische Größe beschreibt, etwa die Länge eines Rohrs, die Gehzeit auf einem Straßenabschnitt oder die Kapazität eines Kanals.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/graph_bestandteile.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Bestandteile eines Graphen: Knoten, Kante und Gewicht</figcaption>
+</figure>
+</div>
+<p>Welche Größe als Gewicht dient, hängt von der Frage ab. Für den schnellsten Weg ist es die Gehzeit, für die Planung einer Leitung die Länge, für die Frage, wie viele Menschen ein Abschnitt aufnehmen kann, die Kapazität. Dasselbe Netz kann deshalb mehrere Gewichte tragen.</p>
+</section>
+<section id="ein-graph-in-python" class="level3">
+<h3 class="anchored" data-anchor-id="ein-graph-in-python">Ein Graph in Python</h3>
+<p>Damit ein Programm mit einem Graphen arbeiten kann, müssen wir ihn als Datenstruktur speichern. Eine einfache Form ist ein Dictionary, das jedem Knoten seine Nachbarn zuordnet, die sogenannte <strong>Adjazenzliste</strong>. Tragen die Kanten Gewichte, ist der Eintrag zu einem Knoten selbst ein Dictionary, das zu jedem Nachbarn das Gewicht der Kante angibt. Für einen Ausschnitt des Rostocker Netzes mit Gehlsdorf, Toitenwinkel, Dierkow und dem Petritor sieht das so aus:</p>
+<div id="78332d74" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>nachbarn <span class="op">=</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Gehlsdorf"</span>:    {<span class="st">"Toitenwinkel"</span>: <span class="dv">6</span>, <span class="st">"Dierkow"</span>: <span class="dv">19</span>},</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Toitenwinkel"</span>: {<span class="st">"Gehlsdorf"</span>: <span class="dv">6</span>, <span class="st">"Dierkow"</span>: <span class="dv">5</span>},</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Dierkow"</span>:      {<span class="st">"Gehlsdorf"</span>: <span class="dv">19</span>, <span class="st">"Toitenwinkel"</span>: <span class="dv">5</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Petritor"</span>: <span class="dv">9</span>},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Petritor"</span>:     {<span class="st">"Dierkow"</span>: <span class="dv">9</span>},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In einem ungerichteten Graphen steht jede Kante zweimal, bei beiden Knoten: Toitenwinkel ist Nachbar von Gehlsdorf, und Gehlsdorf ist Nachbar von Toitenwinkel. In einem gerichteten Graphen steht die Kante nur beim Startknoten. <code>nachbarn[k]</code> liefert alle Nachbarn eines Knotens mit ihren Gewichten:</p>
+<div id="aa17dcb0" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>nachbarn[<span class="st">"Dierkow"</span>]</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<pre><code>{'Gehlsdorf': 19, 'Toitenwinkel': 5, 'Petritor': 9}</code></pre>
+</div>
+</div>
+<p>und <code>nachbarn[k][n]</code> das Gewicht einer einzelnen Kante, hier die Gehzeit über die Petribrücke:</p>
+<div id="6e3689c7" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>nachbarn[<span class="st">"Dierkow"</span>][<span class="st">"Petritor"</span>]</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>9</code></pre>
+</div>
+</div>
+<p>Die Algorithmen in den folgenden Abschnitten arbeiten genau mit dieser Struktur.</p>
+</section>
+<section id="gerichtete-und-ungerichtete-graphen-1" class="level3">
+<h3 class="anchored" data-anchor-id="gerichtete-und-ungerichtete-graphen-1">Gerichtete und ungerichtete Graphen</h3>
+<p>In einem <strong>ungerichteten Graphen</strong> gilt jede Kante in beide Richtungen. Das passt für Straßen mit Gegenverkehr oder für Türen in einem Grundriss.</p>
+<p>In einem <strong>gerichteten Graphen</strong> hat jede Kante einen Start- und einen Zielknoten. Das brauchen wir, wenn eine Verbindung nur in eine Richtung nutzbar ist: Das Wasser im Entwässerungsnetz fließt nur bergab, eine Einbahnstraße darf nur in einer Richtung befahren werden.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/graph_gerichtet.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Links ein ungerichteter Graph (Straßen), rechts ein gerichteter Graph (Entwässerung von den Schächten S1 bis S3 zur Einleitstelle V)</figcaption>
+</figure>
+</div>
+<p>Die Wahl des Typs ist eine Modellierungsentscheidung mit Folgen. Modellieren wir ein Entwässerungsnetz versehentlich ungerichtet, findet ein Algorithmus auch Wege, auf denen das Wasser bergauf fließen müsste. Der Algorithmus arbeitet korrekt, das Ergebnis ist aber physikalisch falsch.</p>
+</section>
+<section id="beispiele-aus-dem-ingenieurwesen" class="level3">
+<h3 class="anchored" data-anchor-id="beispiele-aus-dem-ingenieurwesen">Beispiele aus dem Ingenieurwesen</h3>
+<p>Im Straßennetz sind die Kreuzungen die Knoten und die Straßenabschnitte die Kanten. Als Gewicht dient je nach Frage die Länge eines Abschnitts oder die Fahr- bzw. Gehzeit. Straßen mit Gegenverkehr sind ungerichtete Kanten, Einbahnstraßen gerichtete. Die typische Frage ist das Routing: Welche Route führt am schnellsten von A nach B? Der Stadtplan von Rostock aus dem Jahr 1911 zeigt das Netz, aus dem unser Beispiel abgeleitet ist: die Altstadt am Südufer der Unterwarnow, Gehlsdorf am Nordufer und im Osten die schmale Oberwarnow.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/web_rostock_1911.jpg" class="img-fluid figure-img"></p>
+<figcaption>Stadtplan von Rostock 1911 mit Altstadt, Unterwarnow und Gehlsdorf. Quelle: Kataster-, Vermessungs- und Liegenschaftsamt Rostock, Wikimedia Commons, CC0</figcaption>
+</figure>
+</div>
+<p>Im Wasserversorgungsnetz sind das Wasserwerk, die Verbraucher und die Verzweigungen die Knoten, die Rohrleitungen die Kanten. Kantengewichte sind etwa Länge und Durchmesser einer Leitung. Das Rohrnetz modellieren wir ungerichtet: In einem Ringnetz hängt die Fließrichtung in einer Leitung davon ab, wo gerade Wasser entnommen wird, und kann wechseln. Eine typische Frage ist die Versorgungssicherheit: Wird für eine Reparatur ein Schieber geschlossen, welche Verbraucher sind dann noch mit dem Wasserwerk verbunden?</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/web_wasserkunst_hamburg_1864.jpg" class="img-fluid figure-img"></p>
+<figcaption>Leitungsnetz der Hamburger Stadt-Wasserkunst, entworfen von William Lindley, 1844 bis 1863: Vom Wasserwerk Rothenburgsort (rechts unten) führen die Hauptleitungen in die Stadt und verzweigen sich dort zu einem Netz mit vielen Ringen. Quelle: G. J. Herbst 1864, Staats- und Universitätsbibliothek Hamburg, Wikimedia Commons, gemeinfrei</figcaption>
+</figure>
+</div>
+<p>Auch ein Grundriss ist ein Graph: Die Räume sind Knoten, die Türen zwischen ihnen Kanten. Eine Tür lässt sich in beide Richtungen durchqueren, der Graph ist ungerichtet. Für den Brandschutz ist die Frage wichtig, ob jeder Raum mit dem Ausgang verbunden ist. Gewichte brauchen wir dafür nicht, es geht nur um die Verbindung. Im Grundriss unten sind die Räume über Flure und Foyers verbunden; jeder Raum ist ein Knoten, jede Türöffnung eine Kante.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/web_grundriss.jpg" class="img-fluid figure-img"></p>
+<figcaption>Etagengrundriss eines Apartmenthauses in Washington, D.C. Quelle: J. H. de Sibour, Wikimedia Commons, gemeinfrei</figcaption>
+</figure>
+</div>
+<p>Im Entwässerungsnetz sind die Schächte und die Einleitstelle in ein Gewässer (der Vorfluter) die Knoten, die Kanäle zwischen zwei Schächten (die Haltungen) die Kanten. Hier kommt eine Richtung hinzu: Das Wasser fließt im Freispiegelkanal nur bergab. Eine Kante von Schacht S1 zu Schacht S2 bedeutet also nicht, dass auch Wasser von S2 zu S1 fließt. Die typische Frage ist, über welche Haltungen das Wasser eines Schachts bis zur Einleitstelle abfließt. Ein historisches Beispiel ist das Londoner Abwassernetz von Joseph Bazalgette aus der zweiten Hälfte des 19. Jahrhunderts: Sammelkanäle nördlich und südlich der Themse führen das Abwasser nach Osten zu zwei Ausläufen.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/web_kanalnetz_london.jpg" class="img-fluid figure-img"></p>
+<figcaption>Abwassernetz von Joseph Bazalgette in London: Sammelkanäle zu den Einleitstellen bei Beckton und Crossness. Quelle: Philg88, Wikimedia Commons, CC BY 4.0</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="wege-und-erreichbarkeit" class="level2">
+<h2 class="anchored" data-anchor-id="wege-und-erreichbarkeit">Wege und Erreichbarkeit</h2>
+<section id="problemklassen-auf-graphen" class="level3">
+<h3 class="anchored" data-anchor-id="problemklassen-auf-graphen">Problemklassen auf Graphen</h3>
+<p>Auf ein und demselben Netz lassen sich ganz verschiedene Fragen stellen. Jede Frage gehört zu einer <strong>Problemklasse</strong>, und für jede Problemklasse gibt es bewährte Algorithmen. Wie bei der Algorithmenwahl beginnen wir deshalb nicht mit dem Algorithmus, sondern mit der Frage:</p>
+<ul>
+<li>Wie viele Kanten liegen mindestens zwischen zwei Knoten? Das ist der kürzeste Weg ohne Gewichte; ihn findet die Breitensuche.</li>
+<li>Welche Knoten sind von einem Knoten aus erreichbar, und zerfällt der Graph in getrennte Teile? Das ist die Frage nach Erreichbarkeit und Zusammenhang; sie beantwortet die Tiefensuche.</li>
+<li>Welcher Weg zwischen zwei Knoten hat die kleinsten Kosten? Die Kosten eines Wegs sind die Summe seiner Kantengewichte, etwa die Gehzeit oder die Länge. Das ist der kürzeste Weg mit Gewichten; ihn finden Dijkstra und A*.</li>
+<li>Welcher Rundweg besucht jeden Knoten genau einmal, kehrt zum Start zurück und hat die kleinsten Kosten? Das ist die Rundreise. Für sie ist kein schnelles exaktes Verfahren bekannt, in der Praxis nutzen wir Heuristiken.</li>
+<li>Welche Kanten verbinden alle Knoten miteinander und haben zusammen die kleinsten Kosten? Das ist der minimale Spannbaum, den der Algorithmus von Kruskal findet.</li>
+<li>Wie viel kann höchstens von einem Knoten zu einem anderen fließen, wenn jede Kante eine Kapazität hat, und welche Kanten bilden den Engpass? Das ist der maximale Fluss mit seinem minimalen Schnitt, berechnet etwa mit dem Verfahren von Ford und Fulkerson.</li>
+</ul>
+<p>Die folgenden Abschnitte behandeln die Problemklassen in dieser Reihenfolge, alle am Beispiel des Rostocker Netzes.</p>
+</section>
+<section id="breitensuche" class="level3">
+<h3 class="anchored" data-anchor-id="breitensuche">Breitensuche</h3>
+<p>Die <strong>Breitensuche</strong> (englisch <em>breadth-first search</em>, BFS) <span class="citation" data-cites="moore1959shortest">(<a href="#ref-moore1959shortest" role="doc-biblioref">Moore 1959</a>)</span> beginnt an einem Startknoten und besucht zuerst alle seine direkten Nachbarn, dann deren noch nicht besuchte Nachbarn und so weiter. Die Knoten werden also in Schichten besucht: Schicht 0 ist der Startknoten, Schicht 1 sind alle Knoten im Abstand von einem Abschnitt, Schicht 2 alle im Abstand von zwei Abschnitten. Die Schicht eines Knotens ist damit die kleinste Zahl von Kanten, über die er erreichbar ist. Gewichte spielen keine Rolle.</p>
+<p>Ein Beispiel ist ein Schwertransport, der am Stadthafen startet. Jeder Straßenabschnitt, den er befährt, muss für ihn abgesperrt werden. Gesucht ist deshalb nicht die kürzeste Route, sondern die mit den wenigsten Abschnitten, und genau das liefert die Breitensuche: Die Schicht eines Ortes gibt an, wie viele Abschnitte bis dorthin gesperrt werden müssen. Im Rostocker Netz liegen KTV und Neuer Markt in Schicht 1, Hauptbahnhof, Petritor und Südstadt in Schicht 2. Das Ostufer erreicht die Suche erst über die Petribrücke: Dierkow in Schicht 3, Gehlsdorf und Toitenwinkel in Schicht 4. Nach demselben Muster lässt sich auch die Ausbreitung eines Hochwassers verfolgen, wenn die Knoten Geländezellen und die Kanten Fließwege zwischen benachbarten Zellen sind.</p>
+<video poster="images/10a_Graphprobleme/manim_bfs_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_bfs.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_bfs.mp4" type="video/mp4"></video>
+<p>In Python lässt sich die Breitensuche mit einer <code>while</code>-Schleife und zwei verschachtelten <code>for</code>-Schleifen schreiben. <code>nachbarn</code> ist das Dictionary aus dem Abschnitt „Ein Graph in Python“. Das Dictionary <code>abstand</code> speichert für jeden gefundenen Knoten seine Schicht, also die kleinste Zahl von Kanten vom Start. Jede Runde der <code>while</code>-Schleife bearbeitet eine Schicht: Die äußere <code>for</code>-Schleife geht über alle Knoten der aktuellen Schicht, die innere über deren Nachbarn. Ein Nachbar, der noch nicht in <code>abstand</code> steht, liegt eine Schicht weiter als der aktuelle Knoten und kommt in die Liste <code>naechste</code>, die am Ende der Runde zur aktuellen Schicht wird. Ist sie leer, endet die Schleife. Das Ergebnis ist <code>abstand</code>, im Rostocker Netz ab dem Stadthafen etwa 4 für Gehlsdorf.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>schicht <span class="op">=</span> [start]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>abstand <span class="op">=</span> {start: <span class="dv">0</span>}            <span class="co"># Schicht jedes gefundenen Knotens</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> schicht:                  <span class="co"># solange es neue Knoten gibt</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    naechste <span class="op">=</span> []</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> knoten <span class="kw">in</span> schicht:</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> nachbar <span class="kw">in</span> nachbarn[knoten]:</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> nachbar <span class="kw">not</span> <span class="kw">in</span> abstand:</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                abstand[nachbar] <span class="op">=</span> abstand[knoten] <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                naechste.append(nachbar)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    schicht <span class="op">=</span> naechste</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="tiefensuche" class="level3">
+<h3 class="anchored" data-anchor-id="tiefensuche">Tiefensuche</h3>
+<p>Die <strong>Tiefensuche</strong> (englisch <em>depth-first search</em>, DFS) <span class="citation" data-cites="tarjan1972depth">(<a href="#ref-tarjan1972depth" role="doc-biblioref">Tarjan 1972</a>)</span> folgt vom Startknoten aus einer Kante zu einem unbesuchten Nachbarn, von dort wieder zu einem unbesuchten Nachbarn und so weiter, so tief wie möglich. Hat ein Knoten keine unbesuchten Nachbarn mehr, kehrt sie zum letzten Knoten zurück, von dem noch eine unbenutzte Kante ausgeht (<em>Backtracking</em>). Den Weg zurück merkt sie sich auf einem <strong>Stapel</strong>, wie der Call Stack bei der Rekursion: Jeder neu besuchte Knoten kommt oben auf den Stapel, in einer Sackgasse wird der oberste Knoten wieder entfernt. Sie endet, wenn der Stapel leer ist, also wenn sie wieder am Start angekommen ist.</p>
+<p>Die Reihenfolge, in der die Tiefensuche Knoten besucht, hängt von der Reihenfolge der Nachbarn ab. Das Ergebnis, welche Knoten überhaupt erreicht werden, ist aber immer dasselbe. Eine solche Menge von Knoten, die untereinander verbunden sind, heißt <strong>Zusammenhangskomponente</strong>.</p>
+<p>In der Animation ist die Petribrücke gesperrt, und die Tiefensuche beginnt am Petritor direkt an der Brücke. Dierkow ist damit kein Nachbar mehr. Die Nachbarn eines Knotens nimmt sie in alphabetischer Reihenfolge: über den Hauptbahnhof, die KTV und den Stadthafen zum Neuen Markt. Der Neue Markt ist eine Sackgasse, also geht die Suche über den Stadthafen zur KTV zurück und folgt von dort einem neuen Zweig in die Südstadt. Danach läuft sie bis zum Start zurück, der Stapel ist leer. Sie hat sechs Knoten erreicht; Gehlsdorf, Toitenwinkel und Dierkow bleiben unbesucht. Ohne die Brücke zerfällt das Netz in zwei Zusammenhangskomponenten. Dieselbe Frage stellt sich im Rohrnetz: Wird für eine Reparatur ein Schieber geschlossen, zeigt die Tiefensuche ab dem Wasserwerk, welche Verbraucher noch angeschlossen sind. Ob dort auch genug Druck ankommt, beantwortet sie nicht; dafür braucht es eine hydraulische Berechnung.</p>
+<video poster="images/10a_Graphprobleme/manim_dfs_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_dfs.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_dfs.mp4" type="video/mp4"></video>
+<p>Die Tiefensuche verwendet den Stapel als Python-Liste: <code>stapel[-1]</code> ist das oberste Element, <code>append</code> legt einen Knoten oben drauf, <code>pop</code> nimmt ihn wieder weg. In jeder Runde der <code>while</code>-Schleife sammelt eine <code>for</code>-Schleife die noch unbesuchten Nachbarn des obersten Knotens. Gibt es welche, geht die Suche zum ersten davon einen Schritt tiefer; gibt es keine, ist der Knoten eine Sackgasse, und die Suche geht einen Schritt zurück. Die Schleife endet, wenn der Stapel leer ist. Das Ergebnis ist <code>besucht</code>, die Menge aller Knoten, die vom Start aus erreichbar sind; anders als bei der Breitensuche interessiert hier nicht der Abstand, sondern nur, ob ein Knoten überhaupt dabei ist.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>stapel <span class="op">=</span> [start]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>besucht <span class="op">=</span> {start}</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> stapel:</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    knoten <span class="op">=</span> stapel[<span class="op">-</span><span class="dv">1</span>]         <span class="co"># oberster Knoten</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    offen <span class="op">=</span> []</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nachbar <span class="kw">in</span> nachbarn[knoten]:</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> nachbar <span class="kw">not</span> <span class="kw">in</span> besucht:</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            offen.append(nachbar)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> offen:                   <span class="co"># weiter in die Tiefe</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        besucht.add(offen[<span class="dv">0</span>])</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        stapel.append(offen[<span class="dv">0</span>])</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:                       <span class="co"># Sackgasse: zurück</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        stapel.pop()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="dijkstra-algorithmus" class="level3">
+<h3 class="anchored" data-anchor-id="dijkstra-algorithmus">Dijkstra-Algorithmus</h3>
+<p>Der <strong>Dijkstra-Algorithmus</strong> <span class="citation" data-cites="dijkstra1959">(<a href="#ref-dijkstra1959" role="doc-biblioref">Dijkstra 1959</a>)</span> berechnet den Weg mit der kleinsten Gewichtssumme in einem gewichteten Graphen, dessen Gewichte nicht negativ sind. Jeder Knoten erhält eine vorläufige Gewichtssumme vom Start, im Rostocker Beispiel die Gehzeit. Der Start beginnt mit 0, alle anderen mit ∞. Dann wiederholt der Algorithmus zwei Schritte:</p>
+<ol type="1">
+<li>Er wählt unter den Knoten, deren Gehzeit noch nicht endgültig ist, den mit der kleinsten Gehzeit. Diese Gehzeit wird endgültig.</li>
+<li>Für jeden Nachbarn prüft er, ob der Weg über den gewählten Knoten kürzer ist als die bisher bekannte Gehzeit, und aktualisiert sie gegebenenfalls.</li>
+</ol>
+<p>Warum ist die Gehzeit des gewählten Knotens endgültig? Jeder andere Weg zu ihm müsste über einen Knoten führen, dessen Gehzeit noch nicht endgültig ist; dieser ist aber schon mindestens so weit entfernt. Bei nicht negativen Gewichten kann ein solcher Umweg nicht kürzer werden. Genau deshalb funktioniert Dijkstra mit negativen Gewichten nicht.</p>
+<p>Für die Evakuierung von Gehlsdorf zu einem Sammelplatz in der Südstadt läuft der Algorithmus so:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Schritt</th>
+<th>gewählt (endgültig)</th>
+<th>aktualisierte Nachbarn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Gehlsdorf 0</td>
+<td>Toitenwinkel 6, Dierkow 19</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Toitenwinkel 6</td>
+<td>Dierkow 11</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Dierkow 11</td>
+<td>Petritor 20</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Petritor 20</td>
+<td>Neuer Markt 27, Hbf 35</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Neuer Markt 27</td>
+<td>Stadthafen 30</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Stadthafen 30</td>
+<td>KTV 40</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Hbf 35</td>
+<td>Südstadt 39</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Südstadt 39</td>
+<td>Ziel erreicht</td>
+</tr>
+</tbody>
+</table>
+<p>In Schritt 2 wird Dierkow verbessert: Der Umweg über Toitenwinkel ist schneller als der direkte Weg (6 + 5 = 11 &lt; 19). In Schritt 5 lohnt sich der Weg über den Neuen Markt zum Hauptbahnhof nicht (27 + 13 = 40 &gt; 35). Der kürzeste Weg ist Gehlsdorf → Toitenwinkel → Dierkow → Petritor → Hbf → Südstadt mit 39 Minuten. Jeder Weg vom Ostufer führt über die Petribrücke; Dijkstra entscheidet nur, wie wir zur Brücke kommen und wie es danach weitergeht.</p>
+<video poster="images/10a_Graphprobleme/manim_dijkstra_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_dijkstra.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_dijkstra.mp4" type="video/mp4"></video>
+<p>Auch Dijkstra besteht aus einer <code>while</code>-Schleife mit zwei <code>for</code>-Schleifen. Hier liefert <code>nachbarn[knoten]</code> zu jedem Nachbarn auch das Gewicht der Kante, also <code>nachbarn[knoten][nachbar]</code>. Das Dictionary <code>zeit</code> enthält die bisher bekannten Zeiten; ein Knoten, der dort noch fehlt, hat die Zeit ∞. Die erste <code>for</code>-Schleife sucht unter den noch nicht fertigen Knoten den mit der kleinsten Zeit, dessen Zeit damit endgültig ist. Die zweite prüft seine Nachbarn und notiert eine kürzere Zeit, wenn der Weg über diesen Knoten schneller ist. Die Schleife endet, sobald das Ziel fertig ist; <code>zeit[ziel]</code> ist dann die kleinste Gewichtssumme. Der Code setzt voraus, dass das Ziel erreichbar ist. Sonst findet die erste <code>for</code>-Schleife irgendwann keinen offenen Knoten mehr, und das Programm müsste an dieser Stelle abbrechen.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>zeit <span class="op">=</span> {start: <span class="dv">0</span>}               <span class="co"># bisher bekannte Zeiten</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fertig <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> ziel <span class="kw">not</span> <span class="kw">in</span> fertig:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># offenen Knoten mit der kleinsten Zeit suchen</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    knoten <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> zeit:</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="kw">not</span> <span class="kw">in</span> fertig:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> knoten <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> zeit[k] <span class="op">&lt;</span> zeit[knoten]:</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                knoten <span class="op">=</span> k</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    fertig.add(knoten)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nachbar <span class="kw">in</span> nachbarn[knoten]:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        neu <span class="op">=</span> zeit[knoten] <span class="op">+</span> nachbarn[knoten][nachbar]</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> nachbar <span class="kw">not</span> <span class="kw">in</span> zeit <span class="kw">or</span> neu <span class="op">&lt;</span> zeit[nachbar]:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>            zeit[nachbar] <span class="op">=</span> neu</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Im selben Netz liefern Breitensuche und Dijkstra verschiedene Wege. Die Breitensuche findet den Weg mit den wenigsten Kanten, Gehlsdorf → Dierkow → Petritor → Hbf → Südstadt, vier Kanten mit zusammen 47 Minuten Gehzeit. Dijkstra findet den Weg mit der kleinsten Gewichtssumme, Gehlsdorf → Toitenwinkel → Dierkow → Petritor → Hbf → Südstadt, fünf Kanten mit 39 Minuten. Beide müssen über die Petribrücke; sie unterscheiden sich nur auf dem Ostufer. Die Animation zeigt den Weg der Breitensuche am Ende gestrichelt.</p>
+<p>Welcher Algorithmus passt, entscheidet also die Frage, nicht das Netz:</p>
+<ul>
+<li>Kleinste Zahl von Kanten, ohne Gewichte: Breitensuche.</li>
+<li>Erreichbarkeit und zusammenhängende Teile: Tiefensuche.</li>
+<li>Kleinste Gewichtssumme (Zeit, Länge, Kosten): Dijkstra.</li>
+</ul>
+</section>
+<section id="a-algorithmus" class="level3">
+<h3 class="anchored" data-anchor-id="a-algorithmus">A*-Algorithmus</h3>
+<p>Dijkstra breitet sich vom Start gleichmäßig in alle Richtungen aus, auch in Richtungen, die vom Ziel wegführen. Der <strong>A*-Algorithmus</strong> <span class="citation" data-cites="hart1968formal">(<a href="#ref-hart1968formal" role="doc-biblioref">Hart, Nilsson, und Raphael 1968</a>)</span> nutzt zusätzlich eine Schätzung, wie weit es von einem Knoten noch bis zum Ziel ist. Gegenüber Dijkstra ändert sich nur die Auswahlregel: Dijkstra wählt den Knoten mit dem kleinsten bisherigen Weg g, A* den mit der kleinsten Summe f = g + h aus bisherigem Weg und geschätzter Restentfernung h. Eine solche Schätzung heißt Heuristik. Ist sie nie größer als der tatsächliche Rest, etwa weil sie die Luftlinie verwendet, findet A* garantiert denselben kürzesten Weg wie Dijkstra. A* ist also kein Näherungsverfahren, sondern ein exakter Algorithmus, der eine Schätzung nutzt, um weniger Knoten untersuchen zu müssen.</p>
+<p>Die Animation zeigt A* auf einem feineren, an Rostock angelehnten Straßennetz mit 205 Kreuzungen. Das Gewicht einer Kante ist ihre Länge, die Schätzung h ist die Luftlinie zur Südstadt. Die Luftlinie ist die kürzeste Verbindung zweier Punkte und deshalb nie länger als der echte Weg; nur dann findet A* garantiert den kürzesten Weg. Hier führt sie quer über die Unterwarnow, wo es keine Kanten gibt. Unterwarnow, Warnow und Stadthafen enthalten keine Kanten, die einzige Verbindung über das Wasser ist die Petribrücke. Am Anfang zeigt die Luftlinie nach Südwesten, und A* läuft bis ans Nordufer. Dort geht es nicht weiter: Jeder weitere Schritt verlängert den bisherigen Weg g, ohne die Restentfernung h zu verkleinern, und f steigt von 16 auf rund 30 Minuten. A* tastet deshalb das Ufer nach Westen und Osten ab, findet im Osten die Petribrücke und läuft dann zur Südstadt. Hinter der Brücke prüft A* noch alle Knoten, deren f kleiner ist als die echte Weglänge von 42 Minuten. Insgesamt untersucht A* 84 Knoten, Dijkstra für denselben kürzesten Weg 174. Die Ersparnis entsteht, weil A* Knoten in der falschen Richtung, etwa ganz im Osten, gar nicht erst untersucht.</p>
+<video poster="images/10a_Graphprobleme/manim_astar_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_astar.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_astar.mp4" type="video/mp4"></video>
+</section>
+</section>
+<section id="schwere-probleme-die-rundreise" class="level2">
+<h2 class="anchored" data-anchor-id="schwere-probleme-die-rundreise">Schwere Probleme: die Rundreise</h2>
+<section id="rundreisen-gehören-zu-den-schwer-lösbaren-problemen-np-schwer" class="level3">
+<h3 class="anchored" data-anchor-id="rundreisen-gehören-zu-den-schwer-lösbaren-problemen-np-schwer">Rundreisen gehören zu den schwer lösbaren Problemen (NP-schwer)</h3>
+<p>Bisher suchten wir Wege zwischen zwei Orten. Beim <strong>Rundreiseproblem</strong> (englisch <em>Traveling Salesman Problem</em>) sollen dagegen alle Orte einmal besucht werden: Eine Kontrollfahrt soll vom Bauhof aus 19 Rostocker Baustellen anfahren und auf dem kürzesten Weg zum Bauhof zurückkehren, insgesamt also 20 Orte. Für eine vorgeschlagene Route ist schnell geprüft, ob sie kürzer als eine bestimmte Strecke ist. Die kürzeste Route zu finden, hieße dagegen ohne besseren Trick, <span class="math inline">\((20-1)!/2 \approx 6 \cdot 10^{16}\)</span> Routen zu vergleichen; bei einer Milliarde Routen pro Sekunde wären das rund 2 Jahre.</p>
+<p>Die Sortier- und Suchverfahren und der Dijkstra-Algorithmus brauchen höchstens polynomiell viele Schritte, etwa <span class="math inline">\(O(n^2)\)</span> oder <span class="math inline">\(O(n \cdot \log(n))\)</span>. Probleme, die sich so lösen lassen, bilden die <strong>Komplexitätsklasse</strong> P. Daneben gibt es Probleme, deren Lösung sich zwar schnell prüfen, aber nach heutigem Wissen nicht schnell finden lässt; die Klasse aller Probleme mit schnell prüfbarer Lösung heißt <strong>NP</strong>. Jedes Problem in P liegt auch in NP. Ob umgekehrt jedes Problem in NP auch schnell lösbar ist, ob also P = NP gilt, ist offen. Die Frage gehört zu den Millennium-Problemen des Clay Mathematics Institute, für deren Lösung ein Preisgeld von einer Million Dollar ausgesetzt ist; die meisten Fachleute vermuten P ≠ NP.</p>
+<p>Genau genommen liegt die Ja-Nein-Frage „Gibt es eine Rundreise, die kürzer als eine bestimmte Strecke ist?“ in NP, denn eine vorgeschlagene Route lässt sich schnell daraufhin prüfen. Diese Frage ist sogar <strong>NP-schwer</strong> (englisch <em>NP-hard</em>) <span class="citation" data-cites="cook1971complexity karp1972reducibility">(<a href="#ref-cook1971complexity" role="doc-biblioref">Cook 1971</a>; <a href="#ref-karp1972reducibility" role="doc-biblioref">Karp 1972</a>)</span>. Das bedeutet: Sie ist mindestens so schwer wie jedes Problem in NP, denn jedes andere Problem in NP, etwa ein Stundenplan, ein Sudoku oder die Belegung von Maschinen, lässt sich mit geringem Aufwand in eine Rundreise-Frage umformen, sodass deren Antwort auch die ursprüngliche Frage beantwortet. Diese Umformung heißt Reduktion. Fände jemand ein schnelles Verfahren für die Rundreise-Frage, ließen sich deshalb alle Probleme in NP schnell lösen, und es wäre P = NP. Ein Problem, das NP-schwer ist und zugleich selbst in NP liegt, heißt <strong>NP-vollständig</strong> (englisch <em>NP-complete</em>); die Rundreise-Frage ist ein solches Problem. Die Suche nach der kürzesten Rundreise selbst liegt dagegen nicht in NP: NP enthält nur Ja-Nein-Fragen, und ob eine Route wirklich die kürzeste ist, lässt sich nicht schnell prüfen. Sie ist aber ebenfalls NP-schwer, denn wer die kürzeste Rundreise kennt, kann die Ja-Nein-Frage sofort beantworten. In der Praxis nutzen wir für solche Probleme Heuristiken, die schnell eine gute, aber nicht garantiert optimale Lösung liefern; der nächste Abschnitt zeigt ein Beispiel. Den kürzesten Weg zwischen nur zwei Orten finden Dijkstra und A* dagegen effizient; dieses Problem liegt in P.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/p_np.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Die Komplexitätsklassen P, NP, NP-vollständig und NP-schwer, links für den vermuteten Fall P ≠ NP, rechts für P = NP. Nach einer Grafik von Behnam Esfahbod, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+</figure>
+</div>
+</section>
+<section id="heuristiken" class="level3">
+<h3 class="anchored" data-anchor-id="heuristiken">Heuristiken</h3>
+<p>Eine <strong>Heuristik</strong> ist ein festes Verfahren, das nach einer einfachen Faustregel schnell eine brauchbare Lösung liefert, aber nicht garantiert die optimale. Das Wort Heuristik hat hier eine andere Rolle als bei A*: Dort steuert die Schätzung nur, in welcher Reihenfolge A* die Knoten untersucht, und das Ergebnis bleibt exakt. Hier ist die Heuristik das Verfahren selbst, und ihr Ergebnis ist eine Näherung.</p>
+<p>Ein einfaches Beispiel ist die Kontrollfahrt vom Bauhof zu sieben Baustellen und zurück. Die <strong>Nearest-Neighbor-Heuristik</strong> (Nächster-Nachbar-Heuristik) <span class="citation" data-cites="rosenkrantz1977analysis">(<a href="#ref-rosenkrantz1977analysis" role="doc-biblioref">Rosenkrantz, Stearns, und Lewis 1977</a>)</span> fährt von jedem Ort aus zur nächstgelegenen Baustelle, die noch nicht besucht ist. Das ist schnell entschieden, plant aber nicht voraus: Am Ende bleibt eine weit entfernte Baustelle übrig, und der Rückweg zum Bauhof wird lang. In der Animation ist die so gefundene Route 8,6 km lang (Luftlinie). Die optimale Rundreise, gefunden durch Ausprobieren aller 2520 möglichen Reihenfolgen, ist 7,5 km lang. Die Heuristik liegt also 15 % darüber, liefert ihr Ergebnis aber sofort. Bei 20 Baustellen wäre das Ausprobieren aller Reihenfolgen nicht mehr möglich, wie der vorige Abschnitt gezeigt hat.</p>
+<video poster="images/10a_Graphprobleme/manim_heuristik_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_heuristik.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_heuristik.mp4" type="video/mp4"></video>
+<p>Auch die Nearest-Neighbor-Heuristik besteht aus einer <code>while</code>-Schleife mit einer <code>for</code>-Schleife darin. <code>abstand(a, b)</code> ist eine Hilfsfunktion, die den Abstand zweier Orte liefert, <code>offen</code> ist die Menge der noch nicht besuchten Orte. In jeder Runde sucht die <code>for</code>-Schleife unter den offenen Orten den, der dem aktuellen Ort am nächsten liegt, hängt ihn an die Tour an und entfernt ihn aus <code>offen</code>. Sind alle Orte besucht, endet die Schleife, und die Tour kehrt zum Start zurück. Angewendet auf die Kontrollfahrt aus der Animation ergibt das Verfahren die Route mit 8,6 km.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>tour <span class="op">=</span> [start]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>offen <span class="op">=</span> <span class="bu">set</span>(orte) <span class="op">-</span> {start}</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> offen:                    <span class="co"># solange Orte übrig sind</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    aktuell <span class="op">=</span> tour[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    naechster <span class="op">=</span> <span class="bu">list</span>(offen)[<span class="dv">0</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ort <span class="kw">in</span> offen:           <span class="co"># nächsten offenen Ort suchen</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> abstand(aktuell, ort) <span class="op">&lt;</span> abstand(aktuell, naechster):</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            naechster <span class="op">=</span> ort</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    tour.append(naechster)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    offen.remove(naechster)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>tour.append(start)              <span class="co"># zurück zum Bauhof</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="netze-planen-und-auslasten" class="level2">
+<h2 class="anchored" data-anchor-id="netze-planen-und-auslasten">Netze planen und auslasten</h2>
+<section id="minimaler-spannbaum-alle-orte-verbinden" class="level3">
+<h3 class="anchored" data-anchor-id="minimaler-spannbaum-alle-orte-verbinden">Minimaler Spannbaum: alle Orte verbinden</h3>
+<p>Alle bisherigen Fragen betrafen Wege zwischen zwei Orten. Bei der Planung eines neuen Netzes lautet die Frage anders: Wie verbinden wir alle Knoten mit möglichst geringer Gesamtlänge, etwa alle Kreuzungen eines Stadtteils mit einem Fernwärme- oder Glasfasernetz? Die Lösung ist ein <strong>minimaler Spannbaum</strong>: eine Auswahl von Kanten, die alle Knoten verbindet, keinen Kreis enthält und unter allen solchen Auswahlen die kleinste Gesamtlänge hat. Ein Spannbaum mit n Knoten hat immer genau n − 1 Kanten.</p>
+<p>Der Algorithmus von Kruskal <span class="citation" data-cites="kruskal1956shortest">(<a href="#ref-kruskal1956shortest" role="doc-biblioref">Kruskal 1956</a>)</span> ist <em>gierig</em> (englisch <em>greedy</em>): Er nimmt in jedem Schritt die gerade kürzeste passende Kante und ist trotzdem optimal. Er sortiert alle Kanten nach ihrer Länge und geht sie von der kürzesten an durch. Eine Kante wird übernommen, wenn sie zwei bisher getrennte Teilbäume verbindet; schließt sie dagegen einen Kreis, wird sie verworfen. Nach n − 1 übernommenen Kanten ist der Baum fertig.</p>
+<p>Die Animation zeigt das auf dem feineren Rostocker Straßennetz mit 205 Kreuzungen und 531 möglichen Trassen. Zuerst entstehen viele kleine Bäume aus kurzen Kanten, die nach und nach verschmelzen. Weil das Wasser keine Kanten enthält, wachsen auf beiden Ufern getrennte Bäume. Die Petribrücke ist die längste Kante und kommt deshalb als letzte dazu. Sie muss dabei sein, denn sie ist die einzige Verbindung über das Wasser. Der fertige Spannbaum hat 204 Kanten und braucht 31 % der Länge aller möglichen Trassen.</p>
+<video poster="images/10a_Graphprobleme/manim_kruskal_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:90%"><source src="images/10a_Graphprobleme/manim_kruskal.webm" type="video/webm"><source src="images/10a_Graphprobleme/manim_kruskal.mp4" type="video/mp4"></video>
+<p>Der minimale Spannbaum ist die billigste Lösung, aber ein Baum hat keine Reserve: Jede seiner Kanten ist eine Brücke. Fällt eine Leitung aus, ist alles dahinter abgeschnitten; am Ende der Animation trennt ein einziger Bruch in der Kröpeliner-Tor-Vorstadt 25 Kreuzungen vom Netz. In der Wasserversorgung heißt ein solches baumförmiges Netz Verästelungsnetz. Ringnetze schließen bewusst Kreise: Sie brauchen mehr Leitung, versorgen aber jeden Verbraucher auch bei einem Rohrbruch über einen zweiten Weg weiter. Anders als die Rundreise liegt der minimale Spannbaum in P: Kruskal braucht im Wesentlichen nur das Sortieren der Kanten.</p>
+<p>Kruskal geht in einer <code>for</code>-Schleife über alle Kanten, sortiert nach ihrer Länge; <code>kanten</code> ist eine Liste von Tripeln (Länge, Knoten, Knoten), die <code>sorted</code> nach dem ersten Eintrag ordnet. Das Dictionary <code>teil</code> merkt sich für jeden Knoten, zu welchem Teilbaum er gehört; am Anfang ist jeder Knoten sein eigener Teilbaum. Liegen die beiden Enden einer Kante in verschiedenen Teilbäumen, schließt die Kante keinen Kreis und kommt in den Baum. Danach verschmilzt die innere <code>for</code>-Schleife die beiden Teilbäume, indem sie allen Knoten des einen die Kennung des anderen gibt. Auf dem feinen Rostocker Straßennetz wählt das Verfahren die 204 Kanten aus der Animation.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>baum <span class="op">=</span> []</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>teil <span class="op">=</span> {}</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> knoten:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    teil[k] <span class="op">=</span> k                 <span class="co"># jeder Knoten ein Teilbaum</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> laenge, u, v <span class="kw">in</span> <span class="bu">sorted</span>(kanten):     <span class="co"># kürzeste zuerst</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> teil[u] <span class="op">!=</span> teil[v]:      <span class="co"># kein Kreis</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        baum.append((u, v))</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        alt <span class="op">=</span> teil[u]</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k <span class="kw">in</span> knoten:        <span class="co"># Teilbäume verschmelzen</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> teil[k] <span class="op">==</span> alt:</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                teil[k] <span class="op">=</span> teil[v]</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="engpässe" class="level3">
+<h3 class="anchored" data-anchor-id="engpässe">Engpässe</h3>
+<p>Bisher war das Gewicht einer Kante eine Gehzeit oder eine Länge. Für eine Evakuierung zählt aber auch, wie viele Menschen ein Straßenabschnitt pro Minute aufnehmen kann, seine <strong>Kapazität</strong>. Die Frage lautet dann: Wie viele Personen pro Minute können höchstens von Gehlsdorf in die Südstadt gelangen? Das ist der <strong>maximale Fluss</strong> zwischen zwei Knoten. Die Kapazitäten im Beispiel sind angenommen, nicht gemessen.</p>
+<p>Eng damit verbunden ist der <strong>minimale Schnitt</strong>: die Menge von Kanten mit der kleinsten Kapazitätssumme, nach deren Entfernen Start und Ziel nicht mehr verbunden sind. Der Satz vom maximalen Fluss und minimalen Schnitt <span class="citation" data-cites="ford1956maximal elias1956note">(<a href="#ref-ford1956maximal" role="doc-biblioref">Ford und Fulkerson 1956</a>; <a href="#ref-elias1956note" role="doc-biblioref">Elias, Feinstein, und Shannon 1956</a>)</span> besagt, dass beide Werte gleich sind. Der kleinste Schnitt ist also der Engpass, der den Fluss begrenzt.</p>
+<p>Der Algorithmus von Ford und Fulkerson <span class="citation" data-cites="ford1956maximal">(<a href="#ref-ford1956maximal" role="doc-biblioref">Ford und Fulkerson 1956</a>)</span> findet den maximalen Fluss mit einer einfachen Idee: Er sucht einen Weg vom Start zum Ziel, auf dem jede Kante noch freie Kapazität hat, und schickt so viel Fluss darüber, wie die engste Kante dieses Wegs zulässt. Das wiederholt er, bis es keinen solchen Weg mehr gibt. Die Knoten, die danach vom Start aus noch über freie Kapazität erreichbar sind, bilden die eine Seite des minimalen Schnitts; die Kanten von dieser Seite zur anderen sind voll ausgelastet und bilden den Schnitt.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10a_Graphprobleme/graph_engpass.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Maximaler Fluss im Rostocker Netz: Kapazitäten in Personen pro Minute. Der minimale Schnitt (rot) liegt hinter dem Petritor, nicht auf der Petribrücke (gelb)</figcaption>
+</figure>
+</div>
+<p>Im Rostocker Netz beträgt der maximale Fluss 90 Personen pro Minute. Das Ergebnis überrascht: Der Engpass ist nicht die Petribrücke mit 150 Personen pro Minute, sondern die beiden Straßen am Petritor mit zusammen 50 + 40 = 90. Für die Erreichbarkeit ist die Brücke das Nadelöhr, denn ohne sie ist die Südstadt nicht erreichbar. Für die Kapazität entscheiden die Straßen dahinter. Solche Engpässe findet erst der Algorithmus; bei größeren Netzen reicht der Blick auf die Karte nicht. Dieselbe Frage stellt sich in der Wasserversorgung (welche Leitungen begrenzen den Durchfluss zu einem Verbraucher?) und im Verkehr (welche Abschnitte begrenzen die Kapazität einer Route?).</p>
+<p>Das Verfahren von Ford und Fulkerson besteht aus einer <code>while</code>-Schleife, die so lange läuft, wie es noch einen Weg mit freier Kapazität vom Start zum Ziel gibt. Diesen Weg sucht die Hilfsfunktion <code>finde_weg</code>, etwa mit der Breitensuche; sie liefert eine Liste von Kanten oder eine leere Liste. <code>frei</code> speichert für jede Richtung einer Kante die noch freie Kapazität. Die erste <code>for</code>-Schleife sucht die engste Kante des Wegs, die zweite verringert die freie Kapazität entlang des Wegs um diesen Engpass und erhöht sie in Gegenrichtung, damit ein späterer Weg Fluss auch wieder zurücknehmen kann. Am Ende ist <code>fluss</code> der maximale Fluss; für das Rostocker Beispiel sind das 90 Personen pro Minute. Die Knoten, die vom Start aus noch über freie Kapazität erreichbar sind, bilden die eine Seite des minimalen Schnitts.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fluss <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>weg <span class="op">=</span> finde_weg(frei, start, ziel)      <span class="co"># Weg mit freier Kapazität</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> weg:</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    engpass <span class="op">=</span> frei[weg[<span class="dv">0</span>]]</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> kante <span class="kw">in</span> weg:           <span class="co"># engste Kante des Wegs</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> frei[kante] <span class="op">&lt;</span> engpass:</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>            engpass <span class="op">=</span> frei[kante]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> u, v <span class="kw">in</span> weg:            <span class="co"># Weg füllen</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        frei[(u, v)] <span class="op">-=</span> engpass</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        frei[(v, u)] <span class="op">+=</span> engpass</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    fluss <span class="op">+=</span> engpass</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    weg <span class="op">=</span> finde_weg(frei, start, ziel)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="checkliste" class="level3">
+<h3 class="anchored" data-anchor-id="checkliste">Checkliste</h3>
+<p>Bevor wir Code für ein Graphproblem verwenden, ob selbst geschrieben oder generiert, prüfen wir drei Dinge:</p>
+<ol type="1">
+<li>Graphtyp: Ist der Graph gerichtet, wenn die Verbindungen nur in einer Richtung gelten (Entwässerung, Einbahnstraße), und ungerichtet, wenn sie in beide Richtungen gelten (Straßen, Türen)?</li>
+<li>Gewichte: Rechnet der Code mit der Größe, nach der gefragt ist, also Zeit, Länge oder Kapazität? Sind überhaupt Gewichte angegeben? Ohne Gewichte zählt jede Kante gleich, und aus Dijkstra wird stillschweigend eine Breitensuche. Stimmt die Einheit? Sind alle Gewichte nicht negativ, wie Dijkstra es verlangt?</li>
+<li>Algorithmus: Um welches Graphproblem geht es, und passt der Algorithmus dazu, also BFS für die wenigsten Kanten, DFS für Erreichbarkeit, Dijkstra für die kleinste Gewichtssumme, Kruskal, wenn alle Knoten mit minimaler Länge verbunden werden sollen, und maximaler Fluss für die Kapazität? Vorsicht: Eine kleine Änderung der Frage kann aus einem einfachen Problem ein NP-schweres machen. Den kürzesten Weg zwischen zwei Orten findet Dijkstra schnell; sollen dagegen alle Orte auf einer Tour besucht werden, ist es die Rundreise, für die kein schnelles exaktes Verfahren bekannt ist.</li>
+</ol>
+<p>Graphen beschreiben, wie Dinge verbunden sind. Wo diese Dinge im Raum liegen, wie weit sie voneinander entfernt sind und wo sich Leitungen kreuzen, sind geometrische Fragen. Sie behandeln wir in <a href="10b_Geometrieprobleme.page.html">Geometriealgorithmen (S10)</a>.</p>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Woraus besteht ein Graph?
+    - [x] Aus Knoten und Kanten, die jeweils zwei Knoten verbinden
+    - [ ] Aus einer Tabelle mit Zeilen und Spalten
+    - [ ] Aus einer Liste von Zahlen, die sortiert ist
+    - [ ] Aus Punkten mit x- und y-Koordinaten
+
+    ### Wie modellieren wir ein Entwässerungsnetz?
+    - [x] Als gerichteten Graphen, weil das Wasser nur bergab fließt
+    - [ ] Als ungerichteten Graphen, weil jede Haltung in beide Richtungen gilt
+    - [ ] Ohne Kanten, nur mit Knoten
+    - [ ] Als Baum ohne Gewichte
+
+    ### Was findet die Breitensuche?
+    - [x] Den Weg mit den wenigsten Kanten
+    - [ ] Den Weg mit der kleinsten Gewichtssumme
+    - [ ] Die kürzeste Rundreise über alle Knoten
+    - [ ] Den maximalen Fluss zwischen zwei Knoten
+
+    ### Welche Frage beantwortet die Tiefensuche?
+    - [x] Welche Knoten von einem Startknoten aus erreichbar sind
+    - [ ] Welcher Weg die kleinste Gewichtssumme hat
+    - [ ] Wie viel höchstens durch das Netz fließt
+    - [ ] Welche Kanten alle Knoten am billigsten verbinden
+
+    ### Was findet der Dijkstra-Algorithmus?
+    - [x] Den Weg mit der kleinsten Gewichtssumme, z. B. den schnellsten Weg
+    - [ ] Den Weg mit den wenigsten Kanten
+    - [ ] Alle Knoten, die von einem Knoten aus erreichbar sind
+    - [ ] Die kürzeste Rundreise über alle Knoten
+
+    ### Was bedeutet es, dass ein Problem NP-schwer ist?
+    - [x] Es ist mindestens so schwer wie jedes Problem in NP; ein Verfahren in polynomialer Zeit ist nicht bekannt
+    - [ ] Es lässt sich nicht lösen
+    - [ ] Es lässt sich schnell lösen, aber nur langsam prüfen
+    - [ ] Es kommt nur in gerichteten Graphen vor
+
+    ### Was gilt für die Nearest-Neighbor-Heuristik?
+    - [x] Sie liefert schnell eine Rundreise, die aber nicht die kürzeste sein muss
+    - [ ] Sie findet immer die kürzeste Rundreise
+    - [ ] Sie probiert alle Reihenfolgen durch
+    - [ ] Sie funktioniert nur ohne Kantengewichte
+
+    ### Wann verwirft Kruskal eine Kante?
+    - [x] Wenn sie einen Kreis schließen würde
+    - [ ] Wenn sie länger ist als die vorige Kante
+    - [ ] Wenn sie über Wasser führt
+    - [ ] Wenn einer ihrer Knoten schon einen Nachbarn hat
+
+</div>
+</section>
+<section id="referenzen" class="level2">
+<h2 class="anchored" data-anchor-id="referenzen">Referenzen</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-commoner1971" class="csl-entry" role="listitem">
+Commoner, Barry. 1971. <em>The Closing Circle: Nature, Man, and Technology</em>. New York: Alfred A. Knopf.
+</div>
+<div id="ref-cook1971complexity" class="csl-entry" role="listitem">
+Cook, Stephen A. 1971. <span>„The Complexity of Theorem-Proving Procedures“</span>. In <em>Proceedings of the Third Annual ACM Symposium on Theory of Computing (STOC ’71)</em>, 151–58. <a href="https://doi.org/10.1145/800157.805047">https://doi.org/10.1145/800157.805047</a>.
+</div>
+<div id="ref-dijkstra1959" class="csl-entry" role="listitem">
+Dijkstra, Edsger W. 1959. <span>„A note on two problems in connexion with graphs“</span>. <em>Numerische Mathematik</em> 1: 269–71. <a href="https://doi.org/10.1007/BF01386390">https://doi.org/10.1007/BF01386390</a>.
+</div>
+<div id="ref-elias1956note" class="csl-entry" role="listitem">
+Elias, Peter, Amiel Feinstein, und Claude E. Shannon. 1956. <span>„A Note on the Maximum Flow Through a Network“</span>. <em>IRE Transactions on Information Theory</em> 2 (4): 117–19. <a href="https://doi.org/10.1109/TIT.1956.1056816">https://doi.org/10.1109/TIT.1956.1056816</a>.
+</div>
+<div id="ref-ford1956maximal" class="csl-entry" role="listitem">
+Ford, Lester R., und Delbert R. Fulkerson. 1956. <span>„Maximal flow through a network“</span>. <em>Canadian Journal of Mathematics</em> 8: 399–404. <a href="https://doi.org/10.4153/CJM-1956-045-5">https://doi.org/10.4153/CJM-1956-045-5</a>.
+</div>
+<div id="ref-hart1968formal" class="csl-entry" role="listitem">
+Hart, Peter E., Nils J. Nilsson, und Bertram Raphael. 1968. <span>„A Formal Basis for the Heuristic Determination of Minimum Cost Paths“</span>. <em>IEEE Transactions on Systems Science and Cybernetics</em> 4 (2): 100–107. <a href="https://doi.org/10.1109/TSSC.1968.300136">https://doi.org/10.1109/TSSC.1968.300136</a>.
+</div>
+<div id="ref-karp1972reducibility" class="csl-entry" role="listitem">
+Karp, Richard M. 1972. <span>„Reducibility among Combinatorial Problems“</span>. In <em>Complexity of Computer Computations</em>, herausgegeben von Raymond E. Miller und James W. Thatcher, 85–103. New York: Plenum Press. <a href="https://doi.org/10.1007/978-1-4684-2001-2_9">https://doi.org/10.1007/978-1-4684-2001-2_9</a>.
+</div>
+<div id="ref-kruskal1956shortest" class="csl-entry" role="listitem">
+Kruskal, Joseph B. 1956. <span>„On the shortest spanning subtree of a graph and the traveling salesman problem“</span>. <em>Proceedings of the American Mathematical Society</em> 7 (1): 48–50. <a href="https://doi.org/10.1090/S0002-9939-1956-0078686-7">https://doi.org/10.1090/S0002-9939-1956-0078686-7</a>.
+</div>
+<div id="ref-moore1959shortest" class="csl-entry" role="listitem">
+Moore, Edward F. 1959. <span>„The Shortest Path Through a Maze“</span>. In <em>Proceedings of the International Symposium on the Theory of Switching, Part II</em>, 285–92. Harvard University Press.
+</div>
+<div id="ref-rosenkrantz1977analysis" class="csl-entry" role="listitem">
+Rosenkrantz, Daniel J., Richard E. Stearns, und Philip M. Lewis. 1977. <span>„An Analysis of Several Heuristics for the Traveling Salesman Problem“</span>. <em>SIAM Journal on Computing</em> 6 (3): 563–81. <a href="https://doi.org/10.1137/0206041">https://doi.org/10.1137/0206041</a>.
+</div>
+<div id="ref-tarjan1972depth" class="csl-entry" role="listitem">
+Tarjan, Robert. 1972. <span>„Depth-First Search and Linear Graph Algorithms“</span>. <em>SIAM Journal on Computing</em> 1 (2): 146–60. <a href="https://doi.org/10.1137/0201010">https://doi.org/10.1137/0201010</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

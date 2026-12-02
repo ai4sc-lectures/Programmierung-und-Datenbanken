@@ -3112,15 +3112,15 @@ class SlideParticles {
 
   createPastelCellSprites() {
     const css = getComputedStyle(this.revealElement);
-    const colors = ["sage", "violet", "gray", "sage", "gray", "violet"];
-    const fallback = {sage: "#8B9E87", violet: "#A398BC", gray: "#99958C"};
+    const colors = ["green", "violet", "gray", "green", "gray", "violet"];
+    const fallback = {green: "#8B9E87", violet: "#A398BC", gray: "#99958C"};
     return colors.map((name, index) => {
       const sprite = document.createElement("canvas");
       sprite.width = sprite.height = 96;
       const ctx = sprite.getContext("2d");
       let seed = index + 117;
       const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-      ctx.fillStyle = css.getPropertyValue(`--pastello-${name}`).trim() || fallback[name];
+      ctx.fillStyle = (css.getPropertyValue("--ai4sc-pastello").trim() === "1" && css.getPropertyValue(`--${name}`).trim()) || fallback[name];
       ctx.strokeStyle = ctx.fillStyle;
       ctx.lineCap = "round";
       // Diagonal overlapping strokes remain inside the square paper cell.
@@ -3219,8 +3219,8 @@ class SlideParticles {
 
   createPigmentSprites() {
     const css = getComputedStyle(this.revealElement);
-    const palette = ["gray", "gray", "gray", "gray", "sage", "rose", "violet", "gray"];
-    const fallback = {gray: "#99958C", sage: "#8B9E87", rose: "#C58E89", violet: "#A398BC"};
+    const palette = ["gray", "gray", "gray", "gray", "green", "red", "violet", "gray"];
+    const fallback = {gray: "#99958C", green: "#8B9E87", red: "#C58E89", violet: "#A398BC"};
     // Tiny cached canvases preserve the same paper tooth as each fleck moves.
     return palette.map((name, index) => {
       const sprite = document.createElement("canvas");
@@ -3230,7 +3230,7 @@ class SlideParticles {
       const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
       ctx.translate(16, 16);
       ctx.scale(1, index % 4 === 0 ? 0.32 : 0.72);
-      ctx.fillStyle = css.getPropertyValue(`--pastello-${name}`).trim() || fallback[name];
+      ctx.fillStyle = (css.getPropertyValue("--ai4sc-pastello").trim() === "1" && css.getPropertyValue(`--${name}`).trim()) || fallback[name];
       ctx.beginPath();
       for (let i = 0; i < 9; i++) {
         const angle = i * Math.PI * 2 / 9;

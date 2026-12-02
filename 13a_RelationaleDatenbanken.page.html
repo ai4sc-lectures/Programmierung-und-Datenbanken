@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>Relationale Datenbanken – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13a_RelationaleDatenbanken.page.html">Relationale Datenbanken</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#einführung-in-relationale-datenbanken" id="toc-einführung-in-relationale-datenbanken" class="nav-link" data-scroll-target="#einführung-in-relationale-datenbanken">Einführung in relationale Datenbanken</a></li>
+  <li><a href="#tabellen-und-schlüssel" id="toc-tabellen-und-schlüssel" class="nav-link" data-scroll-target="#tabellen-und-schlüssel">Tabellen und Schlüssel</a>
+  <ul class="collapse">
+  <li><a href="#relationale-datenbanken-grundkonzepte" id="toc-relationale-datenbanken-grundkonzepte" class="nav-link" data-scroll-target="#relationale-datenbanken-grundkonzepte">Relationale Datenbanken – Grundkonzepte</a></li>
+  <li><a href="#tabellenstruktur-und-grundbegriffe" id="toc-tabellenstruktur-und-grundbegriffe" class="nav-link" data-scroll-target="#tabellenstruktur-und-grundbegriffe">Tabellenstruktur und Grundbegriffe</a></li>
+  <li><a href="#beispiel-opendata-hansestadt-rostock" id="toc-beispiel-opendata-hansestadt-rostock" class="nav-link" data-scroll-target="#beispiel-opendata-hansestadt-rostock">Beispiel: OpenData Hansestadt Rostock</a></li>
+  <li><a href="#eindeutige-schlüssel" id="toc-eindeutige-schlüssel" class="nav-link" data-scroll-target="#eindeutige-schlüssel">Eindeutige Schlüssel</a></li>
+  <li><a href="#verweise-über-schlüssel" id="toc-verweise-über-schlüssel" class="nav-link" data-scroll-target="#verweise-über-schlüssel">Verweise über Schlüssel</a></li>
+  <li><a href="#integritätsbedingungen-und-datenqualität" id="toc-integritätsbedingungen-und-datenqualität" class="nav-link" data-scroll-target="#integritätsbedingungen-und-datenqualität">Integritätsbedingungen und Datenqualität</a></li>
+  <li><a href="#vom-er-modell-zur-tabelle" id="toc-vom-er-modell-zur-tabelle" class="nav-link" data-scroll-target="#vom-er-modell-zur-tabelle">Vom ER-Modell zur Tabelle</a></li>
+  <li><a href="#beziehungen-werden-zu-fremdschlüsseln" id="toc-beziehungen-werden-zu-fremdschlüsseln" class="nav-link" data-scroll-target="#beziehungen-werden-zu-fremdschlüsseln">Beziehungen werden zu Fremdschlüsseln</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="13a_RelationaleDatenbanken.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="13a_RelationaleDatenbanken.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="13a_RelationaleDatenbanken.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13a_RelationaleDatenbanken.page.html">Relationale Datenbanken</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Relationale Datenbanken</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/13a_RelationaleDatenbanken/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>It is the relationships between things, rather than the things themselves, that matter.</p>
+<p>— Gregory Bateson</p>
+</blockquote>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Relationale Tabellen sind die Implementierung des ER-Entwurfs aus S12: Entitäten werden zu Tabellen, Attribute zu Spalten, Beziehungen zu Fremdschlüsseln. Primärschlüssel sichern die Integrität der einzelnen Tabelle, Fremdschlüssel die des gesamten Datenbanksystems.</p>
+</section>
+<section id="einführung-in-relationale-datenbanken" class="level2">
+<h2 class="anchored" data-anchor-id="einführung-in-relationale-datenbanken">Einführung in relationale Datenbanken</h2>
+<p>Relationale Datenbanken bilden das Fundament moderner Informationssysteme und sind aus der heutigen Ingenieurspraxis nicht mehr wegzudenken. In dieser Sitzung betrachten wir Tabellen nicht isoliert, sondern als direkte <em>Implementierung</em> des ER-Entwurfs aus S12. Die Leitfrage lautet deshalb: Wie wird aus Entitäten, Attributen und Beziehungen ein belastbares Datenbankschema, das später mit SQL abgefragt werden kann?</p>
+</section>
+<section id="tabellen-und-schlüssel" class="level2">
+<h2 class="anchored" data-anchor-id="tabellen-und-schlüssel">Tabellen und Schlüssel</h2>
+<section id="relationale-datenbanken-grundkonzepte" class="level3">
+<h3 class="anchored" data-anchor-id="relationale-datenbanken-grundkonzepte">Relationale Datenbanken – Grundkonzepte</h3>
+<p>Aus Sicht der Informatik ist eine Relation nicht einfach nur „eine Tabelle“, sondern formal eine Teilmenge des kartesischen Produkts mehrerer Wertebereiche. Die Tabelle ist die technische Darstellung dieser Relation. So verbinden wir die mathematische Idee mit einer praktischen Struktur, die in Datenbanksystemen gespeichert und verarbeitet werden kann.</p>
+<div class="definition">
+<div class="definition-term">
+<p>Relationale Datenbank</p>
+</div>
+<p>Eine relationale Datenbank ist ein <em>Datenbanksystem</em>, das Informationen in <em>Tabellen</em> (Relationen) speichert, wobei die Daten als <em>Tupel</em> (Zeilen) organisiert sind und jede Spalte (Attribut) einen definierten Datentyp besitzt.</p>
+</div>
+<p>Wichtig ist außerdem die Unterscheidung zwischen <em>Relationenschema</em> und <em>Relation</em>: Das Schema beschreibt Struktur und Attribute einer Tabelle, die Relation ist die aktuelle Menge der Tupel. Für uns ist zentral: Tabellen setzen Entitäten und Beziehungen aus dem ER-Modell technisch um. Im Ingenieurwesen bedeutet dies beispielsweise, dass Projektdaten, Materiallisten und Kostenkalkulationen in separaten, aber verknüpften Tabellen gespeichert werden können.</p>
+</section>
+<section id="tabellenstruktur-und-grundbegriffe" class="level3">
+<h3 class="anchored" data-anchor-id="tabellenstruktur-und-grundbegriffe">Tabellenstruktur und Grundbegriffe</h3>
+<p>Jede Tabelle in einer relationalen Datenbank besitzt einen eindeutigen Namen (<em>Relationennamen</em>), der ihren Inhalt beschreibt. Die <em>Relation</em> selbst steht für die Gesamtheit aller Datentupel in dieser Tabelle. Ein <em>Tupel</em> entspricht einer einzelnen Zeile und besteht aus einer Abfolge von Attributwerten. Die Bedeutung dieser Werte ergibt sich aus dem <em>Relationenschema</em>, das die Spaltennamen und deren Anordnung festlegt.</p>
+<p><img src="images/13a_RelationaleDatenbanken/relationenschema.svg" class="ragged img-fluid"></p>
+</section>
+<section id="beispiel-opendata-hansestadt-rostock" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-opendata-hansestadt-rostock">Beispiel: OpenData Hansestadt Rostock</h3>
+<p>Relationale Datenbanken sind nach festen Prinzipien aufgebaut. Meist sind Informationen über verschiedene Tabellen verteilt (Baustellen, Adressen, Aufträge usw.) und müssen miteinander verknüpft werden, um daraus anwendbares Wissen abzuleiten. Das OpenData-Portal der Hansestadt Rostock (<a href="https://www.opendata-hro.de" class="uri">https://www.opendata-hro.de</a>) stellt zum Beispiel Bebauungspläne, Gemeinden, Baustellen, Bodenrichtwerte und eine Adressenliste als einzelne Tabellen bereit.</p>
+<p><img src="images/13a_RelationaleDatenbanken/opendata_hro.svg" class="ragged img-fluid"></p>
+</section>
+<section id="eindeutige-schlüssel" class="level3">
+<h3 class="anchored" data-anchor-id="eindeutige-schlüssel">Eindeutige Schlüssel</h3>
+<p>Der Zusammenhang zwischen Tabellen entsteht über <em>Schlüsselattribute</em>. Das sind spezielle Spalten, die zur eindeutigen Identifikation von Datensätzen dienen. Jeder Wert eines Schlüsselattributs kommt in der Tabelle <em>nur einmal</em> vor; dadurch identifiziert er genau ein Tupel. Zeilennummern eignen sich nicht als Schlüssel: Wird eine Zeile gelöscht, rücken die folgenden Zeilen nach und ihre Nummern ändern sich. Ein Verweis auf „Zeile 2“ trifft danach eine andere Zeile als vorher.</p>
+<p>Schlüssel können als einzelnes Attribut definiert werden oder sich aus einer Menge von Attributen zusammensetzen. Besonders verbreitet sind:</p>
+<ul>
+<li><em>Einzelnes Attribut</em> (zum Beispiel <code>HausID</code>) oder <em>Menge von Attributen</em> (Gemeinde, Straße und Hausnummer; Straße und Hausnummer allein sind nur innerhalb einer Gemeinde eindeutig)</li>
+<li><em>Unique ID (UID)</em>: eindeutig in der Tabelle</li>
+<li><em>Globally Unique ID (GUID)</em>: eindeutig in der gesamten Datenbank</li>
+<li><em>Universally Unique Identifier (UUID)</em>: weltweit eindeutig, ISO-Standard</li>
+</ul>
+<p>Der Baustellen-Datensatz der Hansestadt Rostock vergibt zum Beispiel für jede Baustelle eine <code>uuid</code>. Zwei Baustellen in derselben Straße mit gleicher Sparte bleiben damit unterscheidbar, auch wenn sich die Reihenfolge der Zeilen ändert.</p>
+</section>
+<section id="verweise-über-schlüssel" class="level3">
+<h3 class="anchored" data-anchor-id="verweise-über-schlüssel">Verweise über Schlüssel</h3>
+<p>Die Stärke relationaler Datenbanken liegt in der Möglichkeit, Tabellen über Schlüssel zu verknüpfen. Dabei werden die eigenen Schlüssel einer Tabelle als <em>Primärschlüssel</em> bezeichnet, während Schlüssel anderer Tabellen als <em>Fremdschlüssel</em> fungieren. Der Fremdschlüssel verweist dabei immer auf den Primärschlüssel in der anderen Tabelle.</p>
+<p>Diese Verknüpfung lässt sich am Beispiel von Gemeinden und Bauwerken veranschaulichen. Die Bauwerke-Tabelle enthält neben der eigenen BauwerksID auch die GemeindeID als Fremdschlüssel. Dadurch wird eine logische Verbindung zur Gemeinden-Tabelle hergestellt, ohne dass Gemeindeinformationen in der Bauwerke-Tabelle wiederholt werden müssen. So können wir beispielsweise alle Hotels in Dummerstorf finden, indem wir Bauwerke mit dem Typ „Hotel“ und der entsprechenden GemeindeID abfragen. Die Einwohnerzahlen in den Beispieltabellen sind Beispielwerte.</p>
+</section>
+<div class="columns">
+<div class="column" style="width:50%;">
+<section id="gemeinden-tabelle" class="level3">
+<h3 class="anchored" data-anchor-id="gemeinden-tabelle">Gemeinden-Tabelle</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>GemeindeID</th>
+<th>Name</th>
+<th>Einwohner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Dummerstorf</td>
+<td>7.329</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Graal-Müritz</td>
+<td>4.278</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Sanitz</td>
+<td>5.831</td>
+</tr>
+</tbody>
+</table>
+<p>Primärschlüssel: GemeindeID</p>
+</section>
+</div><div class="column" style="width:50%;">
+<section id="bauwerke-tabelle" class="level3">
+<h3 class="anchored" data-anchor-id="bauwerke-tabelle">Bauwerke-Tabelle</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>BauwerksID</th>
+<th>Bauwerkstyp</th>
+<th>GemeindeID</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5000</td>
+<td>Tankstelle</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>5001</td>
+<td>Hotel</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5002</td>
+<td>Kirche</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Fremdschlüssel: GemeindeID</p>
+</section>
+</div>
+</div>
+<p><img src="images/13a_RelationaleDatenbanken/pk_fk_verweis.svg" class="ragged img-fluid"></p>
+<section id="integritätsbedingungen-und-datenqualität" class="level3">
+<h3 class="anchored" data-anchor-id="integritätsbedingungen-und-datenqualität">Integritätsbedingungen und Datenqualität</h3>
+<div class="definition">
+<div class="definition-term">
+<p>Integrität</p>
+</div>
+<p><em>Integrität</em> heißt: Die gespeicherten Daten sind korrekt und widerspruchsfrei. Eine <em>Integritätsbedingung</em> ist eine Regel, die das Datenbanksystem bei jeder Änderung prüft; Änderungen, die sie verletzen, weist es ab.</p>
+</div>
+<p>Schlüssel definieren wichtige Integritätsbedingungen, die die Qualität und Konsistenz der Daten sicherstellen. Primärschlüssel gewährleisten die <em>Entitätsintegrität</em>, also die lokale Integrität der einzelnen Tabelle, indem sie verhindern, dass derselbe Schlüsselwert mehrfach vorkommt oder fehlt. Fremdschlüssel hingegen sichern die <em>referenzielle Integrität</em>, also die globale Integrität des gesamten Datenbanksystems, indem sie gewährleisten, dass alle Verweise zwischen Tabellen gültig bleiben.</p>
+<p>Die beiden Beispiele auf der Folie zeigen, was das Datenbanksystem abweist. Eine zweite Gemeinde mit der <code>GemeindeID</code> 2 verletzt die Entitätsintegrität, denn der Schlüsselwert 2 ist bereits vergeben. Ein Bauwerk mit der <code>GemeindeID</code> 9 verletzt die referenzielle Integrität, solange es keine Gemeinde mit der <code>GemeindeID</code> 9 gibt: Der Verweis würde ins Leere zeigen. Dieselbe Regel greift beim Löschen: Gemeinde 2 kann nicht gelöscht werden, solange die Tankstelle und die Kirche auf sie verweisen, denn sonst zeigten diese Verweise ins Leere.</p>
+<p>Theoretisch knüpft dies an grundlegende Regeln des relationalen Modells nach Codd an: Informationen werden in Tabellen dargestellt, jedes Tupel muss gezielt adressierbar sein und fehlende Werte dürfen nicht mit echten Fachwerten verwechselt werden. Diese Regeln sind kein Selbstzweck, sondern helfen uns später dabei, SQL-Schemata systematisch auf Vollständigkeit und Konsistenz zu prüfen.</p>
+<p>Im Ingenieurwesen ist diese Integrität von entscheidender Bedeutung. In einer Baudatenbank muss beispielsweise sichergestellt sein, dass jeder Verweis auf ein Baumaterial tatsächlich zu einem existierenden Material führt. Ein ungültiger Verweis könnte zu Fehlern in der Kostenberechnung oder Materialbeschaffung führen. Ebenso kritisch ist in der Umwelttechnik die korrekte Zuordnung von Messdaten zu ihren Herkunftsstationen, um falsche Schlüsse über Umweltbedingungen zu vermeiden.</p>
+<p>Besondere Aufmerksamkeit verlangt <code>NULL</code>: Ein <code>NULL</code> bedeutet nicht „leer“, sondern „Wert unbekannt“ oder „hier nicht anwendbar“. Dadurch arbeitet SQL mit einer dreiwertigen Logik, in der Vergleiche auch „unbekannt“ ergeben können. Integritätsbedingungen reduzieren solche Unklarheiten, beseitigen sie aber nicht automatisch. Muss ein Attribut außerhalb des Schlüssels immer bekannt sein, etwa der Name einer Gemeinde, legen wir dafür zusätzlich die Bedingung <code>NOT NULL</code> fest.</p>
+</section>
+<section id="vom-er-modell-zur-tabelle" class="level3">
+<h3 class="anchored" data-anchor-id="vom-er-modell-zur-tabelle">Vom ER-Modell zur Tabelle</h3>
+<p>Die zentrale Brücke zu S12 lautet: Entitäten und Beziehungen aus dem ER-Modell werden jetzt in Tabellen, Spalten und Schlüssel übersetzt. Die Frage ist daher nicht nur, wie eine Tabelle aussieht, sondern ob die konkrete Tabelle das geplante Fachmodell korrekt <em>implementiert</em>. Einfache Entitätsmengen führen oft direkt zu Tabellen. Beziehungen, schwache Entitäten oder mehrwertige Attribute benötigen dagegen häufig zusätzliche Tabellen oder explizite Verweise.</p>
+<p>Im Umweltmonitoring aus dem <a href="12c_Datenbanken_Entwurf.page.html">Datenbankentwurf (S12)</a> werden so die Entitäten <code>Station</code>, <code>Sensor</code> und <code>Measurement</code> zu den Tabellen <code>stations</code>, <code>sensors</code> und <code>measurements</code>; die Beziehungen erscheinen als Fremdschlüssel <code>sensors.station_id</code> und <code>measurements.sensor_id</code>. Die Abbildung zeigt den Ausschnitt <code>Station</code> und <code>Sensor</code>: Jede Entität wird zu einer Tabelle, jedes Attribut zu einer Spalte, der Identifikator zum Primärschlüssel. Die Beziehung „Station hat Sensoren“ erscheint als zusätzliche Spalte <code>station_id</code> in <code>sensors</code>.</p>
+<p><img src="images/13a_RelationaleDatenbanken/er_zu_tabelle.svg" class="ragged img-fluid"></p>
+</section>
+<section id="beziehungen-werden-zu-fremdschlüsseln" class="level3">
+<h3 class="anchored" data-anchor-id="beziehungen-werden-zu-fremdschlüsseln">Beziehungen werden zu Fremdschlüsseln</h3>
+<p>Bei einer 1:n-Beziehung stellt sich die Frage, in welcher Tabelle der Verweis steht. Eine Station hat mehrere Sensoren. Stünde der Verweis in <code>stations</code>, müsste eine Zelle mehrere Sensornummern aufnehmen (<code>sensor_ids = "3, 7"</code>). Das verletzt die erste Normalform aus S12, nach der jede Zelle genau einen atomaren Wert enthält. Umgekehrt gehört jeder Sensor zu genau einer Station: Jede Zeile in <code>sensors</code> trägt deshalb genau einen Wert <code>station_id</code>, und dieser Verweis ist der Fremdschlüssel. Die Regel lautet also: Bei einer 1:n-Beziehung steht der Fremdschlüssel in der Tabelle der „n“-Seite. Wie aus diesen Tabellen mit SQL ein Schema angelegt wird, zeigt <a href="13b_Datenbanken_SQL_Create.page.html">Tabellen mit SQL anlegen (S13)</a>.</p>
+<p><img src="images/13a_RelationaleDatenbanken/fk_n_seite.svg" class="ragged img-fluid"></p>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Was setzt eine relationale Tabelle um?
+
+    - [x] Eine Entität oder Beziehung aus dem ER-Modell
+    - [ ] Eine beliebige Liste ohne Fachbezug
+    - [ ] Nur eine Python-Klasse
+    - [ ] Ausschließlich ein Diagramm
+
+    ### Welcher Schlüssel identifiziert eine Zeile eindeutig innerhalb ihrer Tabelle?
+
+    - [x] Primärschlüssel
+    - [ ] Fremdschlüssel
+    - [ ] Dateischlüssel
+    - [ ] Sortierschlüssel
+
+    ### Was beschreibt ein Fremdschlüssel korrekt?
+
+    - [x] Er verweist auf den Primärschlüssel einer anderen Tabelle
+    - [ ] Er sortiert die Zeilen innerhalb einer Tabelle
+    - [ ] Er ersetzt den Primärschlüssel
+    - [ ] Er speichert automatisch alle Beziehungen
+
+    ### Welche Aussage passt zur Beziehung aus S12 „Sensor gehört zu Station“?
+
+    - [x] `sensors.station_id` verweist auf `stations.station_id`
+    - [ ] `stations.name` verweist auf `sensors.typ`
+    - [ ] Es braucht keine Spalte für die Beziehung
+    - [ ] Die Beziehung wird nur im ER-Diagramm gespeichert
+
+    ### Die Tabelle `stations` hat die Spalten `station_id`, `name` und `standort` und die Zeilen `(1, 'Messstation Nord', 'Rostock')` und `(2, 'Messstation Süd', 'Sanitz')`. Welche Zuordnungen von Tabellenteil zu Fachbegriff sind richtig?
+
+    &gt; Drei Antworten sind richtig
+
+    - [x] Die Tabelle `stations` mit allen ihren Zeilen → Relation
+    - [x] Die Zeile `(1, 'Messstation Nord', 'Rostock')` → Tupel
+    - [x] Die Spalte `standort` → Attribut
+    - [ ] Die Zeile `(2, 'Messstation Süd', 'Sanitz')` → Attribut
+    - [ ] Die Spalte `name` → Tupel
+    - [ ] Die Spaltennamen `station_id`, `name`, `standort` ohne Zeilen → Relation
+
+    ### In welcher Tabelle steht bei einer 1:n-Beziehung der Fremdschlüssel?
+
+    - [x] In der Tabelle der „n“-Seite, zum Beispiel `sensors.station_id`
+    - [ ] In der Tabelle der „1“-Seite, zum Beispiel `stations.sensor_ids`
+    - [ ] In beiden Tabellen
+    - [ ] In keiner Tabelle, nur im ER-Diagramm
+
+
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

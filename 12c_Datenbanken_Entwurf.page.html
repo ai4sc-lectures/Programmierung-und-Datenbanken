@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>Datenbankentwurf – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./12c_Datenbanken_Entwurf.page.html">Datenbankentwurf</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#entwurf-relationaler-datenbanken" id="toc-entwurf-relationaler-datenbanken" class="nav-link" data-scroll-target="#entwurf-relationaler-datenbanken">Entwurf relationaler Datenbanken</a>
+  <ul class="collapse">
+  <li><a href="#entwurfsvorgehen-bei-datenbanken" id="toc-entwurfsvorgehen-bei-datenbanken" class="nav-link" data-scroll-target="#entwurfsvorgehen-bei-datenbanken">Entwurfsvorgehen bei Datenbanken</a></li>
+  <li><a href="#entity-relationship-modell-1" id="toc-entity-relationship-modell-1" class="nav-link" data-scroll-target="#entity-relationship-modell-1">Entity-Relationship-Modell</a></li>
+  <li><a href="#er-modell-grundbegriffe-1" id="toc-er-modell-grundbegriffe-1" class="nav-link" data-scroll-target="#er-modell-grundbegriffe-1">ER-Modell: Grundbegriffe</a></li>
+  <li><a href="#diagrammarten" id="toc-diagrammarten" class="nav-link" data-scroll-target="#diagrammarten">Diagrammarten</a></li>
+  <li><a href="#begriffsunterschiede-1" id="toc-begriffsunterschiede-1" class="nav-link" data-scroll-target="#begriffsunterschiede-1">Begriffsunterschiede</a></li>
+  <li><a href="#objektorientierung-und-relationale-datenbanken" id="toc-objektorientierung-und-relationale-datenbanken" class="nav-link" data-scroll-target="#objektorientierung-und-relationale-datenbanken">Objektorientierung und relationale Datenbanken</a></li>
+  <li><a href="#vom-softwareentwurf-zum-datenbankentwurf" id="toc-vom-softwareentwurf-zum-datenbankentwurf" class="nav-link" data-scroll-target="#vom-softwareentwurf-zum-datenbankentwurf">Vom Softwareentwurf zum Datenbankentwurf</a></li>
+  <li><a href="#uml-notation-für-er-diagramme-1" id="toc-uml-notation-für-er-diagramme-1" class="nav-link" data-scroll-target="#uml-notation-für-er-diagramme-1">UML-Notation für ER-Diagramme</a></li>
+  <li><a href="#kardinalitäten" id="toc-kardinalitäten" class="nav-link" data-scroll-target="#kardinalitäten">Kardinalitäten</a></li>
+  </ul></li>
+  <li><a href="#logischer-entwurf" id="toc-logischer-entwurf" class="nav-link" data-scroll-target="#logischer-entwurf">Logischer Entwurf</a>
+  <ul class="collapse">
+  <li><a href="#vom-konzeptionellen-zum-logischen-modell" id="toc-vom-konzeptionellen-zum-logischen-modell" class="nav-link" data-scroll-target="#vom-konzeptionellen-zum-logischen-modell">Vom konzeptionellen zum logischen Modell</a></li>
+  <li><a href="#normalisierung-1" id="toc-normalisierung-1" class="nav-link" data-scroll-target="#normalisierung-1">Normalisierung</a></li>
+  <li><a href="#normalformen-1" id="toc-normalformen-1" class="nav-link" data-scroll-target="#normalformen-1">Normalformen</a></li>
+  <li><a href="#erste-normalform-1" id="toc-erste-normalform-1" class="nav-link" data-scroll-target="#erste-normalform-1">Erste Normalform</a></li>
+  <li><a href="#zweite-normalform-1" id="toc-zweite-normalform-1" class="nav-link" data-scroll-target="#zweite-normalform-1">Zweite Normalform</a></li>
+  <li><a href="#dritte-normalform-1" id="toc-dritte-normalform-1" class="nav-link" data-scroll-target="#dritte-normalform-1">Dritte Normalform</a></li>
+  <li><a href="#kardinalitäten-im-logischen-entwurf-1" id="toc-kardinalitäten-im-logischen-entwurf-1" class="nav-link" data-scroll-target="#kardinalitäten-im-logischen-entwurf-1">Kardinalitäten im logischen Entwurf</a></li>
+  </ul></li>
+  <li><a href="#anwendung-umweltmonitoring" id="toc-anwendung-umweltmonitoring" class="nav-link" data-scroll-target="#anwendung-umweltmonitoring">Anwendung: Umweltmonitoring</a>
+  <ul class="collapse">
+  <li><a href="#beispiel-umweltmonitoring" id="toc-beispiel-umweltmonitoring" class="nav-link" data-scroll-target="#beispiel-umweltmonitoring">Beispiel – Umweltmonitoring</a></li>
+  <li><a href="#beispiel-konzeptioneller-entwurf-des-monitorings" id="toc-beispiel-konzeptioneller-entwurf-des-monitorings" class="nav-link" data-scroll-target="#beispiel-konzeptioneller-entwurf-des-monitorings">Beispiel – Konzeptioneller Entwurf des Monitorings</a></li>
+  <li><a href="#monitoring-2.-normalform-1" id="toc-monitoring-2.-normalform-1" class="nav-link" data-scroll-target="#monitoring-2.-normalform-1">Monitoring: 2. Normalform</a></li>
+  <li><a href="#monitoring-3.-normalform-1" id="toc-monitoring-3.-normalform-1" class="nav-link" data-scroll-target="#monitoring-3.-normalform-1">Monitoring: 3. Normalform</a></li>
+  <li><a href="#logischer-entwurf-des-monitorings-1" id="toc-logischer-entwurf-des-monitorings-1" class="nav-link" data-scroll-target="#logischer-entwurf-des-monitorings-1">Logischer Entwurf des Monitorings</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#referenzen" id="toc-referenzen" class="nav-link" data-scroll-target="#referenzen">Referenzen</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="12c_Datenbanken_Entwurf.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="12c_Datenbanken_Entwurf.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="12c_Datenbanken_Entwurf.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./12c_Datenbanken_Entwurf.page.html">Datenbankentwurf</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Datenbankentwurf</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/12c_Datenbanken_Entwurf/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>Bad programmers worry about the code. Good programmers worry about data structures and their relationships.</p>
+<ul>
+<li>Linus Torvalds</li>
+</ul>
+</blockquote>
+<p>(Schlechte Programmierer kümmern sich um den Code. Gute Programmierer kümmern sich um Datenstrukturen und ihre Beziehungen.)</p>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Eine Datenbank wird entworfen, bevor sie implementiert wird. Der konzeptionelle Entwurf beschreibt in einem Entity-Relationship-Diagramm (ER-Diagramm) die Entitäten, ihre Attribute, Beziehungen und Kardinalitäten; der logische Entwurf leitet daraus normalisierte Tabellen ab. Wir notieren ER-Diagramme in UML und üben den Weg vom Modell zu den Tabellen an einem Umweltmonitoring mit Stationen, Sensoren und Messungen. Normalisierung beseitigt Redundanzen, und die Kardinalitäten bestimmen, wie Beziehungen im logischen Entwurf abgebildet werden.</p>
+</section>
+<section id="entwurf-relationaler-datenbanken" class="level2">
+<h2 class="anchored" data-anchor-id="entwurf-relationaler-datenbanken">Entwurf relationaler Datenbanken</h2>
+<section id="entwurfsvorgehen-bei-datenbanken" class="level3">
+<h3 class="anchored" data-anchor-id="entwurfsvorgehen-bei-datenbanken">Entwurfsvorgehen bei Datenbanken</h3>
+<p>Das klassische Entwurfsvorgehen von Datenbanken ähnelt dem Wasserfallmodell beim Softwareentwurf. Es durchläuft sechs Schritte:</p>
+<ul>
+<li>Anforderungsanalyse: Welche Anforderungen und Anwendungsfälle stellen sich an die Datenbank?</li>
+<li>Konzeptioneller Entwurf: Grobentwurf, in dem im ER-Diagramm die benötigten Entitäten, Attribute und Beziehungen abgebildet werden.</li>
+<li>Logischer Entwurf: Detailentwurf, der das Modell auf das relationale Datenmodell abbildet und normalisiert.</li>
+<li>Physischer Entwurf: Endgültige Festlegungen für ein bestimmtes Datenbankmanagementsystem (DBMS), etwa Indizes zur Zugriffsoptimierung.</li>
+<li>Implementierung und Test: Erstellung der Datenbank mit SQL.</li>
+<li>Einsatz und Wartung: Verwendung der Datenbank.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/entwurfsvorgehen.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Schritte im Datenbankentwurf</figcaption>
+</figure>
+</div>
+<p>Entscheidend ist, dass es mit dem konzeptionellen Entwurf einen Grobentwurf gibt, in dem die fachlich notwendigen Entitäten entworfen werden, und einen nachfolgenden Detailentwurf mit dem logischen und physischen Entwurf, in dem die eigentlichen Tabellen abgeleitet werden. Grob- und Detailentwurf unterscheiden sich meist, wie wir im Folgenden sehen.</p>
+</section>
+<section id="entity-relationship-modell-1" class="level3">
+<h3 class="anchored" data-anchor-id="entity-relationship-modell-1">Entity-Relationship-Modell</h3>
+<p>Zur Darstellung der Entwürfe von Datenbanken nutzt man Entity-Relationship-Modelle (ER-Modelle). Sie legen fest, was, wie und mit welchen Zusammenhängen in einer Datenbank gespeichert werden soll. ER-Modelle finden sich häufig in Dokumentationen und Ausschreibungen von Software. Das Modell wurde 1976 von Peter Chen in seiner Veröffentlichung „The Entity-Relationship Model“ vorgestellt <span class="citation" data-cites="chen1976">(<a href="#ref-chen1976" role="doc-biblioref">Chen 1976</a>)</span>; seitdem sind verschiedene Varianten von ER-Diagrammen entstanden.</p>
+</section>
+<section id="er-modell-grundbegriffe-1" class="level3">
+<h3 class="anchored" data-anchor-id="er-modell-grundbegriffe-1">ER-Modell: Grundbegriffe</h3>
+<p>Im ER-Modell werden die Entitätstypen und die Beziehungen zwischen ihnen grafisch beschrieben. Ein <strong>Entitätstyp</strong> ist eine Klasse von Objekten, zum Beispiel Punkt, Linie oder Polygon. Eine <strong>Entität</strong> ist ein einzelnes, individuell identifizierbares Objekt, etwa ein einzelner Punkt. <strong>Attribute</strong> sind Eigenschaften, die von einer Entität gespeichert werden sollen, zum Beispiel die x,y-Koordinaten eines Punktes.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/er_grundbegriffe.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Entitätstypen und Entitäten: Punkt 0,0 ist eine Entität vom Typ Punkt, Linie 1 eine vom Typ Linie</figcaption>
+</figure>
+</div>
+<p>Eine <strong>Beziehung</strong> (Relationship) ist ein Zusammenhang zwischen zwei oder mehr Entitäten, zum Beispiel: Punkt 0,0 <em>gehört_zu</em> Linie 1. Der semantische Typ der Beziehung, hier <em>gehört_zu</em>, heißt Beziehungstyp. Wie viele Entitäten an einer Beziehung beteiligt sein dürfen, beschreiben <em>Kardinalitäten</em>.</p>
+</section>
+<section id="diagrammarten" class="level3">
+<h3 class="anchored" data-anchor-id="diagrammarten">Diagrammarten</h3>
+<p>Es gibt verschiedene Varianten von ER-Diagrammen. Gemeinsam ist allen, dass sie Entitäten, Attribute und Beziehungen mit Kardinalitäten darstellen; sie unterscheiden sich vor allem in der Notation, also im Gebrauch von Symbolen. Die Chen-Notation stammt von Peter Chen (1976) <span class="citation" data-cites="chen1976">(<a href="#ref-chen1976" role="doc-biblioref">Chen 1976</a>)</span>, die Bachman-Notation geht auf Charles Bachman (1969) zurück <span class="citation" data-cites="bachman1969">(<a href="#ref-bachman1969" role="doc-biblioref">Bachman 1969</a>)</span>, die Krähenfuß-Notation auf Gordon Everest (1976) <span class="citation" data-cites="everest1976">(<a href="#ref-everest1976" role="doc-biblioref">Everest 1976</a>)</span> und die (min, max)-Notation auf Jean-Raymond Abrial (1974) <span class="citation" data-cites="abrial1974">(<a href="#ref-abrial1974" role="doc-biblioref">Abrial 1974</a>)</span>. IDEF1X wurde 1985 entwickelt und war ab 1993 als FIPS PUB 184 Standard bei US-Behörden <span class="citation" data-cites="fips184">(<a href="#ref-fips184" role="doc-biblioref">NIST 1993</a>)</span>. UML ist als ISO/IEC 19505 genormt <span class="citation" data-cites="iso19505">(<a href="#ref-iso19505" role="doc-biblioref">ISO/IEC 2012</a>)</span> und wird heute häufig statt eigener ER-Notationen verwendet.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/notationen.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>ER-Diagramme in unterschiedlichen Notationen (nach Wikipedia, ERD_Darstellungen.png)</figcaption>
+</figure>
+</div>
+<p>Wir benutzen im Folgenden die UML-Notation, die auf den UML-Klassendiagrammen aus <a href="04c_Objects.page.html">Objektorientierung (S04)</a> basiert.</p>
+</section>
+<section id="begriffsunterschiede-1" class="level3">
+<h3 class="anchored" data-anchor-id="begriffsunterschiede-1">Begriffsunterschiede</h3>
+<p>Objektorientierung, ER-Diagramme und relationale Datenbanken benennen ähnliche Konzepte unterschiedlich. Einem Objekt entspricht im ER-Diagramm eine Entität und in der relationalen Datenbank ein Datentupel. Eine Klasse heißt dort Entitätstyp beziehungsweise Relation, ein Klassendiagramm entspricht dem ER-Modell beziehungsweise dem Datenbankschema. Attribute heißen überall gleich. Eine Assoziation heißt im ER-Diagramm Beziehung und wird in der Datenbank zu einer Referenz. Die Multiplizitäten der UML heißen im ER-Diagramm Kardinalitäten; die relationale Datenbank kennt sie nicht als eigenes Konzept.</p>
+</section>
+<section id="objektorientierung-und-relationale-datenbanken" class="level3">
+<h3 class="anchored" data-anchor-id="objektorientierung-und-relationale-datenbanken">Objektorientierung und relationale Datenbanken</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/oop_vs_rdb.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Objektorientierung und relationale Datenbank im Vergleich</figcaption>
+</figure>
+</div>
+<p>Beide Welten modellieren mit Attributen, die Objektorientierung als Objekte, die relationale Datenbank als Relationen. Eine Tabelle speichert aber nur Daten in einem festen Schema; daraus ergeben sich die Unterschiede. Datenbanken bieten meist keine Methoden an, das Verhalten bleibt im Programm, das die Datenbank nutzt. Vererbung gibt es als Konzept weder im ER-Modell noch in relationalen Tabellen. Damit entfallen auch Generalisierung und Polymorphismus, die auf Vererbung aufbauen. Aggregation und Komposition werden zu einfachen Beziehungen, denn das ER-Modell kennt nur die Beziehung, nicht ihre Art. Kapselung gibt es in beiden Welten, aber unterschiedlich: Die Objektorientierung regelt sie über Sichtbarkeiten einzelner Attribute und Methoden (<code>+</code>, <code>-</code>), die Datenbank über Benutzerrechte auf Tabellen, Spalten und Sichten. Im ER-Diagramm selbst gibt es deshalb keine Sichtbarkeiten.</p>
+</section>
+<section id="vom-softwareentwurf-zum-datenbankentwurf" class="level3">
+<h3 class="anchored" data-anchor-id="vom-softwareentwurf-zum-datenbankentwurf">Vom Softwareentwurf zum Datenbankentwurf</h3>
+<p>Im objektorientierten Softwareentwurf wird ein Programm so entworfen, dass es nur aus Objekten besteht. Man modelliert, wie diese Objekte in Form von Klassen definiert sind, welche Attribute und Methoden sie besitzen, wie die Klassen aufeinander aufbauen (Vererbung), wie sie in statischer Beziehung stehen (Assoziationen) und wie sie dynamisch interagieren (Verhalten). Die übliche Modellierungssprache sind UML-Diagramme.</p>
+<p>Im Datenbankentwurf fallen Methoden, Vererbung und Verhalten weg. Eine Datenbank wird so entworfen, dass sie nur aus Entitäten besteht: Man modelliert, wie die Entitätstypen in Form von Tabellen definiert sind, welche Attribute sie in Form von Spalten besitzen und wie sie in statischer Beziehung stehen (Beziehungstypen). Beide Entwürfe gleichen dem Vorgehen von Ingenieurinnen und Ingenieuren beim Erstellen von Plänen. Die übliche Modellierungssprache des Datenbankentwurfs sind Entity-Relationship-Diagramme.</p>
+</section>
+<section id="uml-notation-für-er-diagramme-1" class="level3">
+<h3 class="anchored" data-anchor-id="uml-notation-für-er-diagramme-1">UML-Notation für ER-Diagramme</h3>
+<p>ER-Diagramme und UML-Klassendiagramme dienen demselben Zweck auf verschiedenen Ebenen: Beide sind Informationsmodelle. Deshalb verwenden wir für ER-Diagramme die UML-Notation, die auf den UML-Klassendiagrammen basiert. Klassen erhalten den Stereotyp <code>«entity»</code>, um sie von normalen Klassen abzugrenzen. Attribute (Tabellenspalten) werden als Klassenattribute mit ihrem Datentyp dargestellt, Primärschlüssel mit PK gekennzeichnet. Beziehungen zwischen Entitäten werden mit Assoziationen modelliert. Die Leserichtung eines Beziehungstyps geben wir mit <code>&lt;&lt;</code> oder <code>&gt;&gt;</code> an (UML selbst nutzt dafür ein kleines Dreieck am Beziehungsnamen), und Zahlen an den Beziehungen geben die Kardinalität an.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/er_notation.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Person und Ort in UML-Notation</figcaption>
+</figure>
+</div>
+<p>Ein einfaches Beispiel zeigt die Abbildung. Wir haben eine Person, die in einem Ort wohnt. Die Person hat die Attribute Ausweisnummer und Name. Wir nutzen die Ausweisnummer als Primärschlüssel, da sie eindeutig ist. Der Ort hat eine Postleitzahl und einen Namen. Die Postleitzahl dient hier der Einfachheit halber als Primärschlüssel; da eine Postleitzahl mehrere Gemeinden umfassen und ein Ort mehrere Postleitzahlen haben kann, ist das nicht ideal. Als Beziehung kennzeichnen wir, dass eine Person in genau einem Ort wohnt. Zu beachten ist die Leserichtung <code>&gt;&gt;</code>. Die Kardinalität steht an der Entität, die gezählt wird: <code>1</code> am Ort heißt, eine Person wohnt in genau einem Ort; <code>0..*</code> an der Person heißt, in einem Ort wohnen beliebig viele Personen.</p>
+</section>
+<section id="kardinalitäten" class="level3">
+<h3 class="anchored" data-anchor-id="kardinalitäten">Kardinalitäten</h3>
+<p>In ER-Diagrammen spielt die Kardinalität von Beziehungen eine wichtige Rolle, da sich aus ihr unterschiedliche Tabellendarstellungen ableiten lassen. Kardinalitäten beschreiben die minimale und maximale Anzahl möglicher Beziehungen zwischen Entitäten. In der UML-Notation steht die Kardinalität an der Entität, die gezählt wird. Die Zahl am Ort sagt, mit wie vielen Orten eine Person in Beziehung steht; die Zahl an der Person sagt, mit wie vielen Personen ein Ort in Beziehung steht:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Beziehung</th>
+<th>Kardinalität am Ort</th>
+<th>Kardinalität an der Person</th>
+<th>Typ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>geboren in</td>
+<td><code>1</code>: eine Person ist in genau einem Ort geboren</td>
+<td><code>0..*</code>: in einem Ort sind beliebig viele Personen geboren</td>
+<td>N:1</td>
+</tr>
+<tr class="even">
+<td>gestorben in</td>
+<td><code>0..1</code>: eine Person ist in höchstens einem Ort gestorben</td>
+<td><code>0..*</code></td>
+<td>N:1</td>
+</tr>
+<tr class="odd">
+<td>macht Urlaub in</td>
+<td><code>0..*</code>: eine Person macht in beliebig vielen Orten Urlaub</td>
+<td><code>0..*</code></td>
+<td>M:N</td>
+</tr>
+<tr class="even">
+<td>war in</td>
+<td><code>1..*</code>: eine Person war in mindestens einem Ort</td>
+<td><code>0..*</code></td>
+<td>M:N</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/kardinalitaeten.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Kardinalitäten in UML-Notation</figcaption>
+</figure>
+</div>
+<p>Erst beide Enden zusammen beschreiben die Beziehung vollständig. Die Maxima ergeben ihren Typ: 1:1, wenn beide Seiten höchstens 1 erlauben; N:1, wenn eine Seite viele erlaubt; M:N, wenn beide Seiten viele erlauben.</p>
+</section>
+</section>
+<section id="logischer-entwurf" class="level2">
+<h2 class="anchored" data-anchor-id="logischer-entwurf">Logischer Entwurf</h2>
+<section id="vom-konzeptionellen-zum-logischen-modell" class="level3">
+<h3 class="anchored" data-anchor-id="vom-konzeptionellen-zum-logischen-modell">Vom konzeptionellen zum logischen Modell</h3>
+<p>Der konzeptionelle Entwurf ist noch nicht automatisch ein gutes relationales Schema. Unterschiedliche DBMS bieten unterschiedliche Datentypen. Komplexe Attribute wie Listen oder Dictionaries lassen sich nicht direkt in einer Tabellenspalte speichern, und M:N-Beziehungen passen nicht als Attribut in eine der beiden Entitäten. Redundante Daten, etwa ein Sensortyp, der bei vielen Sensoren als gleicher Text wiederkehrt, kosten unnötig Speicher und sind schlecht zu pflegen, weil jede Änderung an vielen Stellen nachgezogen werden muss. Deshalb sind konzeptionelle Datenmodelle oft nicht direkt in einer Datenbank abbildbar und werden im logischen Entwurf normalisiert.</p>
+</section>
+<section id="normalisierung-1" class="level3">
+<h3 class="anchored" data-anchor-id="normalisierung-1">Normalisierung</h3>
+<p>Die <strong>Normalisierung</strong> ist ein wichtiger Schritt bei der Abbildung eines konzeptionellen Datenmodells auf ein logisches und physisches Datenmodell. Sie hat den Zweck, Redundanzen, also das mehrfache Festhalten des gleichen Sachverhalts, zu minimieren. Dazu werden neue Tabellen erzeugt und durch Referenzen verknüpft, und zwar für komplexe Attribute (Listen, Dictionaries), für M:N-Beziehungen und für redundante Daten wie wiederholte Kundenadressen. So vermeidet die Normalisierung Fehler beim Ändern, Einfügen und Löschen (Anomalien): Eine Information, die nur an einer Stelle steht, kann nicht an einer anderen Stelle veraltet sein.</p>
+</section>
+<section id="normalformen-1" class="level3">
+<h3 class="anchored" data-anchor-id="normalformen-1">Normalformen</h3>
+<p>Man unterscheidet verschiedene Normalformen mit fortschreitend strengeren Bedingungen an das Datenbankschema:</p>
+<ul>
+<li>1NF, 1. Normalform: Alle Attributwerte sind atomar <span class="citation" data-cites="codd1970">(<a href="#ref-codd1970" role="doc-biblioref">Codd 1970</a>)</span>. Das heißt, dass jede Information innerhalb einer Tabelle eine eigene Tabellenspalte bekommt und zusammenhängende Informationen, wie zum Beispiel die Postleitzahl und der Ort, oder komplexe Attribute wie Listen oder Dictionaries nicht in einer Tabellenspalte gespeichert werden.</li>
+<li>2NF, 2. Normalform: Nicht-Schlüssel-Attribute sind vom gesamten Primärschlüssel voll funktional abhängig <span class="citation" data-cites="codd1972">(<a href="#ref-codd1972" role="doc-biblioref">Codd 1972</a>)</span>. Das heißt, dass nur Informationen, die funktional zusammenhängen, in einer Entität gespeichert werden. Zum Beispiel wird zu einer Bestellposition, die über Bestellnummer und Artikelnummer identifiziert wird, nicht der Artikelname gespeichert: Er hängt nur von der Artikelnummer ab und gehört in eine eigene Entität <code>Item</code>. Wenn man ein ER-Diagramm erstellt und über die Entitäten nachdenkt, wendet man die 2. Normalform meist automatisch an.</li>
+<li>3NF, 3. Normalform: Nicht-Schlüssel-Attribute hängen nicht transitiv, also nicht über ein anderes Nicht-Schlüssel-Attribut, vom Schlüssel ab <span class="citation" data-cites="codd1972">(<a href="#ref-codd1972" role="doc-biblioref">Codd 1972</a>)</span>. Das heißt, dass redundante Attribute, die zusammengehören, zusammen abgespeichert werden. Zum Beispiel wird zu einer Bestellung nicht der Name des Kunden gespeichert, sondern dieser gehört zu einer separaten Entität <code>Customer</code>, da ein Kunde mehrere Bestellungen aufgeben kann. Ebenso treten Postleitzahlen und Ortsnamen paarweise auf und sollten eine separate Entität bilden.</li>
+<li>BCNF, Boyce-Codd-Normalform: Jedes Attribut, von dem andere Attribute abhängen (eine Determinante), ist ein Kandidatenschlüssel, also eine minimale Attributkombination, die jeden Eintrag eindeutig identifiziert <span class="citation" data-cites="codd1974">(<a href="#ref-codd1974" role="doc-biblioref">Codd 1974</a>)</span>. Ein Beispiel ist eine Adresstabelle mit Straße, Ort und Postleitzahl, deren Schlüssel Straße und Ort sind. Nimmt man vereinfachend an, dass eine Postleitzahl genau einen Ort bestimmt, hängt der Ort, ein Teil des Schlüssels, von der Postleitzahl ab, obwohl sie kein Schlüssel ist. Die 3NF ist erfüllt, die BCNF nicht.</li>
+<li>4NF, 4. Normalform: Eine Tabelle enthält keine voneinander unabhängigen mehrwertigen Abhängigkeiten <span class="citation" data-cites="fagin1977">(<a href="#ref-fagin1977" role="doc-biblioref">Fagin 1977</a>)</span>. Speichert eine Tabelle zu jedem Mitarbeiter sowohl seine Sprachen als auch seine Projekte, muss sie jede Kombination aus Sprache und Projekt aufführen, obwohl beides nichts miteinander zu tun hat. Korrekt sind zwei Tabellen: Mitarbeiter und Sprache sowie Mitarbeiter und Projekt.</li>
+<li>5NF, 5. Normalform: Jede Verbundabhängigkeit folgt aus den Kandidatenschlüsseln <span class="citation" data-cites="fagin1979">(<a href="#ref-fagin1979" role="doc-biblioref">Fagin 1979</a>)</span>. Eine Verbundabhängigkeit besteht, wenn sich eine Tabelle verlustfrei in kleinere Tabellen zerlegen und durch Zusammenfügen wieder herstellen lässt. In der 5NF ist eine solche Zerlegung nur dort möglich, wo sie schon durch die Schlüssel vorgegeben ist.</li>
+</ul>
+<p>Meistens sind nur die ersten drei Normalformen im Datenbankentwurf relevant. Höhere Normalformen führen zu sehr vielen kleinteiligen Tabellen, die auch für einfache Anfragen immer durch Joins zusammengesetzt werden müssen, was die Benutzbarkeit stark einschränkt. Am Beispiel einer Bestellung wenden wir die ersten drei Normalformen nacheinander an. Jede Stufe baut auf dem Ergebnis der vorigen auf.</p>
+</section>
+<section id="erste-normalform-1" class="level3">
+<h3 class="anchored" data-anchor-id="erste-normalform-1">Erste Normalform</h3>
+<p>Die erste Normalform verlangt atomare Attributwerte: Jedes Attribut speichert genau einen Wert, keine Liste und keine verschachtelte Struktur. Eine Bestellung, die ihre Artikel als Liste im Attribut <code>items</code> speichert, verletzt diese Regel. In einem Wert wären dann viele Artikel versteckt, die sich weder einzeln beschreiben noch einzeln abfragen lassen.</p>
+<p>Die Lösung macht jeden Listeneintrag zu einer eigenen Entität <code>OrderItem</code>. Eine Position wird über Bestellnummer und Artikelnummer identifiziert und speichert Artikelname und Menge. Die Bestellung „enthält“ <code>1..*</code> Positionen.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/nf1.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Erste Normalform: die Artikelliste wird zur Entität OrderItem</figcaption>
+</figure>
+</div>
+</section>
+<section id="zweite-normalform-1" class="level3">
+<h3 class="anchored" data-anchor-id="zweite-normalform-1">Zweite Normalform</h3>
+<p>Die zweite Normalform betrifft Entitäten mit zusammengesetztem Schlüssel. Sie verlangt, dass alle Nicht-Schlüssel-Attribute vom gesamten Schlüssel abhängen und nicht nur von einem Teil davon. Die Position aus der 1. Normalform hat den Schlüssel aus <code>order_id</code> und <code>item_id</code>. Die Menge hängt vom ganzen Schlüssel ab: Erst Bestellung und Artikel zusammen legen fest, wie viele Stück bestellt wurden. Der Artikelname hängt dagegen nur von der Artikelnummer ab. Er wiederholt sich in jeder Bestellung desselben Artikels, und eine Namensänderung müsste in allen diesen Positionen nachgezogen werden.</p>
+<p>Die Lösung lagert den Artikelnamen in eine eigene Entität <code>Item</code> aus. Jede Position „betrifft“ genau einen Artikel. Die Bestellung bleibt unverändert.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/nf2.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Zweite Normalform: der Artikelname wandert in die Entität Item</figcaption>
+</figure>
+</div>
+</section>
+<section id="dritte-normalform-1" class="level3">
+<h3 class="anchored" data-anchor-id="dritte-normalform-1">Dritte Normalform</h3>
+<p>Die dritte Normalform verbietet transitive Abhängigkeiten. Der Unterschied zur zweiten Normalform: Dort hängt ein Attribut von einem Teil des Schlüssels ab, hier von einem anderen Nicht-Schlüssel-Attribut. Die Bestellung erfüllt bereits die 2. Normalform, denn sie hat den einfachen Schlüssel <code>order_id</code>. Sie enthält aber neben der Kundennummer auch Name, Postleitzahl und Ort des Kunden. Diese Angaben hängen nicht von der Bestellung ab, sondern vom Kunden. Da ein Kunde mehrere Bestellungen aufgibt, wiederholen sie sich in jeder seiner Bestellungen, und ein Umzug müsste in allen nachgezogen werden.</p>
+<p>Die Lösung lagert Name, Postleitzahl und Ort in eine eigene Entität <code>Customer</code> aus. Ein Kunde „gibt“ <code>0..*</code> Bestellungen „auf“, und die Bestellung speichert nur noch die Kundennummer. Position und Artikel bleiben unverändert. Streng genommen steckt im Kunden noch eine weitere transitive Abhängigkeit: Der Ort hängt von der Postleitzahl ab, und PLZ und Ort könnten eine eigene Entität bilden.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/nf3.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Dritte Normalform: Kundendaten wandern in die Entität Customer</figcaption>
+</figure>
+</div>
+</section>
+<section id="kardinalitäten-im-logischen-entwurf-1" class="level3">
+<h3 class="anchored" data-anchor-id="kardinalitäten-im-logischen-entwurf-1">Kardinalitäten im logischen Entwurf</h3>
+<p>Beziehungen bilden wir nach ihrem Typ unterschiedlich ab; entscheidend sind die Maxima an beiden Enden. Eine Referenz speichert dabei den Schlüssel der anderen Entität. Bei M:N folgt die Abbildung aus der 1. Normalform: Eine Liste von Referenzen in einer der beiden Entitäten wäre kein atomarer Wert.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Beziehung</th>
+<th>Abbildung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1:1</td>
+<td>Referenz in einer der beiden Entitäten. Jede Entität darf höchstens einmal referenziert werden. Beispiel: Jeder Personalausweis verweist auf genau eine Person.</td>
+</tr>
+<tr class="even">
+<td>N:1</td>
+<td>Referenz auf der N-Seite, die auf genau eine Entität der 1-Seite zeigt. Bei der Kardinalität <code>1</code> muss sie immer gesetzt sein, bei <code>0..1</code> darf sie leer bleiben. Beispiel: Jede Person speichert eine Referenz auf ihren Geburtsort.</td>
+</tr>
+<tr class="odd">
+<td>M:N</td>
+<td>Neue Entität, die beide Seiten referenziert. Beispiel: <em>macht Urlaub in</em> wird zur Entität <code>Vacation</code> mit einer Referenz auf die Person und einer auf den Ort; jeder Urlaub ist ein Eintrag.</td>
+</tr>
+</tbody>
+</table>
+<p>Eine Untergrenze wie <code>1..*</code> („eine Person war in mindestens einem Ort“) ist eine Konsistenzregel: Referenzen allein können nicht erzwingen, dass zu jeder Person mindestens ein Eintrag existiert. Wie Referenzen in Tabellen technisch umgesetzt werden, zeigt <a href="13a_RelationaleDatenbanken.page.html">Relationale Datenbanken (S13)</a>.</p>
+</section>
+</section>
+<section id="anwendung-umweltmonitoring" class="level2">
+<h2 class="anchored" data-anchor-id="anwendung-umweltmonitoring">Anwendung: Umweltmonitoring</h2>
+<section id="beispiel-umweltmonitoring" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-umweltmonitoring">Beispiel – Umweltmonitoring</h3>
+<p>Zum Abschluss wenden wir den Entwurf auf ein Messnetz auf Jasmund (Rügen) an, wo das UNESCO-Weltnaturerbe „Alte Buchenwälder Deutschlands“ einen Teil der Stubnitz schützt. Das Gebiet kennen wir aus <a href="10b_Geometrieprobleme.page.html">Geometriealgorithmen (S10)</a>. Messstationen stehen im Feld, Station A innerhalb des Weltnaturerbes, Station B außerhalb. An jeder Station hängen mehrere Sensoren, die laufend Messungen mit Zeitstempel, Wert und Einheit liefern. Diese Beschreibung ist das Ergebnis der Anforderungsanalyse. Bevor wir über Tabellen, Datentypen oder SQL sprechen, klären wir, welche fachlichen Objekte und Beziehungen es gibt.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/jasmund_osm.jpg" class="nostretch img-fluid figure-img" style="width:55.0%"></p>
+<figcaption>Weltnaturerbe auf Jasmund (dunkelgrün) mit den Stationen A und B; Karte © OpenStreetMap-Mitwirkende <span class="citation" data-cites="osmjasmund">(<a href="#ref-osmjasmund" role="doc-biblioref">OpenStreetMap-Mitwirkende 2026</a>)</span></figcaption>
+</figure>
+</div>
+</section>
+<section id="beispiel-konzeptioneller-entwurf-des-monitorings" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-konzeptioneller-entwurf-des-monitorings">Beispiel – Konzeptioneller Entwurf des Monitorings</h3>
+<p>Aus einer fachlichen Beschreibung lassen sich Entitätstypen meist über die Objekte ableiten, über die dauerhaft Informationen gespeichert werden sollen. Im Umweltmonitoring sind das <code>Station</code>, <code>Sensor</code> und <code>Measurement</code>. Zu jeder Station wollen wir Namen und Standort kennen, zu jedem Sensor Typ und Höhe und zu jeder Messung Zeitpunkt, Wert und Einheit. Jeder Entitätstyp erhält eine eindeutige ID als Primärschlüssel.</p>
+<p>Die Frage „Ist etwas ein eigener Entitätstyp oder nur ein Attribut?“ ist zentral. <code>location</code> ist nur eine Eigenschaft der Station und braucht deshalb keinen eigenen Entitätstyp. <code>Sensor</code> dagegen ist ein eigenständiges Objekt mit eigener Identität und eigenen Eigenschaften. Solche Entscheidungen sind der Kern des konzeptionellen Datenbankentwurfs.</p>
+<p>Beziehungen erkennt man in natürlicher Sprache oft an Verben wie „hat“, „gehört zu“ oder „liefert“. Im Monitoring-Beispiel hat eine Station mehrere Sensoren, und ein Sensor liefert viele Messungen. Jede Beziehung hat an beiden Enden eine Kardinalität, deshalb formulieren wir sie in beide Richtungen: „Eine Station hat <code>1..*</code> Sensoren“ und „ein Sensor gehört zu genau <code>1</code> Station“; ebenso „ein Sensor liefert <code>0..*</code> Messungen“ und „eine Messung gehört zu genau <code>1</code> Sensor“. Ein neuer Sensor hat noch keine Messungen, daher <code>0..*</code>. Diese doppelte Sicht bestimmt im logischen Entwurf, wie die Beziehungen abgebildet werden.</p>
+<p>Das vollständige konzeptionelle Modell des Monitorings zeigt die drei Entitätstypen mit ihren Attributen und die beiden Beziehungen mit Kardinalitäten. Es ist der konzeptionelle Entwurf; im nächsten Schritt normalisieren wir ihn zum logischen Entwurf.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/monitoring_er.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Konzeptionelles ER-Modell des Umweltmonitorings</figcaption>
+</figure>
+</div>
+</section>
+<section id="monitoring-2.-normalform-1" class="level3">
+<h3 class="anchored" data-anchor-id="monitoring-2.-normalform-1">Monitoring: 2. Normalform</h3>
+<p>Welche Entitäten hat das Monitoring-Beispiel nach der Normalisierung? Wir wenden die Normalformen Schritt für Schritt an. Das konzeptionelle Modell erfüllt die 1. Normalform, denn alle Attribute sind atomar. Eine Messung ist durch Sensor und Zeitpunkt eindeutig bestimmt; wir nehmen deshalb <code>sensor_id</code> und <code>timestamp</code> als zusammengesetzten Schlüssel statt der künstlichen <code>measurement_id</code>. Die Einheit hängt aber nur von <code>sensor_id</code> ab, denn ein Sensor misst immer in derselben Einheit. Das verletzt die 2. Normalform: Die Einheit wiederholt sich bei jeder Messung, bei einer Messung pro Minute über 500 000-mal im Jahr. Wir verschieben sie in die Entität <code>Sensor</code>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/monitoring_2nf.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Monitoring, 2. Normalform: die Einheit wandert zum Sensor</figcaption>
+</figure>
+</div>
+</section>
+<section id="monitoring-3.-normalform-1" class="level3">
+<h3 class="anchored" data-anchor-id="monitoring-3.-normalform-1">Monitoring: 3. Normalform</h3>
+<p>Der Sensor erfüllt nun die 2. Normalform, denn er hat den einfachen Schlüssel <code>sensor_id</code>. Er enthält aber eine transitive Abhängigkeit: Die Einheit hängt nicht direkt vom Sensor ab, sondern von seinem Typ. Typ und Einheit bilden deshalb die Entität <code>SensorType</code>, auf die jeder Sensor über <code>sensortype_id</code> verweist. Ein Sensor mit Typ Temperatur und Einheit cm ist damit nicht mehr möglich.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/monitoring_3nf.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Monitoring, 3. Normalform: Typ und Einheit bilden die Entität SensorType</figcaption>
+</figure>
+</div>
+</section>
+<section id="logischer-entwurf-des-monitorings-1" class="level3">
+<h3 class="anchored" data-anchor-id="logischer-entwurf-des-monitorings-1">Logischer Entwurf des Monitorings</h3>
+<p>Zum Schluss bilden wir die Beziehungen ab. Eine Station hat <code>1..*</code> Sensoren, und ein Sensor gehört zu genau <code>1</code> Station: Das ist eine N:1-Beziehung, also speichert der Sensor eine Referenz <code>station_id</code> auf seine Station, die immer gesetzt ist. Ebenso verweist er mit <code>sensortype_id</code> auf seinen Typ, und die Messung verweist über <code>sensor_id</code>, einen Teil ihres Schlüssels, auf ihren Sensor. Wir erhalten den logischen Entwurf:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/12c_Datenbanken_Entwurf/monitoring_logisch.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Logischer Entwurf des Umweltmonitorings</figcaption>
+</figure>
+</div>
+<p>Jede Referenz zeigt auf genau eine Entität; M:N-Beziehungen kommen im Monitoring nicht vor, und die Redundanz bei Typ und Einheit ist beseitigt. Im physischen Entwurf würde man noch weitere Informationen hinzufügen, etwa Zugriffsrechte oder Suchindizes. Für Suchindizes gilt die Regel, dass häufig gesuchte Attribute beschleunigt werden; für Messdaten ist das typischerweise die Kombination aus Sensor und Zeitpunkt.</p>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Sortiere die Schritte des Datenbankentwurfs:
+
+    1. Anforderungsanalyse
+    2. Konzeptioneller Entwurf
+    3. Logischer Entwurf
+    4. Physischer Entwurf
+    5. Implementierung und Test
+    6. Einsatz und Wartung
+
+
+    ### Wofür steht die Abkürzung ER in „ER-Diagramm“?
+
+    - [x] Entity-Relationship
+    - [ ] Entity-Relation
+    - [ ] Entity-Reference
+    - [ ] Element-Relationship
+
+
+    ### Was unterscheidet den konzeptionellen vom logischen Entwurf?
+
+    - [x] Der konzeptionelle Entwurf ist ein Grobentwurf, der logische ein Detailentwurf
+    - [ ] Der konzeptionelle Entwurf enthält schon alle Tabellen
+    - [ ] Der konzeptionelle Entwurf legt die Indizes für das DBMS fest
+    - [ ] Der logische Entwurf kommt vor dem konzeptionellen
+
+    ### Was beschreibt ein ER-Diagramm?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] Entitäten, Attribute und Beziehungen
+    - [x] Kardinalitäten
+    - [ ] Methoden
+    - [ ] Vererbung
+
+
+    ### Welche Zuordnungen „Objektorientierung → ER-Diagramm → relationale Datenbank“ sind richtig?
+
+    &gt; Drei Antworten sind richtig
+
+    - [x] Klasse → Entitätstyp → Relation
+    - [x] Objekt → Entität → Datentupel
+    - [x] Assoziation → Beziehung → Referenz
+    - [ ] Klasse → Entität → Datentupel
+    - [ ] Klassendiagramm → ER-Modell → Relation
+    - [ ] Multiplizität → Beziehung → Referenz
+
+
+    ### Eine Messstation hat mehrere Sensoren, jeder Sensor gehört zu genau einer Station. Welche Aussagen stimmen?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] Zwischen Sensor und Station besteht eine N:1-Beziehung
+    - [x] Im logischen Entwurf speichert der Sensor eine Referenz auf seine Station
+    - [ ] Zwischen Sensor und Station besteht eine M:N-Beziehung
+    - [ ] Im logischen Entwurf speichert die Station eine Liste ihrer Sensoren
+
+
+    ### Wie wird eine M:N-Beziehung im logischen Entwurf abgebildet?
+
+    - [x] Durch eine eigene Entität, die beide Seiten referenziert
+    - [ ] Durch eine Referenz in einer der beiden Entitäten
+    - [ ] Durch eine Liste in einer der beiden Entitäten
+    - [ ] Durch je eine Referenz in beiden Entitäten
+
+
+    ### Wozu dient die Normalisierung?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] Jede Information steht nur an einer Stelle
+    - [x] Änderungen führen nicht zu Widersprüchen
+    - [ ] Abfragen kommen ohne JOIN aus
+    - [ ] Es entstehen möglichst viele Tabellen
+
+
+    ### Die Bestellung speichert ihre Artikel als Liste. Welche Normalform ist verletzt?
+
+    - [x] 1NF
+    - [ ] 2NF
+    - [ ] 3NF
+    - [ ] Keine
+
+
+    ### Eine Bestellposition (Schlüssel `order_id` und `item_id`) speichert auch den Artikelnamen, der nur von `item_id` abhängt. Welche Normalform ist verletzt?
+
+    - [ ] 1NF
+    - [x] 2NF
+    - [ ] 3NF
+    - [ ] Keine
+
+
+    ### Die Bestellung speichert neben der Kundennummer auch den Kundennamen. Welche Normalform ist verletzt?
+
+    - [ ] 1NF
+    - [ ] 2NF
+    - [x] 3NF
+    - [ ] Keine
+</div>
+</section>
+<section id="referenzen" class="level2">
+<h2 class="anchored" data-anchor-id="referenzen">Referenzen</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-abrial1974" class="csl-entry" role="listitem">
+Abrial, Jean-Raymond. 1974. <span>„Data Semantics“</span>. In <em>Data Base Management</em>, herausgegeben von J. W. Klimbie und K. L. Koffeman, 1–59. North-Holland.
+</div>
+<div id="ref-bachman1969" class="csl-entry" role="listitem">
+Bachman, Charles W. 1969. <span>„Data Structure Diagrams“</span>. <em>ACM SIGMIS Database</em> 1 (2): 4–10. <a href="https://doi.org/10.1145/1017466.1017467">https://doi.org/10.1145/1017466.1017467</a>.
+</div>
+<div id="ref-chen1976" class="csl-entry" role="listitem">
+Chen, Peter Pin-Shan. 1976. <span>„The Entity-Relationship Model – Toward a Unified View of Data“</span>. <em>ACM Transactions on Database Systems</em> 1 (1): 9–36. <a href="https://doi.org/10.1145/320434.320440">https://doi.org/10.1145/320434.320440</a>.
+</div>
+<div id="ref-codd1970" class="csl-entry" role="listitem">
+Codd, Edgar F. 1970. <span>„A Relational Model of Data for Large Shared Data Banks“</span>. <em>Communications of the ACM</em> 13 (6): 377–87. <a href="https://doi.org/10.1145/362384.362685">https://doi.org/10.1145/362384.362685</a>.
+</div>
+<div id="ref-codd1972" class="csl-entry" role="listitem">
+———. 1972. <span>„Further Normalization of the Data Base Relational Model“</span>. In <em>Data Base Systems</em>, herausgegeben von Randall Rustin, 6:33–64. Courant Computer Science Symposia Series. Englewood Cliffs, NJ: Prentice-Hall.
+</div>
+<div id="ref-codd1974" class="csl-entry" role="listitem">
+———. 1974. <span>„Recent Investigations in Relational Data Base Systems“</span>. In <em>Information Processing 74, Proceedings of IFIP Congress 74</em>, 1017–21. North-Holland.
+</div>
+<div id="ref-everest1976" class="csl-entry" role="listitem">
+Everest, Gordon C. 1976. <span>„Basic Data Structure Models Explained with a Common Example“</span>. In <em>Proceedings of the Fifth Texas Conference on Computing Systems</em>, 39–46. Austin, TX.
+</div>
+<div id="ref-fagin1977" class="csl-entry" role="listitem">
+Fagin, Ronald. 1977. <span>„Multivalued Dependencies and a New Normal Form for Relational Databases“</span>. <em>ACM Transactions on Database Systems</em> 2 (3): 262–78. <a href="https://doi.org/10.1145/320557.320571">https://doi.org/10.1145/320557.320571</a>.
+</div>
+<div id="ref-fagin1979" class="csl-entry" role="listitem">
+———. 1979. <span>„Normal Forms and Relational Database Operators“</span>. In <em>Proceedings of the 1979 ACM SIGMOD International Conference on Management of Data</em>, 153–60. <a href="https://doi.org/10.1145/582095.582120">https://doi.org/10.1145/582095.582120</a>.
+</div>
+<div id="ref-iso19505" class="csl-entry" role="listitem">
+ISO/IEC. 2012. <span>„ISO/IEC 19505-1:2012 Information technology – Object Management Group Unified Modeling Language (OMG UML) – Part 1: Infrastructure“</span>.
+</div>
+<div id="ref-fips184" class="csl-entry" role="listitem">
+NIST. 1993. <span>„Integration Definition for Information Modeling (IDEF1X)“</span>. Federal Information Processing Standards Publication 184. National Institute of Standards; Technology.
+</div>
+<div id="ref-osmjasmund" class="csl-entry" role="listitem">
+OpenStreetMap-Mitwirkende. 2026. <span>„UNESCO-Weltnaturerbe „Alte Buchenwälder Deutschlands“ – Teilgebiet Jasmund (OSM-Way 233204743)“</span>. <a href="https://www.openstreetmap.org/way/233204743">https://www.openstreetmap.org/way/233204743</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

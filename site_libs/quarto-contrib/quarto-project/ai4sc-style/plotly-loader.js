@@ -13,7 +13,7 @@ window.PLOTLY_READY = window.__ai4scPlotlyInit ||= (async () => {
   // The loader may be relocated into site_libs or used in a nested book chapter.
   const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
   const root = new URL(offset, document.baseURI);
-  const { pastelloLayout, pastelloDefaults, pastelloOptions, attachPastello, refreshPastello } = await import(
+  const { pastelloLayout, pastelloDefaults, pastelloOptions, attachPastello, refreshPastello, applyLineColors, COLORWAY_TOKENS } = await import(
     new URL('_extensions/ai4sc-style/plotly-pastello.js', root).href
   );
   const hasRealPlotly = () =>
@@ -232,40 +232,23 @@ window.PLOTLY_READY = window.__ai4scPlotlyInit ||= (async () => {
     if (pastelloOptions().enabled) return {layout: pastelloDefaults()};
     const get = (name) => getComputedStyle(reveal).getPropertyValue(name).trim();
 
-    const paper     = get('--paper');
-    const bone      = get('--bone');
-    const ink       = get('--ink');
-    const rebar     = get('--rebar');
-    const accent    = get('--accent');
-    const sigBlue    = get('--signal-blue');
-    const sigBlue50    = get('--signal-blue-50');
-    const sigRed    = get('--signal-red');
-    const sigRed50    = get('--signal-red-50');
-    const sigYellow = get('--signal-yellow');
-    const sigYellow50 = get('--signal-yellow-50');
-    const sigGreen   = get('--signal-green');
-    const sigGreen50 = get('--signal-green-50');
-    const moss700   = get('--moss-700');
-    const moss500   = get('--moss-500');
-    const moss300   = get('--moss-300');
-    const moss100   = get('--moss-100');
-    const concrete  = get('--concrete');
-    const carbon    = get('--carbon');
-    const plaster   = get('--plaster');
-
-    const colorway = [sigBlue, sigBlue50, sigRed, sigRed50, sigYellow, sigYellow50, sigGreen, sigGreen50, carbon, rebar, concrete, plaster, moss700, moss300, moss500, moss100].filter(Boolean);
-    const axisStyle = { gridcolor: rebar, zerolinecolor: rebar, linecolor: rebar, tickfont: { color: ink } };
+    // Same token names in every theme (ai4sc_style.palette): hues first, then their tints.
+    const text    = get('--text');
+    const border  = get('--border');
+    const colorway = COLORWAY_TOKENS.map(name => get('--' + name)).filter(Boolean);
+    // No grid and no background in any theme: the chart sits on the slide.
+    const axisStyle = { showgrid: false, gridcolor: border, zerolinecolor: border, linecolor: border, tickfont: { color: text } };
 
     return {
       layout: {
-        paper_bgcolor: paper,
-        plot_bgcolor:  bone,
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor:  'rgba(0,0,0,0)',
         colorway,
-        font:   { color: ink, family: 'DINPro, Inter, ui-sans-serif, system-ui, sans-serif', size: 16 },
+        font:   { color: text, family: 'DINPro, Inter, ui-sans-serif, system-ui, sans-serif', size: 16 },
         title: { font: { size: 24 } },
         xaxis:  axisStyle,
         yaxis:  axisStyle,
-        legend: { bgcolor: 'rgba(0,0,0,0)', bordercolor: rebar, font: { color: ink } },
+        legend: { bgcolor: 'rgba(0,0,0,0)', bordercolor: border, font: { color: text } },
       },
     };
   };
@@ -310,6 +293,8 @@ window.PLOTLY_READY = window.__ai4scPlotlyInit ||= (async () => {
 
     args = args.slice();
     args[2] = pastelloLayout(args[2] || {});
+    // Lines/markers use the WCAG 1.4.11 line tones; fills keep the colorway.
+    args[1] = applyLineColors(args[1], args[2]);
 
     if (!(el instanceof HTMLElement)) {
       return originalNewPlot(...args);
@@ -338,7 +323,8 @@ window.PLOTLY_READY = window.__ai4scPlotlyInit ||= (async () => {
       layout = spec.layout;
       config = spec.config;
     }
-    const result = await originalReact(target, data, pastelloLayout(layout || {}), config);
+    const finalLayout = pastelloLayout(layout || {});
+    const result = await originalReact(target, applyLineColors(data, finalLayout), finalLayout, config);
     attachPastello(typeof target === "string" ? document.getElementById(target) : target);
     return result;
   };

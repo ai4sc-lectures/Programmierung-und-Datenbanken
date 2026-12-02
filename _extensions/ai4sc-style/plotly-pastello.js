@@ -15,17 +15,23 @@ export const PASTELLO = Object.freeze({
   edgeLoad: 0.43, edgeWidth: 1.6, edgeOffsetX: 0.6, edgeOffsetY: 1.5,
   edgeWear: 0.85,
   edgeDisplacement: 0, edgeFeather: 0,
-  // Optional torn-paint look, opt-in per chart with layout.meta.ai4sc_pastello = {ragged: true}.
-  // Two scales of seeded variation for the opt-in paint edge.
-  raggedFrequency: '0.011 0.02', raggedScale: 5, raggedFine: '0.05', raggedFineScale: 1.2,
+  // Watercolor (torn-paint) look: default; opt out per chart with layout.meta.ai4sc_pastello = {ragged: false}.
+  // Two scales of seeded variation for the opt-in paint edge. Keep in sync with manim_ragged.py
+  // (edge_amp / fine_amp = 0.1 * raggedScale / raggedFineScale).
+  raggedFrequency: '0.011 0.02', raggedScale: 4.5, raggedFine: '0.05', raggedFineScale: 1.2,
   washFrequency: '0.012 0.028', washContrast: 1.7, washMidpoint: 0.35, washStrength: 0.30,
   driftFrequency: '0.002 0.06', driftStrength: 0.14,
   raggedMaskMargin: 0.35,
   gridOpacity: 0.04, gridSize: 24,
 });
 const NS = 'http://www.w3.org/2000/svg';
-const paletteNames = ['sage', 'violet', 'blue', 'amber', 'rose', 'gray'];
-const fallback = ['#8B9E87', '#A398BC', '#91B5CB', '#D6B65E', '#C58E89', '#99958C'];
+// Colorway: the same token names in every theme (ai4sc_style.palette.COLORWAY_TOKENS).
+export const HUES = ['blue', 'red', 'yellow', 'green', 'violet', 'gray'];
+export const COLORWAY_TOKENS = [...HUES, ...HUES.map(h => h + '-tint')];
+// Pastello hex fallbacks (CSS variable missing, e.g. an older theme file): fill and line tones.
+const fallback = {blue: '#91B5CB', red: '#C58E89', yellow: '#D6B65E', green: '#8B9E87', violet: '#A398BC', gray: '#99958C',
+  'blue-tint': '#C4D6DE', 'red-tint': '#DEC2BE', 'yellow-tint': '#E7D6A8', 'green-tint': '#C2CBBC', 'violet-tint': '#CEC8D7', 'gray-tint': '#C8C6BF'};
+const lineFallback = {blue: '#528AAD', red: '#B7726C', yellow: '#A08029', green: '#748A70', violet: '#8B7DAA', gray: '#89847A'};
 const bindings = new WeakMap();
 let serial = 0;
 const props = () => getComputedStyle(document.querySelector('.reveal') || document.documentElement);
@@ -33,16 +39,57 @@ export function pastelloOptions(layout = {}) {
   const value = layout.meta?.ai4sc_pastello;
   if (value === false || value?.enabled === false) return {enabled: false};
   const enabled = value === true || value?.enabled === true || props().getPropertyValue('--ai4sc-pastello').trim() === '1';
-  return {enabled, texture: value?.texture !== false, grid: value?.grid === true, ragged: value?.ragged === true};
+  return {enabled, texture: value?.texture !== false, grid: value?.grid === true, ragged: value?.ragged !== false};
+}
+const hexKey = value => (typeof value === 'string' && /^\s*#[0-9a-f]{6}\s*$/i.test(value)) ? value.trim().toUpperCase() : null;
+/** Fill hex -> line hex for the active theme: --<token> -> --<token>-line (hex fallback for pastello). */
+export function lineColorMap() {
+  const css = props();
+  const pastello = css.getPropertyValue('--ai4sc-pastello').trim() === '1';
+  const map = new Map();
+  for (const token of COLORWAY_TOKENS) {
+    const fill = hexKey(css.getPropertyValue('--' + token)) || (pastello ? fallback[token] : null);
+    const line = hexKey(css.getPropertyValue(`--${token}-line`)) || (pastello ? lineFallback[token] : null);
+    if (fill && line && !map.has(fill)) map.set(fill, line);
+  }
+  return map;
+}
+/** Return data in which scatter/scattergl lines and markers (not areas) use line tones.
+ * Explicit palette fills (plotly.express, cached JSON) are mapped; default colours are resolved
+ * like Plotly (colorway[trace index % n]). Bars, areas, other colours and arrays stay unchanged.
+ * Never mutates the caller's traces. */
+export function applyLineColors(data, layout = {}) {
+  if (!Array.isArray(data)) return data;
+  const map = lineColorMap();
+  if (!map.size) return data;
+  const colorway = layout.colorway || layout.template?.layout?.colorway || [];
+  return data.map((trace, i) => {
+    if (!trace || !['scatter', 'scattergl', undefined].includes(trace.type)) return trace;
+    if ((trace.fill && trace.fill !== 'none') || trace.stackgroup) return trace;
+    const fallbackColor = colorway.length ? colorway[i % colorway.length] : null;
+    // Plotly: an unset marker colour follows line.color, which follows the colorway.
+    const lineColor = trace.line?.color ?? fallbackColor;
+    const resolved = {line: lineColor, marker: trace.marker?.color ?? lineColor};
+    let out = trace;
+    for (const key of ['line', 'marker']) {
+      const current = trace[key]?.color;
+      const mapped = map.get(hexKey(resolved[key]));
+      if (mapped && mapped !== current) {
+        if (out === trace) out = {...trace};
+        out[key] = {...trace[key], color: mapped};
+      }
+    }
+    return out;
+  });
 }
 export function pastelloDefaults() {
   const css = props();
   const token = (name, defaultValue) => css.getPropertyValue(name).trim() || defaultValue;
-  const axis = {showgrid: false, zeroline: false, showline: false, tickfont: {color: token('--carbon', '#68665E')}};
+  const axis = {showgrid: false, zeroline: false, showline: false, tickfont: {color: token('--text-2', '#68665E')}};
   return {
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-    colorway: paletteNames.map((name, i) => token('--pastello-' + name, fallback[i])),
-    font: {color: token('--ink', '#302F2B'), family: 'DINPro, Inter, ui-sans-serif, system-ui, sans-serif', size: 16},
+    colorway: COLORWAY_TOKENS.map(name => token('--' + name, fallback[name])).filter(Boolean),
+    font: {color: token('--text', '#302F2B'), family: 'DINPro, Inter, ui-sans-serif, system-ui, sans-serif', size: 16},
     title: { font: { size: 24 } },
     xaxis: axis, yaxis: axis, legend: {bgcolor: 'rgba(0,0,0,0)', borderwidth: 0},
   };
@@ -245,7 +292,8 @@ function decorate(el) {
   const css = props();
   const gridOpacity = css.getPropertyValue('--pastello-grid-opacity').trim() || PASTELLO.gridOpacity;
   const gridSize = css.getPropertyValue('--pastello-grid-size').trim() || `${PASTELLO.gridSize}px`;
-  el.style.backgroundImage = opts.enabled && opts.grid ? `linear-gradient(rgba(82,102,77,${gridOpacity}) 1px, transparent 1px), linear-gradient(90deg, rgba(82,102,77,${gridOpacity}) 1px, transparent 1px)` : state.backgroundImage;
+  const gridRgb = css.getPropertyValue('--pastello-grid-rgb').trim() || '82, 102, 77';
+  el.style.backgroundImage = opts.enabled && opts.grid ? `linear-gradient(rgba(${gridRgb}, ${gridOpacity}) 1px, transparent 1px), linear-gradient(90deg, rgba(${gridRgb}, ${gridOpacity}) 1px, transparent 1px)` : state.backgroundImage;
   el.style.backgroundSize = opts.enabled && opts.grid ? `${gridSize} ${gridSize}` : state.backgroundSize;
   for (const svg of el.querySelectorAll('svg.main-svg')) {
     const selected = targets(svg);

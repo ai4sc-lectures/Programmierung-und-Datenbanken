@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>SQL SELECT – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">SQL SELECT</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#sql-abfragen" id="toc-sql-abfragen" class="nav-link" data-scroll-target="#sql-abfragen">SQL-Abfragen</a>
+  <ul class="collapse">
+  <li><a href="#anfrageoperationen" id="toc-anfrageoperationen" class="nav-link" data-scroll-target="#anfrageoperationen">Anfrageoperationen</a></li>
+  <li><a href="#projektion-1" id="toc-projektion-1" class="nav-link" data-scroll-target="#projektion-1">Projektion</a></li>
+  <li><a href="#projektion-in-sql-1" id="toc-projektion-in-sql-1" class="nav-link" data-scroll-target="#projektion-in-sql-1">Projektion in SQL</a></li>
+  <li><a href="#selektion-1" id="toc-selektion-1" class="nav-link" data-scroll-target="#selektion-1">Selektion</a></li>
+  <li><a href="#selektion-in-sql-1" id="toc-selektion-in-sql-1" class="nav-link" data-scroll-target="#selektion-in-sql-1">Selektion in SQL</a></li>
+  </ul></li>
+  <li><a href="#tabellen-verbinden" id="toc-tabellen-verbinden" class="nav-link" data-scroll-target="#tabellen-verbinden">Tabellen verbinden</a>
+  <ul class="collapse">
+  <li><a href="#natürlicher-verbund" id="toc-natürlicher-verbund" class="nav-link" data-scroll-target="#natürlicher-verbund">Natürlicher Verbund</a></li>
+  <li><a href="#natürlicher-verbund-ergebnis-1" id="toc-natürlicher-verbund-ergebnis-1" class="nav-link" data-scroll-target="#natürlicher-verbund-ergebnis-1">Natürlicher Verbund – Ergebnis</a></li>
+  <li><a href="#natürlicher-verbund-in-sql-1" id="toc-natürlicher-verbund-in-sql-1" class="nav-link" data-scroll-target="#natürlicher-verbund-in-sql-1">Natürlicher Verbund in SQL</a></li>
+  <li><a href="#kombination-von-bedingungen-1" id="toc-kombination-von-bedingungen-1" class="nav-link" data-scroll-target="#kombination-von-bedingungen-1">Kombination von Bedingungen</a></li>
+  <li><a href="#kreuzprodukt-von-tabellen-1" id="toc-kreuzprodukt-von-tabellen-1" class="nav-link" data-scroll-target="#kreuzprodukt-von-tabellen-1">Kreuzprodukt von Tabellen</a></li>
+  <li><a href="#verbund-mit-join-on-1" id="toc-verbund-mit-join-on-1" class="nav-link" data-scroll-target="#verbund-mit-join-on-1">Verbund mit <code>JOIN … ON</code></a></li>
+  <li><a href="#verbundarten-im-vergleich-1" id="toc-verbundarten-im-vergleich-1" class="nav-link" data-scroll-target="#verbundarten-im-vergleich-1">Verbundarten im Vergleich</a></li>
+  <li><a href="#umbenennung-1" id="toc-umbenennung-1" class="nav-link" data-scroll-target="#umbenennung-1">Umbenennung</a></li>
+  </ul></li>
+  <li><a href="#aggregieren-und-sortieren" id="toc-aggregieren-und-sortieren" class="nav-link" data-scroll-target="#aggregieren-und-sortieren">Aggregieren und Sortieren</a>
+  <ul class="collapse">
+  <li><a href="#aggregatfunktionen" id="toc-aggregatfunktionen" class="nav-link" data-scroll-target="#aggregatfunktionen">Aggregatfunktionen</a></li>
+  <li><a href="#aggregatfunktionen-in-sql-1" id="toc-aggregatfunktionen-in-sql-1" class="nav-link" data-scroll-target="#aggregatfunktionen-in-sql-1">Aggregatfunktionen in SQL</a></li>
+  <li><a href="#bedingte-aggregation-in-sql-1" id="toc-bedingte-aggregation-in-sql-1" class="nav-link" data-scroll-target="#bedingte-aggregation-in-sql-1">Bedingte Aggregation in SQL</a></li>
+  <li><a href="#referenz-sortieren-und-begrenzen-1" id="toc-referenz-sortieren-und-begrenzen-1" class="nav-link" data-scroll-target="#referenz-sortieren-und-begrenzen-1">Referenz: Sortieren und Begrenzen</a></li>
+  </ul></li>
+  <li><a href="#praxisbeispiel-baustellen-in-rostock" id="toc-praxisbeispiel-baustellen-in-rostock" class="nav-link" data-scroll-target="#praxisbeispiel-baustellen-in-rostock">Praxisbeispiel: Baustellen in Rostock</a>
+  <ul class="collapse">
+  <li><a href="#daten-laden-und-speichern" id="toc-daten-laden-und-speichern" class="nav-link" data-scroll-target="#daten-laden-und-speichern">Daten laden und speichern</a></li>
+  <li><a href="#projektion-und-selektion" id="toc-projektion-und-selektion" class="nav-link" data-scroll-target="#projektion-und-selektion">Projektion und Selektion</a></li>
+  <li><a href="#aggregation-sortierung-und-begrenzung" id="toc-aggregation-sortierung-und-begrenzung" class="nav-link" data-scroll-target="#aggregation-sortierung-und-begrenzung">Aggregation, Sortierung und Begrenzung</a></li>
+  <li><a href="#verbund-mit-straßen-und-gemeinden" id="toc-verbund-mit-straßen-und-gemeinden" class="nav-link" data-scroll-target="#verbund-mit-straßen-und-gemeinden">Verbund mit Straßen und Gemeinden</a></li>
+  <li><a href="#ergebnis-auf-einer-karte" id="toc-ergebnis-auf-einer-karte" class="nav-link" data-scroll-target="#ergebnis-auf-einer-karte">Ergebnis auf einer Karte</a></li>
+  </ul></li>
+  <li>Anwendung: Wetscapes2.0
+  <ul class="collapse">
+  <li><a href="#beispiel-das-wetscapes2.0-messnetz" id="toc-beispiel-das-wetscapes2.0-messnetz" class="nav-link" data-scroll-target="#beispiel-das-wetscapes2.0-messnetz">Beispiel – Das WETSCAPES2.0-Messnetz</a>
+  <ul class="collapse">
+  <li><a href="#beispiel-die-messdatenbank-1" id="toc-beispiel-die-messdatenbank-1" class="nav-link" data-scroll-target="#beispiel-die-messdatenbank-1">Beispiel – Die Messdatenbank</a></li>
+  <li><a href="#beispiel-messungen-je-messgröße-1" id="toc-beispiel-messungen-je-messgröße-1" class="nav-link" data-scroll-target="#beispiel-messungen-je-messgröße-1">Beispiel – Messungen je Messgröße</a></li>
+  <li><a href="#beispiel-grundwasserstand-je-messort-1" id="toc-beispiel-grundwasserstand-je-messort-1" class="nav-link" data-scroll-target="#beispiel-grundwasserstand-je-messort-1">Beispiel – Grundwasserstand je Messort</a></li>
+  <li><a href="#beispiel-sommer-und-winter-je-messort-1" id="toc-beispiel-sommer-und-winter-je-messort-1" class="nav-link" data-scroll-target="#beispiel-sommer-und-winter-je-messort-1">Beispiel – Sommer und Winter je Messort</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#referenzen" id="toc-referenzen" class="nav-link" data-scroll-target="#referenzen">Referenzen</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="13c_Datenbanken_SQL_Select.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="13c_Datenbanken_SQL_Select.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="13c_Datenbanken_SQL_Select.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13c_Datenbanken_SQL_Select.page.html">SQL SELECT</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">SQL SELECT</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/13c_Datenbanken_SQL_Select/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>If you think you understand SQL, you’re probably wrong.</p>
+<p>— C. J. Date</p>
+</blockquote>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Anfragen an relationale Datenbanken sind Operationen der Relationenalgebra, die aus Tabellen neue Ergebnistabellen berechnen; SQL ist die Sprache, in der wir sie formulieren. In diesem Kapitel lernen wir Projektion (<code>SELECT</code>), Selektion (<code>WHERE</code>), Verbund (<code>JOIN</code>), Umbenennung (<code>AS</code>), Aggregation (<code>GROUP BY</code>) sowie Sortieren und Begrenzen kennen, an kleinen Beispieltabellen und an offenen Daten der Stadt Rostock.</p>
+</section>
+<section id="sql-abfragen" class="level2">
+<h2 class="anchored" data-anchor-id="sql-abfragen">SQL-Abfragen</h2>
+<section id="anfrageoperationen" class="level3">
+<h3 class="anchored" data-anchor-id="anfrageoperationen">Anfrageoperationen</h3>
+<p>In <a href="13b_Datenbanken_SQL_Create.page.html">Tabellen mit SQL anlegen (S13)</a> haben wir mit SQL Tabellen angelegt und gefüllt; jetzt fragen wir sie ab. Eine Datei lesen wir sequentiell von vorne nach hinten. Bei einer relationalen Datenbank gehen wir anders vor: Wir beschreiben mit einer <strong>Anfrageoperation</strong>, welche Daten wir haben wollen, und die Datenbank berechnet daraus eine neue Tabelle, die <strong>Ergebnistabelle</strong>. Weil das Ergebnis wieder eine Tabelle ist, lassen sich Anfrageoperationen wie Rechenarten hintereinander ausführen und kombinieren, so wie wir aus Addition und Multiplikation größere Ausdrücke bilden. Dieses System aus Berechnungen über Tabellen heißt <strong>Relationenalgebra</strong>. Ihre wichtigsten Operationen sind Projektion (Spalten auswählen), Selektion (Zeilen auswählen), Verbund (Tabellen verknüpfen), Umbenennung und Aggregation.</p>
+</section>
+<section id="projektion-1" class="level3">
+<h3 class="anchored" data-anchor-id="projektion-1">Projektion</h3>
+<p>Für die Grundoperationen verwenden wir eine kleine Relation <code>Gemeinden</code> mit den Attributen <code>GemeindeID</code>, <code>Name</code> und <code>Einwohner</code> und drei Gemeinden aus dem Landkreis Rostock. Die <strong>Projektion</strong> wählt bestimmte Spalten einer Tabelle aus, indem wir sie explizit aufzählen. Projizieren wir <code>Gemeinden</code> auf <code>GemeindeID</code> und <code>Name</code>, behält die Ergebnistabelle alle drei Zeilen, verliert aber die Spalte <code>Einwohner</code>.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/projektion.svg" class="ragged img-fluid"></p>
+</section>
+<section id="projektion-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="projektion-in-sql-1">Projektion in SQL</h3>
+<p>In SQL schreiben wir die Projektion als <code>SELECT … FROM …</code>. Hinter <code>SELECT</code> stehen die Spalten, die zurückkommen sollen; der Platzhalter <code>*</code> wählt alle Spalten. Hinter <code>FROM</code> steht die Tabelle, aus der wir auswählen. <code>SELECT GemeindeID, Name FROM Gemeinden</code> liefert also die Tabelle mit den Spalten <code>GemeindeID</code> und <code>Name</code> und allen drei Gemeinden.</p>
+</section>
+<section id="selektion-1" class="level3">
+<h3 class="anchored" data-anchor-id="selektion-1">Selektion</h3>
+<p>Die <strong>Selektion</strong> wählt Zeilen aus, und zwar alle Zeilen, für die eine Bedingung erfüllt ist. Für die Bedingungen nutzen wir dieselben Vergleichsoperatoren wie in Python. Mit der Bedingung <code>Einwohner &gt; 5000</code> bleiben Dummerstorf (7.329) und Sanitz (5.831) übrig, Graal-Müritz (4.278) fällt heraus. Die Spalten bleiben dabei unverändert.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/selektion.svg" class="ragged img-fluid"></p>
+</section>
+<section id="selektion-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="selektion-in-sql-1">Selektion in SQL</h3>
+<p>In SQL hängen wir die Selektion als <code>WHERE</code>-Klausel an: <code>SELECT … FROM … WHERE …</code>. <code>SELECT * FROM Gemeinden WHERE Einwohner &gt; 5000</code> liefert alle Spalten der beiden Gemeinden mit mehr als 5000 Einwohnern. Projektion und Selektion lassen sich in einer Abfrage kombinieren, indem wir hinter <code>SELECT</code> Spalten aufzählen und hinter <code>WHERE</code> eine Bedingung angeben.</p>
+</section>
+</section>
+<section id="tabellen-verbinden" class="level2">
+<h2 class="anchored" data-anchor-id="tabellen-verbinden">Tabellen verbinden</h2>
+<section id="natürlicher-verbund" class="level3">
+<h3 class="anchored" data-anchor-id="natürlicher-verbund">Natürlicher Verbund</h3>
+<p>Informationen liegen meist auf mehrere Tabellen verteilt. Neben <code>Gemeinden</code> nehmen wir die Relation <code>Bauwerke {BauwerksID, Bauwerkstyp, GemeindeID}</code> hinzu. Ihr Attribut <code>GemeindeID</code> ist ein Fremdschlüssel: Es verweist auf den Primärschlüssel <code>GemeindeID</code> der Gemeinden und sagt, in welcher Gemeinde ein Bauwerk steht. Der <strong>Verbund</strong> (englisch Join) kombiniert die Zeilen beider Tabellen überall dort, wo Fremdschlüssel und Primärschlüssel übereinstimmen. Beim <strong>natürlichen Verbund</strong> werden dafür die Spalten mit gleichem Namen verglichen, hier <code>GemeindeID</code>.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/pk_fk_verweis.svg" class="ragged img-fluid"></p>
+</section>
+<section id="natürlicher-verbund-ergebnis-1" class="level3">
+<h3 class="anchored" data-anchor-id="natürlicher-verbund-ergebnis-1">Natürlicher Verbund – Ergebnis</h3>
+<p>Das Ergebnis enthält je Bauwerk eine Zeile, ergänzt um Name und Einwohnerzahl der Gemeinde. Die gemeinsame Spalte <code>GemeindeID</code> erscheint nur einmal. Graal-Müritz steht zweimal im Ergebnis, weil dort zwei Bauwerke stehen. Sanitz fehlt dagegen ganz: Zeilen, deren Schlüsselwert in der anderen Tabelle nicht vorkommt, haben keinen Partner und tauchen im Ergebnis nicht auf. Das ist beim Prüfen einer Abfrage wichtig, denn ein Verbund kann Zeilen verdoppeln und Zeilen verschwinden lassen.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/verbund_ergebnis.svg" class="ragged img-fluid"></p>
+</section>
+<section id="natürlicher-verbund-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="natürlicher-verbund-in-sql-1">Natürlicher Verbund in SQL</h3>
+<p>In SQL schreiben wir den natürlichen Verbund als <code>NATURAL JOIN</code> zwischen die beiden Tabellen: <code>SELECT * FROM Bauwerke NATURAL JOIN Gemeinden</code> liefert genau die Ergebnistabelle von oben. <code>NATURAL JOIN</code> vergleicht alle Spalten, die in beiden Tabellen gleich heißen. Das ist bequem, aber riskant: Kommt später in beiden Tabellen eine weitere gleichnamige Spalte hinzu, zum Beispiel <code>Name</code> für den Namen eines Bauwerks, vergleicht der Verbund auch diese und das Ergebnis ändert sich, ohne dass sich die Abfrage geändert hat.</p>
+</section>
+<section id="kombination-von-bedingungen-1" class="level3">
+<h3 class="anchored" data-anchor-id="kombination-von-bedingungen-1">Kombination von Bedingungen</h3>
+<p>Verbund und Selektion lassen sich kombinieren, und Bedingungen lassen sich wie in Python mit <code>AND</code>, <code>OR</code> und <code>NOT</code> verknüpfen. Die Abfrage sucht Hotels in Gemeinden mit mehr als 5000 Einwohnern. Von den drei Zeilen des Verbunds erfüllt nur das Hotel in Dummerstorf beide Bedingungen. Zeichenketten stehen in SQL in einfachen Anführungszeichen (<code>'Hotel'</code>); doppelte Anführungszeichen bezeichnen im SQL-Standard Spalten- oder Tabellennamen.</p>
+</section>
+<section id="kreuzprodukt-von-tabellen-1" class="level3">
+<h3 class="anchored" data-anchor-id="kreuzprodukt-von-tabellen-1">Kreuzprodukt von Tabellen</h3>
+<p>Trennen wir die Tabellen hinter <code>FROM</code> nur durch ein Komma, bildet SQL das <strong>Kreuzprodukt</strong>: Jede Zeile der einen Tabelle wird mit jeder Zeile der anderen kombiniert, ohne dass Spalten verglichen werden. <code>SELECT * FROM Bauwerke, Gemeinden</code> liefert 3 × 3 = 9 Zeilen, von denen die meisten fachlich unsinnig sind, etwa die Tankstelle zusammen mit Dummerstorf, obwohl sie in Graal-Müritz steht.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/13c_Datenbanken_SQL_Select/kreuzprodukt.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Kreuzprodukt von Bauwerken und Gemeinden: alle 9 Kombinationen</figcaption>
+</figure>
+</div>
+</section>
+<section id="verbund-mit-join-on-1" class="level3">
+<h3 class="anchored" data-anchor-id="verbund-mit-join-on-1">Verbund mit <code>JOIN … ON</code></h3>
+<p>Mit <code>JOIN … ON</code> nennen wir die Verknüpfungsbedingung ausdrücklich: <code>SELECT * FROM Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID</code>. Von den 9 Kombinationen des Kreuzprodukts bleiben nur die 3, bei denen Fremd- und Primärschlüssel übereinstimmen. Das Ergebnis enthält dieselben Zeilen wie der natürliche Verbund, die Spalte <code>GemeindeID</code> erscheint aber zweimal, einmal aus jeder Tabelle. Anders als beim <code>NATURAL JOIN</code> hängt die Verknüpfung nicht davon ab, welche Spalten zufällig gleich heißen: Hinter <code>ON</code> steht auf einen Blick, über welche Schlüssel die Tabellen verbunden sind.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/13c_Datenbanken_SQL_Select/join_on.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Verbund mit JOIN … ON: von 9 Kombinationen bleiben die 3 mit gleicher GemeindeID</figcaption>
+</figure>
+</div>
+</section>
+<section id="verbundarten-im-vergleich-1" class="level3">
+<h3 class="anchored" data-anchor-id="verbundarten-im-vergleich-1">Verbundarten im Vergleich</h3>
+<p><code>JOIN … ON</code> ist ein <strong>innerer Verbund</strong> (<code>INNER JOIN</code>): Er liefert nur Zeilen, die in beiden Tabellen einen Partner haben. Oft brauchen wir aber auch die Zeilen ohne Partner, etwa alle Gemeinden einschließlich derer ohne Bauwerk. Dafür gibt es <strong>äußere Verbünde</strong> (Outer Joins). Um alle Fälle zu zeigen, nehmen wir ein viertes Bauwerk hinzu, eine Brücke mit der <code>BauwerksID</code> 5003, die noch keiner Gemeinde zugeordnet ist (<code>GemeindeID</code> ist <code>NULL</code>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> g.Name, b.Bauwerkstyp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> Gemeinden <span class="kw">AS</span> g</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> Bauwerke <span class="kw">AS</span> b <span class="kw">ON</span> g.GemeindeID <span class="op">=</span> b.GemeindeID</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Die Abbildung vergleicht die vier Verbundarten für diese Abfrage, wenn wir <code>LEFT JOIN</code> durch die jeweils andere Art ersetzen. Der <code>INNER JOIN</code> liefert die drei Paare aus Gemeinde und Bauwerk; Sanitz und die Brücke fehlen. Der <code>LEFT JOIN</code> behält zusätzlich alle Zeilen der linken Tabelle (<code>Gemeinden</code>) und füllt die Spalten der rechten Tabelle mit <code>NULL</code> auf, deshalb erscheint Sanitz ohne Bauwerk. Der <code>RIGHT JOIN</code> behält umgekehrt alle Zeilen der rechten Tabelle, hier die Brücke ohne Gemeinde. Der <code>FULL OUTER JOIN</code> behält die Zeilen ohne Partner von beiden Seiten. Links und rechts beziehen sich auf die Reihenfolge der Tabellen in der Abfrage: <code>Bauwerke LEFT JOIN Gemeinden</code> liefert dasselbe wie <code>Gemeinden RIGHT JOIN Bauwerke</code>. SQLite unterstützt <code>RIGHT JOIN</code> und <code>FULL OUTER JOIN</code> seit Version 3.39.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/verbundarten.svg" class="ragged img-fluid"></p>
+</section>
+<section id="umbenennung-1" class="level3">
+<h3 class="anchored" data-anchor-id="umbenennung-1">Umbenennung</h3>
+<p>Im Verbund von Bauwerken und Gemeinden steht die Spalte <code>Name</code> neben <code>BauwerksID</code> und <code>Bauwerkstyp</code>. Gemeint ist der Name der Gemeinde, ein Leser könnte aber den Namen des Bauwerks vermuten. Die <strong>Umbenennung</strong> gibt einer Spalte (oder Tabelle) im Ergebnis einen neuen Namen, hier <code>Name</code> → <code>Gemeindename</code>. In SQL benennen wir mit dem Schlüsselwort <code>AS</code> um, sowohl Spalten im <code>SELECT</code> als auch Tabellen im <code>FROM</code>. Kurze Tabellennamen wie <code>tbl1</code> sparen Schreibarbeit, sobald wir Spalten über <code>Tabelle.Spalte</code> eindeutig ansprechen müssen. <code>SELECT BauwerksID, Bauwerkstyp, Name AS Gemeindename FROM Bauwerke NATURAL JOIN Gemeinden</code> liefert die Tabelle mit der umbenannten Spalte.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/umbenennung.svg" class="ragged img-fluid"></p>
+</section>
+</section>
+<section id="aggregieren-und-sortieren" class="level2">
+<h2 class="anchored" data-anchor-id="aggregieren-und-sortieren">Aggregieren und Sortieren</h2>
+<section id="aggregatfunktionen" class="level3">
+<h3 class="anchored" data-anchor-id="aggregatfunktionen">Aggregatfunktionen</h3>
+<p><strong>Aggregatfunktionen</strong> fassen die Werte einer Spalte nach einer festen Vorschrift zu einem Wert zusammen, etwa als Summe oder Anzahl. Ohne weitere Angabe ist das Ergebnis eine Tabelle mit einer Zeile und einer Spalte: Die Summe der Einwohner unserer drei Gemeinden ist 7.329 + 4.278 + 5.831 = 17.438. Sollen mehrere Werte herauskommen, zum Beispiel eine Summe je Landkreis, aggregieren wir nach einer Bedingung; jede Ergebniszeile steht dann für einen Fall. Die häufigsten Aggregatfunktionen sind Summen und Zählungen, dazu kommen Mittelwert, Minimum und Maximum.</p>
+<p><img src="images/13c_Datenbanken_SQL_Select/aggregat_summe.svg" class="ragged img-fluid"></p>
+</section>
+<section id="aggregatfunktionen-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="aggregatfunktionen-in-sql-1">Aggregatfunktionen in SQL</h3>
+<p>In SQL schreiben wir die Aggregatfunktion um die Spalte herum, die zusammengefasst werden soll. <code>SELECT COUNT(GemeindeID) FROM Gemeinden</code> zählt die Zeilen und liefert 3, <code>SELECT SUM(Einwohner) FROM Gemeinden</code> summiert die Einwohnerzahlen und liefert 17.438. <code>AVG(Einwohner)</code> liefert den Mittelwert 17.438 / 3 ≈ 5.812,67, <code>MIN(Einwohner)</code> den kleinsten Wert 4.278 (Graal-Müritz) und <code>MAX(Einwohner)</code> den größten Wert 7.329 (Dummerstorf). <code>COUNT(*)</code> zählt alle Zeilen, <code>COUNT(Spalte)</code> nur die Zeilen, in denen die Spalte einen Wert hat. Entscheidend ist, dass die Datenbank die Aggregation selbst ausführt: Wir müssen nicht alle Zeilen herunterladen, um eine Anzahl, ein Minimum oder ein Maximum zu erhalten.</p>
+</section>
+<section id="bedingte-aggregation-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="bedingte-aggregation-in-sql-1">Bedingte Aggregation in SQL</h3>
+<p><code>GROUP BY</code> teilt die Zeilen in Gruppen mit gleichem Attributwert und wendet die Aggregatfunktion auf jede Gruppe einzeln an. Enthält eine Tabelle <code>Mitarbeiter {MitarbeiterID, Name, Honorar}</code> eine Zeile je Honorarzahlung, liefert <code>SELECT MitarbeiterID, Name, AVG(Honorar) FROM Mitarbeiter GROUP BY MitarbeiterID, Name</code> das mittlere Honorar je Mitarbeiter. Jede Spalte hinter <code>SELECT</code>, die nicht aggregiert wird, gehört auch hinter <code>GROUP BY</code>. SQLite und MySQL akzeptieren zwar auch <code>GROUP BY MitarbeiterID</code> allein, der SQL-Standard und etwa PostgreSQL lehnen das ab, wenn <code>MitarbeiterID</code> in dieser Tabelle kein Schlüssel ist.</p>
+<p>Die Animation zeigt die drei Schritte: Die Zeilen werden nach Mitarbeiter in Gruppen sortiert, je Gruppe wird der Mittelwert der Honorare berechnet, und jede Gruppe wird zu einer Ergebniszeile.</p>
+<video poster="images/13c_Datenbanken_SQL_Select/manim_group_by_last.png" autoplay="" muted="" playsinline="" loop="" style="display:block;width:100%"><source src="images/13c_Datenbanken_SQL_Select/manim_group_by.webm" type="video/webm"><source src="images/13c_Datenbanken_SQL_Select/manim_group_by.mp4" type="video/mp4"></video>
+</section>
+<section id="referenz-sortieren-und-begrenzen-1" class="level3">
+<h3 class="anchored" data-anchor-id="referenz-sortieren-und-begrenzen-1">Referenz: Sortieren und Begrenzen</h3>
+<p><code>ORDER BY</code> legt die Reihenfolge der Ergebniszeilen fest, <code>ASC</code> aufsteigend (Standard) und <code>DESC</code> absteigend. <code>SELECT * FROM Gemeinden ORDER BY Einwohner DESC</code> sortiert die Gemeinden nach Einwohnern, die größte zuerst. <code>LIMIT</code> schneidet das Ergebnis nach einer Anzahl von Zeilen ab; mit <code>LIMIT 2</code> bleiben Dummerstorf (7.329) und Sanitz (5.831).</p>
+<p>Ohne <code>ORDER BY</code> ist die Reihenfolge der Zeilen in SQL nicht festgelegt. Wer eine Reihenfolge braucht, muss sie also angeben.</p>
+</section>
+</section>
+<section id="praxisbeispiel-baustellen-in-rostock" class="level2">
+<h2 class="anchored" data-anchor-id="praxisbeispiel-baustellen-in-rostock">Praxisbeispiel: Baustellen in Rostock</h2>
+<p>Informationen sind in der Praxis meist über verschiedene Systeme und Tabellen verteilt und müssen zusammengeführt werden, um daraus anwendbares Wissen abzuleiten. Die Hansestadt Rostock veröffentlicht viele für das Bau- und Umweltingenieurwesen relevante Daten auf dem <a href="https://www.opendata-hro.de">OpenData-Portal Rostock</a>, darunter die <a href="https://www.opendata-hro.de/dataset/baustellen">Liste aller Baustellen</a>, die <a href="https://www.opendata-hro.de/dataset/adressenliste">Liste aller Straßen und Adressen</a> und die <a href="https://www.opendata-hro.de/dataset/gemeinden_mecklenburg-vorpommern">Liste aller Gemeinden</a>. An diesen echten Daten wenden wir die Operationen dieses Kapitels noch einmal an. Weil wir die Daten tagesaktuell laden, ändern sich die Ergebnisse von Tag zu Tag.</p>
+<section id="daten-laden-und-speichern" class="level3">
+<h3 class="anchored" data-anchor-id="daten-laden-und-speichern">Daten laden und speichern</h3>
+<p>Wir öffnen jede CSV-Datei mit <code>urllib.request.urlopen</code> und lesen sie mit <code>pd.read_csv</code> als DataFrame ein. Bei den Baustellen wandeln wir Baubeginn und Bauende in das Textformat <code>JJJJ-MM-TT hh:mm:ss</code> um, damit SQLite sie vergleichen und mit <code>julianday</code> rechnen kann.</p>
+<div id="44b9beec" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">"https://geo.sv.rostock.de/download/opendata/baustellen/baustellen.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    baustellen <span class="op">=</span> pd.read_csv(f, usecols<span class="op">=</span>[<span class="st">"latitude"</span>, <span class="st">"longitude"</span>, <span class="st">"strasse_schluessel"</span>, <span class="st">"sparte"</span>, <span class="st">"von"</span>, <span class="st">"nach"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                                         <span class="st">"baubeginn"</span>, <span class="st">"bauende"</span>, <span class="st">"verkehrsbeeintraechtigungen"</span>, <span class="st">"baumassnahme"</span>])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> spalte <span class="kw">in</span> [<span class="st">"baubeginn"</span>, <span class="st">"bauende"</span>]:</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    baustellen[spalte] <span class="op">=</span> pd.to_datetime(baustellen[spalte], <span class="bu">format</span><span class="op">=</span><span class="st">"%Y/%m/</span><span class="sc">%d</span><span class="st"> %H:%M:%S%z"</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                                        errors<span class="op">=</span><span class="st">"coerce"</span>, utc<span class="op">=</span><span class="va">True</span>).dt.strftime(<span class="st">"%Y-%m-</span><span class="sc">%d</span><span class="st"> %H:%M:%S"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>baustellen.head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">strasse_schluessel</th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">von</th>
+<th data-quarto-table-cell-role="th">nach</th>
+<th data-quarto-table-cell-role="th">baubeginn</th>
+<th data-quarto-table-cell-role="th">bauende</th>
+<th data-quarto-table-cell-role="th">verkehrsbeeintraechtigungen</th>
+<th data-quarto-table-cell-role="th">baumassnahme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>54.087915</td>
+<td>12.145973</td>
+<td>00560</td>
+<td>Fernwärmeleitung</td>
+<td>8</td>
+<td>11</td>
+<td>2026-11-16 06:00:00</td>
+<td>2026-12-18 15:00:00</td>
+<td>Sicherungsmaßnahmen entlang der Straße, Sicher...</td>
+<td>Herstellung Hausanschluss Fernwärme</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>54.088943</td>
+<td>12.110151</td>
+<td>09410</td>
+<td>Gebäudesanierung</td>
+<td>40</td>
+<td>42</td>
+<td>2026-10-26 06:00:00</td>
+<td>2026-12-03 17:00:00</td>
+<td>halbseitige Sperrung, Sicherungsmaßnahmen entl...</td>
+<td>Gebäudesanierung</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>54.082687</td>
+<td>12.180022</td>
+<td>09940</td>
+<td>Gebäudesanierung</td>
+<td>93</td>
+<td>NaN</td>
+<td>2026-08-16 22:00:00</td>
+<td>2026-12-18 23:00:00</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>54.088934</td>
+<td>12.106022</td>
+<td>03350</td>
+<td>sonstige temporäre Beschilderung</td>
+<td>11</td>
+<td>NaN</td>
+<td>2026-12-09 11:00:00</td>
+<td>2026-12-09 17:00:00</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>54.084824</td>
+<td>12.128058</td>
+<td>04370</td>
+<td>sonstige temporäre Beschilderung</td>
+<td>49</td>
+<td>NaN</td>
+<td>2026-12-09 09:00:00</td>
+<td>2026-12-09 18:00:00</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="5093b4e4" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">"https://geo.sv.rostock.de/download/opendata/adressenliste/adressenliste.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    adressenliste <span class="op">=</span> pd.read_csv(f, usecols<span class="op">=</span>[<span class="st">"gemeinde_schluessel"</span>, <span class="st">"gemeindeteil_name"</span>, <span class="st">"strasse_name"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                                            <span class="st">"strasse_schluessel"</span>, <span class="st">"hausnummer"</span>, <span class="st">"hausnummer_zusatz"</span>, <span class="st">"postleitzahl"</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>adressenliste.head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">gemeinde_schluessel</th>
+<th data-quarto-table-cell-role="th">gemeindeteil_name</th>
+<th data-quarto-table-cell-role="th">strasse_name</th>
+<th data-quarto-table-cell-role="th">strasse_schluessel</th>
+<th data-quarto-table-cell-role="th">hausnummer</th>
+<th data-quarto-table-cell-role="th">hausnummer_zusatz</th>
+<th data-quarto-table-cell-role="th">postleitzahl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>130030000000</td>
+<td>Seebad Diedrichshagen</td>
+<td>Kantenweg</td>
+<td>12900</td>
+<td>61</td>
+<td>NaN</td>
+<td>18119</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>130030000000</td>
+<td>Hinrichshagen</td>
+<td>An der Hauerschneise</td>
+<td>12920</td>
+<td>10</td>
+<td>NaN</td>
+<td>18146</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>130030000000</td>
+<td>Lütten Klein</td>
+<td>Stockholmer Str.</td>
+<td>8760</td>
+<td>4</td>
+<td>NaN</td>
+<td>18107</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>130030000000</td>
+<td>Lütten Klein</td>
+<td>Stockholmer Str.</td>
+<td>8760</td>
+<td>5</td>
+<td>NaN</td>
+<td>18107</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>130030000000</td>
+<td>Lütten Klein</td>
+<td>Stockholmer Str.</td>
+<td>8760</td>
+<td>6</td>
+<td>NaN</td>
+<td>18107</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="8ad61bf9" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> urllib.request.urlopen(<span class="st">"https://geo.sv.rostock.de/download/opendata/gemeinden_mecklenburg-vorpommern/gemeinden_mecklenburg-vorpommern.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    gemeinden <span class="op">=</span> pd.read_csv(f, usecols<span class="op">=</span>[<span class="st">"kreis_name"</span>, <span class="st">"kreis_schluessel"</span>, <span class="st">"gemeindeverband_name"</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                        <span class="st">"gemeindeverband_schluessel"</span>, <span class="st">"gemeinde_name"</span>, <span class="st">"gemeinde_schluessel"</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>gemeinden.head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">kreis_name</th>
+<th data-quarto-table-cell-role="th">kreis_schluessel</th>
+<th data-quarto-table-cell-role="th">gemeindeverband_name</th>
+<th data-quarto-table-cell-role="th">gemeindeverband_schluessel</th>
+<th data-quarto-table-cell-role="th">gemeinde_name</th>
+<th data-quarto-table-cell-role="th">gemeinde_schluessel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Vorpommern-Rügen</td>
+<td>13073</td>
+<td>Amt West-Rügen</td>
+<td>130735362</td>
+<td>Trent</td>
+<td>130735362092</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Ludwigslust-Parchim</td>
+<td>13076</td>
+<td>Amt Grabow</td>
+<td>130765657</td>
+<td>Brunow</td>
+<td>130765657021</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Nordwestmecklenburg</td>
+<td>13074</td>
+<td>Amt Neukloster-Warin</td>
+<td>130745457</td>
+<td>Bibow</td>
+<td>130745457006</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Ludwigslust-Parchim</td>
+<td>13076</td>
+<td>Amt Sternberger Seenlandschaft</td>
+<td>130765664</td>
+<td>Sternberg, Stadt</td>
+<td>130765664128</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Ludwigslust-Parchim</td>
+<td>13076</td>
+<td>Amt Sternberger Seenlandschaft</td>
+<td>130765664</td>
+<td>Kloster Tempzin</td>
+<td>130765664167</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Die drei Tabellen haben eine unterschiedliche Struktur und enthalten jeweils nur einen Teil der Informationen: Eine Baustelle kennt ihre Straße nur über den <code>strasse_schluessel</code>, den Straßennamen und die Gemeinde finden wir erst in den anderen Tabellen. Wir speichern alle drei in einer eigenen SQLite-Datenbank <code>con_hro</code>. SQLite braucht keinen Server und ist in Python enthalten: <code>sqlite3.connect(":memory:")</code> legt die Datenbank im Arbeitsspeicher an (mit einem Dateinamen wie <code>"baustellen.sqlite"</code> stattdessen in einer Datei), und die DataFrame-Methode <code>to_sql</code> schreibt jede Tabelle unter dem angegebenen Namen hinein; <code>index=False</code> lässt den DataFrame-Index weg.</p>
+<div id="34e034b3" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>con_hro <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>baustellen.to_sql(<span class="st">"baustellen"</span>, con_hro, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>adressenliste.to_sql(<span class="st">"adressenliste"</span>, con_hro, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>gemeinden.to_sql(<span class="st">"gemeinden"</span>, con_hro, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="projektion-und-selektion" class="level3">
+<h3 class="anchored" data-anchor-id="projektion-und-selektion">Projektion und Selektion</h3>
+<p>Eine Projektion auf Sparte, Koordinaten und Maßnahme:</p>
+<div id="019cf950" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"SELECT sparte, latitude, longitude, baumassnahme FROM baustellen"</span>, con_hro).head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">baumassnahme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Fernwärmeleitung</td>
+<td>54.087915</td>
+<td>12.145973</td>
+<td>Herstellung Hausanschluss Fernwärme</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Gebäudesanierung</td>
+<td>54.088943</td>
+<td>12.110151</td>
+<td>Gebäudesanierung</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Gebäudesanierung</td>
+<td>54.082687</td>
+<td>12.180022</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>54.088934</td>
+<td>12.106022</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>54.084824</td>
+<td>12.128058</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Eine Selektion mit zwei Bedingungen liefert alle Baustellen des Straßenbaus und des Hochbaus:</p>
+<div id="305f82ad" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT strasse_schluessel, sparte, baumassnahme, baubeginn, bauende</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="st">WHERE sparte = 'Straßenbau' OR sparte = 'Hochbau'</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro).head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">strasse_schluessel</th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">baumassnahme</th>
+<th data-quarto-table-cell-role="th">baubeginn</th>
+<th data-quarto-table-cell-role="th">bauende</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>03340</td>
+<td>Straßenbau</td>
+<td>Fahrbahnreinigung</td>
+<td>2026-12-14 06:00:00</td>
+<td>2026-12-14 15:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>08440</td>
+<td>Hochbau</td>
+<td>Neubau</td>
+<td>2025-07-14 05:00:00</td>
+<td>2027-03-31 14:00:00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>06070</td>
+<td>Hochbau</td>
+<td>Neubau Wohnhaus</td>
+<td>2026-03-27 06:00:00</td>
+<td>2027-02-24 16:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>02690</td>
+<td>Straßenbau</td>
+<td>Asphaltarbeiten</td>
+<td>2026-11-30 06:00:00</td>
+<td>2026-12-11 17:00:00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>B0105</td>
+<td>Straßenbau</td>
+<td>Wartungs- und Instandsetzungsarbeiten an Wechs...</td>
+<td>2025-12-31 23:00:00</td>
+<td>2026-12-31 23:00:00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="aggregation-sortierung-und-begrenzung" class="level3">
+<h3 class="anchored" data-anchor-id="aggregation-sortierung-und-begrenzung">Aggregation, Sortierung und Begrenzung</h3>
+<p><code>COUNT(*)</code> liefert die Anzahl der Baustellen. Weil die Ergebnisse Zeile für Zeile übertragen werden, ist diese Anzahl vorher nicht bekannt.</p>
+<div id="8396c960" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"SELECT COUNT(*) AS anzahl FROM baustellen"</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">anzahl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>274</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Mehrere Aggregationen und Berechnungen lassen sich in einer Abfrage kombinieren. <code>julianday</code> wandelt einen Zeitpunkt in eine Tageszahl um, die Differenz von Bauende und Baubeginn ist also die Baudauer in Tagen.</p>
+<div id="2db4f778" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl, MIN(baubeginn) AS erster_beginn, MAX(bauende) AS letztes_ende,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">anzahl</th>
+<th data-quarto-table-cell-role="th">erster_beginn</th>
+<th data-quarto-table-cell-role="th">letztes_ende</th>
+<th data-quarto-table-cell-role="th">mittlere_dauer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>274</td>
+<td>2023-02-19 23:00:00</td>
+<td>2029-01-25 23:00:00</td>
+<td>137.731068</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Mit <code>GROUP BY sparte</code> erhalten wir diese Kennwerte je Sparte, mit <code>ORDER BY</code> und <code>LIMIT</code> die drei Sparten mit der längsten mittleren Baudauer:</p>
+<div id="8ea3b936" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT sparte, COUNT(*) AS anzahl,</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">       AVG(julianday(bauende) - julianday(baubeginn)) AS mittlere_dauer</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="st">GROUP BY sparte</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="st">ORDER BY mittlere_dauer DESC</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="st">LIMIT 3</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">anzahl</th>
+<th data-quarto-table-cell-role="th">mittlere_dauer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Hochbau</td>
+<td>25</td>
+<td>534.333333</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Abwasserleitung</td>
+<td>1</td>
+<td>492.958333</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Lichtsignalanlage</td>
+<td>2</td>
+<td>391.500000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="verbund-mit-straßen-und-gemeinden" class="level3">
+<h3 class="anchored" data-anchor-id="verbund-mit-straßen-und-gemeinden">Verbund mit Straßen und Gemeinden</h3>
+<p>Um den Straßennamen jeder Baustelle zu erfahren, verbinden wir <code>baustellen</code> und <code>adressenliste</code> über den <code>strasse_schluessel</code>. Zählen wir die Zeilen des Verbunds, erleben wir eine Überraschung:</p>
+<div id="a58d40ec" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">anzahl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>10422</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Das Ergebnis hat ein Vielfaches der Baustellen als Zeilen. Die Adressenliste enthält jede Straße einmal je Hausnummer, also wird jede Baustelle mit jeder Adresse ihrer Straße kombiniert. <code>DISTINCT</code> entfernt die doppelten Zeilen, wenn wir nur Spalten auswählen, die je Straße gleich sind:</p>
+<div id="beb4b86c" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.baumassnahme, a.gemeindeteil_name, a.strasse_name</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro).head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">baumassnahme</th>
+<th data-quarto-table-cell-role="th">gemeindeteil_name</th>
+<th data-quarto-table-cell-role="th">strasse_name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Fernwärmeleitung</td>
+<td>Herstellung Hausanschluss Fernwärme</td>
+<td>Stadtmitte</td>
+<td>Am Wendländer Schilde</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Gebäudesanierung</td>
+<td>Gebäudesanierung</td>
+<td>Kröpeliner-Tor-Vorstadt</td>
+<td>Waldemarstr.</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Gebäudesanierung</td>
+<td>NaN</td>
+<td>Brinckmansdorf</td>
+<td>Zorenappelweg</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>NaN</td>
+<td>Kröpeliner-Tor-Vorstadt</td>
+<td>Hansastr.</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>NaN</td>
+<td>Stadtmitte</td>
+<td>Karlstr.</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Für die Gemeinde verbinden wir zusätzlich <code>gemeinden</code> über den <code>gemeinde_schluessel</code>:</p>
+<div id="948c56fa" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="st">       a.gemeindeteil_name, a.strasse_name, g.gemeinde_name</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN gemeinden AS g ON a.gemeinde_schluessel = g.gemeinde_schluessel</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro).head()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sparte</th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">baumassnahme</th>
+<th data-quarto-table-cell-role="th">baubeginn</th>
+<th data-quarto-table-cell-role="th">bauende</th>
+<th data-quarto-table-cell-role="th">gemeindeteil_name</th>
+<th data-quarto-table-cell-role="th">strasse_name</th>
+<th data-quarto-table-cell-role="th">gemeinde_name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Fernwärmeleitung</td>
+<td>54.087915</td>
+<td>12.145973</td>
+<td>Herstellung Hausanschluss Fernwärme</td>
+<td>2026-11-16 06:00:00</td>
+<td>2026-12-18 15:00:00</td>
+<td>Stadtmitte</td>
+<td>Am Wendländer Schilde</td>
+<td>Rostock, Hanse- und Universitätsstadt</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Gebäudesanierung</td>
+<td>54.088943</td>
+<td>12.110151</td>
+<td>Gebäudesanierung</td>
+<td>2026-10-26 06:00:00</td>
+<td>2026-12-03 17:00:00</td>
+<td>Kröpeliner-Tor-Vorstadt</td>
+<td>Waldemarstr.</td>
+<td>Rostock, Hanse- und Universitätsstadt</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Gebäudesanierung</td>
+<td>54.082687</td>
+<td>12.180022</td>
+<td>NaN</td>
+<td>2026-08-16 22:00:00</td>
+<td>2026-12-18 23:00:00</td>
+<td>Brinckmansdorf</td>
+<td>Zorenappelweg</td>
+<td>Rostock, Hanse- und Universitätsstadt</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>54.088934</td>
+<td>12.106022</td>
+<td>NaN</td>
+<td>2026-12-09 11:00:00</td>
+<td>2026-12-09 17:00:00</td>
+<td>Kröpeliner-Tor-Vorstadt</td>
+<td>Hansastr.</td>
+<td>Rostock, Hanse- und Universitätsstadt</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>sonstige temporäre Beschilderung</td>
+<td>54.084824</td>
+<td>12.128058</td>
+<td>NaN</td>
+<td>2026-12-09 09:00:00</td>
+<td>2026-12-09 18:00:00</td>
+<td>Stadtmitte</td>
+<td>Karlstr.</td>
+<td>Rostock, Hanse- und Universitätsstadt</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Derselbe Verbund lässt sich als <code>NATURAL JOIN</code> schreiben, weil die Schlüsselspalten in allen drei Tabellen gleich heißen und sonst keine Spalte doppelt vorkommt:</p>
+<div id="f521d624" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pd.read_sql(<span class="st">"""</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT COUNT(*) AS anzahl</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen NATURAL JOIN adressenliste NATURAL JOIN gemeinden</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">anzahl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>10422</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="NATURAL JOIN mit Vorsicht benutzen">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>NATURAL JOIN mit Vorsicht benutzen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Der <code>NATURAL JOIN</code> verknüpft über alle gleichnamigen Spalten. Enthielten zwei der Tabellen zusätzlich etwa eine gleichnamige Spalte <code>name</code>, würde er auch diese vergleichen und ein ganz anderes Ergebnis liefern, ohne dass sich die Abfrage geändert hat.</p>
+</div>
+</div>
+</section>
+<section id="ergebnis-auf-einer-karte" class="level3">
+<h3 class="anchored" data-anchor-id="ergebnis-auf-einer-karte">Ergebnis auf einer Karte</h3>
+<p><code>pd.read_sql</code> liefert das Ergebnis direkt als DataFrame. Da es Breiten- und Längengrad enthält, können wir die Baustellen als GeoJSON-FeatureCollection ausgeben und mit einem GeoJSON-Werkzeug auf einer Karte anzeigen.</p>
+<div id="a17bc37a" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_geojson(df, lat, lon, properties<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    features <span class="op">=</span> []</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _, row <span class="kw">in</span> df.iterrows():</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        features.append({</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">"type"</span>: <span class="st">"Feature"</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">"geometry"</span>: {<span class="st">"type"</span>: <span class="st">"Point"</span>, <span class="st">"coordinates"</span>: [row[lon], row[lat]]},</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"properties"</span>: {k: row[k] <span class="cf">for</span> k <span class="kw">in</span> properties <span class="kw">or</span> []},</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.dumps({<span class="st">"type"</span>: <span class="st">"FeatureCollection"</span>, <span class="st">"features"</span>: features})</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="53ba6a2f" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>baustellen_mit_strasse <span class="op">=</span> pd.read_sql(<span class="st">"""</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT DISTINCT b.sparte, b.latitude, b.longitude, b.baumassnahme, b.baubeginn, b.bauende,</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="st">       a.strasse_name, g.gemeinde_name</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="st">FROM baustellen AS b</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN adressenliste AS a ON b.strasse_schluessel = a.strasse_schluessel</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="st">JOIN gemeinden AS g ON a.gemeinde_schluessel = g.gemeinde_schluessel</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>, con_hro)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>geo_json <span class="op">=</span> to_geojson(baustellen_mit_strasse, lat<span class="op">=</span><span class="st">"latitude"</span>, lon<span class="op">=</span><span class="st">"longitude"</span>,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>                      properties<span class="op">=</span>[<span class="st">"strasse_name"</span>, <span class="st">"sparte"</span>, <span class="st">"baumassnahme"</span>, <span class="st">"baubeginn"</span>, <span class="st">"bauende"</span>])</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>geo_json[:<span class="dv">300</span>]</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<pre><code>'{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [12.1459725199158, 54.087914810089]}, "properties": {"strasse_name": "Am Wendl\\u00e4nder Schilde", "sparte": "Fernw\\u00e4rmeleitung", "baumassnahme": "Herstellung Hausanschluss Fernw\\u00e4rme"'</code></pre>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/13c_Datenbanken_SQL_Select/baustellen.png" class="img-fluid figure-img"></p>
+<figcaption>Baustellen in Rostock auf einer Karte (Beispielansicht)</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="anwendung-wetscapes2.0" class="level1 fragment scramble-auto" data-background-video-loop="true" data-background-video-muted="true" data-background-video="images/13c_Datenbanken_SQL_Select/mj_wetscapes.mp4">
+<h1 class="fragment scramble-auto" data-background-video-loop="true" data-background-video-muted="true" data-background-video="images/13c_Datenbanken_SQL_Select/mj_wetscapes.mp4">Anwendung: Wetscapes2.0</h1>
+<div class="image-credit">
+Midjourney: Moorlandschaft an der Ostseeküste, cf.&nbsp;Caspar David Friedrich
+</div>
+<section id="beispiel-das-wetscapes2.0-messnetz" class="level2">
+<h2 class="anchored" data-anchor-id="beispiel-das-wetscapes2.0-messnetz">Beispiel – Das WETSCAPES2.0-Messnetz</h2>
+<p>Zum Schluss fragen wir eine große, echte Messdatenbank ab. Der Forschungsverbund WETSCAPES2.0 (DFG-Sonderforschungsbereich/Transregio 410) untersucht wiedervernässte Moore in Mecklenburg-Vorpommern. An 154 Messorten in unserem Auszug, vor allem entlang der Flusstalmoore von Recknitz, Trebel und Peene, messen 604 Sensoren Grundwasserstand und -temperatur, Bodentemperatur sowie Lufttemperatur und -feuchte. Die Sensoren senden ihre Werte per Funk in eine Zeitreihen-Datenbank, die seit 2025 rund 9 Millionen Messwerte gesammelt hat <span class="citation" data-cites="wetscapes2data">(<a href="#ref-wetscapes2data" role="doc-biblioref">DFG SFB/Transregio 410 WETSCAPES2.0 2026</a>)</span>.</p>
+<p>Für die Vorlesung haben wir aus dieser Datenbank einen festen Auszug gezogen: 4,3 Millionen Rohwerte der fünf Messgrößen von Juni 2025 bis November 2026, zusammengefasst zu 164.491 Tagesmitteln je Sensor. Die Druckwerte der Grundwassersonden haben wir dabei wie die Abruf-App des Projekts mit Kabellänge und Rohrhöhe in einen Grundwasserstand relativ zur Geländeoberfläche umgerechnet (in cm, negativ heißt unter Flur). Die Karte zeigt die Messorte; je größer der Punkt, desto mehr Rohwerte liegen von diesem Ort vor.</p>
+<div id="plotly-ws2_messnetz" style="width:760px;height:540px"><a href="data/13c_Datenbanken_SQL_Select/ws2_messnetz.json" hidden="">Plotly JSON</a></div>
+<script type="module">
+  await window.PLOTLY_READY;
+  const chart = document.getElementById("plotly-ws2_messnetz");
+  await window.renderPlotlyFromJSON("plotly-ws2_messnetz", chart.querySelector('a').href);
+</script>
+<p>Messorte des WETSCAPES2.0-Messnetzes, Punktgröße nach Anzahl der Rohwerte; Karte © OpenStreetMap-Mitwirkende, © CARTO</p>
+<section id="beispiel-die-messdatenbank-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-die-messdatenbank-1">Beispiel – Die Messdatenbank</h3>
+<p>Die Daten liegen in denselben vier Tabellen wie das Messnetz aus dem <a href="12c_Datenbanken_Entwurf.page.html">Datenbankentwurf (S12)</a>. <code>stations</code> enthält die Messorte mit Breiten- und Längengrad; das sind die Geodaten, über die wir Messwerte später auf eine Karte bringen. <code>sensor_types</code> enthält die fünf Messgrößen mit ihrer Einheit. Ein Gerät im Feld misst oft mehrere Größen, eine Grundwassersonde zum Beispiel Wasserstand und Wassertemperatur; in <code>sensors</code> steht deshalb je Gerät und Messgröße ein eigener Sensor, der über Fremdschlüssel auf seinen Messort und seinen Typ verweist. <code>measurements</code> enthält je Sensor und Tag den Mittelwert <code>value</code> und die Anzahl der Rohwerte <code>anzahl</code>, aus denen er gebildet wurde. Angelegt sind die Tabellen wie im vorigen Kapitel mit <code>CREATE TABLE</code> samt Primär- und Fremdschlüsseln und <code>NOT NULL</code>; nur die Attribute weichen vom Entwurf ab, weil die Daten aus einem echten Messnetz stammen (Koordinaten statt Ortsbeschreibung, Gerätekennung statt Montagehöhe).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/13c_Datenbanken_SQL_Select/ws2_schema.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Die WETSCAPES2.0-Messdatenbank mit Beispielzeilen</figcaption>
+</figure>
+</div>
+</section>
+<section id="beispiel-messungen-je-messgröße-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-messungen-je-messgröße-1">Beispiel – Messungen je Messgröße</h3>
+<p>Die erste Abfrage verschafft einen Überblick: Wie viele Sensoren, Tagesmittel und Rohwerte gibt es je Messgröße? Sie verbindet Messungen über die Sensoren mit den Sensortypen und gruppiert nach Messgröße. <code>COUNT(DISTINCT se.sensor_id)</code> zählt jeden Sensor nur einmal, <code>COUNT(*)</code> zählt die Tagesmittel und <code>SUM(m.anzahl)</code> addiert die Rohwerte, aus denen sie gebildet wurden.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> t.name <span class="kw">AS</span> messgroesse,</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> se.sensor_id) <span class="kw">AS</span> sensoren,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> tagesmittel,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">SUM</span>(m.anzahl) <span class="kw">AS</span> rohwerte</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements <span class="kw">AS</span> m</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> sensors <span class="kw">AS</span> se <span class="kw">ON</span> m.sensor_id <span class="op">=</span> se.sensor_id</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> sensor_types <span class="kw">AS</span> t <span class="kw">ON</span> se.sensortype_id <span class="op">=</span> t.sensortype_id</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> t.name</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> rohwerte <span class="kw">DESC</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="826b2cde" class="cell" data-execution_count="18">
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">messgroesse</th>
+<th data-quarto-table-cell-role="th">sensoren</th>
+<th data-quarto-table-cell-role="th">tagesmittel</th>
+<th data-quarto-table-cell-role="th">rohwerte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Bodentemperatur</td>
+<td>151</td>
+<td>33955</td>
+<td>904948</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Grundwassertemperatur</td>
+<td>125</td>
+<td>34256</td>
+<td>872410</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Luftfeuchte</td>
+<td>105</td>
+<td>31763</td>
+<td>840456</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Lufttemperatur</td>
+<td>105</td>
+<td>31762</td>
+<td>840453</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Grundwasserstand</td>
+<td>118</td>
+<td>32755</td>
+<td>820804</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Jede Messgröße stützt sich auf über 800.000 Rohwerte. Die Datenbank berechnet diese Zusammenfassung, ohne dass wir die Millionen Einzelwerte in ein Programm laden müssen.</p>
+</section>
+<section id="beispiel-grundwasserstand-je-messort-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-grundwasserstand-je-messort-1">Beispiel – Grundwasserstand je Messort</h3>
+<p>Wie nass sind die Moore? Die Abfrage mittelt den Grundwasserstand über alle Tage je Messort. Weil sie über <code>JOIN</code> auch die Tabelle <code>stations</code> einbezieht, enthält jede Ergebniszeile neben dem Mittelwert den Breiten- und Längengrad des Messorts. Damit lässt sich das Ergebnis direkt als Karte darstellen.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> st.name, st.latitude, st.longitude,</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(m.<span class="fu">value</span>) <span class="kw">AS</span> grundwasser_cm</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements <span class="kw">AS</span> m</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> sensors <span class="kw">AS</span> se <span class="kw">ON</span> m.sensor_id <span class="op">=</span> se.sensor_id</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> stations <span class="kw">AS</span> st <span class="kw">ON</span> se.station_id <span class="op">=</span> st.station_id</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> se.sensortype_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> st.station_id</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="1df4c108" class="cell" data-execution_count="19">
+<div class="cell-output cell-output-display" data-execution_count="19">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">grundwasser_cm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Anklamer Stadtbruch AS_4</td>
+<td>53.80835</td>
+<td>13.88251</td>
+<td>16.159063</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Close to Drammendorf Eddy-Covariance-Tower</td>
+<td>54.37064</td>
+<td>13.24511</td>
+<td>76.882784</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Karrendorfer Wiesen KW_1</td>
+<td>54.16296</td>
+<td>13.39696</td>
+<td>1.248367</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Karrendorfer Wiesen KW_2</td>
+<td>54.15928</td>
+<td>13.38410</td>
+<td>-18.844556</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Karrendorfer Wiesen KW_3</td>
+<td>54.15759</td>
+<td>13.38919</td>
+<td>-56.097667</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="plotly-ws2_grundwasser" style="width:760px;height:540px"><a href="data/13c_Datenbanken_SQL_Select/ws2_grundwasser.json" hidden="">Plotly JSON</a></div>
+<script type="module">
+  await window.PLOTLY_READY;
+  const chart = document.getElementById("plotly-ws2_grundwasser");
+  await window.renderPlotlyFromJSON("plotly-ws2_grundwasser", chart.querySelector('a').href);
+</script>
+<p>Mittlerer Grundwasserstand je Messort in cm relativ zur Geländeoberfläche (negativ: unter Flur); Karte © OpenStreetMap-Mitwirkende, © CARTO</p>
+<p>An den meisten Messorten liegt das Grundwasser im Mittel nahe der Geländeoberfläche, wie es für wiedervernässte Moore gewünscht ist; einige Orte liegen deutlich tiefer. Das ist eine Erkenntnis aus der Abfrage: Wer Messdaten auswertet, prüft sie zuerst auf Plausibilität.</p>
+</section>
+<section id="beispiel-sommer-und-winter-je-messort-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-sommer-und-winter-je-messort-1">Beispiel – Sommer und Winter je Messort</h3>
+<p>Wie stark sinkt das Grundwasser im Sommer? <code>strftime('%m', m.day)</code> liefert den Monat eines Tages. <code>CASE WHEN … THEN m.value END</code> gibt den Messwert nur für die Sommermonate Juni bis August zurück und sonst <code>NULL</code>, und <code>AVG</code> ignoriert <code>NULL</code>-Werte. So berechnet eine einzige Abfrage je Messort den Sommer- und den Wintermittelwert (Dezember bis Februar) und ihre Differenz.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> st.name, st.latitude, st.longitude,</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">AVG</span>(<span class="cf">CASE</span> <span class="cf">WHEN</span> strftime(<span class="st">'%m'</span>, m.<span class="dt">day</span>) <span class="kw">IN</span> (<span class="st">'06'</span>, <span class="st">'07'</span>, <span class="st">'08'</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                <span class="cf">THEN</span> m.<span class="fu">value</span> <span class="cf">END</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>     <span class="op">-</span> <span class="fu">AVG</span>(<span class="cf">CASE</span> <span class="cf">WHEN</span> strftime(<span class="st">'%m'</span>, m.<span class="dt">day</span>) <span class="kw">IN</span> (<span class="st">'12'</span>, <span class="st">'01'</span>, <span class="st">'02'</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">THEN</span> m.<span class="fu">value</span> <span class="cf">END</span>) <span class="kw">AS</span> differenz_cm</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> measurements <span class="kw">AS</span> m</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> sensors <span class="kw">AS</span> se <span class="kw">ON</span> m.sensor_id <span class="op">=</span> se.sensor_id</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> stations <span class="kw">AS</span> st <span class="kw">ON</span> se.station_id <span class="op">=</span> st.station_id</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> se.sensortype_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> st.station_id</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="5236950b" class="cell" data-execution_count="20">
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">latitude</th>
+<th data-quarto-table-cell-role="th">longitude</th>
+<th data-quarto-table-cell-role="th">differenz_cm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Anklamer Stadtbruch AS_4</td>
+<td>53.80835</td>
+<td>13.88251</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Close to Drammendorf Eddy-Covariance-Tower</td>
+<td>54.37064</td>
+<td>13.24511</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Karrendorfer Wiesen KW_1</td>
+<td>54.16296</td>
+<td>13.39696</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Karrendorfer Wiesen KW_2</td>
+<td>54.15928</td>
+<td>13.38410</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Karrendorfer Wiesen KW_3</td>
+<td>54.15759</td>
+<td>13.38919</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="plotly-ws2_saison" style="width:760px;height:540px"><a href="data/13c_Datenbanken_SQL_Select/ws2_saison.json" hidden="">Plotly JSON</a></div>
+<script type="module">
+  await window.PLOTLY_READY;
+  const chart = document.getElementById("plotly-ws2_saison");
+  await window.renderPlotlyFromJSON("plotly-ws2_saison", chart.querySelector('a').href);
+</script>
+<p>Grundwasserstand im Sommer minus Winter je Messort in cm; Karte © OpenStreetMap-Mitwirkende, © CARTO</p>
+<p>An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im Mittel um etwa 20 cm. Messorte, für die nur Sommer- oder nur Winterwerte vorliegen, liefern als Differenz <code>NULL</code> und fehlen auf der Karte.</p>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Welche Anfrageoperation wählt bestimmte Spalten einer Tabelle aus?
+
+    - [x] Projektion
+    - [ ] Selektion
+    - [ ] Verbund
+    - [ ] Umbenennung
+
+
+    ### Was liefert diese Abfrage?
+    ```sql
+    SELECT * FROM Gemeinden WHERE Einwohner &gt; 5000
+    ```
+    *Angenommen, `Gemeinden` enthält Dummerstorf (7.329), Graal-Müritz (4.278) und Sanitz (5.831).*
+
+    &gt; `WHERE` filtert Zeilen, `*` wählt alle Spalten.
+
+    - [x] Alle Spalten von Dummerstorf und Sanitz
+    - [ ] Alle Spalten von Graal-Müritz
+    - [ ] Nur die Spalte `Einwohner` aller drei Gemeinden
+    - [ ] Alle Spalten aller drei Gemeinden
+
+
+    ### Die Tabelle `Bauwerke(BauwerksID, Bauwerkstyp, GemeindeID)` verweist über den Fremdschlüssel `GemeindeID` auf den Primärschlüssel von `Gemeinden(GemeindeID, Name, Einwohner)`. Die Abfrage soll zu jedem Bauwerk den Namen seiner Gemeinde liefern. Was gehört in die Lücke?
+    ```sql
+    SELECT b.Bauwerkstyp, g.Name
+    FROM Bauwerke AS b
+    JOIN Gemeinden AS g
+      ____
+    ```
+
+    - [x] `ON b.GemeindeID = g.GemeindeID`
+    - [ ] `ON b.BauwerksID = g.GemeindeID`
+    - [ ] `ON b.BauwerksID = b.GemeindeID`
+    - [ ] `GROUP BY g.GemeindeID`
+
+
+    ### Wie viele Zeilen liefert `SELECT * FROM Bauwerke, Gemeinden`, wenn beide Tabellen je 3 Zeilen haben?
+
+    - [x] 9
+    - [ ] 3
+    - [ ] 6
+    - [ ] 0
+
+
+    ### `Bauwerke` und `Gemeinden` haben beide eine Spalte `GemeindeID`. Welche Aussagen zu `SELECT * FROM Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID` im Vergleich zu `NATURAL JOIN` treffen zu?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] Hinter `ON` steht ausdrücklich, über welche Schlüssel verbunden wird
+    - [x] Die Spalte `GemeindeID` erscheint im Ergebnis zweimal
+    - [ ] Das Ergebnis ist immer das volle Kreuzprodukt
+    - [ ] Eine neue gleichnamige Spalte `Name` ändert das Ergebnis
+
+
+    ### Was steht für Sanitz im Ergebnis dieser Abfrage?
+    ```sql
+    SELECT g.Name, b.Bauwerkstyp
+    FROM Gemeinden AS g
+    LEFT JOIN Bauwerke AS b ON g.GemeindeID = b.GemeindeID
+    ```
+    *Angenommen, Sanitz steht in `Gemeinden`, aber kein Bauwerk gehört zu Sanitz.*
+
+    &gt; Ein `LEFT JOIN` behält alle Zeilen der linken Tabelle.
+
+    - [x] Eine Zeile mit `Sanitz` und `NULL` als Bauwerkstyp
+    - [ ] Keine Zeile, Sanitz fällt heraus
+    - [ ] Eine Zeile mit `Sanitz` und dem leeren Text `''` als Bauwerkstyp
+    - [ ] Eine Fehlermeldung
+
+
+    ### Was bewirkt `Name AS Gemeindename` im `SELECT`?
+
+    - [x] Die Spalte heißt im Ergebnis `Gemeindename`
+    - [ ] Die Spalte `Name` wird in der Tabelle `Gemeinden` dauerhaft umbenannt
+    - [ ] Es werden nur Zeilen mit dem Namen `Gemeindename` ausgewählt
+    - [ ] Die Spalte `Name` wird aus dem Ergebnis entfernt
+
+
+    ### Welche Form hat das Ergebnis von `SELECT SUM(Einwohner) FROM Gemeinden` ohne `GROUP BY`?
+
+    - [x] Eine Tabelle mit einer Zeile und einer Spalte
+    - [ ] Eine Tabelle mit einer Zeile je Gemeinde
+    - [ ] Eine Liste aller Einwohnerzahlen
+    - [ ] Eine Tabelle mit einer Zeile und drei Spalten
+
+
+    ### Was berechnet diese Abfrage?
+    ```sql
+    SELECT MitarbeiterID, Name, AVG(Honorar)
+    FROM Mitarbeiter
+    GROUP BY MitarbeiterID, Name
+    ```
+    *Die Tabelle `Mitarbeiter` enthält eine Zeile je Honorarzahlung.*
+
+    &gt; `GROUP BY` bildet für jede Kombination der genannten Spalten eine Gruppe.
+
+    - [x] Das mittlere Honorar je Mitarbeiter
+    - [ ] Das mittlere Honorar über alle Zeilen als einen einzigen Wert
+    - [ ] Die Summe aller Honorare
+    - [ ] Das höchste Honorar je Mitarbeiter
+
+
+    ### Was liefert diese Abfrage?
+    ```sql
+    SELECT * FROM Gemeinden
+    ORDER BY Einwohner DESC
+    LIMIT 2
+    ```
+
+    &gt; `DESC` sortiert absteigend, `LIMIT 2` behält die ersten zwei Zeilen.
+
+    - [x] Die zwei Gemeinden mit den meisten Einwohnern
+    - [ ] Die zwei Gemeinden mit den wenigsten Einwohnern
+    - [ ] Die ersten zwei gespeicherten Gemeinden, absteigend sortiert
+    - [ ] Alle Gemeinden absteigend sortiert, aber nur die ersten zwei Spalten
+</div>
+</section>
+<section id="referenzen" class="level2">
+<h2 class="anchored" data-anchor-id="referenzen">Referenzen</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-wetscapes2data" class="csl-entry" role="listitem">
+DFG SFB/Transregio 410 WETSCAPES2.0. 2026. <span>„Automated environmental data from rewetted peatlands in Mecklenburg-Vorpommern“</span>. <a href="https://retrieval.wetscapes.uni-rostock.de/">https://retrieval.wetscapes.uni-rostock.de/</a>.
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

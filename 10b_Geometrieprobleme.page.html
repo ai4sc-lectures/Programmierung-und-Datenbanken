@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>Geometriealgorithmen – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed slimcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09a_Rekursion.page.html">Problemklassen</a></li><li class="breadcrumb-item"><a href="./10b_Geometrieprobleme.page.html">Geometriealgorithmen</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#problem-und-abstand" id="toc-problem-und-abstand" class="nav-link" data-scroll-target="#problem-und-abstand">Problem und Abstand</a>
+  <ul class="collapse">
+  <li><a href="#geometrische-fragen-am-weltnaturerbe" id="toc-geometrische-fragen-am-weltnaturerbe" class="nav-link" data-scroll-target="#geometrische-fragen-am-weltnaturerbe">Geometrische Fragen am Weltnaturerbe</a></li>
+  <li><a href="#abstand-zweier-punkte" id="toc-abstand-zweier-punkte" class="nav-link" data-scroll-target="#abstand-zweier-punkte">Abstand zweier Punkte</a></li>
+  <li><a href="#beispiel-abstand-zweier-baustellen" id="toc-beispiel-abstand-zweier-baustellen" class="nav-link" data-scroll-target="#beispiel-abstand-zweier-baustellen">Beispiel – Abstand zweier Baustellen</a></li>
+  <li><a href="#pythagoras-braucht-ebene-koordinaten-in-metern" id="toc-pythagoras-braucht-ebene-koordinaten-in-metern" class="nav-link" data-scroll-target="#pythagoras-braucht-ebene-koordinaten-in-metern">Pythagoras braucht ebene Koordinaten in Metern</a></li>
+  <li><a href="#beispiel-ausdehnung-des-weltnaturerbes" id="toc-beispiel-ausdehnung-des-weltnaturerbes" class="nav-link" data-scroll-target="#beispiel-ausdehnung-des-weltnaturerbes">Beispiel – Ausdehnung des Weltnaturerbes</a></li>
+  </ul></li>
+  <li><a href="#punkt-im-polygon" id="toc-punkt-im-polygon" class="nav-link" data-scroll-target="#punkt-im-polygon">Punkt im Polygon</a>
+  <ul class="collapse">
+  <li><a href="#baustelle-im-weltnaturerbe-ein--und-ausgabe" id="toc-baustelle-im-weltnaturerbe-ein--und-ausgabe" class="nav-link" data-scroll-target="#baustelle-im-weltnaturerbe-ein--und-ausgabe">Baustelle im Weltnaturerbe: Ein- und Ausgabe</a></li>
+  <li><a href="#erste-idee-links-von-allen-kanten" id="toc-erste-idee-links-von-allen-kanten" class="nav-link" data-scroll-target="#erste-idee-links-von-allen-kanten">Erste Idee: links von allen Kanten</a></li>
+  <li><a href="#orientierung-links-rechts-oder-auf-der-linie" id="toc-orientierung-links-rechts-oder-auf-der-linie" class="nav-link" data-scroll-target="#orientierung-links-rechts-oder-auf-der-linie">Orientierung: links, rechts oder auf der Linie</a></li>
+  <li><a href="#beispiel-orientierung" id="toc-beispiel-orientierung" class="nav-link" data-scroll-target="#beispiel-orientierung">Beispiel – Orientierung</a></li>
+  <li><a href="#beispiel-die-idee-scheitert-an-der-einbuchtung" id="toc-beispiel-die-idee-scheitert-an-der-einbuchtung" class="nav-link" data-scroll-target="#beispiel-die-idee-scheitert-an-der-einbuchtung">Beispiel – Die Idee scheitert an der Einbuchtung</a></li>
+  <li><a href="#konvex-und-konkav" id="toc-konvex-und-konkav" class="nav-link" data-scroll-target="#konvex-und-konkav">Konvex und konkav</a></li>
+  <li><a href="#strahltest-schnitte-zählen" id="toc-strahltest-schnitte-zählen" class="nav-link" data-scroll-target="#strahltest-schnitte-zählen">Strahltest: Schnitte zählen</a></li>
+  <li><a href="#streckenschnitt-aus-vier-orientierungen" id="toc-streckenschnitt-aus-vier-orientierungen" class="nav-link" data-scroll-target="#streckenschnitt-aus-vier-orientierungen">Streckenschnitt aus vier Orientierungen</a></li>
+  <li><a href="#beispiel-streckenschnitt" id="toc-beispiel-streckenschnitt" class="nav-link" data-scroll-target="#beispiel-streckenschnitt">Beispiel – Streckenschnitt</a></li>
+  <li><a href="#beispiel-strahltest-am-weltnaturerbe" id="toc-beispiel-strahltest-am-weltnaturerbe" class="nav-link" data-scroll-target="#beispiel-strahltest-am-weltnaturerbe">Beispiel – Strahltest am Weltnaturerbe</a></li>
+  <li><a href="#sonderfälle-strahl-durch-ecken-baustelle-auf-der-grenze" id="toc-sonderfälle-strahl-durch-ecken-baustelle-auf-der-grenze" class="nav-link" data-scroll-target="#sonderfälle-strahl-durch-ecken-baustelle-auf-der-grenze">Sonderfälle: Strahl durch Ecken, Baustelle auf der Grenze</a></li>
+  </ul></li>
+  <li><a href="#messen-am-polygon" id="toc-messen-am-polygon" class="nav-link" data-scroll-target="#messen-am-polygon">Messen am Polygon</a>
+  <ul class="collapse">
+  <li><a href="#abstand-zur-gebietsgrenze" id="toc-abstand-zur-gebietsgrenze" class="nav-link" data-scroll-target="#abstand-zur-gebietsgrenze">Abstand zur Gebietsgrenze</a></li>
+  <li><a href="#beispiel-abstand-der-baustellen-zum-gebiet" id="toc-beispiel-abstand-der-baustellen-zum-gebiet" class="nav-link" data-scroll-target="#beispiel-abstand-der-baustellen-zum-gebiet">Beispiel – Abstand der Baustellen zum Gebiet</a></li>
+  <li><a href="#fläche-des-gebiets-gaußsche-flächenformel" id="toc-fläche-des-gebiets-gaußsche-flächenformel" class="nav-link" data-scroll-target="#fläche-des-gebiets-gaußsche-flächenformel">Fläche des Gebiets: Gaußsche Flächenformel</a></li>
+  <li><a href="#beispiel-fläche-des-weltnaturerbes" id="toc-beispiel-fläche-des-weltnaturerbes" class="nav-link" data-scroll-target="#beispiel-fläche-des-weltnaturerbes">Beispiel – Fläche des Weltnaturerbes</a></li>
+  </ul></li>
+  <li><a href="#hüllen-und-vereinfachen" id="toc-hüllen-und-vereinfachen" class="nav-link" data-scroll-target="#hüllen-und-vereinfachen">Hüllen und Vereinfachen</a>
+  <ul class="collapse">
+  <li><a href="#viele-baustellen-viele-gebiete-bounding-box" id="toc-viele-baustellen-viele-gebiete-bounding-box" class="nav-link" data-scroll-target="#viele-baustellen-viele-gebiete-bounding-box">Viele Baustellen, viele Gebiete: Bounding Box</a></li>
+  <li><a href="#beispiel-vorfilter-mit-der-bounding-box" id="toc-beispiel-vorfilter-mit-der-bounding-box" class="nav-link" data-scroll-target="#beispiel-vorfilter-mit-der-bounding-box">Beispiel – Vorfilter mit der Bounding Box</a></li>
+  <li><a href="#konvexe-hülle-des-gebiets" id="toc-konvexe-hülle-des-gebiets" class="nav-link" data-scroll-target="#konvexe-hülle-des-gebiets">Konvexe Hülle des Gebiets</a></li>
+  <li><a href="#beispiel-hülle-des-weltnaturerbes" id="toc-beispiel-hülle-des-weltnaturerbes" class="nav-link" data-scroll-target="#beispiel-hülle-des-weltnaturerbes">Beispiel – Hülle des Weltnaturerbes</a></li>
+  <li><a href="#grenze-vereinfachen-douglas-peucker" id="toc-grenze-vereinfachen-douglas-peucker" class="nav-link" data-scroll-target="#grenze-vereinfachen-douglas-peucker">Grenze vereinfachen: Douglas-Peucker</a></li>
+  <li><a href="#beispiel-grenze-des-weltnaturerbes-vereinfachen" id="toc-beispiel-grenze-des-weltnaturerbes-vereinfachen" class="nav-link" data-scroll-target="#beispiel-grenze-des-weltnaturerbes-vereinfachen">Beispiel – Grenze des Weltnaturerbes vereinfachen</a></li>
+  <li><a href="#ergebnis-grenze-vor-und-nach-der-vereinfachung" id="toc-ergebnis-grenze-vor-und-nach-der-vereinfachung" class="nav-link" data-scroll-target="#ergebnis-grenze-vor-und-nach-der-vereinfachung">Ergebnis – Grenze vor und nach der Vereinfachung</a></li>
+  </ul></li>
+  <li><a href="#geometrische-algorithmen-mit-ki" id="toc-geometrische-algorithmen-mit-ki" class="nav-link" data-scroll-target="#geometrische-algorithmen-mit-ki">Geometrische Algorithmen mit KI</a>
+  <ul class="collapse">
+  <li><a href="#ki-und-geometrie-das-problem" id="toc-ki-und-geometrie-das-problem" class="nav-link" data-scroll-target="#ki-und-geometrie-das-problem">KI und Geometrie – das Problem</a></li>
+  <li><a href="#ki-und-geometrie-prompting-strategie" id="toc-ki-und-geometrie-prompting-strategie" class="nav-link" data-scroll-target="#ki-und-geometrie-prompting-strategie">KI und Geometrie – Prompting-Strategie</a></li>
+  <li><a href="#schlechter-prompt-1" id="toc-schlechter-prompt-1" class="nav-link" data-scroll-target="#schlechter-prompt-1">Schlechter Prompt</a></li>
+  <li><a href="#guter-prompt-1" id="toc-guter-prompt-1" class="nav-link" data-scroll-target="#guter-prompt-1">Guter Prompt</a></li>
+  <li><a href="#agentischer-arbeitsablauf-geometrie" id="toc-agentischer-arbeitsablauf-geometrie" class="nav-link" data-scroll-target="#agentischer-arbeitsablauf-geometrie">Agentischer Arbeitsablauf: Geometrie</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  <li><a href="#referenzen" id="toc-referenzen" class="nav-link" data-scroll-target="#referenzen">Referenzen</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="10b_Geometrieprobleme.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="10b_Geometrieprobleme.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="10b_Geometrieprobleme.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09a_Rekursion.page.html">Problemklassen</a></li><li class="breadcrumb-item"><a href="./10b_Geometrieprobleme.page.html">Geometriealgorithmen</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Geometriealgorithmen</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/10b_Geometrieprobleme/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>God eternally geometrizes.</p>
+<p>— Plato, überliefert von Plutarch</p>
+</blockquote>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Geometrische Probleme fragen nach Lage, Abstand, Schnitt oder Fläche räumlicher Objekte. Zwei Grundrechnungen auf Punkten, der Abstand nach Pythagoras und die Orientierung eines Punkts zu einer Linie, tragen alle Algorithmen dieser Lektion. Am Beispiel einer Baustelle im Weltnaturerbe-Gebiet „Alte Buchenwälder“ auf Jasmund (Rügen) entwerfen wir daraus Schritt für Schritt den Punkt-in-Polygon-Test und lösen weitere geometrische Fragen mit denselben Bausteinen. Dabei zeigt sich: Ein Algorithmus liefert nur dann richtige Ergebnisse, wenn Repräsentation und Koordinatensystem der Eingabe stimmen.</p>
+</section>
+<section id="problem-und-abstand" class="level2">
+<h2 class="anchored" data-anchor-id="problem-und-abstand">Problem und Abstand</h2>
+<section id="geometrische-fragen-am-weltnaturerbe" class="level3">
+<h3 class="anchored" data-anchor-id="geometrische-fragen-am-weltnaturerbe">Geometrische Fragen am Weltnaturerbe</h3>
+<p>Auf Jasmund (Rügen) schützt die UNESCO alte Buchenwälder als <strong>Weltnaturerbe</strong>. Dort darf nicht gebaut werden. An diesem Beispiel wollen wir verschiedene <strong>geometrische</strong> Problemklassen diskutieren.</p>
+<p>Eine Aufgabe ist geometrisch, wenn die Antwort von Lage, Form oder Abstand abhängt.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Frage</th>
+<th>Problemklasse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Liegt die Baustelle im Gebiet?</td>
+<td>Enthaltensein („liegt in“)</td>
+</tr>
+<tr class="even">
+<td>Wie weit ist sie von der Grenze entfernt?</td>
+<td>Abstand („wie weit“)</td>
+</tr>
+<tr class="odd">
+<td>Kreuzt die Zufahrt die Grenze?</td>
+<td>Schnitt („kreuzt“)</td>
+</tr>
+<tr class="even">
+<td>Wie groß ist das Gebiet?</td>
+<td>Fläche („wie groß“)</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/jasmund_osm.jpg" class="nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:55.0%"></p>
+</figure>
+</div>
+<p>Weltnaturerbe auf Jasmund (dunkelgrün) mit den Baustellen A und B; Karte © OpenStreetMap-Mitwirkende</p>
+<p>Das Gebiet ist die Stubnitz, ein Buchenwald im Nordosten von Rügen und Teil des Weltnaturerbes „Alte Buchenwälder Deutschlands“. Wie in <a href="09b_Algorithmen.page.html">Algorithmen (S09)</a>, wo Baustellen in Rostock schon als Punkte vorkamen, beginnt die Lösung mit der Problemklasse, denn sie bestimmt die Algorithmenfamilie. Für jede der vier Klassen entwickeln wir in dieser Lektion einen Algorithmus, aufgebaut aus wenigen Grundrechnungen auf Punkten. Dieselben Fragen stellen sich im CAD beim Konstruieren und im BIM bei der Kollisionsprüfung von Bauteilen; Netze aus Straßen oder Leitungen verbinden Geometrie mit Graphen (vgl. <a href="10a_Graphprobleme.page.html">Graphprobleme (S10)</a>).</p>
+</section>
+<section id="abstand-zweier-punkte" class="level3">
+<h3 class="anchored" data-anchor-id="abstand-zweier-punkte">Abstand zweier Punkte</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/pythagoras.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p>Die erste Grundrechnung ist der Abstand zweier Punkte. Im Koordinatensystem beschreiben wir jeden Punkt durch seinen Ortsvektor, den Pfeil vom Ursprung zum Punkt. Ziehen wir den Ortsvektor <span class="math inline">\(\vec p\)</span> von <span class="math inline">\(\vec q\)</span> ab, erhalten wir den Differenzvektor <span class="math inline">\(\vec q - \vec p\)</span>, der von P nach Q zeigt. Seine Komponenten sind die Koordinatendifferenzen <span class="math inline">\(\Delta x\)</span> und <span class="math inline">\(\Delta y\)</span>:</p>
+<p><span class="math display">\[\vec q - \vec p = \begin{pmatrix} \Delta x \\ \Delta y \end{pmatrix} = \begin{pmatrix} q_x - p_x \\ q_y - p_y \end{pmatrix}\]</span></p>
+<p>Zeichnen wir sie als Strecken ein, entsteht ein rechtwinkliges Dreieck: Die waagrechte Kathete hat die Länge <span class="math inline">\(\Delta x\)</span>, die senkrechte die Länge <span class="math inline">\(\Delta y\)</span>, und der Differenzvektor selbst ist die Hypotenuse. Der Abstand der Punkte ist also die Länge dieses Vektors. Nach dem Satz des Pythagoras ist ihr Quadrat die Summe der Kathetenquadrate, der Abstand also</p>
+<p><span class="math display">\[d = |\vec q - \vec p| = \sqrt{\Delta x^2 + \Delta y^2}.\]</span></p>
+<p>Dieser Abstand heißt euklidischer Abstand.</p>
+<p>Die Herleitung setzt stillschweigend voraus, dass beide Achsen dieselbe Einheit haben. Nur dann sind die beiden Katheten vergleichbare Längen. Für Koordinaten in Grad ist diese Voraussetzung verletzt, wie der nächste Abschnitt zeigt.</p>
+</section>
+<section id="beispiel-abstand-zweier-baustellen" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-abstand-zweier-baustellen">Beispiel – Abstand zweier Baustellen</h3>
+<div id="0754a52a" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> abstand(p, q):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    dx <span class="op">=</span> q[<span class="dv">0</span>] <span class="op">-</span> p[<span class="dv">0</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    dy <span class="op">=</span> q[<span class="dv">1</span>] <span class="op">-</span> p[<span class="dv">1</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> math.sqrt(dx<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> dy<span class="op">**</span><span class="dv">2</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="99ce79da" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>abstand((<span class="dv">240</span>, <span class="dv">80</span>), (<span class="dv">420</span>, <span class="dv">320</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<pre><code>300.0</code></pre>
+</div>
+</div>
+<div id="54ad7d64" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>math.dist((<span class="dv">240</span>, <span class="dv">80</span>), (<span class="dv">420</span>, <span class="dv">320</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>300.0</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>abstand</code> setzt die Formel direkt um. Für die Punkte P (240, 80) und Q (420, 320) aus dem Diagramm hat der Differenzvektor die Komponenten 180 m und 240 m, der Abstand beträgt 300 m. Die Zahlen sind ein auf das Sechzigfache vergrößertes 3-4-5-Dreieck, deshalb ist das Ergebnis glatt und leicht von Hand nachzuprüfen. Python bringt mit <code>math.dist</code> eine fertige Funktion für denselben Zweck mit.</p>
+</section>
+<section id="pythagoras-braucht-ebene-koordinaten-in-metern" class="level3">
+<h3 class="anchored" data-anchor-id="pythagoras-braucht-ebene-koordinaten-in-metern">Pythagoras braucht ebene Koordinaten in Metern</h3>
+<p>Grenzen und Baustellen liegen meist als GPS-Koordinaten vor: geographische Länge und Breite in Grad. Für Pythagoras sind diese Koordinaten ungeeignet, weil die beiden Achsen unterschiedliche Maßstäbe haben. Ein Grad Breite entspricht überall etwa 111 km. Ein Grad Länge wird zu den Polen hin kürzer, weil die Längenkreise dort zusammenlaufen; auf Jasmund, bei etwa 54,6° nördlicher Breite, ist er nur noch rund 65 km lang. Die Voraussetzung „gleiche Einheit auf beiden Achsen“ ist verletzt.</p>
+<p>Deshalb rechnen wir die Koordinaten vorher mit einer Kartenprojektion in ebene Koordinaten in Metern um. Damit gehört zur Repräsentation einer Geometrie nicht nur ihre Form (Punkt oder Polygon), sondern auch ihre Einheit. Ein korrekter Algorithmus liefert mit Koordinaten in Grad ein falsches Ergebnis, ohne dass eine Fehlermeldung darauf hinweist.</p>
+</section>
+<section id="beispiel-ausdehnung-des-weltnaturerbes" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-ausdehnung-des-weltnaturerbes">Beispiel – Ausdehnung des Weltnaturerbes</h3>
+<div id="01c3f325" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>west <span class="op">=</span> (<span class="fl">13.63890</span>, <span class="fl">54.58278</span>)   <span class="co"># (Länge, Breite) in Grad</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ost <span class="op">=</span> (<span class="fl">13.68127</span>, <span class="fl">54.54295</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="f3c58c59" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(abstand(west, ost) <span class="op">*</span> <span class="fl">111.32</span>, <span class="dv">1</span>)   <span class="co"># km, falsch</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>6.5</code></pre>
+</div>
+</div>
+<div id="0c296e98" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(abstand(nach_metern(west), nach_metern(ost)) <span class="op">/</span> <span class="dv">1000</span>, <span class="dv">1</span>)   <span class="co"># km</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>5.2</code></pre>
+</div>
+</div>
+<p>Der westlichste Grenzpunkt liegt im Norden des Gebiets, der östlichste im Süden; sie liegen 0,042° Länge und 0,040° Breite auseinander. Wenden wir <code>abstand</code> direkt auf die Gradwerte an und rechnen mit 111,32 km pro Grad um, erhalten wir 6,5 km. Rechnen wir die Punkte vorher in ebene Meter um, liefert dieselbe Funktion 5,2 km. Der Fehler von 25 % kommt nicht aus dem Algorithmus, sondern aus der Eingabe: Ein Grad Länge ist hier nur rund 65 km lang.</p>
+<p>Die Umrechnung übernimmt die Funktion <code>nach_metern</code>. Sie nutzt die Bibliothek <code>pyproj</code> mit der Kartenprojektion, die für Mecklenburg-Vorpommern üblich ist; die Einzelheiten der Projektion brauchen wir für die Algorithmen nicht. Wichtig ist nur, dass die Koordinaten vor jeder Abstands- oder Flächenrechnung in Metern vorliegen und die Reihenfolge (Länge, Breite) stimmt. Alle weiteren Rechnungen am Weltnaturerbe verwenden ebene Koordinaten in Metern.</p>
+</section>
+</section>
+<section id="punkt-im-polygon" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="punkt-im-polygon">Punkt im Polygon</h2>
+<section id="baustelle-im-weltnaturerbe-ein--und-ausgabe" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="baustelle-im-weltnaturerbe-ein--und-ausgabe">Baustelle im Weltnaturerbe: Ein- und Ausgabe</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>baustelle <span class="op">=</span> (x, y)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>gebiet <span class="op">=</span> [(x0, y0), (x1, y1), ..., (xn, yn)]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> im_polygon(baustelle, gebiet) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/gebiet_daten.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:36.0%"></p>
+</figure>
+</div>
+<div id="667f22c0" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nach_lokal(punkt_grad):   <span class="co"># Meter ab der Südwestecke</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> nach_metern(punkt_grad)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">round</span>(x <span class="op">-</span> <span class="dv">412_000</span>), <span class="bu">round</span>(y <span class="op">-</span> <span class="dv">6_043_900</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="15d900e7" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>nach_lokal((<span class="fl">13.667189</span>, <span class="fl">54.553284</span>))   <span class="co"># Baustelle A in Grad</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<pre><code>(1800, 2000)</code></pre>
+</div>
+</div>
+<div class="slide-ref-cites">
+<!-- slide_ref: osmjasmund -->
+<p><span class="citation" data-cites="osmjasmund">(<a href="#ref-osmjasmund" role="doc-biblioref">OpenStreetMap-Mitwirkende 2026</a>)</span></p>
+</div>
+
+<div class="no-row-height column-margin column-container"><div class="margin-aside">
+<p>Grenze: © OpenStreetMap-Mitwirkende, ODbL</p>
+</div></div><p>Wie entscheidet ein Programm, ob die Baustelle im Weltnaturerbe liegt? Auf der Karte sieht man es sofort. Ein Programm sieht aber keine Karte, sondern nur Zahlen: Koordinaten eines Punkts und die Eckpunkte eines Vielecks. Wie es aus diesen Zahlen die Antwort berechnet, entwickeln wir in diesem Abschnitt.</p>
+<p>Bevor wir einen Algorithmus entwerfen, legen wir Ein- und Ausgabe fest. Die Baustelle ist ein Punkt mit zwei Koordinaten. Das Weltnaturerbe-Gebiet ist ein Polygon, also ein Vieleck, das wir als geordnete Liste seiner Eckpunkte speichern; die letzte Kante führt vom letzten Punkt zurück zum ersten. Die Ausgabe ist ein Wahrheitswert. Diese Darstellung von Objekten durch ihre Umrisse heißt Vektordarstellung; die Alternative, den Raum in gleich große Zellen zu teilen, behandeln wir in <a href="11a_Raster_Simulation.page.html">Rasterprobleme (S11)</a>.</p>
+<p>Für alle Rechnungen verwenden wir das Teilgebiet Jasmund des UNESCO-Weltnaturerbes „Alte Buchenwälder Deutschlands“ auf Rügen, den Buchenwald der Stubnitz. Seine Grenze stammt aus OpenStreetMap <span class="citation" data-cites="osmjasmund">(<a href="#ref-osmjasmund" role="doc-biblioref">OpenStreetMap-Mitwirkende 2026</a>)</span>. Sie umschließt nur Land, ohne Löcher, und ist deshalb ein einfaches Polygon. Das Diagramm zeigt genau diese Eingabedaten: 238 Eckpunkte und die Baustelle A bei (1800, 2000). Die Eckpunkte sind in ebene Koordinaten in Metern umgerechnet und auf einen Ursprung nahe der Südwestecke des Gebiets verschoben, damit die Zahlen handlich bleiben. Die Funktion <code>nach_lokal</code> macht beides für einen einzelnen Punkt: Sie rechnet ihn mit <code>nach_metern</code> in Meter um und zieht den Ursprung ab. Die Baustelle A bei 13,667189° Länge und 54,553284° Breite liegt damit bei (1800, 2000), also 1800 m östlich und 2000 m nördlich des Ursprungs. Alle Koordinaten in diesem Abschnitt sind solche Meterangaben.</p>
+<p>Die Signatur <code>im_polygon(baustelle, gebiet) -&gt; bool</code> ist zunächst nur eine Schablone. Wie die Funktion arbeitet, entwickeln wir jetzt Schritt für Schritt.</p>
+</section>
+<section id="erste-idee-links-von-allen-kanten" class="level3">
+<h3 class="anchored" data-anchor-id="erste-idee-links-von-allen-kanten">Erste Idee: links von allen Kanten</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/gebiet_kanten.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:41.0%"></p>
+</figure>
+</div>
+<p>Eine erste Idee für den Test: Laufen die Ecken des Gebiets gegen den Uhrzeigersinn, liegt das Innere links der Kante, wenn wir in Laufrichtung blicken. Eine Baustelle läge also im Gebiet, wenn sie links von allen Kanten liegt. Wie wir „links“ berechnen, zeigt der nächste Abschnitt. Der Algorithmus prüft jede Kante einmal und bricht ab, sobald eine Kante die Baustelle rechts von sich hat. Das ist eine vollständige Suche; der Aufwand wächst linear mit der Zahl <span class="math inline">\(n\)</span> der Kanten.</p>
+</section>
+<section id="orientierung-links-rechts-oder-auf-der-linie" class="level3">
+<h3 class="anchored" data-anchor-id="orientierung-links-rechts-oder-auf-der-linie">Orientierung: links, rechts oder auf der Linie</h3>
+<video poster="images/10b_Geometrieprobleme/manim_orientierung_normale_last.png" autoplay="" muted="" playsinline="" style="display:block;width:100%"><source src="images/10b_Geometrieprobleme/manim_orientierung_normale.webm" type="video/webm"><source src="images/10b_Geometrieprobleme/manim_orientierung_normale.mp4" type="video/mp4"></video>
+<p>Für die Idee brauchen wir eine Rechnung, die beantwortet, auf welcher Seite einer Linie ein Punkt liegt. Das ist die zweite Grundrechnung neben dem Abstand. Die Linie hat die Richtung <span class="math inline">\(\vec u = b - a\)</span>. Drehen wir diesen Vektor um 90° nach links, erhalten wir die Normale <span class="math inline">\(\vec n = (-u_y, u_x)\)</span>: Sie steht senkrecht auf der Linie und zeigt auf deren linke Seite, in Blickrichtung von <span class="math inline">\(a\)</span> nach <span class="math inline">\(b\)</span>. Für die Linie von <span class="math inline">\(a = (1, 1)\)</span> nach <span class="math inline">\(b = (5, 2)\)</span> ist <span class="math inline">\(\vec u = (4, 1)\)</span> und <span class="math inline">\(\vec n = (-1, 4)\)</span>.</p>
+<p>Den Punkt <span class="math inline">\(c\)</span> beschreiben wir durch den Vektor <span class="math inline">\(\vec v = c - a\)</span> vom Linienanfang zum Punkt. Das Skalarprodukt <span class="math inline">\(\vec n \cdot \vec v\)</span> misst, wie weit <span class="math inline">\(\vec v\)</span> in Richtung der Normalen zeigt. Ist es positiv, liegt <span class="math inline">\(c\)</span> auf der Seite, in die die Normale zeigt, also links. Ist es negativ, liegt <span class="math inline">\(c\)</span> rechts, und ist es null, steht <span class="math inline">\(\vec v\)</span> senkrecht auf der Normalen, und <span class="math inline">\(c\)</span> liegt genau auf der Geraden durch <span class="math inline">\(a\)</span> und <span class="math inline">\(b\)</span>. Für <span class="math inline">\(c = (2, 4)\)</span> ist <span class="math inline">\(\vec v = (1, 3)\)</span> und <span class="math inline">\(\vec n \cdot \vec v = -1 \cdot 1 + 4 \cdot 3 = 11\)</span>; der Punkt liegt links.</p>
+<p>Schreiben wir das Skalarprodukt aus, entsteht die Formel der Orientierung:</p>
+<p><span class="math display">\[\vec n \cdot \vec v = -u_y\,v_x + u_x\,v_y = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x) = o(a, b, c)\]</span></p>
+<p>Dieselbe Zahl heißt auch zweidimensionales Kreuzprodukt der Vektoren <span class="math inline">\(\vec u\)</span> und <span class="math inline">\(\vec v\)</span>. Die Rechnung braucht nur Multiplikationen und Subtraktionen, keinen Winkel und keine Division. Sie ist deshalb schnell und hat keine Sonderfälle wie senkrechte Linien. Alle folgenden Algorithmen bauen auf ihr auf.</p>
+</section>
+<section id="beispiel-orientierung" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-orientierung">Beispiel – Orientierung</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/seite.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<div id="64dea04e" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> orientierung(a, b, c):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (b[<span class="dv">0</span>] <span class="op">-</span> a[<span class="dv">0</span>]) <span class="op">*</span> (c[<span class="dv">1</span>] <span class="op">-</span> a[<span class="dv">1</span>]) <span class="op">-</span> (b[<span class="dv">1</span>] <span class="op">-</span> a[<span class="dv">1</span>]) <span class="op">*</span> (c[<span class="dv">0</span>] <span class="op">-</span> a[<span class="dv">0</span>])</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="b601fb6e" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>orientierung((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">4</span>, <span class="dv">0</span>), (<span class="dv">2</span>, <span class="dv">3</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<pre><code>12</code></pre>
+</div>
+</div>
+<div id="74148110" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>orientierung((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">4</span>, <span class="dv">0</span>), (<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<pre><code>-4</code></pre>
+</div>
+</div>
+<div id="d52acedc" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>orientierung((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">4</span>, <span class="dv">0</span>), (<span class="dv">6</span>, <span class="dv">0</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="25">
+<pre><code>0</code></pre>
+</div>
+</div>
+<p>Für die waagrechte Linie von (0, 0) nach (4, 0) liegt der Punkt (2, 3) oberhalb, in Blickrichtung also links; die Orientierung ist +12. Der Punkt (2, −1) liegt rechts, die Orientierung ist −4. Der Punkt (6, 0) liegt auf der Verlängerung der Linie, die Orientierung ist 0. Der Betrag hat eine anschauliche Bedeutung: Er ist die doppelte Fläche des Dreiecks aus den drei Punkten. Für (2, 3) ist das Dreieck 4 breit und 3 hoch, also 6 groß, und das Doppelte ist 12. Diese Eigenschaft nutzen wir später für die Flächenberechnung.</p>
+</section>
+<section id="beispiel-die-idee-scheitert-an-der-einbuchtung" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-die-idee-scheitert-an-der-einbuchtung">Beispiel – Die Idee scheitert an der Einbuchtung</h3>
+<div id="cdee3245" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> links_von_allen(p, polygon):</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(polygon)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> orientierung(polygon[i], polygon[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n], p) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">True</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="b252f26d" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(gebiet)   <span class="co"># Eckpunkte</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="31">
+<pre><code>238</code></pre>
+</div>
+</div>
+<div id="319f865e" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>links_von_allen((<span class="dv">1800</span>, <span class="dv">2000</span>), gebiet)   <span class="co"># A</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="32">
+<pre><code>False</code></pre>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/gebiet_konvex.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:50.0%"></p>
+</figure>
+</div>
+<p>Die Grenze liegt als Liste <code>gebiet</code> von Punkten vor; sie hat 238 Eckpunkte. Im Hintergrund wird sie aus einer Datei geladen; wie Python Dateien liest und schreibt, behandeln wir in <a href="12a_Datenhaltung.page.html">Datenhaltung (S12)</a>. Die Funktion <code>links_von_allen</code> läuft über alle Kanten. Der Ausdruck <code>(i + 1) % n</code> liefert für die letzte Ecke den Index 0 und schließt damit das Polygon, ohne dass der erste Punkt in der Liste wiederholt werden muss.</p>
+<p>Die Baustelle A bei (1800, 2000) liegt mitten im Hauptteil des Gebiets. Trotzdem meldet <code>links_von_allen</code> den Wert <code>False</code>. Im Westen hat das Gebiet eine große Einbuchtung. Die Kante an deren Südende läuft nach Westen, das Gebiet liegt südlich von ihr; A liegt nördlich und damit rechts dieser Kante, ebenso rechts weiterer Kanten am Nordwestarm. Die Idee setzt stillschweigend voraus, dass das Polygon keine Einbuchtungen hat. Wir brauchen einen Algorithmus, der für jedes Polygon gilt.</p>
+</section>
+<section id="konvex-und-konkav" class="level3">
+<h3 class="anchored" data-anchor-id="konvex-und-konkav">Konvex und konkav</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/konvex_konkav.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:82.0%"></p>
+</figure>
+</div>
+<p>Woran ist die erste Idee gescheitert? Ein Polygon heißt konvex, wenn die Verbindungsstrecke zweier beliebiger Punkte im Polygon vollständig im Polygon bleibt. Ein Fünfeck ohne Einbuchtungen ist konvex. Das Gebiet auf Jasmund ist es nicht: Die Verbindung von einem Punkt im Nordwestarm zu einem Punkt im Süden führt über die westliche Einbuchtung und damit aus dem Gebiet hinaus. Solche Polygone heißen konkav. Sie haben mindestens eine eingeknickte Ecke (Fachbegriff: einspringende Ecke), an der der Innenwinkel größer als 180° ist.</p>
+<p>Auch diese Eigenschaft prüfen wir mit der Orientierung. Laufen die Ecken gegen den Uhrzeigersinn, knicken die Kanten bei einem konvexen Polygon an jeder Ecke nach links ab; die Orientierung aus drei aufeinanderfolgenden Ecken ist überall positiv. An einer eingeknickten Ecke knicken sie nach rechts ab, und die Orientierung wird negativ:</p>
+<div id="059d7704" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eingeknickte_ecken(polygon):</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(polygon)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [polygon[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> orientierung(polygon[i], polygon[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n], polygon[(i <span class="op">+</span> <span class="dv">2</span>) <span class="op">%</span> n]) <span class="op">&lt;=</span> <span class="dv">0</span>]</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="496777e7" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(eingeknickte_ecken(gebiet))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="34">
+<pre><code>124</code></pre>
+</div>
+</div>
+<p>Mehr als die Hälfte der 238 Ecken ist eingeknickt. Natürliche Grenzen wie diese sind in der Regel stark konkav. Die Idee „links von allen Kanten“ ist deshalb nur für konvexe Polygone ein korrekter Algorithmus.</p>
+</section>
+<section id="strahltest-schnitte-zählen" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="strahltest-schnitte-zählen">Strahltest: Schnitte zählen</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/strahl_idee.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:50.0%"></p>
+</figure>
+</div>
+<div class="slide-ref-cites">
+<!-- slide_ref: shimrat1962pip -->
+<p><span class="citation" data-cites="shimrat1962pip">(<a href="#ref-shimrat1962pip" role="doc-biblioref">Shimrat 1962</a>)</span></p>
+</div>
+
+<div class="no-row-height column-margin column-container"><div class="margin-aside">
+<p>Shimrat 1962; Sonderfälle: Hormann &amp; Agathos 2001</p>
+</div></div><p>Der Strahltest (en. <em>ray casting</em>) löst das Problem für jedes Polygon <span class="citation" data-cites="shimrat1962pip">(<a href="#ref-shimrat1962pip" role="doc-biblioref">Shimrat 1962</a>)</span>. Wir schicken vom Punkt einen Strahl in eine feste Richtung, etwa nach rechts, und zählen, wie oft er die Kanten des Polygons schneidet. Jeder Schnitt wechselt zwischen innen und außen. Ein Punkt außerhalb des Polygons kreuzt die Grenze auf dem Weg nach rechts gleich oft hinein wie hinaus, also geradzahlig oft. Ein Punkt innerhalb kreuzt sie einmal mehr hinaus als hinein. Für die Baustelle A liefern drei Strahlen in verschiedene Richtungen 1, 3 und 3 Schnittpunkte, also immer eine ungerade Zahl: A liegt innen.</p>
+<p>Für jede Kante brauchen wir also einen Test, ob der Strahl sie schneidet. Wie wir für zwei Strecken entscheiden, ob sie sich schneiden, zeigt der folgende Abschnitt. Wie bei der ersten Idee prüfen wir jede Kante einmal; der Aufwand bleibt linear.</p>
+</section>
+<section id="streckenschnitt-aus-vier-orientierungen" class="level3">
+<h3 class="anchored" data-anchor-id="streckenschnitt-aus-vier-orientierungen">Streckenschnitt aus vier Orientierungen</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/orientierung.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p>Wie entscheiden wir, ob sich zwei Strecken schneiden? Endet die eine Strecke knapp neben der anderen, ist das mit bloßem Auge kaum zu erkennen; ein Programm braucht ohnehin eine Rechnung. Die Antwort liefert die Orientierung aus dem vorigen Abschnitt: Sie ist der Baustein, aus dem sich der Streckenschnitt zusammensetzt. Der Strahltest braucht ihn für jede Kante des Gebiets. Zwei Strecken kreuzen sich genau dann, wenn die beiden Endpunkte jeder Strecke auf verschiedenen Seiten der jeweils anderen liegen. Verschiedene Seiten bedeuten Orientierungen mit verschiedenem Vorzeichen, und das erkennen wir daran, dass ihr Produkt negativ ist. Im Diagramm hat <span class="math inline">\(p_1\)</span> bezüglich <span class="math inline">\(q_1 \to q_2\)</span> die Orientierung −100, <span class="math inline">\(p_2\)</span> die Orientierung +100. Vier Orientierungen genügen also, ohne Geradengleichung und ohne Division.</p>
+</section>
+<section id="beispiel-streckenschnitt" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-streckenschnitt">Beispiel – Streckenschnitt</h3>
+<div id="e87fde1b" class="cell" data-execution_count="39">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> schneiden(p1, p2, q1, q2):</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    d1 <span class="op">=</span> orientierung(q1, q2, p1)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    d2 <span class="op">=</span> orientierung(q1, q2, p2)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    d3 <span class="op">=</span> orientierung(p1, p2, q1)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    d4 <span class="op">=</span> orientierung(p1, p2, q2)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d1 <span class="op">*</span> d2 <span class="op">&lt;</span> <span class="dv">0</span> <span class="kw">and</span> d3 <span class="op">*</span> d4 <span class="op">&lt;</span> <span class="dv">0</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="ea2bb87f" class="cell" data-execution_count="40">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>schneiden((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">10</span>, <span class="dv">10</span>), (<span class="dv">0</span>, <span class="dv">10</span>), (<span class="dv">10</span>, <span class="dv">0</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="39">
+<pre><code>True</code></pre>
+</div>
+</div>
+<div id="560e07e9" class="cell" data-execution_count="41">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>schneiden((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">10</span>, <span class="dv">10</span>), (<span class="dv">0</span>, <span class="dv">12</span>), (<span class="dv">10</span>, <span class="dv">11</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="40">
+<pre><code>False</code></pre>
+</div>
+</div>
+<p>Die beiden Diagonalen aus dem Diagramm kreuzen sich, die Funktion liefert <code>True</code>. Die Strecke von (0, 12) nach (10, 11) verläuft vollständig oberhalb der Diagonale von (0, 0) nach (10, 10); beide Endpunkte liegen auf derselben Seite, das Produkt <code>d1 * d2</code> ist positiv, und die Funktion liefert <code>False</code>. Berührt eine Strecke die andere nur mit einem Endpunkt, ist eine Orientierung null; diese Kurzform meldet dann keinen Schnitt. Eine vollständige Implementierung behandelt diesen Fall gesondert.</p>
+</section>
+<section id="beispiel-strahltest-am-weltnaturerbe" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-strahltest-am-weltnaturerbe">Beispiel – Strahltest am Weltnaturerbe</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/gebiet_strahl.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:45.0%"></p>
+</figure>
+</div>
+<div id="fd2b5835" class="cell" data-execution_count="45">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> im_polygon(p, polygon):</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> p</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    innen <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(polygon)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>        x1, y1 <span class="op">=</span> polygon[i]</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>        x2, y2 <span class="op">=</span> polygon[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n]</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (y1 <span class="op">&gt;</span> y) <span class="op">!=</span> (y2 <span class="op">&gt;</span> y):</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>            xs <span class="op">=</span> x1 <span class="op">+</span> (y <span class="op">-</span> y1) <span class="op">*</span> (x2 <span class="op">-</span> x1) <span class="op">/</span> (y2 <span class="op">-</span> y1)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> xs <span class="op">&gt;</span> x:</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>                innen <span class="op">=</span> <span class="kw">not</span> innen</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> innen</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="daf530f0" class="cell" data-execution_count="46">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="dv">1800</span>, <span class="dv">2000</span>), gebiet)   <span class="co"># A</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="45">
+<pre><code>True</code></pre>
+</div>
+</div>
+<div id="0f03e5f6" class="cell" data-execution_count="47">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="dv">700</span>, <span class="dv">2000</span>), gebiet)    <span class="co"># B in der Einbuchtung</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="46">
+<pre><code>False</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>im_polygon</code> läuft wie <code>links_von_allen</code> einmal über alle 238 Kanten. Für jede Kante braucht sie einen Streckenschnitt mit dem Strahl. Weil der Strahl waagrecht verläuft, vereinfacht sich der Test aus <code>schneiden</code>: Eine Kante schneidet den Strahl, wenn ihre beiden Endpunkte auf verschiedenen Seiten der Höhe <span class="math inline">\(y\)</span> liegen und der Schnittpunkt rechts vom Punkt liegt. Die Bedingung <code>(y1 &gt; y) != (y2 &gt; y)</code> ist wahr, wenn genau ein Endpunkt der Kante oberhalb der Baustelle liegt; dann überspannt die Kante die Höhe des Strahls. Die Variable <code>xs</code> ist die x-Koordinate, an der die Kante diese Höhe erreicht. Liegt sie rechts der Baustelle, trifft der Strahl die Kante, und <code>innen</code> wechselt seinen Wert.</p>
+<p>Der Strahl von A trifft die Grenze einmal, an der Ostseite des Gebiets. Ein Schnitt ist eine ungerade Anzahl, A liegt also innen; anders als bei der ersten Idee stimmt das Ergebnis. Die Baustelle B liegt in der westlichen Einbuchtung, auf derselben Höhe; ihr Strahl tritt an der Westgrenze in das Gebiet ein und an der Ostgrenze wieder aus, also zweimal, und B liegt außen.</p>
+</section>
+<section id="sonderfälle-strahl-durch-ecken-baustelle-auf-der-grenze" class="level3">
+<h3 class="anchored" data-anchor-id="sonderfälle-strahl-durch-ecken-baustelle-auf-der-grenze">Sonderfälle: Strahl durch Ecken, Baustelle auf der Grenze</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/sonderfall_ecke.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/sonderfall_grenze.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<p>Ein Algorithmus ist erst fertig, wenn seine Sonderfälle geklärt sind; eine ausführliche Behandlung für beliebige Polygone geben Hormann und Agathos <span class="citation" data-cites="hormann2001pip">(<a href="#ref-hormann2001pip" role="doc-biblioref">Hormann und Agathos 2001</a>)</span>. Der erste Sonderfall entsteht, wenn der Strahl genau durch eine Ecke läuft. Bei einer Baustelle auf der Höhe <span class="math inline">\(y = 1520{,}2\)</span> verläuft der Strahl durch die Ecke (2510,8; 1520,2) der Ostgrenze. Würden wir die Ecke für beide angrenzenden Kanten zählen, wäre das Ergebnis falsch. Die Bedingung <code>(y1 &gt; y) != (y2 &gt; y)</code> vermeidet das: Ein Endpunkt genau auf der Höhe <span class="math inline">\(y\)</span> zählt als „unterhalb“. Läuft die Grenze durch die Ecke hindurch, liegt der eine Nachbar oberhalb und der andere unterhalb, und genau eine der beiden Kanten zählt. Berührt der Strahl die Ecke nur, weil die Grenze dort umkehrt, zählen beide Kanten oder keine; die Anzahl bleibt gerade, wie es für eine bloße Berührung richtig ist. Im Beispiel läuft die Grenze hindurch, und das Ergebnis ist richtig: Die Baustelle liegt innen.</p>
+<div id="a5a34c26" class="cell" data-execution_count="48">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="dv">1500</span>, <span class="fl">1520.2</span>), gebiet)   <span class="co"># Strahl durch eine Ecke</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="47">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>Der zweite Sonderfall ist eine Baustelle genau auf der Grenze. Hier hängt das Ergebnis davon ab, wo sie liegt: Für die westlichste Ecke, an der Spitze des Nordwestarms, meldet der Test „innen“, für die östlichste Ecke „außen“:</p>
+<div id="87c7c509" class="cell" data-execution_count="49">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="fl">34.0</span>, <span class="fl">5316.7</span>), gebiet)   <span class="co"># Grenzpunkt im Westen</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="48">
+<pre><code>True</code></pre>
+</div>
+</div>
+<div id="e1fb7b34" class="cell" data-execution_count="50">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="fl">2688.9</span>, <span class="fl">832.9</span>), gebiet)   <span class="co"># Grenzpunkt im Osten</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="49">
+<pre><code>False</code></pre>
+</div>
+</div>
+<p>Der Grund liegt in der Richtung des Strahls. Vom westlichsten Punkt läuft er durch das Gebiet und tritt im Osten einmal aus; eine ungerade Anzahl bedeutet „innen“. Vom östlichsten Punkt läuft er sofort ins Freie und schneidet keine Kante; null ist gerade, also „außen“. Das ist kein Programmierfehler, sondern eine Frage, die der Algorithmus nicht entscheiden kann: Gehört die Grenze zum Gebiet oder nicht? Diese Entscheidung treffen wir fachlich und prüfen die Grenze vorher eigens, mit dem Abstand zur Grenze aus dem nächsten Abschnitt.</p>
+</section>
+</section>
+<section id="messen-am-polygon" class="level2">
+<h2 class="anchored" data-anchor-id="messen-am-polygon">Messen am Polygon</h2>
+<section id="abstand-zur-gebietsgrenze" class="level3">
+<h3 class="anchored" data-anchor-id="abstand-zur-gebietsgrenze">Abstand zur Gebietsgrenze</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/punkt_strecke.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p>Liegt eine Baustelle außerhalb, ist die nächste Frage: Wie weit ist sie vom Gebiet entfernt? Der Abstand zu einer Kante ist nicht einfach das Lot, denn eine Kante hat Anfang und Ende. Wir projizieren den Punkt zuerst auf die Gerade durch die Kante. Der Parameter</p>
+<p><span class="math display">\[t = \frac{(p - a) \cdot (b - a)}{|b - a|^2}\]</span></p>
+<p>aus dem Skalarprodukt gibt an, wo der Lotfußpunkt <span class="math inline">\(a + t\,(b - a)\)</span> liegt: <span class="math inline">\(t = 0\)</span> ist der Anfangspunkt <span class="math inline">\(a\)</span>, <span class="math inline">\(t = 1\)</span> der Endpunkt <span class="math inline">\(b\)</span>. Liegt <span class="math inline">\(t\)</span> außerhalb von <span class="math inline">\([0, 1]\)</span>, fällt das Lot neben die Kante, und der nächste Punkt ist der nähere Endpunkt. Im Diagramm liegt das Lot von <span class="math inline">\(p_1\)</span> auf der Kante, der Abstand ist 4. Das Lot von <span class="math inline">\(p_2\)</span> läge hinter <span class="math inline">\(b\)</span>; der nächste Punkt ist <span class="math inline">\(b\)</span> selbst, und der Abstand ist <span class="math inline">\(\sqrt{2^2 + 3^2} \approx 3{,}61\)</span>, wieder nach Pythagoras.</p>
+<p>Der Abstand zum ganzen Gebiet ist das Minimum der Abstände zu allen Kanten. Auch das ist eine vollständige Suche über alle Kanten.</p>
+</section>
+<section id="beispiel-abstand-der-baustellen-zum-gebiet" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-abstand-der-baustellen-zum-gebiet">Beispiel – Abstand der Baustellen zum Gebiet</h3>
+<div id="837d77fc" class="cell" data-execution_count="54">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fusspunkt(p, a, b):</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    abx, aby <span class="op">=</span> b[<span class="dv">0</span>] <span class="op">-</span> a[<span class="dv">0</span>], b[<span class="dv">1</span>] <span class="op">-</span> a[<span class="dv">1</span>]</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> ((p[<span class="dv">0</span>] <span class="op">-</span> a[<span class="dv">0</span>]) <span class="op">*</span> abx <span class="op">+</span> (p[<span class="dv">1</span>] <span class="op">-</span> a[<span class="dv">1</span>]) <span class="op">*</span> aby) <span class="op">/</span> (abx<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> aby<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="bu">min</span>(<span class="dv">1</span>, t))</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (a[<span class="dv">0</span>] <span class="op">+</span> t <span class="op">*</span> abx, a[<span class="dv">1</span>] <span class="op">+</span> t <span class="op">*</span> aby)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> abstand_zur_grenze(p, polygon):</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(polygon)</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(abstand(p, fusspunkt(p, polygon[i], polygon[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n]))</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="0a520d96" class="cell" data-execution_count="55">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(abstand_zur_grenze((<span class="dv">700</span>, <span class="dv">2000</span>), gebiet), <span class="dv">1</span>)   <span class="co"># B, Meter</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="54">
+<pre><code>287.5</code></pre>
+</div>
+</div>
+<div id="01249f0c" class="cell" data-execution_count="56">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>abstand_zur_grenze((<span class="fl">2688.9</span>, <span class="fl">832.9</span>), gebiet)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="55">
+<pre><code>0.0</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>fusspunkt</code> berechnet <span class="math inline">\(t\)</span>, begrenzt es mit <code>max(0, min(1, t))</code> auf die Kante und gibt den Fußpunkt zurück. <code>abstand_zur_grenze</code> misst mit unserer Funktion <code>abstand</code> zu den Fußpunkten aller 238 Kanten und nimmt das Minimum. Die Baustelle B in der westlichen Einbuchtung liegt 287,5 m von der Grenze des Weltnaturerbes entfernt.</p>
+<p>Damit lösen wir auch den offenen Sonderfall aus dem Strahltest. Bevor wir <code>im_polygon</code> aufrufen, prüfen wir, ob der Abstand zur Grenze null ist; bei gemessenen Daten genügt es, wenn er kleiner als die Messgenauigkeit ist. Für den Grenzpunkt im Osten ist er null; wir melden „auf der Grenze“ und überlassen die Entscheidung, ob die Grenze zum Gebiet gehört, der fachlichen Regel statt dem Zufall der Kantenlage.</p>
+</section>
+<section id="fläche-des-gebiets-gaußsche-flächenformel" class="level3">
+<h3 class="anchored" data-anchor-id="fläche-des-gebiets-gaußsche-flächenformel">Fläche des Gebiets: Gaußsche Flächenformel</h3>
+<video poster="images/10b_Geometrieprobleme/manim_gauss_flaeche_last.png" autoplay="" muted="" playsinline="" style="display:block;width:100%"><source src="images/10b_Geometrieprobleme/manim_gauss_flaeche.webm" type="video/webm"><source src="images/10b_Geometrieprobleme/manim_gauss_flaeche.mp4" type="video/mp4"></video>
+<p>Beim Orientierungsbeispiel haben wir gesehen, dass der Betrag der Orientierung die doppelte Fläche des Dreiecks aus drei Punkten ist. Die Gaußsche Flächenformel nutzt das:</p>
+<p><span class="math display">\[A = \frac{1}{2}\sum_{i=0}^{n-1} \left(x_i\,y_{i+1} - x_{i+1}\,y_i\right), \quad P_n = P_0\]</span></p>
+<p>Jeder Summand <span class="math inline">\(x_i\,y_{i+1} - x_{i+1}\,y_i\)</span> ist die Orientierung des Dreiecks aus dem Ursprung und der Kante <span class="math inline">\(P_i \to P_{i+1}\)</span>. Summieren wir diese vorzeichenbehafteten Dreiecksflächen über alle Kanten, heben sich die Teile außerhalb des Polygons auf, und es bleibt die doppelte Polygonfläche. Die letzte Kante führt vom letzten Punkt zurück zum ersten.</p>
+<p>Die Animation zeigt das an einem Fünfeck <span class="math inline">\(P_0\)</span> bis <span class="math inline">\(P_4\)</span>, gegen den Uhrzeigersinn umlaufen. Die Kanten auf der vom Ursprung abgewandten Seite, <span class="math inline">\(P_1 \to P_2\)</span>, <span class="math inline">\(P_2 \to P_3\)</span> und <span class="math inline">\(P_3 \to P_4\)</span>, liefern positive Dreiecke mit den Werten 17, 26 und 10. Sie überdecken das Fünfeck und zusätzlich den Bereich zwischen Ursprung und Fünfeck. Die beiden Kanten auf der zugewandten Seite, <span class="math inline">\(P_0 \to P_1\)</span> und <span class="math inline">\(P_4 \to P_0\)</span>, laufen aus Sicht des Ursprungs rückwärts und liefern negative Dreiecke mit −4 und −7. Sie ziehen genau diesen zusätzlichen Bereich wieder ab. Die Summe ist 42, die Fläche des Fünfecks also 21.</p>
+<p>Das Vorzeichen verrät den Umlaufsinn: Laufen die Ecken gegen den Uhrzeigersinn, ist die Fläche positiv, sonst negativ. In der Vermessung berechnet man so die Flächen von Flurstücken aus ihren Koordinaten, neben dieser Dreiecksform auch in der gleichwertigen Gaußschen Trapezformel.</p>
+</section>
+<section id="beispiel-fläche-des-weltnaturerbes" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-fläche-des-weltnaturerbes">Beispiel – Fläche des Weltnaturerbes</h3>
+<div id="fe4f18da" class="cell" data-execution_count="60">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> flaeche(punkte):</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    summe <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(punkte)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>        x1, y1 <span class="op">=</span> punkte[i]</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>        x2, y2 <span class="op">=</span> punkte[(i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> n]</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>        summe <span class="op">+=</span> x1 <span class="op">*</span> y2 <span class="op">-</span> x2 <span class="op">*</span> y1</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> summe <span class="op">/</span> <span class="dv">2</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="159f9d41" class="cell" data-execution_count="61">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(flaeche(gebiet) <span class="op">/</span> <span class="dv">10_000</span>, <span class="dv">1</span>)   <span class="co"># Hektar</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="60">
+<pre><code>509.6</code></pre>
+</div>
+</div>
+<div id="d5f488be" class="cell" data-execution_count="62">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(flaeche(gebiet[::<span class="op">-</span><span class="dv">1</span>]) <span class="op">/</span> <span class="dv">10_000</span>, <span class="dv">1</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="61">
+<pre><code>-509.6</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>flaeche</code> ist eine direkte Übersetzung der Formel. Für die Grenze des Gebiets aus OpenStreetMap ergibt sie 509,6 ha; die amtlich ausgewiesene Fläche kann davon abweichen. Kehren wir die Eckenfolge mit <code>gebiet[::-1]</code> um, erhalten wir −509,6 ha: dieselbe Fläche, im Uhrzeigersinn umlaufen. Die Formel prüft damit nebenbei den Umlaufsinn, auf den sich <code>links_von_allen</code> verlassen hatte. Weil die Koordinaten in Metern vorliegen, ist das Ergebnis eine Fläche in Quadratmetern; mit Gradkoordinaten wäre es eine Zahl ohne Bedeutung.</p>
+</section>
+</section>
+<section id="hüllen-und-vereinfachen" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="hüllen-und-vereinfachen">Hüllen und Vereinfachen</h2>
+<section id="viele-baustellen-viele-gebiete-bounding-box" class="level3">
+<h3 class="anchored" data-anchor-id="viele-baustellen-viele-gebiete-bounding-box">Viele Baustellen, viele Gebiete: Bounding Box</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/bounding_box.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:50.0%"></p>
+</figure>
+</div>
+<p>Bisher haben wir eine Baustelle gegen ein Gebiet geprüft. In der Praxis sind es tausende Baustellen gegen viele Gebiete. Der Strahltest kostet für jede Baustelle einen Durchlauf über alle Kanten aller Gebiete, der Aufwand wächst also mit dem Produkt <span class="math inline">\(m \cdot n\)</span>, wie bei den quadratischen Verfahren, wenn <span class="math inline">\(m\)</span> und <span class="math inline">\(n\)</span> ähnlich groß sind.</p>
+<p>Ein einfacher Vorfilter spart den größten Teil davon. Für jedes Gebiet berechnen wir einmal das kleinste achsparallele Rechteck um alle Ecken, das umschließende Rechteck (en. <em>bounding box</em>). Liegt eine Baustelle außerhalb der Box, liegt sie sicher außerhalb des Gebiets; das kostet vier Vergleiche statt eines Durchlaufs über alle 238 Kanten. Nur für Baustellen innerhalb der Box folgt der exakte Strahltest. Wichtig ist die Asymmetrie: Eine Baustelle außerhalb der Box ist sicher außen, eine Baustelle in der Box ist nur vielleicht innen, wie B in der Einbuchtung zeigt. Bei einem stark eingebuchteten Gebiet ist ein großer Teil der Box gar nicht Gebiet. Wie wir die Boxen selbst noch geschickter organisieren, zeigt der Quadtree bei den Rasterverfahren.</p>
+</section>
+<section id="beispiel-vorfilter-mit-der-bounding-box" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-vorfilter-mit-der-bounding-box">Beispiel – Vorfilter mit der Bounding Box</h3>
+<div id="3904b416" class="cell" data-execution_count="67">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> box(polygon):</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>    xs <span class="op">=</span> [p[<span class="dv">0</span>] <span class="cf">for</span> p <span class="kw">in</span> polygon]</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>    ys <span class="op">=</span> [p[<span class="dv">1</span>] <span class="cf">for</span> p <span class="kw">in</span> polygon]</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(xs), <span class="bu">min</span>(ys), <span class="bu">max</span>(xs), <span class="bu">max</span>(ys)</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> in_box(p, b):</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b[<span class="dv">0</span>] <span class="op">&lt;=</span> p[<span class="dv">0</span>] <span class="op">&lt;=</span> b[<span class="dv">2</span>] <span class="kw">and</span> b[<span class="dv">1</span>] <span class="op">&lt;=</span> p[<span class="dv">1</span>] <span class="op">&lt;=</span> b[<span class="dv">3</span>]</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>gebiet_box <span class="op">=</span> box(gebiet)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="5d4507f9" class="cell" data-execution_count="68">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>in_box((<span class="dv">3500</span>, <span class="dv">2500</span>), gebiet_box)   <span class="co"># D</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="67">
+<pre><code>False</code></pre>
+</div>
+</div>
+<div id="6a161f98" class="cell" data-execution_count="69">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>in_box((<span class="dv">700</span>, <span class="dv">2000</span>), gebiet_box)    <span class="co"># B</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="68">
+<pre><code>True</code></pre>
+</div>
+</div>
+<div id="42c06b93" class="cell" data-execution_count="70">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>im_polygon((<span class="dv">700</span>, <span class="dv">2000</span>), gebiet)    <span class="co"># B, exakter Test</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="69">
+<pre><code>False</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>box</code> sucht die kleinste und größte Koordinate je Achse; die Box wird einmal pro Gebiet berechnet und dann für alle Baustellen wiederverwendet. <code>in_box</code> braucht vier Vergleiche. Die Baustelle D bei (3500, 2500) liegt östlich der Box und ist damit erledigt. Die Baustelle B liegt in der Box, aber in der westlichen Einbuchtung; erst der Strahltest über alle 238 Kanten zeigt, dass sie außen liegt.</p>
+</section>
+<section id="konvexe-hülle-des-gebiets" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="konvexe-hülle-des-gebiets">Konvexe Hülle des Gebiets</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/konvexe_huelle.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:50.0%"></p>
+</figure>
+</div>
+<div class="slide-ref-cites">
+<!-- slide_ref: andrew1979convexhull -->
+<p><span class="citation" data-cites="andrew1979convexhull">(<a href="#ref-andrew1979convexhull" role="doc-biblioref">Andrew 1979</a>)</span></p>
+</div>
+
+<div class="no-row-height column-margin column-container"><div class="margin-aside">
+<p>Andrew 1979, monotone Kette</p>
+</div></div><p>Wie stark ist das Gebiet eingebuchtet? Um das zu messen, vergleichen wir es mit seiner konvexen Hülle: dem kleinsten konvexen Polygon, das alle Eckpunkte enthält. Hätte das Gebiet keine Einbuchtungen, wäre es seine eigene Hülle; je mehr Fläche zwischen Gebiet und Hülle liegt, desto stärker ist es eingebuchtet. Anschaulich legen wir ein Gummiband um Nägel, die an den Eckpunkten eingeschlagen sind. Dieselbe Rechnung liefert für ein Netz von Messstellen die Fläche, die das Netz überspannt, oder für eine Punktwolke aus einem Laserscan eine erste Umrandung.</p>
+<p>Andrews Verfahren der monotonen Kette <span class="citation" data-cites="andrew1979convexhull">(<a href="#ref-andrew1979convexhull" role="doc-biblioref">Andrew 1979</a>)</span> sortiert die Punkte zuerst von links nach rechts. Dann baut es die untere Kette der Hülle Punkt für Punkt auf. Bildet ein neuer Punkt mit den letzten beiden Hüllenpunkten keine Linkskurve, ist der mittlere Punkt nach innen eingeknickt und wird entfernt. Ob eine Linkskurve vorliegt, entscheidet wieder das Vorzeichen der Orientierung. Die obere Kette entsteht genauso mit den Punkten in umgekehrter Reihenfolge. Das ist ein schrittweises Verfahren wie Insertion Sort: Eine Teillösung wird Element für Element erweitert. Den größten Aufwand verursacht das Sortieren.</p>
+</section>
+<section id="beispiel-hülle-des-weltnaturerbes" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-hülle-des-weltnaturerbes">Beispiel – Hülle des Weltnaturerbes</h3>
+<div id="e9700c9f" class="cell" data-execution_count="74">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> konvexe_huelle(punkte):</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>    punkte <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">set</span>(punkte))</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> kette(folge):</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>        huelle <span class="op">=</span> []</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> p <span class="kw">in</span> folge:</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">while</span> <span class="bu">len</span>(huelle) <span class="op">&gt;=</span> <span class="dv">2</span> <span class="kw">and</span> orientierung(huelle[<span class="op">-</span><span class="dv">2</span>], huelle[<span class="op">-</span><span class="dv">1</span>], p) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>                huelle.pop()</span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>            huelle.append(p)</span>
+<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> huelle</span>
+<span id="cb63-11"><a href="#cb63-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-12"><a href="#cb63-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> kette(punkte)[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> kette(punkte[::<span class="op">-</span><span class="dv">1</span>])[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb63-13"><a href="#cb63-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-14"><a href="#cb63-14" aria-hidden="true" tabindex="-1"></a>huelle <span class="op">=</span> konvexe_huelle(gebiet)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="62728054" class="cell" data-execution_count="75">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(huelle)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="74">
+<pre><code>12</code></pre>
+</div>
+</div>
+<div id="b7cfa01b" class="cell" data-execution_count="76">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(flaeche(gebiet) <span class="op">/</span> flaeche(huelle), <span class="dv">2</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="75">
+<pre><code>0.56</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>konvexe_huelle</code> entfernt mit <code>set</code> doppelte Punkte und sortiert die übrigen; Python sortiert Tupel zuerst nach dem ersten, dann nach dem zweiten Element. Die innere Funktion <code>kette</code> baut eine Teilkette auf. Untere und obere Kette enthalten jeweils beide Endpunkte; <code>[:-1]</code> verhindert, dass diese doppelt in der Hülle landen. Von den 238 Ecken der Grenze bilden 12 die Hülle. Weil die Hülle wieder ein Polygon ist, liefert <code>flaeche</code> ihre Fläche von rund 908 ha. Das Gebiet selbst füllt mit 510 ha nur 56 % davon. Der Rest sind die westliche Einbuchtung und der Raum neben dem Nordwestarm. Ein konvexes Polygon hätte hier den Wert 1.</p>
+</section>
+<section id="grenze-vereinfachen-douglas-peucker" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="grenze-vereinfachen-douglas-peucker">Grenze vereinfachen: Douglas-Peucker</h3>
+<video poster="images/10b_Geometrieprobleme/manim_douglas_peucker_last.png" autoplay="" muted="" playsinline="" style="display:block;width:100%"><source src="images/10b_Geometrieprobleme/manim_douglas_peucker.webm" type="video/webm"><source src="images/10b_Geometrieprobleme/manim_douglas_peucker.mp4" type="video/mp4"></video>
+<div class="slide-ref-cites">
+<!-- slide_ref: douglas1973peucker -->
+<p><span class="citation" data-cites="douglas1973peucker">(<a href="#ref-douglas1973peucker" role="doc-biblioref">Douglas und Peucker 1973</a>)</span></p>
+</div>
+
+<div class="no-row-height column-margin column-container"><div class="margin-aside">
+<p>Douglas &amp; Peucker 1973</p>
+</div></div><p>Die Grenze des Gebiets hat 238 Punkte, viele davon entlang der Steilküste dicht beieinander. Jede zusätzliche Kante macht den Strahltest und die Abstandsberechnung langsamer. Der Douglas-Peucker-Algorithmus <span class="citation" data-cites="douglas1973peucker">(<a href="#ref-douglas1973peucker" role="doc-biblioref">Douglas und Peucker 1973</a>)</span> dünnt einen solchen Linienzug aus, ohne die Form stärker als um eine vorgegebene Toleranz zu verändern.</p>
+<p>Er verbindet zuerst Anfangs- und Endpunkt und sucht den Zwischenpunkt mit dem größten Abstand zu dieser Strecke, berechnet mit dem Abstand Punkt-Strecke aus dem Abstandsbeispiel. Ist selbst dieser Abstand kleiner als die Toleranz, ersetzt die Strecke den ganzen Abschnitt. Andernfalls bleibt der Punkt erhalten, und der Algorithmus ruft sich rekursiv für die beiden Teilstücke links und rechts davon auf. Das ist das Prinzip Divide-and-Conquer, umgesetzt mit Rekursion wie in <a href="09a_Rekursion.page.html">Rekursion (S09)</a>.</p>
+<p>Die Animation zeigt den Ablauf an einer Linie mit neun Punkten P0 bis P8 und 5 m Toleranz. Der erste Aufruf verbindet P0 mit P8; am weitesten entfernt ist P3 mit 40,5 m, also bleibt P3, und die Linie wird dort geteilt. Im linken Teil P0 bis P3 beträgt der größte Abstand nur 4,3 m, P1 und P2 entfallen. Im rechten Teil P3 bis P8 liegt P6 mit 43,9 m am weitesten weg und bleibt. Die Teile P3 bis P6 und P6 bis P8 sind flach genug, ihre Zwischenpunkte entfallen. Übrig bleiben P0, P3, P6 und P8: vier statt neun Punkte, und keiner der weggelassenen Punkte liegt mehr als 5 m von der vereinfachten Linie entfernt.</p>
+</section>
+<section id="beispiel-grenze-des-weltnaturerbes-vereinfachen" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-grenze-des-weltnaturerbes-vereinfachen">Beispiel – Grenze des Weltnaturerbes vereinfachen</h3>
+<div id="ae86485d" class="cell" data-execution_count="80">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> douglas_peucker(punkte, toleranz):</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(punkte) <span class="op">&lt;</span> <span class="dv">3</span>:</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> punkte</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> punkte[<span class="dv">0</span>], punkte[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> [abstand(p, fusspunkt(p, a, b)) <span class="cf">for</span> p <span class="kw">in</span> punkte[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]]</span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>    d_max <span class="op">=</span> <span class="bu">max</span>(d)</span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> d.index(d_max) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d_max <span class="op">&lt;=</span> toleranz:</span>
+<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> [a, b]</span>
+<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a>    links <span class="op">=</span> douglas_peucker(punkte[:i <span class="op">+</span> <span class="dv">1</span>], toleranz)</span>
+<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>    rechts <span class="op">=</span> douglas_peucker(punkte[i:], toleranz)</span>
+<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> links[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> rechts</span>
+<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>einfach <span class="op">=</span> douglas_peucker(gebiet, <span class="dv">10</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="9028356a" class="cell" data-execution_count="81">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(einfach)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="80">
+<pre><code>105</code></pre>
+</div>
+</div>
+<div id="ff583bb0" class="cell" data-execution_count="82">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(flaeche(einfach) <span class="op">/</span> <span class="dv">10_000</span>, <span class="dv">1</span>)   <span class="co"># Hektar</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="81">
+<pre><code>510.1</code></pre>
+</div>
+</div>
+<p>Die Funktion <code>douglas_peucker</code> verwendet <code>fusspunkt</code> und <code>abstand</code> aus dem Abstandsbeispiel wieder. Die Rekursion endet, wenn ein Teilstück weniger als drei Punkte hat oder flach genug ist; dann bleiben nur seine beiden Endpunkte. Wir übergeben die Liste der Eckpunkte als Linienzug vom ersten zum letzten Punkt; die Schlusskante bleibt dabei unverändert. Bei einer Toleranz von 10 m bleiben von 238 Punkten 105 übrig, und die Fläche ändert sich von 509,6 ha auf 510,1 ha, also um 0,1 %. Alle weggelassenen Punkte liegen höchstens 10 m von der vereinfachten Grenze entfernt. Beim Zusammenfügen schneidet <code>[:-1]</code> den letzten Punkt der linken Hälfte ab, weil er zugleich der erste der rechten Hälfte ist. Die Toleranz ist eine fachliche Entscheidung: Sie sollte nicht größer sein als die Genauigkeit, mit der wir die Grenze brauchen.</p>
+<p>Das Verfahren hat eine Grenze: Es achtet nur auf Abstände, nicht darauf, ob die Linie gültig bleibt. Eine Abkürzung kann deshalb eine andere Kante derselben Grenze oder eine benachbarte Grenze schneiden, und das Polygon ist dann nicht mehr einfach. Für die Grenze von Jasmund tritt bei 10 m kein solcher Schnitt auf; prüfen lässt sich das mit <code>schneiden</code> für alle Kantenpaare.</p>
+</section>
+<section id="ergebnis-grenze-vor-und-nach-der-vereinfachung" class="level3">
+<h3 class="anchored" data-anchor-id="ergebnis-grenze-vor-und-nach-der-vereinfachung">Ergebnis – Grenze vor und nach der Vereinfachung</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/10b_Geometrieprobleme/douglas_peucker.svg" class="ragged nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:45.0%"></p>
+</figure>
+</div>
+<p>Der Vergleich zeigt, wo die Punkte wegfallen: vor allem entlang der Steilküste im Osten und an der Südspitze, wo die Grenze in kurzen, fast geraden Abschnitten verläuft. Die Ecken der Einbuchtung im Westen und die Knicke am Nordwestarm bleiben erhalten, weil sie weiter als 10 m von jeder Abkürzung entfernt liegen. Für den Strahltest bedeutet das weniger als halb so viele Kanten pro Baustelle.</p>
+</section>
+</section>
+<section id="geometrische-algorithmen-mit-ki" class="level2">
+<h2 class="anchored" data-anchor-id="geometrische-algorithmen-mit-ki">Geometrische Algorithmen mit KI</h2>
+<section id="ki-und-geometrie-das-problem" class="level3">
+<h3 class="anchored" data-anchor-id="ki-und-geometrie-das-problem">KI und Geometrie – das Problem</h3>
+<p>KI-Werkzeuge schreiben für geometrische Fragen schnell lauffähigen Code. Was der Prompt offen lässt, entscheidet dabei die KI, und genau an diesen Stellen lagen in dieser Lektion die Fallen: Koordinaten in Grad statt in Metern verfälschen Abstände und Flächen; die naheliegende Idee „links von allen Kanten“ funktioniert nur für konvexe Gebiete; für eine Baustelle genau auf der Grenze hängt das Ergebnis des Strahltests von der Kante ab; und eine zu große Toleranz beim Vereinfachen verändert die Form. Keiner dieser Fehler löst eine Fehlermeldung aus. Wir erkennen sie nur, wenn wir die Problemklasse kennen, Repräsentation und Einheit im Prompt festlegen und das Ergebnis an Fällen prüfen, deren Antwort wir kennen.</p>
+</section>
+<section id="ki-und-geometrie-prompting-strategie" class="level3">
+<h3 class="anchored" data-anchor-id="ki-und-geometrie-prompting-strategie">KI und Geometrie – Prompting-Strategie</h3>
+</section>
+<section id="schlechter-prompt-1" class="level3">
+<h3 class="anchored" data-anchor-id="schlechter-prompt-1">Schlechter Prompt</h3>
+<blockquote class="blockquote">
+<p>„Schreibe Python-Code, der alle Baustellen in der Nähe eines Schutzgebiets findet.“</p>
+</blockquote>
+</section>
+<section id="guter-prompt-1" class="level3">
+<h3 class="anchored" data-anchor-id="guter-prompt-1">Guter Prompt</h3>
+<blockquote class="blockquote">
+<p>„Gegeben: Baustellen als Liste von (Länge, Breite) in Grad und ein Schutzgebiet als Polygon, ebenfalls in Grad. Aufgabe: Gib alle Baustellen zurück, die im Gebiet oder höchstens 500 m davon entfernt liegen. Rechne vorher in ebene Koordinaten in Metern um. Baustellen auf der Grenze zählen mit.“</p>
+</blockquote>
+<p>Beim Einsatz von KI für geometrische Probleme gehören Repräsentation und Koordinatensystem in den Prompt. Der schlechte Prompt lässt alles offen, was über die Korrektheit entscheidet: in welchem Koordinatensystem die Daten vorliegen, in welchem Format sie ankommen, was „in der Nähe“ in Metern bedeutet und wie Baustellen auf der Grenze zu behandeln sind. Die KI füllt diese Lücken mit Annahmen. Der gute Prompt nennt Eingabeformat und Koordinatensystem, die Aufgabe mit Einheit, den Weg über die Projektion und die Regel für die Grenze. Das sind genau die Punkte, an denen in dieser Lektion etwas schiefgehen konnte.</p>
+</section>
+<section id="agentischer-arbeitsablauf-geometrie" class="level3">
+<h3 class="anchored" data-anchor-id="agentischer-arbeitsablauf-geometrie">Agentischer Arbeitsablauf: Geometrie</h3>
+<p>Vor dem Prompten bestimmen wir die Problemklasse: Geht es um Enthaltensein, Abstand, Schnitt oder Fläche? Dann legen wir im Prompt die Repräsentation fest: das Gebiet als Liste von Eckpunkten mit bekanntem Umlaufsinn, die Koordinaten in Metern und eine Regel, ob die Grenze zum Gebiet gehört. Den generierten Code prüfen wir mit den Fällen aus dieser Lektion, weil wir ihre Ergebnisse kennen. Die Baustelle A im konkaven Gebiet entlarvt einen Algorithmus, der nur für konvexe Polygone funktioniert. Die Baustelle B in der Einbuchtung prüft die Gegenrichtung, eine Baustelle auf der Höhe einer Ecke den Strahl durch Ecken, und ein Grenzpunkt die fachliche Regel. Die Fläche mit umgekehrter Eckenfolge prüft das Vorzeichen, und die Ausdehnung des Gebiets in Grad und in Metern prüft die Einheit. Erst wenn diese Fälle stimmen, vertrauen wir dem Ergebnis für weitere Gebiete und Baustellen.</p>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Zu welcher Problemklasse gehört die Frage „Kreuzt die Zufahrt die Grenze des Gebiets?“
+
+    - [x] Schnitt
+    - [ ] Enthaltensein
+    - [ ] Abstand
+    - [ ] Fläche
+
+
+    ### Was gibt dieser Aufruf zurück?
+    ```python
+    math.dist((240, 80), (420, 320))
+    ```
+
+    &gt; Abstand nach Pythagoras: Bilde die Differenzen der x-Werte und der y-Werte.
+
+    - [x] 300.0
+    - [ ] 420.0
+    - [ ] 180.0
+    - [ ] 60.0
+
+
+    ### Warum liefert der Satz des Pythagoras mit GPS-Koordinaten in Grad ein falsches Ergebnis?
+
+    - [x] Ein Grad Länge und ein Grad Breite sind auf Jasmund unterschiedlich lang, die Achsen haben keine gemeinsame Einheit
+    - [ ] Python kann die Wurzel aus Gradwerten nicht berechnen
+    - [ ] Der Satz des Pythagoras gilt nur für ganzzahlige Koordinaten
+    - [ ] Grad sind Winkel, deshalb liefert `math.sqrt` immer eine Fehlermeldung
+
+
+    ### Wo liegt der Punkt (2, −1) in Bezug auf die Linie von (0, 0) nach (4, 0), wenn `orientierung((0, 0), (4, 0), (2, -1))` den Wert −4 liefert?
+
+    - [x] Rechts der Linie
+    - [ ] Links der Linie
+    - [ ] Genau auf der Linie
+    - [ ] Auf der Verlängerung der Linie
+
+
+    ### Die Funktion `links_von_allen` meldet für die Baustelle A, die mitten im Gebiet liegt, `False`. Woran liegt das?
+
+    - [x] Das Gebiet ist konkav: A liegt rechts mindestens einer Kante der Einbuchtung
+    - [ ] A liegt außerhalb des Gebiets
+    - [ ] Die Funktion prüft nur die erste Kante
+    - [ ] Die Orientierung von A ist exakt 0
+
+
+    ### Ein Strahl von einem Punkt nach rechts schneidet die Kanten eines Polygons 4-mal. Wo liegt der Punkt?
+
+    - [x] Außerhalb des Polygons
+    - [ ] Innerhalb des Polygons
+    - [ ] Auf der Grenze des Polygons
+    - [ ] Das lässt sich nur bei konvexen Polygonen entscheiden
+
+
+    ### Warum liefert `schneiden((0, 0), (10, 10), (0, 12), (10, 11))` den Wert `False`?
+
+    - [x] Beide Endpunkte jeder Strecke liegen auf derselben Seite der anderen, die Produkte der Orientierungen sind positiv
+    - [ ] Die Strecken sind parallel
+    - [ ] Die Strecken berühren sich in einem Endpunkt
+    - [ ] Die Orientierungen sind negativ, daher gibt es keinen Schnitt
+
+
+    ### Was gilt für eine Baustelle genau auf der Grenze des Gebiets?
+
+    &gt; Drei Antworten sind richtig
+
+    - [x] Das Ergebnis von `im_polygon` hängt von der Lage der Kante ab und ist nicht verlässlich
+    - [x] Ob die Grenze zum Gebiet gehört, ist eine fachliche Entscheidung
+    - [x] Der Abstand zur Grenze ist 0 und lässt sich vor dem Strahltest prüfen
+    - [ ] `im_polygon` liefert immer `True`
+
+
+    ### Der Parameter `t` in `fusspunkt(p, a, b)` ist 1,5. Welcher Punkt der Kante liegt dann am nächsten an `p`?
+
+    - [x] Der Endpunkt `b`
+    - [ ] Der Anfangspunkt `a`
+    - [ ] Der Lotfußpunkt `a + 1.5 * (b - a)`
+    - [ ] Der Mittelpunkt der Kante
+
+
+    ### Was liefert `flaeche` für das Rechteck `[(0, 0), (4, 0), (4, 3), (0, 3)]` und was passiert bei umgekehrter Eckenfolge?
+
+    - [x] 12.0, bei umgekehrter Eckenfolge −12.0
+    - [ ] 12.0, bei umgekehrter Eckenfolge ebenfalls 12.0
+    - [ ] 24.0, bei umgekehrter Eckenfolge −24.0
+    - [ ] 14.0, bei umgekehrter Eckenfolge 0.0
+
+
+    ### Welche Aussagen zur Bounding Box als Vorfilter stimmen?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] Liegt eine Baustelle außerhalb der Box, liegt sie sicher außerhalb des Gebiets
+    - [x] Liegt eine Baustelle in der Box, entscheidet erst der exakte Strahltest
+    - [ ] Liegt eine Baustelle in der Box, liegt sie sicher im Gebiet
+    - [ ] Die Box ist immer identisch mit der konvexen Hülle
+
+
+    ### Was geschieht bei Douglas-Peucker, wenn der größte Abstand eines Zwischenpunkts zur Verbindungsstrecke höchstens so groß wie die Toleranz ist?
+
+    - [x] Alle Zwischenpunkte entfallen, nur Anfangs- und Endpunkt bleiben
+    - [ ] Der Zwischenpunkt bleibt und beide Hälften werden rekursiv vereinfacht
+    - [ ] Der Algorithmus bricht mit einer Fehlermeldung ab
+    - [ ] Die Toleranz wird halbiert und der Schritt wiederholt
+</div>
+</section>
+<section id="referenzen" class="level2">
+<h2 class="anchored" data-anchor-id="referenzen">Referenzen</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-andrew1979convexhull" class="csl-entry" role="listitem">
+Andrew, A. M. 1979. <span>„Another efficient algorithm for convex hulls in two dimensions“</span>. <em>Information Processing Letters</em> 9 (5): 216–19. <a href="https://doi.org/10.1016/0020-0190(79)90072-3">https://doi.org/10.1016/0020-0190(79)90072-3</a>.
+</div>
+<div id="ref-douglas1973peucker" class="csl-entry" role="listitem">
+Douglas, David H., und Thomas K. Peucker. 1973. <span>„Algorithms for the reduction of the number of points required to represent a digitized line or its caricature“</span>. <em>Cartographica</em> 10 (2): 112–22. <a href="https://doi.org/10.3138/FM57-6770-U75U-7727">https://doi.org/10.3138/FM57-6770-U75U-7727</a>.
+</div>
+<div id="ref-hormann2001pip" class="csl-entry" role="listitem">
+Hormann, Kai, und Alexander Agathos. 2001. <span>„The point in polygon problem for arbitrary polygons“</span>. <em>Computational Geometry</em> 20 (3): 131–44. <a href="https://doi.org/10.1016/S0925-7721(01)00012-8">https://doi.org/10.1016/S0925-7721(01)00012-8</a>.
+</div>
+<div id="ref-osmjasmund" class="csl-entry" role="listitem">
+OpenStreetMap-Mitwirkende. 2026. <span>„UNESCO-Weltnaturerbe „Alte Buchenwälder Deutschlands“ – Teilgebiet Jasmund (OSM-Way 233204743)“</span>. <a href="https://www.openstreetmap.org/way/233204743">https://www.openstreetmap.org/way/233204743</a>.
+</div>
+<div id="ref-shimrat1962pip" class="csl-entry" role="listitem">
+Shimrat, M. 1962. <span>„Algorithm 112: Position of point relative to polygon“</span>. <em>Communications of the ACM</em> 5 (8): 434. <a href="https://doi.org/10.1145/368637.368653">https://doi.org/10.1145/368637.368653</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

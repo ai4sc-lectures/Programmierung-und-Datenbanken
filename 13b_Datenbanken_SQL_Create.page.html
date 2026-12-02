@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Joern Ploennigs · AI4SC">
+
+<title>Tabellen mit SQL anlegen – Ingenieursinformatik</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/ai4sc_logo_v2.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-24c5c1054373caee88a3efe0263853eb.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8dd822d9b6a2bbb4b5c2dbc38ee1c6d3.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dcfbafde558f718f45c664d2ddb181c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4886b1f08aeed4dc6369b17378aea3ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownKatex.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdownHighlight.js"></script>
+<script src="site_libs/quarto-contrib/quizdown-0.6.0/quizdown-init.js"></script>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="site_libs/quarto-contrib/quarto-project/ai4sc-style/themes/fonts.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo light-content">
+    <img src="./images/ai4sc_logo_v2.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ingenieursinformatik</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Suchen"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13b_Datenbanken_SQL_Create.page.html">Tabellen mit SQL anlegen</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Grundlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01a_Ueberblick.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einführung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01b_Programmiersprachen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmier<wbr>sprachen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01c_Computerhardware.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer<wbr>hardware</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02a_Wissenspyramide.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenspyramide</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02b_Datentypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datentypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02c_Speicher.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Speicher</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Entwurf</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03b_Softwarearchitektur.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwarearchitektur</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03c_Softwareentwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Softwareentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03d_AgentischesProgrammieren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Agentisches Programmieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04a_Anforderungen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anforderungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04b_Programmablauf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programmablauf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04c_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objektorientierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Programmierung</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05a_Operatoren.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05b_Verzweigung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verzweigung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05c_Schleifen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06a_Funktionen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06b_Objects.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objekte: Implementierung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06c_Module.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modularisierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Verifikation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07a_Exceptions.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07b_Debugging.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debugging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08a_UnitTest.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit-Tests</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08b_CodeReview.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Code Review</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Problemklassen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09a_Rekursion.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekursion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09b_Algorithmen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Algorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10a_Graphprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10b_Geometrieprobleme.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometriealgorithmen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11a_Raster_Simulation.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rasterprobleme</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11b_UIDesign.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">UI-Design für Ingenieuranwendungen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Datenmanagement</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12a_Datenhaltung.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenhaltung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12b_Datenbanktypen.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbanktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12c_Datenbanken_Entwurf.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datenbankentwurf</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13a_RelationaleDatenbanken.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Relationale Datenbanken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13b_Datenbanken_SQL_Create.page.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Tabellen mit SQL anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13c_Datenbanken_SQL_Select.page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL SELECT</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+   
+  <ul>
+  <li><a href="#tldr" id="toc-tldr" class="nav-link active" data-scroll-target="#tldr">TL;DR</a></li>
+  <li><a href="#tabellen-in-sql-anlegen" id="toc-tabellen-in-sql-anlegen" class="nav-link" data-scroll-target="#tabellen-in-sql-anlegen">Tabellen in SQL anlegen</a>
+  <ul class="collapse">
+  <li><a href="#letzter-schritt-logischen-entwurf-implementieren" id="toc-letzter-schritt-logischen-entwurf-implementieren" class="nav-link" data-scroll-target="#letzter-schritt-logischen-entwurf-implementieren">Letzter Schritt: logischen Entwurf implementieren</a></li>
+  <li><a href="#anfragesprachen-und-sql-1" id="toc-anfragesprachen-und-sql-1" class="nav-link" data-scroll-target="#anfragesprachen-und-sql-1">Anfragesprachen und SQL</a></li>
+  <li><a href="#teilsprachen-von-sql-1" id="toc-teilsprachen-von-sql-1" class="nav-link" data-scroll-target="#teilsprachen-von-sql-1">Teilsprachen von SQL</a></li>
+  <li><a href="#tabellen-erstellen-in-sql-1" id="toc-tabellen-erstellen-in-sql-1" class="nav-link" data-scroll-target="#tabellen-erstellen-in-sql-1">Tabellen erstellen in SQL</a></li>
+  <li><a href="#datentypen-in-sqlite" id="toc-datentypen-in-sqlite" class="nav-link" data-scroll-target="#datentypen-in-sqlite">Datentypen in SQLite</a></li>
+  <li><a href="#beispiel-tabellen-ohne-constraints-1" id="toc-beispiel-tabellen-ohne-constraints-1" class="nav-link" data-scroll-target="#beispiel-tabellen-ohne-constraints-1">Beispiel: Tabellen ohne Constraints</a></li>
+  </ul></li>
+  <li><a href="#integrität-der-daten" id="toc-integrität-der-daten" class="nav-link" data-scroll-target="#integrität-der-daten">Integrität der Daten</a>
+  <ul class="collapse">
+  <li><a href="#schlüssel-und-constraints" id="toc-schlüssel-und-constraints" class="nav-link" data-scroll-target="#schlüssel-und-constraints">Schlüssel und Constraints</a></li>
+  <li><a href="#beispiel-primär--und-fremdschlüssel-1" id="toc-beispiel-primär--und-fremdschlüssel-1" class="nav-link" data-scroll-target="#beispiel-primär--und-fremdschlüssel-1">Beispiel: Primär- und Fremdschlüssel</a></li>
+  <li><a href="#beispiel-zusammengesetzter-primärschlüssel-1" id="toc-beispiel-zusammengesetzter-primärschlüssel-1" class="nav-link" data-scroll-target="#beispiel-zusammengesetzter-primärschlüssel-1">Beispiel: Zusammengesetzter Primärschlüssel</a></li>
+  <li><a href="#erweiterte-funktionen-von-create-table" id="toc-erweiterte-funktionen-von-create-table" class="nav-link" data-scroll-target="#erweiterte-funktionen-von-create-table">Erweiterte Funktionen von <code>CREATE TABLE</code></a></li>
+  </ul></li>
+  <li><a href="#tabellen-nutzen-und-ändern" id="toc-tabellen-nutzen-und-ändern" class="nav-link" data-scroll-target="#tabellen-nutzen-und-ändern">Tabellen nutzen und ändern</a>
+  <ul class="collapse">
+  <li><a href="#daten-einfügen-und-löschen" id="toc-daten-einfügen-und-löschen" class="nav-link" data-scroll-target="#daten-einfügen-und-löschen">Daten einfügen und löschen</a></li>
+  <li><a href="#beispiel-abgelehnte-zeilen-1" id="toc-beispiel-abgelehnte-zeilen-1" class="nav-link" data-scroll-target="#beispiel-abgelehnte-zeilen-1">Beispiel: Abgelehnte Zeilen</a></li>
+  <li><a href="#tabelle-aus-bestehenden-daten-erstellen-1" id="toc-tabelle-aus-bestehenden-daten-erstellen-1" class="nav-link" data-scroll-target="#tabelle-aus-bestehenden-daten-erstellen-1">Tabelle aus bestehenden Daten erstellen</a></li>
+  <li><a href="#tabellen-ändern-und-löschen" id="toc-tabellen-ändern-und-löschen" class="nav-link" data-scroll-target="#tabellen-ändern-und-löschen">Tabellen ändern und löschen</a></li>
+  </ul></li>
+  <li><a href="#quiz" id="toc-quiz" class="nav-link" data-scroll-target="#quiz">Quiz</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Andere Formate</h2><ul><li><a href="13b_Datenbanken_SQL_Create.slide.html"><i class="bi bi-file-easel"></i>Slides</a></li><li><a href="13b_Datenbanken_SQL_Create.slide.pdf"><i class="bi bi-file-earmark-easel"></i>Slides PDF</a></li><li><a href="13b_Datenbanken_SQL_Create.page.pdf"><i class="bi bi-file-earmark-pdf"></i>Document PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<script>
+{
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  const root = new URL(offset, document.baseURI);
+  window.PLOTLY_READY ||= import(new URL('_extensions/ai4sc-style/plotly-loader.js', root).href);
+}
+</script>
+<script type="module">
+  const offset = document.querySelector('meta[name="quarto:offset"]')?.content || './';
+  await import(new URL('_extensions/ai4sc-style/ragged-images.js', new URL(offset, document.baseURI)).href);
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12a_Datenhaltung.page.html">Datenmanagement</a></li><li class="breadcrumb-item"><a href="./13b_Datenbanken_SQL_Create.page.html">Tabellen mit SQL anlegen</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Tabellen mit SQL anlegen</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Joern Ploennigs · AI4SC </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="images/13b_Datenbanken_SQL_Create/mj_title_band.jpg" class="img-fluid"></p>
+<blockquote class="blockquote">
+<p>The problem with SQL is that it pretends to implement the relational model, but doesn’t.</p>
+<p>— David McGoveran</p>
+</blockquote>
+<section id="tldr" class="level3">
+<h3 class="anchored" data-anchor-id="tldr">TL;DR</h3>
+<p>Der logische Entwurf aus dem Datenbankentwurf ist die Spezifikation, die Data Definition Language (DDL) von SQL mit <code>CREATE TABLE</code> ist ihre Implementierung. In diesem Kapitel übersetzen wir den Entwurf des Umweltmonitorings auf Jasmund mit Stationen, Sensortypen, Sensoren und Messungen Schritt für Schritt in SQLite-Tabellen: Datentypen, Primär- und Fremdschlüssel, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> und <code>STRICT</code>. Die Regeln des Entwurfs setzen wir als Bedingungen (Constraints) in der DDL um, denn was dort fehlt, setzt die Datenbank nicht durch. Danach füllen wir die Tabellen mit <code>INSERT</code>, löschen Zeilen mit <code>DELETE</code> und sehen kurz <code>CREATE TABLE … AS</code>, <code>ALTER TABLE</code> und <code>DROP TABLE</code>.</p>
+</section>
+<section id="tabellen-in-sql-anlegen" class="level2">
+<h2 class="anchored" data-anchor-id="tabellen-in-sql-anlegen">Tabellen in SQL anlegen</h2>
+<section id="letzter-schritt-logischen-entwurf-implementieren" class="level3">
+<h3 class="anchored" data-anchor-id="letzter-schritt-logischen-entwurf-implementieren">Letzter Schritt: logischen Entwurf implementieren</h3>
+<p>Im <a href="12c_Datenbanken_Entwurf.page.html">Datenbankentwurf (S12)</a> haben wir ein Messnetz auf Jasmund modelliert: Stationen stehen im Feld, jede Station hat mehrere Sensoren, und jeder Sensor liefert im Lauf der Zeit viele Messungen. Ausgehend vom Entity-Relationship-Modell (ER-Modell) ergab sich nach der 2. und 3. Normalform und der Abbildung der Beziehungen der logische Entwurf mit vier Entitätstypen:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/13b_Datenbanken_SQL_Create/monitoring_logisch.svg" class="ragged img-fluid figure-img"></p>
+<figcaption>Logischer Entwurf des Umweltmonitorings</figcaption>
+</figure>
+</div>
+<p>Ein <code>Sensor</code> verweist mit <code>station_id</code> auf seine <code>Station</code> und mit <code>sensortype_id</code> auf seinen <code>SensorType</code>, der Typname und Einheit trägt. Eine <code>Measurement</code> ist durch Sensor und Zeitpunkt eindeutig bestimmt; ihr Schlüssel besteht deshalb aus <code>sensor_id</code> und <code>timestamp</code>. Dieser Entwurf ist die Spezifikation für dieses Kapitel. Der letzte Schritt des Datenbankentwurfs ist, ihn in einer Datenbank zu implementieren. Dazu bilden wir ihn auf SQL-Befehle ab, die die Tabellen erzeugen:</p>
+<ul>
+<li>Wir erstellen die Tabellen.</li>
+<li>Für jedes Attribut jeder Tabelle suchen wir einen sinnvollen Datentyp.</li>
+<li>Wir legen fest, ob Attribute leer (<code>NULL</code>) sein dürfen oder nicht.</li>
+<li>Wir legen die Primärschlüssel und die Fremdschlüssel fest.</li>
+<li>Wir deklarieren bei Bedarf zusätzliche Suchindizes zur Performanceoptimierung.</li>
+<li>Wir definieren Zugriffsrechte.</li>
+</ul>
+<p>Die letzten beiden Punkte gehören zum physischen Entwurf und spielen in diesem Kapitel keine Rolle. Um eine Tabelle zu erstellen, benötigen wir den SQL-Befehl <code>CREATE TABLE</code>. Er fügt noch keine Daten ein, sondern erstellt nur ein leeres Grundgerüst.</p>
+</section>
+<section id="anfragesprachen-und-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="anfragesprachen-und-sql-1">Anfragesprachen und SQL</h3>
+<p>Tabellen anlegen, füllen und abfragen könnten wir auch mit Funktionen einer Bibliothek in einer gewöhnlichen Programmiersprache. Historisch haben sich stattdessen eigene <strong>Anfragesprachen</strong> durchgesetzt, deren Syntax genau auf die Operationen mit Tabellen zugeschnitten ist. Die mit Abstand verbreitetste ist die <strong>Structured Query Language (SQL)</strong>. Sie geht auf die Sprache SEQUEL (Structured English Query Language) zurück, die 1974 bei IBM vorgestellt wurde, und ist seit 1986 ANSI- und seit 1987 ISO-Standard. Der Standard wurde seither mehrfach erweitert, unter anderem mit SQL-92, SQL:1999, SQL:2011 und SQL:2016; die derzeit gültige Fassung ist SQL:2023 (ISO/IEC 9075:2023). SQL ist deutlich fokussierter als Python: Wir beschreiben, welches Ergebnis wir haben wollen, und die Datenbank entscheidet, wie sie es berechnet.</p>
+</section>
+<section id="teilsprachen-von-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="teilsprachen-von-sql-1">Teilsprachen von SQL</h3>
+<p>SQL umfasst drei Teilsprachen mit jeweils eigenen Befehlen. In diesem Kapitel legen wir mit der DDL Tabellen an und füllen sie; das Abfragen mit <code>SELECT</code> behandelt ausführlich das folgende Kapitel <a href="13c_Datenbanken_SQL_Select.page.html">SQL SELECT (S13)</a>.</p>
+<p>Die <strong>Data Manipulation Language (DML)</strong> arbeitet mit den Daten in bestehenden Tabellen. <code>SELECT</code> fragt Zeilen ab, <code>INSERT</code> fügt neue Zeilen ein, <code>UPDATE</code> ändert Werte in Zeilen, die eine <code>WHERE</code>-Bedingung erfüllen, und <code>DELETE</code> löscht solche Zeilen.</p>
+<p>Die <strong>Data Definition Language (DDL)</strong> bearbeitet die Definitionen von Datenstrukturen, nicht die Daten selbst; sie ist das Thema dieses Kapitels. <code>CREATE</code> legt Strukturen an, vor allem Tabellen mit ihren Spalten, Datentypen und Schlüsseln, aber auch Sichten und Indizes. <code>ALTER</code> ändert die Struktur eines bestehenden Objekts, etwa durch eine zusätzliche Spalte. <code>DROP</code> entfernt ein Objekt vollständig, bei einer Tabelle einschließlich aller ihrer Daten. <code>TRUNCATE</code> löscht dagegen nur die Daten einer Tabelle und lässt die Tabelle bestehen; SQLite kennt diesen Befehl nicht. Die Strukturen, auf die sich diese Befehle beziehen, sind Tabellen (<code>TABLE</code>), die Daten speichern, Sichten (<code>VIEW</code>), die als gespeicherte Abfrage auf andere Tabellen definiert sind und deren Inhalt bei jeder Abfrage neu berechnet wird, und materialisierte Sichten (<code>MATERIALIZED VIEW</code>), deren Abfrageergebnis gespeichert wird. Materialisierte Sichten gibt es etwa in PostgreSQL, nicht in SQLite; <code>CREATE TABLE … AS SELECT …</code> am Ende dieses Kapitels erzeugt eine ähnliche abgeleitete Tabelle, die sich aber nicht automatisch aktualisiert.</p>
+<p>Die <strong>Data Control Language (DCL)</strong> regelt den Zugriff. <code>GRANT</code> gibt einem Nutzer oder einer Rolle ein Recht auf ein Objekt, etwa nur lesend mit <code>SELECT</code>, <code>REVOKE</code> entzieht es wieder. Die Befehle <code>COMMIT</code> und <code>ROLLBACK</code> steuern Transaktionen und werden oft als eigene Gruppe (Transaction Control Language, TCL) geführt: Eine Transaktion beginnt mit <code>BEGIN</code> und fasst mehrere Änderungen zusammen, <code>COMMIT</code> macht sie dauerhaft, <code>ROLLBACK</code> verwirft alle Änderungen der laufenden Transaktion. So bleibt eine Datenbank konsistent, wenn zum Beispiel von zwei zusammengehörigen Änderungen nur die erste gelingt. SQLite kennt keine Nutzerverwaltung und damit kein <code>GRANT</code> und <code>REVOKE</code>; diese Befehle gibt es in Server-Datenbanken wie PostgreSQL.</p>
+</section>
+<section id="tabellen-erstellen-in-sql-1" class="level3">
+<h3 class="anchored" data-anchor-id="tabellen-erstellen-in-sql-1">Tabellen erstellen in SQL</h3>
+<p>Der Befehl <code>CREATE TABLE</code> folgt immer demselben Muster: Auf den Tabellennamen folgt in Klammern eine Liste der Spalten. Jede Spalte hat einen Namen, einen Datentyp und optional Constraints, also Bedingungen, die jeder Wert in dieser Spalte erfüllen muss. Am Ende der Liste können Constraints stehen, die die ganze Tabelle betreffen, etwa ein Fremdschlüssel oder eine Eindeutigkeitsbedingung über mehrere Spalten.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> table_name (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    attribute1_name attribute1_type attribute1_constraints,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    attribute2_name attribute2_type attribute2_constraints,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">..</span>.,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    table_constraints</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Beim Übertragen aus dem logischen Entwurf wird jeder Entitätstyp zu einer Tabelle und jedes Attribut zu einer Spalte. Regeln für eine einzelne Spalte, etwa dass ein Wert nicht fehlen darf, schreiben wir direkt hinter die Spalte. Beziehungen und Regeln, die mehrere Spalten betreffen, stehen als Tabellen-Constraints am Ende.</p>
+</section>
+<section id="datentypen-in-sqlite" class="level3">
+<h3 class="anchored" data-anchor-id="datentypen-in-sqlite">Datentypen in SQLite</h3>
+<p>Als Nächstes bilden wir die generischen Datentypen des logischen Entwurfs auf die konkreten Datentypen des Datenbanksystems ab. Jedes Datenbanksystem hat hier etwas andere Typen. SQLite beschränkt sich auf wenige Datentypen, die gut zu den primitiven Datentypen von Python passen:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 28%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>SQLite</th>
+<th>Python</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INTEGER</code> (0/1)</td>
+<td><code>bool</code></td>
+<td>Wahrheitswerte</td>
+</tr>
+<tr class="even">
+<td><code>INTEGER</code></td>
+<td><code>int</code></td>
+<td>Ganzzahl</td>
+</tr>
+<tr class="odd">
+<td><code>REAL</code></td>
+<td><code>float</code></td>
+<td>Gleitkommazahl</td>
+</tr>
+<tr class="even">
+<td><code>NUMERIC</code></td>
+<td>–</td>
+<td>Wandelt zahlartigen Text in eine Zahl um, anderer Text bleibt Text</td>
+</tr>
+<tr class="odd">
+<td><code>TEXT</code></td>
+<td><code>str</code></td>
+<td>Text-String, gespeichert in UTF-8 oder UTF-16</td>
+</tr>
+<tr class="even">
+<td><code>BLOB</code></td>
+<td><code>bytes</code></td>
+<td>Beliebiger Block an Binärdaten</td>
+</tr>
+<tr class="odd">
+<td><code>NULL</code></td>
+<td><code>None</code></td>
+<td>Keine Daten</td>
+</tr>
+</tbody>
+</table>
+<p>Eine Besonderheit ist <code>NUMERIC</code>: Text, der wie eine Zahl aussieht, etwa <code>'3.0'</code>, wandelt SQLite in die passende Zahl um (hier die Ganzzahl <code>3</code>); anderer Text wie <code>'abc'</code> bleibt Text. Diese Regeln heißen in SQLite <strong>Typaffinität</strong>: Der Typ einer Spalte ist nur eine Empfehlung, nach der SQLite Werte umzuwandeln versucht. <code>NULL</code> ist kein Datentyp für eine Spalte, sondern der Wert für fehlende Daten. Einen eigenen Typ für Wahrheitswerte gibt es nicht, sie werden als <code>INTEGER</code> mit 0 und 1 gespeichert; beim Lesen erhalten wir in Python deshalb <code>int</code> statt <code>bool</code> zurück. Auch einen Datumstyp hat SQLite nicht. Den Zeitpunkt einer Messung speichern wir deshalb als Text im ISO-Format, etwa <code>'2026-12-01 08:00'</code>; so lassen sich Zeitpunkte auch als Text richtig sortieren.</p>
+<p>Der logische Entwurf gibt die Typen bereits generisch an. Für unser Modell wird <code>int</code> zu <code>INTEGER</code> (alle Schlüssel), <code>str</code> zu <code>TEXT</code> (<code>name</code>, <code>location</code>, <code>unit</code>), <code>float</code> zu <code>REAL</code> (<code>height</code>, <code>value</code>) und <code>datetime</code> zu <code>TEXT</code> im ISO-Format (<code>timestamp</code>). Ein falscher Typ ist kein Stilproblem: Wer eine Messgröße als <code>TEXT</code> anlegt, kann später nicht mehr sinnvoll damit rechnen oder vergleichen.</p>
+</section>
+<section id="beispiel-tabellen-ohne-constraints-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-tabellen-ohne-constraints-1">Beispiel: Tabellen ohne Constraints</h3>
+<p>Mit diesen Datentypen können wir den logischen Entwurf in einer ersten Fassung übersetzen. Jeder Entitätstyp wird zu einer Tabelle, jedes Attribut zu einer Spalte. Für Tabellennamen nutzen wir wie in <a href="13a_RelationaleDatenbanken.page.html">Relationale Datenbanken (S13)</a> den Plural (<code>stations</code>, <code>sensors</code>); aus <code>SensorType</code> wird <code>sensor_types</code>. Für die vier Entitätstypen ergeben sich folgende Befehle:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> stations (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    station_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    name TEXT,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    location TEXT</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> sensor_types (</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    sensortype_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    name TEXT,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    unit TEXT</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> sensors (</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    sensor_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    station_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    sensortype_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    height <span class="dt">REAL</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> measurements (</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    sensor_id <span class="dt">INTEGER</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">timestamp</span> TEXT,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">value</span> <span class="dt">REAL</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Diese Befehle könnten wir bereits an SQLite senden, und die Datenbank würde die Tabellen anlegen. Vom Entwurf ist aber nur die Struktur übrig: Es fehlen die Primärschlüssel, die Referenzen als Fremdschlüssel und die Angabe, welche Werte nicht fehlen dürfen. Die Datenbank würde zwei Stationen mit derselben <code>station_id</code> akzeptieren, ebenso einen Sensor, dessen <code>station_id</code> auf keine Station zeigt. Das SQL ist formal gültig und setzt den Entwurf trotzdem nur zur Hälfte um.</p>
+</section>
+</section>
+<section id="integrität-der-daten" class="level2">
+<h2 class="anchored" data-anchor-id="integrität-der-daten">Integrität der Daten</h2>
+<section id="schlüssel-und-constraints" class="level3">
+<h3 class="anchored" data-anchor-id="schlüssel-und-constraints">Schlüssel und Constraints</h3>
+<p>Jede Regel des logischen Entwurfs setzen wir als Constraint um, den die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft. Primär- und Fremdschlüssel werden meistens durch <code>INTEGER</code>-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint <code>PRIMARY KEY</code> markiert werden. Eine Spalte <code>INTEGER PRIMARY KEY</code> ist in SQLite ein zweiter Name für die interne Zeilennummer <code>rowid</code>: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins. Daneben gibt es weitere Constraints:</p>
+<ul>
+<li><code>NOT NULL</code>: Der Wert darf nicht fehlen.</li>
+<li><code>AUTOINCREMENT</code>: Ergänzt einen <code>INTEGER PRIMARY KEY</code> um die Garantie, dass ein Schlüssel nie wieder vergeben wird, auch nachdem die Zeile mit dem größten Schlüssel gelöscht wurde. Ohne <code>AUTOINCREMENT</code> kann der Schlüssel einer gelöschten letzten Zeile erneut vergeben werden. Für die Garantie führt SQLite die Hilfstabelle <code>sqlite_sequence</code>.</li>
+<li><code>UNIQUE</code>: Die Werte müssen eindeutig sein, Dopplungen sind nicht erlaubt.</li>
+<li><code>CHECK</code>: Eine zusätzliche logische Bedingung, die jeder neue Wert erfüllen muss.</li>
+<li><code>FOREIGN KEY</code>: Der Wert muss als Schlüssel in der referenzierten Tabelle existieren.</li>
+</ul>
+<p>Wir probieren das in SQLite aus. Statt einer Datei <code>monitoring.sqlite</code> nutzen wir eine Datenbank im Arbeitsspeicher (<code>":memory:"</code>), damit jeder Durchlauf mit leeren Tabellen beginnt. Über den Cursor <code>cur</code> senden wir die SQL-Befehle an die Datenbank.</p>
+<div id="ed89e67b" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>con <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>con.execute(<span class="st">"PRAGMA foreign_keys = ON"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>cur <span class="op">=</span> con.cursor()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Der Aufruf <code>con.execute("PRAGMA foreign_keys = ON")</code> ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das für die Verbindung einschalten. Ohne diesen Aufruf stehen die <code>FOREIGN KEY</code>-Constraints zwar in der DDL, werden aber nicht durchgesetzt.</p>
+<p>Einige der folgenden Befehle gibt es in SQLite erst seit Kurzem: <code>RENAME COLUMN</code> seit Version 3.25, die Systemtabelle <code>sqlite_schema</code> unter diesem Namen seit 3.33, <code>DROP COLUMN</code> seit 3.35 und <code>STRICT</code>-Tabellen seit 3.37. Ältere Python-Installationen bringen unter Umständen ein älteres SQLite mit.</p>
+</section>
+<section id="beispiel-primär--und-fremdschlüssel-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-primär--und-fremdschlüssel-1">Beispiel: Primär- und Fremdschlüssel</h3>
+<p>Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit <code>PRIMARY KEY</code>. Mit <code>AUTOINCREMENT</code> wird kein Schlüssel einer gelöschten Zeile wieder vergeben. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte <code>station_id</code> in <code>sensors</code> verweist auf den Primärschlüssel <code>station_id</code> in <code>stations</code>, die Spalte <code>sensortype_id</code> auf <code>sensor_types</code>. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als <code>NOT NULL</code>, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Den Typnamen markieren wir zusätzlich als <code>UNIQUE</code>: Jeder Sensortyp steht genau einmal in <code>sensor_types</code>, sonst könnte es „Temperatur“ einmal in <code>°C</code> und einmal in <code>K</code> geben, genau die Widersprüche, die die 3. Normalform vermeiden soll. Einspaltige <code>INTEGER PRIMARY KEY</code> brauchen kein <code>NOT NULL</code>, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht. Nicht jede Regel des Entwurfs lässt sich so ausdrücken: Die Kardinalität <code>1..*</code> verlangt, dass jede Station mindestens einen Sensor hat. Fremdschlüssel und <code>NOT NULL</code> sichern nur die Gegenrichtung, dass jeder Sensor genau eine Station hat; die Mindestzahl von Sensoren je Station muss die Anwendung prüfen.</p>
+<p>Ein SQL-Text mit mehreren Befehlen lässt sich nicht mit <code>cur.execute()</code> senden, dafür gibt es <code>cur.executescript()</code>. Die Tabelle <code>stations</code> ist nach demselben Muster aufgebaut:</p>
+<div id="91af4cf4" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE stations (</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="st">    name TEXT NOT NULL,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="st">    location TEXT NOT NULL</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE sensor_types (</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="st">    sensortype_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="st">    name TEXT NOT NULL UNIQUE,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="st">    unit TEXT NOT NULL</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE sensors (</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="st">    sensor_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id INTEGER NOT NULL,</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="st">    sensortype_id INTEGER NOT NULL,</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="st">    height REAL,</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="st">    FOREIGN KEY(station_id)</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="st">        REFERENCES stations(station_id),</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="st">    FOREIGN KEY(sensortype_id)</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="st">        REFERENCES sensor_types(sensortype_id)</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ob die Tabellen angelegt wurden, prüfen wir mit einer Abfrage auf die Systemtabelle <code>sqlite_schema</code>, in der SQLite alle Tabellen verzeichnet. Dafür nutzen wir hier schon <code>SELECT</code>: Es liest die Spalte <code>name</code> aus allen Zeilen, deren Typ <code>table</code> ist, sortiert nach Namen. Wie Abfragen aufgebaut sind, zeigt das nächste Kapitel.</p>
+<div id="e4a04ce0" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT name FROM sqlite_schema</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE type = 'table' ORDER BY name</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<pre><code>[('sensor_types',), ('sensors',), ('sqlite_sequence',), ('stations',)]</code></pre>
+</div>
+</div>
+<p>Neben unseren drei Tabellen erscheint <code>sqlite_sequence</code>. Diese Tabelle legt SQLite selbst an, sobald eine Tabelle <code>AUTOINCREMENT</code> nutzt; dort merkt es sich den größten je vergebenen Schlüssel.</p>
+</section>
+<section id="beispiel-zusammengesetzter-primärschlüssel-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-zusammengesetzter-primärschlüssel-1">Beispiel: Zusammengesetzter Primärschlüssel</h3>
+<p>Eine Messung hat im logischen Entwurf keine eigene ID. Sie ist durch Sensor und Zeitpunkt eindeutig bestimmt, ihr Primärschlüssel besteht deshalb aus den beiden Spalten <code>sensor_id</code> und <code>timestamp</code>. Einen Schlüssel aus mehreren Spalten können wir nicht hinter eine einzelne Spalte schreiben, sondern nur als Tabellen-Constraint <code>PRIMARY KEY(sensor_id, timestamp)</code> am Ende der Tabelle. Damit kann derselbe Sensor zu einem Zeitpunkt nur einen Wert speichern. Die Spalte <code>sensor_id</code> ist gleichzeitig Teil des Schlüssels und Fremdschlüssel auf <code>sensors</code>. Eine Spalte <code>unit</code> gibt es nicht: Die Einheit hängt nach der 3. Normalform vom Sensortyp ab und steht in <code>sensor_types</code>.</p>
+<p>Das <code>NOT NULL</code> an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger <code>INTEGER PRIMARY KEY</code> ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen <code>NULL</code> an, sogar mehrfach, sofern die Spalten nicht ausdrücklich <code>NOT NULL</code> sind oder die Tabelle <code>WITHOUT ROWID</code> angelegt ist.</p>
+<p><code>WITHOUT ROWID</code> steht wie <code>STRICT</code> hinter der schließenden Klammer. Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer <code>rowid</code>, über die SQLite die Zeilen intern ablegt. Eine Tabelle <code>WITHOUT ROWID</code> hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht und in dem sie kein <code>NULL</code> zulässt. Das spart Speicher und Zeit bei Tabellen, deren Primärschlüssel kein einfacher <code>INTEGER</code> ist, wie bei den Messungen.</p>
+<div id="3b82c944" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE measurements (</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">    sensor_id INTEGER NOT NULL,</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="st">    timestamp TEXT NOT NULL,</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="st">    value REAL NOT NULL,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">    PRIMARY KEY(sensor_id, timestamp),</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="st">    FOREIGN KEY(sensor_id)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="st">        REFERENCES sensors(sensor_id)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="st">)</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="erweiterte-funktionen-von-create-table" class="level3">
+<h3 class="anchored" data-anchor-id="erweiterte-funktionen-von-create-table">Erweiterte Funktionen von <code>CREATE TABLE</code></h3>
+<p>Mit <code>CHECK</code> können wir Regeln aus dem Entwurf ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. <code>DEFAULT</code> legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. Hier ist es die Montagehöhe von 2 m, in der unsere Sensoren hängen; die Höhe bleibt dabei optional wie im Entwurf. <code>STRICT</code> hinter der schließenden Klammer ist eine Besonderheit von SQLite. Wegen der Typaffinität speichert SQLite normalerweise auch Text in einer <code>REAL</code>-Spalte. Eine <code>STRICT</code>-Tabelle wandelt nur noch Werte um, die sich verlustfrei umwandeln lassen (der Text <code>'2.5'</code> wird zur Zahl <code>2.5</code>), und lehnt alle anderen ab.</p>
+<p>Wir probieren das in einer zweiten, leeren Datenbank <code>test</code> aus, damit unsere Tabelle <code>sensors</code> von oben unverändert bleibt:</p>
+<div id="6b83bb8b" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> sqlite3.<span class="ex">connect</span>(<span class="st">":memory:"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>test.executescript(<span class="st">"""</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE stations (</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">    name TEXT NOT NULL,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">    location TEXT NOT NULL</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE sensor_types (</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="st">    sensortype_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="st">    name TEXT NOT NULL UNIQUE,</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="st">    unit TEXT NOT NULL</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="st">);</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="st">CREATE TABLE sensors (</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="st">    sensor_id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="st">    station_id INTEGER NOT NULL,</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="st">    sensortype_id INTEGER NOT NULL,</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="st">    height REAL DEFAULT 2.0</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="st">        CHECK (height &gt;= 0),</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="st">    FOREIGN KEY(station_id)</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="st">        REFERENCES stations(station_id),</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="st">    FOREIGN KEY(sensortype_id)</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="st">        REFERENCES sensor_types(sensortype_id)</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="st">) STRICT;</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO stations(name, location)</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES('Station A', 'Jasmund, Weltnaturerbe');</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO sensor_types(name, unit) VALUES('Temperatur', '°C');</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO sensors(station_id, sensortype_id) VALUES(1, 1);</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Der Sensor wurde ohne Höhe eingefügt, die Datenbank hat den Standardwert eingetragen:</p>
+<div id="c2579921" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"SELECT * FROM sensors"</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>[(1, 1, 1, 2.0)]</code></pre>
+</div>
+</div>
+<p>Eine negative Höhe verletzt den <code>CHECK</code>-Constraint:</p>
+<div id="84dcd35d" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"""</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, 1, -1.0)</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">IntegrityError</span>                            Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> <span class="ansi-yellow-bg">test</span><span class="ansi-yellow-bg">.</span><span class="ansi-yellow-bg">execute</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-fg ansi-yellow-bg">"""</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-yellow-fg ansi-yellow-bg">    INSERT INTO sensors(station_id, sensortype_id, height)</span>
+<span class="ansi-green-fg">      3</span> <span class="ansi-yellow-fg ansi-yellow-bg">    VALUES(1, 1, -1.0)</span>
+<span class="ansi-green-fg">      4</span> <span class="ansi-yellow-fg ansi-yellow-bg">"""</span><span class="ansi-yellow-bg">)</span>
+
+<span class="ansi-red-fg">IntegrityError</span>: CHECK constraint failed: height &gt;= 0</pre>
+</div>
+</div>
+</div>
+<p>Text in der <code>REAL</code>-Spalte lehnt die <code>STRICT</code>-Tabelle ab:</p>
+<div id="afa78fe2" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>test.execute(<span class="st">"""</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, 1, 'hoch')</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">IntegrityError</span>                            Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[8]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> <span class="ansi-yellow-bg">test</span><span class="ansi-yellow-bg">.</span><span class="ansi-yellow-bg">execute</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-fg ansi-yellow-bg">"""</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-yellow-fg ansi-yellow-bg">    INSERT INTO sensors(station_id, sensortype_id, height)</span>
+<span class="ansi-green-fg">      3</span> <span class="ansi-yellow-fg ansi-yellow-bg">    VALUES(1, 1, </span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">hoch</span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">      4</span> <span class="ansi-yellow-fg ansi-yellow-bg">"""</span><span class="ansi-yellow-bg">)</span>
+
+<span class="ansi-red-fg">IntegrityError</span>: cannot store TEXT value in REAL column sensors.height</pre>
+</div>
+</div>
+</div>
+<p>Ohne <code>STRICT</code> hätte SQLite den Text <code>'hoch'</code> gespeichert, und jede spätere Rechnung mit der Höhe wäre falsch gewesen.</p>
+<div id="46781d3c" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>test.close()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="tabellen-nutzen-und-ändern" class="level2">
+<h2 class="anchored" data-anchor-id="tabellen-nutzen-und-ändern">Tabellen nutzen und ändern</h2>
+<section id="daten-einfügen-und-löschen" class="level3">
+<h3 class="anchored" data-anchor-id="daten-einfügen-und-löschen">Daten einfügen und löschen</h3>
+<p>Mit <code>INSERT INTO</code>, dem Tabellennamen und <code>VALUES</code> fügen wir Zeilen ein. Ohne Spaltenliste müssen die Werte in genau der Reihenfolge der Spalten stehen, für <code>stations</code> also <code>station_id</code>, <code>name</code>, <code>location</code>. Wir legen Station A im Weltnaturerbe, den Sensortyp Temperatur und an Station A einen Temperatursensor in 2 m Höhe an und geben dabei jeweils den Primärschlüssel 1 selbst vor:</p>
+<div id="696247b6" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO stations VALUES(1, 'Station A', 'Jasmund, Weltnaturerbe');</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO sensor_types VALUES(1, 'Temperatur', '°C');</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="st">INSERT INTO sensors VALUES(1, 1, 1, 2.0);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Wollen wir von der Spaltenreihenfolge abweichen oder Werte weglassen, geben wir die Spaltennamen mit an. Eine weggelassene Spalte bekommt <code>NULL</code> oder ihren <code>DEFAULT</code>-Wert, sofern die Constraints das erlauben. Den Primärschlüssel müssen wir nicht angeben, weil <code>station_id</code> ein <code>INTEGER PRIMARY KEY</code> ist:</p>
+<div id="4b06a613" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO stations(name, location)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES('Station B', 'Jasmund, außerhalb')</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Welchen Schlüssel die Datenbank vergeben hat, wissen wir dann nicht. Wir brauchen ihn aber, um später mit einem Fremdschlüssel auf diese Station zu verweisen. In Python liefert ihn der Cursor:</p>
+<div id="490050a0" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cur.lastrowid</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>2</code></pre>
+</div>
+</div>
+<p>Eine Messung verweist über <code>sensor_id</code> auf einen bestehenden Sensor; ihren Primärschlüssel bilden Sensor und Zeitpunkt:</p>
+<div id="acd925a6" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO measurements(sensor_id, timestamp, value)</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, '2026-12-01 08:00', 4.2)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Zum Löschen von Zeilen dient <code>DELETE FROM</code> mit einer <code>WHERE</code>-Bedingung, die angibt, welche Zeilen gelöscht werden. Ohne <code>WHERE</code> löscht <code>DELETE FROM</code> alle Zeilen der Tabelle, die Tabelle selbst bleibt aber bestehen. Station B hat keine Sensoren, wir können sie also löschen:</p>
+<div id="804f284a" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"DELETE FROM stations WHERE station_id = 2"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Station A dagegen ließe sich nicht löschen, solange ein Sensor auf sie verweist: Auch beim Löschen prüft die Datenbank die Fremdschlüssel.</p>
+</section>
+<section id="beispiel-abgelehnte-zeilen-1" class="level3">
+<h3 class="anchored" data-anchor-id="beispiel-abgelehnte-zeilen-1">Beispiel: Abgelehnte Zeilen</h3>
+<p>Die Constraints aus der DDL zeigen ihre Wirkung, sobald fachlich falsche Daten eingefügt werden. Der Fremdschlüssel in <code>sensors</code> sorgt dafür, dass ein Sensor nur an einer existierenden Station hängen kann. Eine Station 7 gibt es nicht:</p>
+<div id="28e42158" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensors(station_id, sensortype_id, height)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(7, 1, 2.0)</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">IntegrityError</span>                            Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[15]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> <span class="ansi-yellow-bg">cur</span><span class="ansi-yellow-bg">.</span><span class="ansi-yellow-bg">execute</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-fg ansi-yellow-bg">"""</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-yellow-fg ansi-yellow-bg">    INSERT INTO sensors(station_id, sensortype_id, height)</span>
+<span class="ansi-green-fg">      3</span> <span class="ansi-yellow-fg ansi-yellow-bg">    VALUES(7, 1, 2.0)</span>
+<span class="ansi-green-fg">      4</span> <span class="ansi-yellow-fg ansi-yellow-bg">"""</span><span class="ansi-yellow-bg">)</span>
+
+<span class="ansi-red-fg">IntegrityError</span>: FOREIGN KEY constraint failed</pre>
+</div>
+</div>
+</div>
+<p>Einen zweiten Sensortyp „Temperatur“, hier mit einer anderen Einheit, lehnt der <code>UNIQUE</code>-Constraint auf dem Typnamen ab. Er verhindert genau den Widerspruch, den die 3. Normalform vermeiden soll:</p>
+<div id="28b9bc92" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO sensor_types(name, unit)</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES('Temperatur', 'K')</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">IntegrityError</span>                            Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[16]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> <span class="ansi-yellow-bg">cur</span><span class="ansi-yellow-bg">.</span><span class="ansi-yellow-bg">execute</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-fg ansi-yellow-bg">"""</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-yellow-fg ansi-yellow-bg">    INSERT INTO sensor_types(name, unit)</span>
+<span class="ansi-green-fg">      3</span> <span class="ansi-yellow-fg ansi-yellow-bg">    VALUES(</span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">Temperatur</span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">, </span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">K</span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">      4</span> <span class="ansi-yellow-fg ansi-yellow-bg">"""</span><span class="ansi-yellow-bg">)</span>
+
+<span class="ansi-red-fg">IntegrityError</span>: UNIQUE constraint failed: sensor_types.name</pre>
+</div>
+</div>
+</div>
+<p>Ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt den zusammengesetzten Primärschlüssel der Messungen:</p>
+<div id="e5b9a3d8" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="st">    INSERT INTO measurements(sensor_id, timestamp, value)</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="st">    VALUES(1, '2026-12-01 08:00', 4.3)</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<div class="ansi-escaped-output">
+<pre><span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">IntegrityError</span>                            Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[17]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> <span class="ansi-yellow-bg">cur</span><span class="ansi-yellow-bg">.</span><span class="ansi-yellow-bg">execute</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-fg ansi-yellow-bg">"""</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-yellow-fg ansi-yellow-bg">    INSERT INTO measurements(sensor_id, timestamp, value)</span>
+<span class="ansi-green-fg">      3</span> <span class="ansi-yellow-fg ansi-yellow-bg">    VALUES(1, </span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">2026-12-01 08:00</span><span class="ansi-yellow-fg ansi-yellow-bg">'</span><span class="ansi-yellow-fg ansi-yellow-bg">, 4.3)</span>
+<span class="ansi-green-fg">      4</span> <span class="ansi-yellow-fg ansi-yellow-bg">"""</span><span class="ansi-yellow-bg">)</span>
+
+<span class="ansi-red-fg">IntegrityError</span>: UNIQUE constraint failed: measurements.sensor_id, measurements.timestamp</pre>
+</div>
+</div>
+</div>
+<p>SQLite meldet die Verletzung des Primärschlüssels als <code>UNIQUE constraint failed</code>, denn ein Primärschlüssel ist immer auch eindeutig.</p>
+</section>
+<section id="tabelle-aus-bestehenden-daten-erstellen-1" class="level3">
+<h3 class="anchored" data-anchor-id="tabelle-aus-bestehenden-daten-erstellen-1">Tabelle aus bestehenden Daten erstellen</h3>
+<p>Manchmal wollen wir eine Tabelle sichern oder das Ergebnis einer <code>SELECT</code>-Abfrage als neue Tabelle speichern, sie also „materialisieren“. Dafür gibt es <code>CREATE TABLE … AS</code> mit einem <code>SELECT</code>. So erzeugen wir zum Beispiel eine Kopie der Stationen, bevor wir Änderungen vornehmen:</p>
+<div id="db55e4e2" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"CREATE TABLE stations_kopie AS SELECT * FROM stations"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Die Kopie enthält dieselben Spalten und Daten, aber nicht dieselben Regeln. Das sehen wir an der DDL, die SQLite für die neue Tabelle in <code>sqlite_schema</code> gespeichert hat:</p>
+<div id="e15f7d14" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>Markdown(<span class="st">"```sql</span><span class="ch">\n</span><span class="st">"</span> <span class="op">+</span> cur.execute(<span class="st">"""</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT sql FROM sqlite_schema WHERE name = 'stations_kopie'</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).fetchone()[<span class="dv">0</span>] <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">```"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> stations_kopie(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  station_id <span class="dt">INT</span>,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  name TEXT,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  location TEXT</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Primärschlüssel, <code>AUTOINCREMENT</code> und <code>NOT NULL</code> sind verschwunden, und aus <code>INTEGER</code> ist <code>INT</code> geworden. Einen Primärschlüssel kann SQLite nicht nachträglich mit <code>ALTER TABLE</code> ergänzen. Soll die Kopie dieselben Regeln haben, legen wir sie mit <code>CREATE TABLE</code> samt Constraints an und füllen sie mit <code>INSERT INTO … SELECT …</code>.</p>
+</section>
+<section id="tabellen-ändern-und-löschen" class="level3">
+<h3 class="anchored" data-anchor-id="tabellen-ändern-und-löschen">Tabellen ändern und löschen</h3>
+<p>Um eine Tabelle umzubenennen, nutzen wir <code>ALTER TABLE … RENAME TO</code>. Auf ähnliche Weise benennen wir Spalten mit <code>RENAME COLUMN</code> um und fügen mit <code>ADD COLUMN</code> neue Spalten hinzu:</p>
+<div id="8de670d3" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>cur.executescript(<span class="st">"""</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="st">ALTER TABLE stations_kopie RENAME TO stations_archiv;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="st">ALTER TABLE stations_archiv RENAME COLUMN location TO site;</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="st">ALTER TABLE stations_archiv ADD COLUMN operator TEXT;</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Die neue Spalte wird angelegt, aber nicht gefüllt: Alle bestehenden Zeilen bekommen <code>NULL</code> oder den Wert, den wir mit <code>DEFAULT</code> angeben.</p>
+<div id="f6d7acef" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"SELECT * FROM stations_archiv"</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<pre><code>[(1, 'Station A', 'Jasmund, Weltnaturerbe', None)]</code></pre>
+</div>
+</div>
+<p>Mit <code>DROP COLUMN</code> löschen wir eine Spalte samt ihren Werten wieder:</p>
+<div id="9382395e" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"ALTER TABLE stations_archiv DROP COLUMN operator"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Mit <code>DROP TABLE</code> löschen wir eine Tabelle vollständig, also Struktur und Daten. Der Zusatz <code>IF EXISTS</code> verhindert eine Fehlermeldung, falls es die Tabelle nicht gibt:</p>
+<div id="773fb905" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"DROP TABLE IF EXISTS stations_archiv"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="e2be19b0" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>cur.execute(<span class="st">"""</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="st">    SELECT name FROM sqlite_schema</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="st">    WHERE type = 'table' ORDER BY name</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).fetchall()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<pre><code>[('measurements',),
+ ('sensor_types',),
+ ('sensors',),
+ ('sqlite_sequence',),
+ ('stations',)]</code></pre>
+</div>
+</div>
+<p>Ändert sich das Schema einer Datenbank, die schon im Betrieb ist, spricht man von Schema-Evolution. Dafür gibt es eigene Werkzeuge und Vorgehensweisen; sie sind nicht Teil dieser Vorlesung. Zum Schluss schließen wir die Verbindung zur Datenbank:</p>
+<div id="217a1211" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>con.close()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="quiz" class="level2">
+<h2 class="anchored" data-anchor-id="quiz">Quiz</h2>
+<div class="quizdown">
+    ---
+    shuffleQuestions: true
+    shuffleAnswers: true
+    ---
+
+    ### Welcher SQL-Befehl erstellt eine neue Tabelle?
+
+    - [x] `CREATE TABLE`
+    - [ ] `INSERT TABLE`
+    - [ ] `NEW TABLE`
+    - [ ] `MAKE TABLE`
+
+
+    ### Jeder Sensor gehört zu genau einer Station (Tabelle `stations` mit Primärschlüssel `station_id`). Was muss in `CREATE TABLE sensors` stehen?
+
+    &gt; Zwei Antworten sind richtig
+
+    - [x] `FOREIGN KEY(station_id) REFERENCES stations(station_id)`
+    - [x] `station_id INTEGER NOT NULL`
+    - [ ] `UNIQUE(station_id)`
+    - [ ] `CHECK (station_id &gt; 0)`
+
+
+    ### `sensors(sensor_id, station_id, sensortype_id, height)` verweist per Fremdschlüssel auf `stations` und `sensor_types`, `measurements` per Fremdschlüssel auf `sensors`. Die Fremdschlüsselprüfung ist eingeschaltet, in `sensor_types` steht der Sensortyp 1, alle anderen Tabellen sind leer. Sortiere die Befehle so, dass keiner abgelehnt wird:
+
+    1. `INSERT INTO stations VALUES(1, 'Station A', 'Jasmund, Weltnaturerbe')`
+    2. `INSERT INTO sensors VALUES(1, 1, 1, 2.0)`
+    3. `INSERT INTO measurements(sensor_id, timestamp, value) VALUES(1, '2026-12-01 08:00', 4.2)`
+
+
+    ### Die Sensornummer `sensor_id` ist in Python ein `int` und soll der Primärschlüssel der Tabelle sein. Was gehört in die Lücke?
+    ```sql
+    CREATE TABLE sensors (
+        sensor_id ____,
+        station_id INTEGER NOT NULL,
+        height REAL
+    );
+    ```
+
+    - [x] `INTEGER PRIMARY KEY`
+    - [ ] `INTEGER FOREIGN KEY`
+    - [ ] `TEXT PRIMARY KEY`
+    - [ ] `INTEGER NOT NULL`
+
+
+    ### Mit welchem SQL-Befehl fügt man Daten hinzu?
+
+    - [x] `INSERT INTO`
+    - [ ] `ADD DATA`
+    - [ ] `CREATE DATA`
+    - [ ] `PUT INTO`
+
+    ### Was passiert bei diesem SQL-Befehl?
+    ```sql
+    DELETE FROM measurements WHERE value &gt; 50;
+    ```
+
+    &gt; `WHERE` legt fest, welche Zeilen betroffen sind.
+
+    - [x] Alle Messungen mit einem Wert über 50 werden gelöscht
+    - [ ] Die Tabelle `measurements` wird gelöscht
+    - [ ] Nur die erste gefundene Messung wird gelöscht
+    - [ ] Es ist ein Syntaxfehler
+
+
+    ### Welche Zuordnungen von SQL-Befehl zu Teilsprache sind richtig?
+
+    &gt; Drei Antworten sind richtig
+
+    - [x] `CREATE TABLE` → DDL (Data Definition Language)
+    - [x] `DELETE FROM` → DML (Data Manipulation Language)
+    - [x] `GRANT` → DCL (Data Control Language)
+    - [ ] `DROP TABLE` → DML (Data Manipulation Language)
+    - [ ] `INSERT INTO` → DDL (Data Definition Language)
+    - [ ] `UPDATE` → DML (Data Modification Language)
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
