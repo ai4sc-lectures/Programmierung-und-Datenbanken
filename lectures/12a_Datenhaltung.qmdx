@@ -13,6 +13,9 @@ format:
     output-file: 12a_Datenhaltung.page.pdf
 resources:
   - images/12a_Datenhaltung/mj_title_poster.jpg
+  - images/12a_Datenhaltung/mj_formate.png
+  - images/12a_Datenhaltung/image_4.jpg
+  - images/12a_Datenhaltung/mj_title.png
   - data/12a_Datenhaltung
 ---
 
@@ -37,7 +40,7 @@ os.chdir(_arbeit)
 
 ### TL;DR
 
-Programme laden und speichern ihre Daten in Dateien, die das Betriebssystem in einem Dateisystem organisiert. In Python öffnen wir Dateien mit `open()` als Text oder als Bytes und lesen Fachformate wie JSON, GeoJSON, XML, CSV und XLSX mit passenden Bibliotheken. Das Format bestimmt meist das Werkzeug, das die Datei erzeugt hat; deshalb prüfen wir beim Einlesen, besonders bei generiertem Code, Trennzeichen, Kodierung, Kopfzeile und Fehlwerte an einer echten Stichprobe.
+Programme laden und speichern ihre Daten in Dateien, die das Betriebssystem in einem Dateisystem organisiert. In Python öffnen wir Dateien mit `open()` als Text oder als Bytes und lesen Fachformate wie JSON, GeoJSON, XML, CSV und XLSX mit passenden Bibliotheken. Meist bestimmt das Werkzeug, das die Datei erzeugt hat, ihr Format; deshalb prüfen wir beim Einlesen, besonders bei generiertem Code, Trennzeichen, Kodierung, Kopfzeile und Fehlwerte an einer echten Stichprobe.
 
 %%/book
 
@@ -75,7 +78,7 @@ Programme laden und speichern ihre Daten in Dateien, die das Betriebssystem in e
 
 %%book
 
-Ingenieurdaten kommen selten in einer selbst gewählten Form an. Eine Messstation schreibt ihre Zeitreihen als CSV, ein GIS exportiert GeoJSON, ein BIM-Programm IFC, eine Tabellenkalkulation XLSX. Das Werkzeug, das die Daten erzeugt hat, legt damit auch fest, wie wir sie lesen müssen. Bevor wir eine Zeile Code schreiben, klären wir deshalb, welches Werkzeug die Datei erzeugt hat und welche Struktur es verwendet. Das ist auch die Antwort auf die Eingangsfrage: Die Dateiendung allein verrät es nicht, erst der Blick in die Datei und in die Dokumentation des Werkzeugs.
+Ingenieurdaten kommen selten in einer selbst gewählten Form an. Eine Messstation schreibt ihre Zeitreihen als CSV (Comma Separated Values), ein Geoinformationssystem (GIS) exportiert GeoJSON, ein Programm für Building Information Modeling (BIM) die Industry Foundation Classes (IFC), eine Tabellenkalkulation XLSX. Das Werkzeug, das die Daten erzeugt hat, legt damit auch fest, wie wir sie lesen müssen. Bevor wir eine Zeile Code schreiben, klären wir deshalb, welches Werkzeug die Datei erzeugt hat und welche Struktur es verwendet. Das ist auch die Antwort auf die Eingangsfrage: Die Dateiendung allein verrät es nicht, erst der Blick in die Datei und in die Dokumentation des Werkzeugs.
 
 %%/book
 
@@ -112,7 +115,7 @@ Tabellarisch: Zahlen und Texte getrennt durch Semikolon
 
 %%book
 
-Ein echtes Beispiel ist der Open-Data-Dienst des Deutschen Wetterdienstes [@dwd_cdc_tu_04271]. Für die Station Rostock-Warnemünde (Stations-ID 4271) liefert er stündliche Werte der Lufttemperatur `TT_TU` in °C und der relativen Feuchte `RF_TU` in %. Die Datei ist Text, aber kein Standard-CSV: Spalten sind durch `;` getrennt, Zahlen mit Leerzeichen aufgefüllt, fehlende Messungen als `-999` eingetragen, und jede Zeile endet mit der Spalte `eor` (end of record). Die zugehörigen Metadaten mit dem Stationsnamen sind in Latin-1 kodiert. Ein Programm, das das nicht weiß, liest die Datei falsch, wie wir am Ende des Kapitels sehen.
+Ein echtes Beispiel ist der Open-Data-Dienst des Deutschen Wetterdienstes (DWD) [@dwd_cdc_tu_04271]. Für die Station Rostock-Warnemünde (Stations-ID 4271) liefert er stündliche Werte der Lufttemperatur `TT_TU` in °C und der relativen Feuchte `RF_TU` in %. Die Datei ist Text, aber kein Standard-CSV: Spalten sind durch `;` getrennt, Zahlen mit Leerzeichen aufgefüllt, fehlende Messungen als `-999` eingetragen, und jede Zeile endet mit der Spalte `eor` (end of record). Die zugehörigen Metadaten mit dem Stationsnamen sind in Latin-1 kodiert. Ein Programm, das das nicht weiß, liest die Datei falsch; am Ende des Kapitels stellen wir gegenüber, welche Annahmen dabei nicht stimmen.
 
 %%/book
 
@@ -123,7 +126,7 @@ Ein echtes Beispiel ist der Open-Data-Dienst des Deutschen Wetterdienstes [@dwd_
 
 %%col 50 50
 
-### GIS: GeoJSON
+### GIS (Geoinformationssystem): GeoJSON
 
 ```json
 {"type": "Feature",
@@ -136,7 +139,7 @@ Wörterbücher (Dict): Geometrie und Attribute getrennt
 
 %%sep
 
-### BIM: IFC (STEP-Textformat)
+### BIM (Building Information Modeling): IFC
 
 ```text
 #21=IFCWALL('2O2Fr$t4X7Zf8NOew3FLOH',#2,
@@ -144,7 +147,9 @@ Wörterbücher (Dict): Geometrie und Attribute getrennt
 #30=IFCLOCALPLACEMENT($,#31);
 ```
 
-Objekte verweisen über `#Nummern` aufeinander und bilden einen Graph
+IFC (Industry Foundation Classes) im STEP-Textformat: Objekte verweisen über `#Nummern` aufeinander und bilden einen Graphen
+
+%%slide_ref @iso16739_1 ISO 16739-1; ISO 10303-21
 
 %%/col
 
@@ -152,13 +157,13 @@ Objekte verweisen über `#Nummern` aufeinander und bilden einen Graph
 
 %%book
 
-Auch Geodaten und Bauwerksmodelle kommen als Textdateien, aber mit ganz anderer Struktur. Ein GIS beschreibt Objekte in GeoJSON: ein `Feature` enthält eine `geometry` mit Koordinaten und davon getrennt die Attribute in `properties`. Ein BIM-Programm exportiert IFC meist im STEP-Textformat (ISO 10303-21): Jede Zeile ist ein Objekt mit einer Nummer wie `#21`, und Objekte verweisen über diese Nummern aufeinander, etwa eine Wand auf ihre Platzierung `#30`. Beide Dateien sind lesbarer Text, trotzdem braucht jede ein eigenes Lesewerkzeug.
+Auch Geodaten und Bauwerksmodelle kommen als Textdateien, aber mit ganz anderer Struktur. Ein GIS beschreibt Objekte in GeoJSON [@rfc7946]: Ein `Feature` enthält eine `geometry` mit Koordinaten und davon getrennt die Attribute in `properties`. Ein BIM-Programm exportiert IFC [@iso16739_1] meist im STEP-Textformat (STEP: Standard for the Exchange of Product model data, ISO 10303-21 [@iso10303_21]): Jede Zeile ist ein Objekt mit einer Nummer wie `#21`, und Objekte verweisen über diese Nummern aufeinander, etwa eine Wand auf ihre Platzierung `#30`. Beide Dateien sind lesbarer Text, trotzdem braucht jede ein eigenes Lesewerkzeug.
 
 %%/book
 
 %%# Speicher und Dateisysteme
 
-%%## Wo liegen unsere Daten?
+%%## Speicherorte nach Gerätetyp
 
 %%slides
 
@@ -226,15 +231,15 @@ Der Computer hat ähnliche Gedächtnisarten wie der Mensch:
 
 - Daten werden in elektrischen Ladungen gespeichert
 - Halten mehrere Jahre, entladen sich aber irgendwann
-- Gelöscht wird mit einem Spannungssprung (Flash), daher Flash-Speicher
+- Gelöscht wird blockweise auf einen Schlag, daher der Name Flash-Speicher
 
 %%sep
 
 ### Magnetbänder
 
 - Daten werden magnetisch auf Plastikbändern gespeichert
-- Halten viele Jahrzehnte
-- Preiswert, aber sehr langsam; heute noch für Backups
+- Halten Jahrzehnte
+- Preiswert; langsamer Zugriff, weil das Band erst gespult werden muss; heute vor allem für Backups und Archive
 
 %%/col
 
@@ -242,7 +247,7 @@ Der Computer hat ähnliche Gedächtnisarten wie der Mensch:
 
 %%book
 
-Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive** (HDD) speichert Daten magnetisch; sie hält viele Jahre, ist aber erschütterungsempfindlich. Eine **Solid State Drive** (SSD) speichert Daten als elektrische Ladungen. Diese halten mehrere Jahre, entladen sich aber irgendwann; gelöscht wird mit einem Spannungssprung (Flash), weshalb man auch von Flash-Speicher spricht. **Magnetbänder** speichern Daten magnetisch auf Plastikbändern. Die Daten halten viele Jahrzehnte, Bänder sind preiswert, aber sehr langsam und werden heute vor allem für Backups genutzt.
+Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive** (HDD) speichert Daten magnetisch; sie hält viele Jahre, ist aber erschütterungsempfindlich. Eine **Solid State Drive** (SSD) speichert Daten als elektrische Ladungen. Diese halten mehrere Jahre, entladen sich aber irgendwann; gelöscht wird blockweise auf einen Schlag, daher der Name Flash-Speicher. **Magnetbänder** speichern Daten magnetisch auf Plastikbändern. Die Daten halten Jahrzehnte, und Bänder sind preiswert. Der Zugriff ist aber langsam, weil das Band erst an die richtige Stelle gespult werden muss; am Stück gelesen oder geschrieben sind Bänder dagegen schnell. Sie werden heute vor allem für Backups und Archive genutzt.
 
 %%/book
 
@@ -256,8 +261,8 @@ Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive
 ### Während das Programm läuft
 
 - Variablen liegen im RAM
-- Das Betriebsystem weißt einem Programm Speicherblöche zu (Stack & Heap)
-- Das Programm merkt sich die Addressen von Variablen im Speicher
+- Das Betriebssystem weist einem Programm Speicherblöcke zu (Stack und Heap)
+- Das Programm merkt sich die Adressen von Variablen im Speicher
 - Der Inhalt geht beim Ausschalten verloren
 
 %%sep
@@ -266,7 +271,7 @@ Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive
 
 - Auch Langzeitspeicher sind in Blöcke mit Adressen eingeteilt
 - Das Betriebssystem merkt sich, welche Blöcke zu welcher Datei gehören 
-- Ein Programm merkt sich welche Dateien zu ihm gehören
+- Ein Programm merkt sich, welche Dateien zu ihm gehören
 - Diese Organisationsstruktur heißt *Dateisystem*
 
 %%/col
@@ -275,7 +280,7 @@ Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive
 
 %%book
 
-Solange ein Programm läuft, liegen seine Variablen im RAM und können verändert werden. Wie Register, Cache und RAM zusammenarbeiten, haben wir in `01c_Computerhardware` gesehen, wie Python Funktionsaufrufe im RAM als Call Stack ablegt, in `06a_Funktionen`. Sollen Daten das Ausschalten überstehen, schreibt das Programm sie in eine Datei auf einem Langzeitspeicher. Auch dessen Speicherzellen sind in Blöcke mit Adressen eingeteilt. Das Betriebssystem organisiert diese Blöcke und merkt sich, welche Daten wo liegen, also welche Blöcke zu welcher Datei gehören. Diese Organisationsstruktur heißt **Dateisystem**.
+Solange ein Programm läuft, liegen seine Variablen im Arbeitsspeicher (RAM, Random Access Memory) und können verändert werden. Wie Register, Cache und RAM zusammenarbeiten, haben wir in `01c_Computerhardware` gesehen, wie Python Funktionsaufrufe im RAM als Call Stack ablegt, in `06a_Funktionen`. Sollen Daten das Ausschalten überstehen, schreibt das Programm sie in eine Datei auf einem Langzeitspeicher. Auch dessen Speicherzellen sind in Blöcke mit Adressen eingeteilt. Das Betriebssystem organisiert diese Blöcke und merkt sich, welche Daten wo liegen, also welche Blöcke zu welcher Datei gehören. Diese Organisationsstruktur heißt **Dateisystem**.
 
 %%/book
 
@@ -681,6 +686,8 @@ John;Smith;true;25
 Mary;Sue;true;30
 ```
 
+%%slide_ref @rfc4180 RFC 4180
+
 %%/col
 
 %%/slides
@@ -689,7 +696,7 @@ Mary;Sue;true;30
 
 ### CSV
 
-Tabellen und Messwerte werden häufig als **CSV**-Dateien (Comma Separated Values) ausgetauscht. In der ersten Zeile stehen meist die Spaltennamen, danach folgt pro Zeile ein Datensatz. Die Werte sind durch ein Trennzeichen getrennt, ursprünglich ein Komma. Da das Komma im Deutschen Dezimaltrennzeichen ist, wird hier oft `;` oder ein Tabulator `\t` genutzt.
+Tabellen und Messwerte werden häufig als **CSV**-Dateien (Comma Separated Values) ausgetauscht [@rfc4180]. In der ersten Zeile stehen meist die Spaltennamen, danach folgt pro Zeile ein Datensatz. Die Werte sind durch ein Trennzeichen getrennt, ursprünglich ein Komma. Da das Komma im Deutschen Dezimaltrennzeichen ist, wird hier oft `;` oder ein Tabulator `\t` genutzt.
 
 Für CSV gibt es in der Standardbibliothek das Modul `csv`. Den Datensatz zweier Personen speichern wir als Liste von Zeilen, die erste Zeile enthält die Spaltennamen. `csv.writer` schreibt sie mit `;` als Trennzeichen; `newline=""` überlässt die Zeilenenden dem Modul:
 
@@ -761,6 +768,8 @@ Alle Werte kommen als Strings zurück, auch das Alter. CSV kennt wie XML keine D
 }
 ```
 
+%%slide_ref @rfc8259 RFC 8259
+
 %%/col
 
 %%/slides
@@ -769,7 +778,7 @@ Alle Werte kommen als Strings zurück, auch das Alter. CSV kennt wie XML keine D
 
 ### JSON
 
-Strukturierte Informationen werden heute oft im **JSON**-Format (JavaScript Object Notation) ausgetauscht, insbesondere von Web-APIs. Die Daten bleiben für Menschen lesbar und lassen sich so beim Entwickeln direkt prüfen. Im Kern ähnelt JSON der Darstellung eines `dict` in Python: Schlüssel und Werte, die wieder Zahlen, Strings, Wahrheitswerte, Listen oder verschachtelte Objekte sein können. Als Beispiel speichern wir den Datensatz einer Person aus dem Wikipedia-Artikel zu JSON als `dict`:
+Strukturierte Informationen werden heute oft im **JSON**-Format (JavaScript Object Notation) [@rfc8259] ausgetauscht, insbesondere von Web-APIs. Die Daten bleiben für Menschen lesbar und lassen sich so beim Entwickeln direkt prüfen. Im Kern ähnelt JSON der Darstellung eines `dict` in Python: Schlüssel und Werte, die wieder Zahlen, Strings, Wahrheitswerte, Listen oder verschachtelte Objekte sein können. Als Beispiel speichern wir den Datensatz einer Person aus dem Wikipedia-Artikel zu JSON als `dict`:
 
 ```{python}
 #| echo: true
@@ -873,7 +882,7 @@ person_geladen == person
 
 %%col 45 55
 
-- Standardisiertes JSON für geographische Objekte (RFC 7946)
+- Standardisiertes JSON für geographische Objekte
 - Geometrien: `Point`, `LineString`, `Polygon`
 - `Feature`: Geometrie plus Attribute in `properties`
 - `FeatureCollection`: Liste von Features
@@ -894,6 +903,8 @@ person_geladen == person
 }
 ```
 
+%%slide_ref @rfc7946 RFC 7946
+
 %%/col
 
 %%/slides
@@ -902,7 +913,7 @@ person_geladen == person
 
 ### GeoJSON
 
-Eine Variante von JSON, die besonders für die Umweltinformatik wichtig ist, ist das standardisierte [GeoJSON-Format](https://geojson.org/) (RFC 7946). Es legt fest, wie geometrische Objekte wie Punkte, Linien und Polygone in JSON dargestellt werden. Jedes Element ist ein JSON-Objekt (in Python ein `dict`) mit den Attributen `type` und `coordinates`. Ein Punkt hat den Typ `Point` und zwei Koordinaten, Länge und Breite:
+Eine Variante von JSON, die besonders für die Umweltinformatik wichtig ist, ist das standardisierte [GeoJSON-Format](https://geojson.org/) (RFC 7946 [@rfc7946]). Es legt fest, wie geometrische Objekte wie Punkte, Linien und Polygone in JSON dargestellt werden. Jedes Element ist ein JSON-Objekt (in Python ein `dict`) mit den Attributen `type` und `coordinates`. Ein Punkt hat den Typ `Point` und zwei Koordinaten, Länge und Breite:
 
 ```{python}
 #| echo: true
@@ -1023,6 +1034,8 @@ Der Vorteil von GeoJSON: Viele Werkzeuge können das Format direkt verarbeiten. 
 </person>
 ```
 
+%%slide_ref @w3c_xml10 W3C XML 1.0
+
 %%/col
 
 %%/slides
@@ -1031,7 +1044,7 @@ Der Vorteil von GeoJSON: Viele Werkzeuge können das Format direkt verarbeiten. 
 
 ### XML
 
-XML (Extensible Markup Language) ist ein weiteres weit verbreitetes Textformat und älter als JSON. Markup-Sprachen markieren Teile eines Textes, um ihnen Informationen und Bedeutung hinzuzufügen. XML ist dabei eine Meta-Sprache, mit der solche Sprachen definiert werden; Beispiele sind HTML für Webseiten und GML, KML oder IFC-XML für Geo- und Bauwerksdaten. Markiert wird mit öffnenden und schließenden Tags wie `<name>` und `</name>`. XML ist auch deshalb beliebt, weil sich Schemata definieren lassen, gegen die eine Datei geprüft werden kann.
+XML (Extensible Markup Language) [@w3c_xml10] ist ein weiteres weit verbreitetes Textformat und älter als JSON. Markup-Sprachen markieren Teile eines Textes, um ihnen Informationen und Bedeutung hinzuzufügen. XML ist dabei eine Meta-Sprache, mit der solche Sprachen definiert werden; Beispiele sind HTML für Webseiten und GML, KML oder IFC-XML für Geo- und Bauwerksdaten. Markiert wird mit öffnenden und schließenden Tags wie `<name>` und `</name>`. XML ist auch deshalb beliebt, weil sich Schemata definieren lassen, gegen die eine Datei geprüft werden kann.
 
 Die Standardbibliothek liest XML mit `xml.etree.ElementTree`. Wir laden die Person aus der Datei `person.xml` und holen einzelne Elemente über ihren Tag:
 
@@ -1151,7 +1164,7 @@ namen
 
 %%book
 
-Viele Dateiformate sind in Wirklichkeit ZIP-Archive, etwa die Office-Formate `.xlsx`, `.docx` und `.pptx` oder die OpenDocument-Formate `.odt` und `.ods`. Auch das Hausformat von Excel, **XLSX**, enthält mehrere XML-Dateien im offenen Office-Open-XML-Format. Eine `.xlsx`-Datei wirkt also wie eine einzelne Tabelle, ist aber technisch ein Container aus mehreren Dateien; das Lesewerkzeug muss zum Format passen, nicht nur zur Dateiendung.
+Viele Dateiformate sind in Wirklichkeit ZIP-Archive, etwa die Office-Formate `.xlsx`, `.docx` und `.pptx` oder die OpenDocument-Formate `.odt` und `.ods`. Auch das Hausformat von Excel, **XLSX**, enthält mehrere XML-Dateien im offenen Office-Open-XML-Format [@ecma376]. Eine `.xlsx`-Datei wirkt also wie eine einzelne Tabelle, ist aber technisch ein Container aus mehreren Dateien; das Lesewerkzeug muss zum Format passen, nicht nur zur Dateiendung.
 
 Die Datei `leute.xlsx` enthält dieselbe Tabelle wie `leute.csv`, als Excel-Datei gespeichert. Öffnen wir sie binär, sehen wir am Anfang die Kennung `PK` eines ZIP-Archivs:
 
@@ -1248,7 +1261,7 @@ wurzel = ET.parse("person.xml").getroot()
 geo["features"][3]["properties"]["name"]
 ```
 
-Was beim Einlesen der CSV-Datei schiefgehen kann, sehen wir im nächsten Abschnitt.
+Welche Annahmen beim Einlesen der CSV-Datei nicht stimmen, sehen wir im nächsten Abschnitt.
 
 %%/book
 
@@ -1282,10 +1295,10 @@ STATIONS_ID;MESS_DATUM;QN_9;TT_TU;RF_TU;eor
        4271;2025072709;    3;  -999;-999;eor
 ```
 
-- Latin-1-Metadaten („Warnemünde“)
 - `;` als Trennzeichen, Werte mit Leerzeichen aufgefüllt
-- Kopfzeile in Zeile 1, aber Zusatzspalte `eor`
+- Kopfzeile in Zeile 1 wie erwartet, aber Zusatzspalte `eor`
 - `-999` für fehlende Messungen
+- Metadaten in eigener Datei, Latin-1-kodiert („Warnemünde“)
 
 %%/col
 
@@ -1293,7 +1306,7 @@ STATIONS_ID;MESS_DATUM;QN_9;TT_TU;RF_TU;eor
 
 %%book
 
-Code zum Einlesen von Dateien lassen wir heute oft von einem KI-Assistenten erzeugen. Der Vorschlag ist meist kurz und plausibel, nimmt aber stillschweigend ein Standardformat an: UTF-8-Kodierung, Komma als Trennzeichen, eine saubere Kopfzeile und leere Felder für fehlende Werte. Erwartet wird also eine Datei wie `4271,2025072709,,`, mit Komma und leeren Feldern für fehlende Werte. Die echte Zeile derselben Stunde lautet `4271;2025072709;    3;  -999;-999;eor`. Die DWD-Datei aus dem Szenario verletzt fast alle diese Annahmen: Sie trennt mit `;`, füllt Zahlen mit Leerzeichen auf, hat eine Zusatzspalte `eor` und markiert fehlende Messungen mit `-999`; die Metadaten sind in Latin-1 kodiert.
+Code zum Einlesen von Dateien lassen wir heute oft von einem KI-Assistenten erzeugen. Der Vorschlag ist meist kurz und plausibel, nimmt aber stillschweigend ein Standardformat an: UTF-8-Kodierung, Komma als Trennzeichen, eine saubere Kopfzeile und leere Felder für fehlende Werte. Erwartet wird also eine Zeile wie `4271,2025072709,,`. Die echte Zeile derselben Stunde lautet `4271;2025072709;    3;  -999;-999;eor`. Die DWD-Datei aus dem Szenario verletzt die meisten dieser Annahmen: Sie trennt mit `;`, füllt Zahlen mit Leerzeichen auf und markiert fehlende Messungen mit `-999`. Nur die Kopfzeile steht wie erwartet in Zeile 1; dazu kommt die Zusatzspalte `eor`. Die zugehörige Metadaten-Datei mit dem Stationsnamen ist in Latin-1 kodiert.
 
 %%/book
 
@@ -1448,12 +1461,6 @@ Dateien sind einfach auszutauschen, direkt sichtbar und mit vielen Werkzeugen le
     - [ ] Er löscht die Datei.
     - [ ] Er gibt jede Zeile sofort auf dem Bildschirm aus.
 
-    ### Was passiert, wenn die Datei nicht existiert und `open("nichtda.txt", "r")` ausgeführt wird?
-    - [x] Es wird ein `FileNotFoundError` ausgelöst.
-    - [ ] Eine leere Datei wird erstellt.
-    - [ ] Das Programm läuft normal weiter.
-    - [ ] Die Datei wird automatisch im Schreibmodus geöffnet.
-
     ### Welcher Fehler steckt in diesem Beispiel?
     ```python
     file = open("daten.txt", "r"
@@ -1529,23 +1536,11 @@ Dateien sind einfach auszutauschen, direkt sichtbar und mit vielen Werkzeugen le
     - [ ] Ein reines Bildformat für Karten
     - [ ] Ein Dateisystem für SSDs
 
-    ### Was ist der Unterschied zwischen JSON und XML?
-    - [x] JSON kennt Datentypen wie Zahl und Boolean, in XML ist jeder Wert zunächst Text.
-    - [ ] JSON ist älter als XML.
-    - [ ] XML kann keine verschachtelten Strukturen darstellen.
-    - [ ] JSON kann keine verschachtelten Strukturen darstellen.
-
     ### Warum ist `.xlsx` nicht einfach nur eine Texttabelle?
     - [x] Weil das Format ein ZIP-Archiv mit mehreren XML-Dateien ist.
     - [ ] Weil Excel nur in der Cloud funktioniert.
     - [ ] Weil Python keine Excel-Dateien lesen kann.
     - [ ] Weil `.xlsx` immer GeoJSON enthält.
-
-    ### Eine DWD-Datei wird mit `csv.reader(fi, delimiter=";")` gelesen, Fehlwerte stehen als `-999` darin. Was passiert, wenn man alle Temperaturen mittelt?
-    - [x] Der Mittelwert wird falsch, weil `-999` als Messwert mitzählt; Python meldet keinen Fehler.
-    - [ ] Python bricht mit einem `ValueError` ab.
-    - [ ] `csv.reader` erkennt `-999` automatisch als fehlenden Wert.
-    - [ ] Die Zeilen mit `-999` werden übersprungen.
 
     ### Was prüft man beim Einlesen einer fremden CSV-Datei typischerweise?
     - [x] Kodierung, Trennzeichen, Kopfzeile, Kennung für fehlende Werte
