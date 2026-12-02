@@ -26,28 +26,28 @@ resources:
 
 ### TL;DR
 
-Der logische Entwurf aus dem Datenbankentwurf ist die Spezifikation, die SQL-DDL mit `CREATE TABLE` ist ihre Implementierung. In diesem Kapitel übersetzen wir den Entwurf des Umweltmonitorings auf Jasmund mit Stationen, Sensortypen, Sensoren und Messungen Schritt für Schritt in SQLite-Tabellen: Datentypen, Primär- und Fremdschlüssel, `NOT NULL`, `UNIQUE`, `CHECK` und `STRICT`. Jede Regel des Entwurfs muss dabei als Constraint in der DDL stehen, denn was dort fehlt, setzt die Datenbank nicht durch. Danach füllen wir die Tabellen mit `INSERT`, löschen Zeilen mit `DELETE` und sehen kurz `CREATE TABLE … AS`, `ALTER TABLE` und `DROP TABLE`.
+Der logische Entwurf aus dem Datenbankentwurf ist die Spezifikation, die Data Definition Language (DDL) von SQL mit `CREATE TABLE` ist ihre Implementierung. In diesem Kapitel übersetzen wir den Entwurf des Umweltmonitorings auf Jasmund mit Stationen, Sensortypen, Sensoren und Messungen Schritt für Schritt in SQLite-Tabellen: Datentypen, Primär- und Fremdschlüssel, `NOT NULL`, `UNIQUE`, `CHECK` und `STRICT`. Die Regeln des Entwurfs setzen wir als Bedingungen (Constraints) in der DDL um, denn was dort fehlt, setzt die Datenbank nicht durch. Danach füllen wir die Tabellen mit `INSERT`, löschen Zeilen mit `DELETE` und sehen kurz `CREATE TABLE … AS`, `ALTER TABLE` und `DROP TABLE`.
 
 %%/book
 
 
 %%# Tabellen in SQL anlegen
 
-%%## Letzter Schritt: ER-Diagramm implementieren
+%%## Letzter Schritt: logischen Entwurf implementieren
 
 %%slides
 
 %%col 40 60
 
-Abbilden des ER-Modells auf SQL-Befehle zum Erzeugen der Tabellen:
+Abbilden des logischen Entwurfs auf SQL-Befehle zum Erzeugen der Tabellen:
 
 - Erstellen der Tabellen
 - Für jedes Attribut jeder Relation einen sinnvollen Datentyp finden
-- Festlegen, ob Attribute nullbar oder nicht null sind
+- Festlegen, ob Attribute leer (`NULL`) sein dürfen
 - Festlegen der Primärschlüssel
 - Festlegen der Fremdschlüssel
-- Deklarieren zusätzlicher Suchindizes zur Performanceoptimierung
-- Definition von Zugriffsrechten
+- Deklarieren zusätzlicher Suchindizes zur Performanceoptimierung (physischer Entwurf)
+- Definition von Zugriffsrechten (physischer Entwurf)
 
 `CREATE TABLE` erstellt nur ein leeres Grundgerüst, noch keine Daten.
 
@@ -76,7 +76,7 @@ Ein `Sensor` verweist mit `station_id` auf seine `Station` und mit `sensortype_i
 - Wir deklarieren bei Bedarf zusätzliche Suchindizes zur Performanceoptimierung.
 - Wir definieren Zugriffsrechte.
 
-Die letzten beiden Punkte gehören zum physikalischen Entwurf und spielen in diesem Kapitel keine Rolle. Um eine Tabelle zu erstellen, benötigen wir den SQL-Befehl `CREATE TABLE`. Er fügt noch keine Daten ein, sondern erstellt nur ein leeres Grundgerüst.
+Die letzten beiden Punkte gehören zum physischen Entwurf und spielen in diesem Kapitel keine Rolle. Um eine Tabelle zu erstellen, benötigen wir den SQL-Befehl `CREATE TABLE`. Er fügt noch keine Daten ein, sondern erstellt nur ein leeres Grundgerüst.
 
 %%/book
 
@@ -85,7 +85,7 @@ Die letzten beiden Punkte gehören zum physikalischen Entwurf und spielen in die
 
 ## SQL ist mehr als eine Anfragesprache
 
-*Bisher:* nur ein einzelner Aspekt von SQL (`SELECT` …). SQL bietet weit mehr Funktionalitäten:
+Bisher: nur ein Aspekt von SQL (`SELECT` …). SQL kann deutlich mehr:
 
 %%col 33 33 33
 
@@ -102,22 +102,25 @@ Die letzten beiden Punkte gehören zum physikalischen Entwurf und spielen in die
 
 ### DDL
 
-*Data Definition Language:* Schemas und Tabellen verwalten
+*Data Definition Language:* Datenstrukturen verwalten
 
 - `CREATE`: Tabelle, Sicht oder Index anlegen
 - `ALTER`: Struktur ändern, z. B. Spalte hinzufügen
-- `DROP`: Tabelle samt Daten entfernen
+- `DROP`: Struktur samt Daten entfernen
+- `TRUNCATE`: nur die Daten löschen (nicht in SQLite)
+
+Strukturen: `TABLE`, `VIEW` (Sicht), `MATERIALIZED VIEW` (nicht in SQLite)
 
 %%sep
 
-### DCL
+### DCL / TCL
 
 *Data Control Language:* Rechte und Transaktionen
 
-- `GRANT`: Nutzer ein Recht geben
+- `GRANT`: einem Nutzer ein Recht geben
 - `REVOKE`: Recht wieder entziehen
 - `COMMIT`: Änderungen dauerhaft speichern
-- `ROLLBACK`: Änderungen seit dem letzten `COMMIT` verwerfen
+- `ROLLBACK`: Änderungen der laufenden Transaktion verwerfen
 
 %%/col
 
@@ -129,67 +132,11 @@ Die letzten beiden Punkte gehören zum physikalischen Entwurf und spielen in die
 
 Bei [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) haben wir nur einen Aspekt von SQL genutzt, das Abfragen mit `SELECT`. SQL umfasst drei Teilsprachen mit jeweils eigenen Befehlen.
 
-Die **Data Manipulation Language (DML)** arbeitet mit den Daten in bestehenden Tabellen. `SELECT` fragt Zeilen ab, `INSERT` fügt neue Zeilen ein, `UPDATE` ändert Werte in Zeilen, die eine `WHERE`-Bedingung erfüllen, und `DELETE` löscht solche Zeilen. Fehlt bei `UPDATE` oder `DELETE` die `WHERE`-Bedingung, betrifft der Befehl alle Zeilen der Tabelle.
+Die **Data Manipulation Language (DML)** arbeitet mit den Daten in bestehenden Tabellen. `SELECT` fragt Zeilen ab, `INSERT` fügt neue Zeilen ein, `UPDATE` ändert Werte in Zeilen, die eine `WHERE`-Bedingung erfüllen, und `DELETE` löscht solche Zeilen.
 
-```sql
-INSERT INTO sensors(station_id, sensortype_id, height) VALUES(1, 1, 2.0);
-UPDATE sensors SET height = 2.5 WHERE sensor_id = 1;
-DELETE FROM sensors WHERE sensor_id = 1;
-```
+Die **Data Definition Language (DDL)** bearbeitet die Definitionen von Datenstrukturen, nicht die Daten selbst; sie ist das Thema dieses Kapitels. `CREATE` legt Strukturen an, vor allem Tabellen mit ihren Spalten, Datentypen und Schlüsseln, aber auch Sichten und Indizes. `ALTER` ändert die Struktur eines bestehenden Objekts, etwa durch eine zusätzliche Spalte. `DROP` entfernt ein Objekt vollständig, bei einer Tabelle einschließlich aller ihrer Daten. `TRUNCATE` löscht dagegen nur die Daten einer Tabelle und lässt die Tabelle bestehen; SQLite kennt diesen Befehl nicht. Die Strukturen, auf die sich diese Befehle beziehen, sind Tabellen (`TABLE`), die Daten speichern, Sichten (`VIEW`), die als gespeicherte Abfrage auf andere Tabellen definiert sind und deren Inhalt bei jeder Abfrage neu berechnet wird, und materialisierte Sichten (`MATERIALIZED VIEW`), deren Abfrageergebnis gespeichert wird. Materialisierte Sichten gibt es etwa in PostgreSQL, nicht in SQLite; `CREATE TABLE … AS SELECT …` am Ende dieses Kapitels erzeugt eine ähnliche abgeleitete Tabelle, die sich aber nicht automatisch aktualisiert.
 
-Die **Data Definition Language (DDL)** verwaltet die Struktur der Datenbank. `CREATE` legt Objekte an, vor allem Tabellen mit ihren Spalten, Datentypen und Schlüsseln, aber auch Sichten (`CREATE VIEW`) und Indizes (`CREATE INDEX`). `ALTER` ändert die Struktur eines bestehenden Objekts, etwa durch eine zusätzliche Spalte. `DROP` entfernt ein Objekt vollständig, bei einer Tabelle einschließlich aller ihrer Daten. Die DDL ist das Thema dieses Kapitels.
-
-Die **Data Control Language (DCL)** regelt den Zugriff. `GRANT` gibt einem Nutzer oder einer Rolle ein Recht auf ein Objekt, etwa nur lesend mit `SELECT`, `REVOKE` entzieht es wieder. Die Befehle `COMMIT` und `ROLLBACK` steuern Transaktionen und werden oft als eigene Gruppe (Transaction Control Language, TCL) geführt: Eine Transaktion fasst mehrere Änderungen zusammen, `COMMIT` macht sie dauerhaft, `ROLLBACK` verwirft alle Änderungen seit dem letzten `COMMIT`. So bleibt eine Datenbank konsistent, wenn zum Beispiel von zwei zusammengehörigen Änderungen nur die erste gelingt. SQLite kennt keine Nutzerverwaltung und damit kein `GRANT` und `REVOKE`; diese Befehle gibt es in Server-Datenbanken wie PostgreSQL.
-
-```sql
-GRANT SELECT ON measurements TO auswertung;
-REVOKE SELECT ON measurements FROM auswertung;
-BEGIN;
-UPDATE sensors SET station_id = 2 WHERE sensor_id = 1;
-ROLLBACK;
-```
-
-%%/book
-
-%%slides
-
-
-## DDL – Data Definition Language
-
-Erlaubt Operationen auf den Definitionen von Datenstrukturen:
-
-%%col 50 50
-
-### Operationen
-
-- `CREATE`: Tabellen erzeugen
-- `ALTER`: Tabellen verändern
-- `DROP`: Tabellen löschen
-- `TRUNCATE`: Daten, aber nicht die Tabelle löschen (nicht in SQLite)
-
-%%sep
-
-### Datenstrukturen
-
-- `TABLE`: Tabellen zum Speichern von Daten
-- `VIEW`: dynamisch generierte Ansichten auf Tabellen in Form von gespeicherten SQL-Abfragen
-- `MATERIALIZED VIEW`: Tabellen, die sich aus anderen Tabellen durch gespeicherte SQL-Abfragen ableiten
-
-%%/col
-
-%%/slides
-
-%%book
-
-### DDL – Data Definition Language
-
-Die **Data Definition Language** (DDL) ist der Teil von SQL, der die Definitionen von Datenstrukturen bearbeitet, nicht die Daten selbst. Ihre Operationen sind `CREATE` zum Erzeugen, `ALTER` zum Verändern und `DROP` zum Löschen einer Struktur samt Inhalt. `TRUNCATE` löscht alle Daten einer Tabelle, lässt die Tabelle selbst aber bestehen. SQLite kennt diesen Befehl nicht; dort erreichen wir dasselbe mit `DELETE FROM` ohne `WHERE`-Bedingung.
-
-Die Strukturen, auf die sich diese Operationen beziehen, sind:
-
-- `TABLE`: Tabellen, die Daten speichern.
-- `VIEW`: Ansichten, die als gespeicherte SQL-Abfrage auf andere Tabellen definiert sind. Ihr Inhalt wird bei jeder Abfrage neu aus den zugrunde liegenden Tabellen berechnet.
-- `MATERIALIZED VIEW`: Tabellen, die sich ebenfalls aus einer gespeicherten Abfrage ableiten, deren Ergebnis aber gespeichert wird. SQLite unterstützt sie nicht direkt; `CREATE TABLE … AS SELECT …` am Ende dieses Kapitels erzeugt eine solche abgeleitete Tabelle, die sich aber nicht automatisch aktualisiert.
+Die **Data Control Language (DCL)** regelt den Zugriff. `GRANT` gibt einem Nutzer oder einer Rolle ein Recht auf ein Objekt, etwa nur lesend mit `SELECT`, `REVOKE` entzieht es wieder. Die Befehle `COMMIT` und `ROLLBACK` steuern Transaktionen und werden oft als eigene Gruppe (Transaction Control Language, TCL) geführt: Eine Transaktion beginnt mit `BEGIN` und fasst mehrere Änderungen zusammen, `COMMIT` macht sie dauerhaft, `ROLLBACK` verwirft alle Änderungen der laufenden Transaktion. So bleibt eine Datenbank konsistent, wenn zum Beispiel von zwei zusammengehörigen Änderungen nur die erste gelingt. SQLite kennt keine Nutzerverwaltung und damit kein `GRANT` und `REVOKE`; diese Befehle gibt es in Server-Datenbanken wie PostgreSQL.
 
 %%/book
 
@@ -353,6 +300,13 @@ Diese Befehle könnten wir bereits an SQLite senden, und die Datenbank würde di
 
 %%/book
 
+%%slides
+
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Die Tabellen haben noch keine Schlüssel und keine Pflichtfelder. Welche fachlich falschen Daten nimmt die Datenbank jetzt an?" capR="Midjourney: Construction plan of the tower of babel" imgR="images/13c_Datenbanken_SQL_Create/mj_babel2.png"}
+
+%%/slides
+
 
 %%# Integrität der Daten
 
@@ -360,20 +314,23 @@ Diese Befehle könnten wir bereits an SQLite senden, und die Datenbank würde di
 
 %%slides
 
-%%col 45 55
+Jede Regel des Entwurfs wird zu einem Constraint, den die Datenbank bei jedem Einfügen, Ändern und Löschen prüft:
 
-- Primär- und Fremdschlüssel sind meist `INTEGER`-Spalten
-- Der Primärschlüssel jeder Tabelle wird mit `PRIMARY KEY` markiert
-- Ein `INTEGER PRIMARY KEY` vergibt SQLite automatisch, wenn er beim Einfügen fehlt
-- Constraints prüft die Datenbank bei jedem Einfügen, Ändern und Löschen
+%%col 50 50
+
+### Schlüssel
+
+- `PRIMARY KEY`: identifiziert jede Zeile, z. B. `station_id`
+- `FOREIGN KEY`: Wert muss in der referenzierten Tabelle existieren, z. B. die Station eines Sensors
+- Einen `INTEGER PRIMARY KEY` vergibt SQLite selbst; Option `AUTOINCREMENT`: Schlüssel gelöschter Zeilen werden nie wieder vergeben
 
 %%sep
 
-- `NOT NULL`: Wert darf nicht fehlen
-- `AUTOINCREMENT`: Schlüssel gelöschter Zeilen werden nie wieder vergeben
-- `UNIQUE`: Werte müssen eindeutig sein
-- `CHECK`: zusätzliche logische Bedingung für neue Werte
-- `FOREIGN KEY`: Wert muss als Schlüssel in der referenzierten Tabelle existieren
+### Constraints
+
+- `NOT NULL`: Pflichtattribut, z. B. der Name einer Station
+- `UNIQUE`: Wert nur einmal, z. B. ein Typname
+- `CHECK`: Bedingung an den Wert, z. B. Höhe nicht negativ
 
 %%/col
 
@@ -385,7 +342,7 @@ Ohne `PRAGMA foreign_keys = ON;` nach dem Verbinden nimmt SQLite auch Zeilen an,
 
 %%book
 
-Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Eine Spalte `INTEGER PRIMARY KEY` ist in SQLite ein zweiter Name für die interne Zeilennummer `rowid`: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins. Daneben gibt es weitere Constraints, die die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft:
+Jede Regel des logischen Entwurfs setzen wir als Constraint um, den die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft. Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Eine Spalte `INTEGER PRIMARY KEY` ist in SQLite ein zweiter Name für die interne Zeilennummer `rowid`: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins. Daneben gibt es weitere Constraints:
 
 - `NOT NULL`: Der Wert darf nicht fehlen.
 - `AUTOINCREMENT`: Ergänzt einen `INTEGER PRIMARY KEY` um die Garantie, dass ein Schlüssel nie wieder vergeben wird, auch nachdem die Zeile mit dem größten Schlüssel gelöscht wurde. Ohne `AUTOINCREMENT` kann der Schlüssel einer gelöschten letzten Zeile erneut vergeben werden. Für die Garantie führt SQLite die Hilfstabelle `sqlite_sequence`.
@@ -407,12 +364,7 @@ cur = con.cursor()
 
 Der Aufruf `con.execute("PRAGMA foreign_keys = ON")` ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das für die Verbindung einschalten. Ohne diesen Aufruf stehen die `FOREIGN KEY`-Constraints zwar in der DDL, werden aber nicht durchgesetzt.
 
-Einige der folgenden Befehle sind in SQLite noch jung: `RENAME COLUMN` gibt es seit Version 3.25 und `DROP COLUMN` seit 3.35, die Systemtabelle `sqlite_schema` unter diesem Namen seit 3.33 und `STRICT`-Tabellen seit 3.37. Welche Version das Python-Modul `sqlite3` mitbringt, zeigt:
-
-```{python}
-#| echo: true
-sqlite3.sqlite_version
-```
+Einige der folgenden Befehle gibt es in SQLite erst seit Kurzem: `RENAME COLUMN` seit Version 3.25, die Systemtabelle `sqlite_schema` unter diesem Namen seit 3.33, `DROP COLUMN` seit 3.35 und `STRICT`-Tabellen seit 3.37. Ältere Python-Installationen bringen unter Umständen ein älteres SQLite mit.
 
 %%/book
 
@@ -461,7 +413,7 @@ CREATE TABLE sensors (
 
 ### Beispiel: Primär- und Fremdschlüssel
 
-Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit `PRIMARY KEY`. Mit `AUTOINCREMENT` wird kein Schlüssel einer gelöschten Zeile wieder vergeben. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte `station_id` in `sensors` verweist auf den Primärschlüssel `station_id` in `stations`, die Spalte `sensortype_id` auf `sensor_types`. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als `NOT NULL`, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Den Typnamen markieren wir zusätzlich als `UNIQUE`: Jeder Sensortyp steht genau einmal in `sensor_types`, sonst könnte es „Temperatur“ einmal in `°C` und einmal in `K` geben, genau die Widersprüche, die die 3. Normalform vermeiden soll. Einspaltige `INTEGER PRIMARY KEY` brauchen kein `NOT NULL`, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht.
+Jetzt ergänzen wir die erste Fassung um die Regeln des Entwurfs. Die Spalten, die als Primärschlüssel dienen, markieren wir mit `PRIMARY KEY`. Mit `AUTOINCREMENT` wird kein Schlüssel einer gelöschten Zeile wieder vergeben. Die Referenzen des logischen Entwurfs werden zu Fremdschlüsseln. Wir definieren sie als zusätzliche Constraints am Ende der Tabelle: Wir geben an, welche Spalte der Fremdschlüssel ist und auf welche Tabelle und welchen Schlüssel er verweist. Die Spalte `station_id` in `sensors` verweist auf den Primärschlüssel `station_id` in `stations`, die Spalte `sensortype_id` auf `sensor_types`. Weil nach dem Entwurf jeder Sensor zu genau einer Station gehört und genau einen Typ hat, dürfen beide Fremdschlüssel außerdem nicht leer sein. Name, Standort, Typname und Einheit markieren wir als `NOT NULL`, weil eine Station ohne Namen oder ein Sensortyp ohne Einheit fachlich nicht nutzbar ist. Den Typnamen markieren wir zusätzlich als `UNIQUE`: Jeder Sensortyp steht genau einmal in `sensor_types`, sonst könnte es „Temperatur“ einmal in `°C` und einmal in `K` geben, genau die Widersprüche, die die 3. Normalform vermeiden soll. Einspaltige `INTEGER PRIMARY KEY` brauchen kein `NOT NULL`, sie sind nie leer. Die Höhe eines Sensors bleibt optional, denn der Entwurf verlangt sie nicht. Nicht jede Regel des Entwurfs lässt sich so ausdrücken: Die Kardinalität `1..*` verlangt, dass jede Station mindestens einen Sensor hat. Fremdschlüssel und `NOT NULL` sichern nur die Gegenrichtung, dass jeder Sensor genau eine Station hat; die Mindestzahl von Sensoren je Station muss die Anwendung prüfen.
 
 Ein SQL-Text mit mehreren Befehlen lässt sich nicht mit `cur.execute()` senden, dafür gibt es `cur.executescript()`. Die Tabelle `stations` ist nach demselben Muster aufgebaut:
 
@@ -619,7 +571,7 @@ CREATE TABLE stations (
 
 CREATE TABLE sensor_types (
     sensortype_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL UNIQUE,
     unit TEXT NOT NULL
 );
 
@@ -684,11 +636,11 @@ test.close()
 
 %%# Tabellen nutzen und ändern
 
-%%## Daten zu Tabellen hinzufügen
+%%## Daten einfügen und löschen
 
 %%slides
 
-Daten werden in Tabellen mit dem SQL-Befehl `INSERT` hinzugefügt
+Der SQL-Befehl `INSERT` fügt Zeilen in eine Tabelle ein:
 
 %%col 50 50
 
@@ -716,11 +668,25 @@ INSERT INTO measurements(sensor_id,
 
 %%/col
 
+%%col 50 50
+
+### Zeilen löschen
+
+`DELETE FROM` löscht die Zeilen, die die `WHERE`-Bedingung erfüllen; ohne `WHERE` alle Zeilen, die Tabelle bleibt bestehen.
+
+%%sep
+
+```sql
+DELETE FROM stations WHERE station_id = 2;
+```
+
+%%/col
+
 %%/slides
 
 %%book
 
-Mit `INSERT INTO`, dem Tabellennamen und `VALUES` fügen wir Zeilen ein. Ohne Spaltenliste müssen die Werte in genau der Reihenfolge der Spalten stehen, für `stations` also `station_id`, `name`, `location`. Wir legen Station A im Weltnaturerbe, den Sensortyp Temperatur und einen Temperatursensor in 2 m Höhe an Station A an und geben dabei die Primärschlüssel 1 selbst an:
+Mit `INSERT INTO`, dem Tabellennamen und `VALUES` fügen wir Zeilen ein. Ohne Spaltenliste müssen die Werte in genau der Reihenfolge der Spalten stehen, für `stations` also `station_id`, `name`, `location`. Wir legen Station A im Weltnaturerbe, den Sensortyp Temperatur und an Station A einen Temperatursensor in 2 m Höhe an und geben dabei jeweils den Primärschlüssel 1 selbst vor:
 
 ```{python}
 #| echo: true
@@ -750,101 +716,7 @@ Welchen Schlüssel die Datenbank vergeben hat, wissen wir dann nicht. Wir brauch
 cur.lastrowid
 ```
 
-%%/book
-
-%%slides
-
-
-## Beispiel – Abgelehnte Zeilen und `DELETE`
-
-%%col 40 60
-
-### Abgelehnte Zeilen
-
-Die Constraints der DDL lehnen fachlich falsche Zeilen ab, mit der Fehlermeldung von SQLite.
-
-%%sep
-
-```sql
-INSERT INTO sensors(station_id, sensortype_id, height)
-    VALUES(7, 1, 2.0);
--- FOREIGN KEY constraint failed
-
-INSERT INTO sensor_types(name, unit)
-    VALUES('Temperatur', 'K');
--- UNIQUE constraint failed: sensor_types.name
-```
-
-%%/col
-
-%%col 40 60
-
-### Zeilen löschen
-
-`DELETE FROM` löscht die Zeilen, die die `WHERE`-Bedingung erfüllen; ohne `WHERE` alle Zeilen, die Tabelle bleibt bestehen.
-
-%%sep
-
-```sql
-DELETE FROM measurements WHERE sensor_id = 1;
-DELETE FROM measurements;
-```
-
-%%/col
-
-%%/slides
-
-%%book
-
-### Beispiel: Abgelehnte Zeilen und `DELETE`
-
-Die Constraints aus der DDL zeigen ihre Wirkung beim Einfügen. Ein Primärschlüssel muss eindeutig sein. Versuchen wir, eine zweite Station mit dem Schlüssel 1 anzulegen, lehnt die Datenbank das ab:
-
-```{python}
-#| echo: true
-#| error: true
-cur.execute("""
-    INSERT INTO stations
-    VALUES(1, 'Station B', 'Jasmund, außerhalb')
-""")
-```
-
-Ebenso lehnt die Datenbank einen zweiten Sensortyp „Temperatur“ ab, hier mit einer anderen Einheit. Der `UNIQUE`-Constraint auf dem Typnamen verhindert genau diesen Widerspruch:
-
-```{python}
-#| echo: true
-#| error: true
-cur.execute("""
-    INSERT INTO sensor_types(name, unit)
-    VALUES('Temperatur', 'K')
-""")
-```
-
-Auch die Verletzung des Primärschlüssels von oben meldet SQLite als `UNIQUE constraint failed`, denn ein Primärschlüssel ist immer auch eindeutig.
-
-Der Fremdschlüssel in `sensors` sorgt dafür, dass ein Sensor nur an einer existierenden Station hängen kann. Eine Station 7 gibt es nicht:
-
-```{python}
-#| echo: true
-#| error: true
-cur.execute("""
-    INSERT INTO sensors(station_id, sensortype_id, height)
-    VALUES(7, 1, 2.0)
-""")
-```
-
-Dasselbe gilt für die Messungen: Eine Messung für den nicht existierenden Sensor 99 lehnt der Fremdschlüssel ab:
-
-```{python}
-#| echo: true
-#| error: true
-cur.execute("""
-    INSERT INTO measurements(sensor_id, timestamp, value)
-    VALUES(99, '2026-12-01 08:00', 4.2)
-""")
-```
-
-Für den existierenden Sensor 1 gelingt das Einfügen, ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt dagegen den Primärschlüssel:
+Eine Messung verweist über `sensor_id` auf einen bestehenden Sensor; ihren Primärschlüssel bilden Sensor und Zeitpunkt:
 
 ```{python}
 #| echo: true
@@ -855,6 +727,76 @@ cur.execute("""
 """)
 ```
 
+Zum Löschen von Zeilen dient `DELETE FROM` mit einer `WHERE`-Bedingung, die angibt, welche Zeilen gelöscht werden. Ohne `WHERE` löscht `DELETE FROM` alle Zeilen der Tabelle, die Tabelle selbst bleibt aber bestehen. Station B hat keine Sensoren, wir können sie also löschen:
+
+```{python}
+#| echo: true
+#| output: false
+cur.execute("DELETE FROM stations WHERE station_id = 2")
+```
+
+Station A dagegen ließe sich nicht löschen, solange ein Sensor auf sie verweist: Auch beim Löschen prüft die Datenbank die Fremdschlüssel.
+
+%%/book
+
+%%slides
+
+
+## Beispiel – Abgelehnte Zeilen
+
+%%col 40 60
+
+Die Constraints der DDL lehnen fachlich falsche Zeilen ab:
+
+- Station 7 gibt es nicht: Fremdschlüssel
+- Sensortyp „Temperatur“ gibt es schon: `UNIQUE`
+- Sensor 1 hat um 08:00 schon einen Wert: Primärschlüssel aus `sensor_id` und `timestamp`
+
+%%sep
+
+```sql
+INSERT INTO sensors(station_id, sensortype_id, height)
+    VALUES(7, 1, 2.0);
+
+INSERT INTO sensor_types(name, unit)
+    VALUES('Temperatur', 'K');
+
+INSERT INTO measurements(sensor_id, timestamp, value)
+    VALUES(1, '2026-12-01 08:00', 4.3);
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+### Beispiel: Abgelehnte Zeilen
+
+Die Constraints aus der DDL zeigen ihre Wirkung, sobald fachlich falsche Daten eingefügt werden. Der Fremdschlüssel in `sensors` sorgt dafür, dass ein Sensor nur an einer existierenden Station hängen kann. Eine Station 7 gibt es nicht:
+
+```{python}
+#| echo: true
+#| error: true
+cur.execute("""
+    INSERT INTO sensors(station_id, sensortype_id, height)
+    VALUES(7, 1, 2.0)
+""")
+```
+
+Einen zweiten Sensortyp „Temperatur“, hier mit einer anderen Einheit, lehnt der `UNIQUE`-Constraint auf dem Typnamen ab. Er verhindert genau den Widerspruch, den die 3. Normalform vermeiden soll:
+
+```{python}
+#| echo: true
+#| error: true
+cur.execute("""
+    INSERT INTO sensor_types(name, unit)
+    VALUES('Temperatur', 'K')
+""")
+```
+
+Ein zweiter Wert für denselben Sensor und Zeitpunkt verletzt den zusammengesetzten Primärschlüssel der Messungen:
+
 ```{python}
 #| echo: true
 #| error: true
@@ -864,22 +806,7 @@ cur.execute("""
 """)
 ```
 
-Zum Löschen von Zeilen dient `DELETE FROM` mit einer `WHERE`-Bedingung, die angibt, welche Zeilen gelöscht werden. Die Messung von Sensor 1 entfernen wir so:
-
-```{python}
-#| echo: true
-#| output: false
-cur.execute("DELETE FROM measurements WHERE sensor_id = 1")
-```
-
-Wie viele Zeilen der letzte Befehl gelöscht hat, steht in `cur.rowcount`:
-
-```{python}
-#| echo: true
-cur.rowcount
-```
-
-Ohne `WHERE` löscht `DELETE FROM` alle Zeilen der Tabelle, die Tabelle selbst bleibt aber bestehen.
+SQLite meldet die Verletzung des Primärschlüssels als `UNIQUE constraint failed`, denn ein Primärschlüssel ist immer auch eindeutig.
 
 %%/book
 
@@ -1035,7 +962,7 @@ cur.execute("""
 """).fetchall()
 ```
 
-Im Unterschied dazu löscht `DELETE FROM` ohne `WHERE` nur die Zeilen und lässt die Tabelle stehen. Ändert sich das Schema einer Datenbank, die schon im Betrieb ist, spricht man von Schema-Evolution. Dafür gibt es eigene Werkzeuge und Vorgehensweisen; sie sind nicht Teil dieser Vorlesung. Zum Schluss schließen wir die Verbindung zur Datenbank:
+Ändert sich das Schema einer Datenbank, die schon im Betrieb ist, spricht man von Schema-Evolution. Dafür gibt es eigene Werkzeuge und Vorgehensweisen; sie sind nicht Teil dieser Vorlesung. Zum Schluss schließen wir die Verbindung zur Datenbank:
 
 ```{python}
 #| echo: true
