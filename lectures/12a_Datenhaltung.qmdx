@@ -13,7 +13,22 @@ format:
     output-file: 12a_Datenhaltung.page.pdf
 resources:
   - images/12a_Datenhaltung/mj_title_poster.jpg
+  - images/12a_Datenhaltung/mj_formate.png
+  - images/12a_Datenhaltung/image_4.jpg
+  - images/12a_Datenhaltung/mj_title.png
+  - data/12a_Datenhaltung
 ---
+
+```{python}
+#| echo: false
+# Beispiele laufen in einem temporären Ordner mit Kopien der Daten aus data/12a_Datenhaltung
+import os, shutil, tempfile
+_quelle = os.path.abspath("data/12a_Datenhaltung")
+_arbeit = tempfile.mkdtemp()
+for _name in os.listdir(_quelle):
+    shutil.copy(os.path.join(_quelle, _name), _arbeit)
+os.chdir(_arbeit)
+```
 
 %%book
 
@@ -23,577 +38,1384 @@ resources:
 >
 > — Peter Norvig
 
+### TL;DR
+
+Programme laden und speichern ihre Daten in Dateien, die das Betriebssystem in einem Dateisystem organisiert. In Python öffnen wir Dateien mit `open()` als Text oder als Bytes und lesen Fachformate wie JSON, GeoJSON, XML, CSV und XLSX mit passenden Bibliotheken. Meist bestimmt das Werkzeug, das die Datei erzeugt hat, ihr Format; deshalb prüfen wir beim Einlesen, besonders bei generiertem Code, Trennzeichen, Kodierung, Kopfzeile und Fehlwerte an einer echten Stichprobe.
+
 %%/book
+
 
 %%slides
 
-## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Eine Messstation exportiert CSV. Ein GIS liefert GeoJSON. Ein BIM-Tool liefert IFC-JSON. Woran erkennt ihr, wie Python die Datei korrekt lesen muss?" capR="DALL-E 2: Early designs of the iPhone by Leonardo da Vinci" imgR="images/12a_Datenhaltung/image_4.jpg"}
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Eine Messstation liefert CSV, ein GIS GeoJSON, ein BIM-Programm IFC. Woran erkennst du, wie Python die Datei lesen muss?" capR="Midjourney: Messstation, GIS-Karte und IFC-Modell rund um Python" imgR="images/12a_Datenhaltung/mj_formate.png"}
 
+
+
+## Zielsetzung
+
+- Wie werden Daten auf einem Computer gespeichert?
+- Welche Arten der Speicherung sind wann am besten geeignet?
+- Wie lesen und schreiben wir Dateien mit Python?
+- Welche Dateiformate gibt es für Ingenieurdaten und wie lesen wir sie korrekt ein?
+
+
+
+## Das Werkzeug bestimmt das Dateiformat
+
+%%col 40 60
+
+- Messdaten, Karten und Modelle bekommen wir als Datei aus einem anderen Programm
+- Das Format legt dieses Programm fest, nicht wir
+- Unsere Aufgabe: lesen, verstehen, prüfen, weiterverarbeiten
+
+%%sep
+
+![](images/12a_Datenhaltung/werkzeug_format.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
 
 %%/slides
 
 %%book
 
-Ingenieurdaten kommen selten in einer selbst gewählten Idealform an. Meist
-bestimmt das Werkzeug, das die Daten erzeugt hat, auch das Format: Sensorik
-liefert CSV, GIS-Werkzeuge oft GeoJSON, Bürosoftware XLSX, CAD und BIM ihre
-eigenen Austauschformate. Deshalb ist Dateiarbeit keine Nebensache, sondern ein
-zentraler Teil des Datenmodells.
+Ingenieurdaten kommen selten in einer selbst gewählten Form an. Eine Messstation schreibt ihre Zeitreihen als CSV (Comma Separated Values), ein Geoinformationssystem (GIS) exportiert GeoJSON, ein Programm für Building Information Modeling (BIM) die Industry Foundation Classes (IFC), eine Tabellenkalkulation XLSX. Das Werkzeug, das die Daten erzeugt hat, legt damit auch fest, wie wir sie lesen müssen. Bevor wir eine Zeile Code schreiben, klären wir deshalb, welches Werkzeug die Datei erzeugt hat und welche Struktur es verwendet. Das ist auch die Antwort auf die Eingangsfrage: Die Dateiendung allein verrät es nicht, erst der Blick in die Datei und in die Dokumentation des Werkzeugs.
 
 %%/book
 
-%%# Dateien als Eingangskanal
 
-## Dateien sind Ankunftspunkte für Fachdaten
+%%slides
 
-- Dateien sind nicht nur "Speicher"
-- Dateien sind die Form, in der Werkzeuge Daten an uns übergeben
-- Das Format wird oft vom Ursprungswerkzeug bestimmt
-- Unsere Aufgabe: lesen, verstehen, prüfen, weiterverarbeiten
+## Szenario: Messdaten einer Wetterstation
 
-## Engineering-Szenario 1: Messdaten aus dem Feld
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
+%%col 40 60
 
-%%col 50 50
+Stündliche Lufttemperatur, Station Rostock-Warnemünde
 
-**Monitoring-Station**
-
-- Zeitreihen als `CSV`
-- Oft `;` statt `,`
-- Fehlwerte als `-9999` oder leer
-- Umlaute in Kopfzeilen sind möglich
+- Trennzeichen?
+- Kopfzeile?
+- Fehlwerte?
+- Kodierung der Metadaten?
 
 %%sep
 
-**Fragen vor dem Einlesen**
+```text
+STATIONS_ID;MESS_DATUM;QN_9;TT_TU;RF_TU;eor
+       4271;2025072707;    3;  19.3;  85.0;eor
+       4271;2025072708;    3;  20.4;  79.0;eor
+       4271;2025072709;    3;  -999;-999;eor
+       4271;2025072710;    3;  -999;-999;eor
+```
+Tabellarisch: Zahlen und Texte getrennt durch Semikolon
 
-- Welche Kodierung?
-- Welches Trennzeichen?
-- Hat die Datei eine Kopfzeile?
-- Wie sind fehlende Werte markiert?
-
-%%/col
-
-## Engineering-Szenario 2: Modelle aus anderen Werkzeugen
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
-
-%%col 50 50
-
-**GIS / Umweltinformatik**
-
-- Geometrien oft als `GeoJSON`
-- Struktur ist verschachtelt
-- Attribute liegen in `properties`
-
-%%sep
-
-**BIM / Planung**
-
-- Modelle als `IFC`, XML oder JSON-Varianten
-- Große Dateien, viele Objekte
-- Fachlogik steckt im Format
+%%slide_ref @dwd_cdc_tu_04271 Deutscher Wetterdienst, Open Data
 
 %%/col
+
+%%/slides
 
 %%book
 
-Die erste fachliche Frage lautet daher selten "Wie programmiere ich Lesen?",
-sondern "Was hat das Werkzeug, das die Datei erzeugt hat, eigentlich gemeint?".
-Gerade mit KI-generiertem Code ist diese Unterscheidung wichtig, weil das Modell
-oft ein plausibles, aber falsches Standardformat annimmt.
+Ein echtes Beispiel ist der Open-Data-Dienst des Deutschen Wetterdienstes (DWD) [@dwd_cdc_tu_04271]. Für die Station Rostock-Warnemünde (Stations-ID 4271) liefert er stündliche Werte der Lufttemperatur `TT_TU` in °C und der relativen Feuchte `RF_TU` in %. Die Datei ist Text, aber kein Standard-CSV: Spalten sind durch `;` getrennt, Zahlen mit Leerzeichen aufgefüllt, fehlende Messungen als `-999` eingetragen, und jede Zeile endet mit der Spalte `eor` (end of record). Die zugehörigen Metadaten mit dem Stationsnamen sind in Latin-1 kodiert. Ein Programm, das das nicht weiß, liest die Datei falsch; am Ende des Kapitels stellen wir gegenüber, welche Annahmen dabei nicht stimmen.
+
+%%/book
+
+
+%%slides
+
+## Szenario: Geodaten und Bauwerksmodelle
+
+%%col 50 50
+
+### GIS (Geoinformationssystem): GeoJSON
+
+```json
+{"type": "Feature",
+ "geometry": {"type": "Point",
+   "coordinates": [12.0958, 54.0752]},
+ "properties": {"name": "OKI"}}
+```
+
+Wörterbücher (Dict): Geometrie und Attribute getrennt
+
+%%sep
+
+### BIM (Building Information Modeling): IFC
+
+```text
+#21=IFCWALL('2O2Fr$t4X7Zf8NOew3FLOH',#2,
+  'Wand 01',$,$,#30,#40,$,.STANDARD.);
+#30=IFCLOCALPLACEMENT($,#31);
+```
+
+IFC (Industry Foundation Classes) im STEP-Textformat: Objekte verweisen über `#Nummern` aufeinander und bilden einen Graphen
+
+%%slide_ref @iso16739_1 ISO 16739-1; ISO 10303-21
+
+%%/col
+
+%%/slides
+
+%%book
+
+Auch Geodaten und Bauwerksmodelle kommen als Textdateien, aber mit ganz anderer Struktur. Ein GIS beschreibt Objekte in GeoJSON [@rfc7946]: Ein `Feature` enthält eine `geometry` mit Koordinaten und davon getrennt die Attribute in `properties`. Ein BIM-Programm exportiert IFC [@iso16739_1] meist im STEP-Textformat (STEP: Standard for the Exchange of Product model data, ISO 10303-21 [@iso10303_21]): Jede Zeile ist ein Objekt mit einer Nummer wie `#21`, und Objekte verweisen über diese Nummern aufeinander, etwa eine Wand auf ihre Platzierung `#30`. Beide Dateien sind lesbarer Text, trotzdem braucht jede ein eigenes Lesewerkzeug.
 
 %%/book
 
 %%# Speicher und Dateisysteme
 
-## Wo liegen unsere Daten?
+%%## Speicherorte nach Gerätetyp
+
+%%slides
 
 %%col 33 33 33
 
-**Smartphones und Tablets**
+### Smartphones und Tablets
 
-- App-bezogene Datenhaltung
-- Starke Kapselung
-- Wenig direkte Dateisicht
-
-%%sep
-
-**Desktop-PCs**
-
-- Dateien in Ordnerstrukturen
-- Direkte Arbeit mit Pfaden
-- Typisch für Python-Skripte
+- Nutzung: Möglichst simpel bedienbare, fokussierte Anwendungen
+- Daten: Werden App-bezogen auf dem mitgelieferten Speicher gelagert
 
 %%sep
 
-**Web- und Cloudsysteme**
+### Desktop-PCs
 
-- Daten verteilt auf Servern
-- Häufig Datenbanken im Hintergrund
-- Dateien oft nur Import/Export-Schnittstelle
+- Nutzung: Meist als Arbeitsplatzrechner oder Hobby-Maschine
+- Daten: Liegen in Ordnerstrukturen auf lokalen Laufwerken
+
+%%sep
+
+### Web- und Cloudanwendungen
+
+- Nutzung: Überall, von Apps bis zum Hochleistungsrechnen
+- Daten: Liegen in weltweit verteilten Serverfarmen, meist von großen Konzernen verwaltet
 
 %%/col
 
-## Speicherhierarchie im Computer
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-![](images/12a_Datenhaltung/computer_hardware2.svg){.ragged}
-
-- Register und Cache: sehr schnell, sehr klein
-- RAM: schnell, aber flüchtig
-- SSD/HDD: langsam im Vergleich, aber dauerhaft
-- Dateien liegen im permanenten Speicher
-
-## Von RAM zu Datei
-%%div eyebrow
-{{< ai4sc-icon database >}}
-%%/div
-
-%%col 50 50
-
-**Während das Programm läuft**
-
-- Variablen im RAM
-- Daten können verändert werden
-- Inhalt geht beim Ausschalten verloren
-
-%%sep
-
-**Wenn Daten bleiben sollen**
-
-- Schreiben in Dateien
-- Organisation über Dateisystem
-- Identifikation über Pfad und Dateiname
-
-%%/col
-
-## Dateisysteme organisieren Dateien
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
-
-%%col 50 50
-
-**Desktop**
-
-- Hierarchische Ordnerstruktur
-- Gut für viele unterschiedliche Dateien
-- Schnell unübersichtlich
-
-%%sep
-
-**App- und Cloud-Kontexte**
-
-- Stärker gekapselt
-- Mehr Sicherheit
-- Weniger direkte Kontrolle
-
-%%/col
-
-![](images/12a_Datenhaltung/oscomp.png)
-
-## Python und Dateisysteme
-
-- `open()` für direktes Lesen und Schreiben
-- `os` und `pathlib` für Pfade, Listen, Existenztests
-- Textdateien oft zeilenweise lesen
-- Binärdateien als Bytes behandeln
-
-%%# Dateien mit Python
-
-## Dateien lesen und schreiben
-
-%%col 50 50
-
-**Lesen**
-
-- `open(path, "rt")`
-- mit `with` automatisch schließen
-- `read()`, `readlines()`, Iteration über Zeilen
-
-%%sep
-
-**Schreiben**
-
-- `open(path, "wt")`
-- `write()` überschreibt im Modus `w`
-- für Binärdateien: `rb` und `wb`
-
-%%/col
-
-## KI-generierter Code: Was macht dieser Block?
-
-```python
-with open("messung.csv", "rt") as fi:
-    text = fi.read()
-```
-
-- Welchen Datentyp hat `text`?
-- Für welche Dateitypen ist das passend?
-- Was würde bei einer Binärdatei schiefgehen?
-
-**Auflösung**
-
-- `text` ist ein `str`
-- Passend ist das für Textdateien wie `csv`, `json`, `xml` oder `txt`
-- Bei Binärdateien würden Bytes als Text fehlinterpretiert oder schon beim Dekodieren Fehler entstehen
-
-## Dateien prüfen, auflisten, löschen
-
-```python
-from pathlib import Path
-
-pfad = Path("daten")
-
-for datei in pfad.iterdir():
-    if datei.is_file():
-        print(datei.name)
-
-print(Path("messung.csv").exists())
-Path("temp.txt").unlink(missing_ok=True)
-```
-
-## Formate: Text oder Binär?
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
-
-%%col 50 50
-
-**Text**
-
-- Als Zeichen lesbar
-- Gut debugbar
-- Beispiele: `txt`, `json`, `xml`, `csv`
-
-%%sep
-
-**Binär**
-
-- Als Bytes gespeichert
-- Kompakter oder softwaregebunden
-- Beispiele: `xlsx`, `zip`, Bilder, Videos
-
-%%/col
+%%/slides
 
 %%book
 
-Im Unterricht reicht oft eine grobe Zweiteilung in Text- und Binärdateien.
-Fachlich entscheidend ist aber die dritte Frage: Welche Struktur erwartet das
-erzeugende Werkzeug? Zwei Textdateien können sich völlig unterschiedlich lesen
-lassen, wenn eine flache CSV-Tabelle und die andere eine tief verschachtelte
-GeoJSON-Datei ist.
+In Programmen müssen regelmäßig Daten geladen und gespeichert werden. Wo diese Daten liegen, hängt vom Gerät ab. Smartphones und Tablets speichern Daten App-bezogen auf dem eingebauten Speicher. Auf Desktop-PCs liegen Daten in Ordnerstrukturen auf lokalen Laufwerken; hier arbeiten auch unsere Python-Skripte. Web- und Cloudanwendungen speichern Daten in verteilten Serverfarmen, die meist große Anbieter betreiben.
 
 %%/book
 
-%%# Fachformate verstehen
 
-## Typische Formate für Ingenieurdaten
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
+%%slides
+
+## Hörsaalfrage {background="#FFD966" cols40x60 txtL="Aus welcher Hardware besteht ein Computer? Wie vergleichen diese sich zum Gedächtnis des Menschen?" capR="DALL-E 2: Early designs of the iPhone by Leonardo da Vinci" imgR="images/12a_Datenhaltung/image_4.jpg"}
+
+
+## Wiederholung: Computer Aufbau – Speicherdauer
+
+![](images/01c_Computerhardware/computer_hardware3.svg){.ragged height="400px" fig-align="center"}
+
+Der Computer hat ähnliche Gedächtnisarten wie der Mensch:
+
+- CPU und GPU haben kleine Register und Cache Speicher (Ultra-Kurzzeitgedächtnis)
+- Der RAM ist ein volatiler Speicher, d.h. der Inhalt geht beim Ausschalten verloren (Kurzzeitgedächtnis)
+- Die HDD/SSD ist ein permanenter Speicher, d.h. der Inhalt bleibt erhalten (Langzeitgedächtnis)
+
+
+## HDD, SSD und Magnetband
 
 %%col 33 33 33
 
-**Geometrie**
+### Hard Disk Drive (HDD)
 
-- DWG, DXF, IFC
-- GeoTIFF, Shapefile
-- GeoJSON
-
-%%sep
-
-**Attribute**
-
-- CSV
-- XLSX
-- JSON
+- Daten werden magnetisch gespeichert
+- Halten viele Jahre
+- Erschütterungsempfindlich
 
 %%sep
 
-**Struktur / Austausch**
+### Solid State Drive (SSD)
 
-- XML
-- JSON
-- ZIP als Container
+- Daten werden in elektrischen Ladungen gespeichert
+- Halten mehrere Jahre, entladen sich aber irgendwann
+- Gelöscht wird blockweise auf einen Schlag, daher der Name Flash-Speicher
+
+%%sep
+
+### Magnetbänder
+
+- Daten werden magnetisch auf Plastikbändern gespeichert
+- Halten Jahrzehnte
+- Preiswert; langsamer Zugriff, weil das Band erst gespult werden muss; heute vor allem für Backups und Archive
 
 %%/col
 
-## JSON: strukturierte Objekte
+%%/slides
+
+%%book
+
+Dauerhaft speichern Computer Daten auf Langzeitspeichern. Eine **Hard Disk Drive** (HDD) speichert Daten magnetisch; sie hält viele Jahre, ist aber erschütterungsempfindlich. Eine **Solid State Drive** (SSD) speichert Daten als elektrische Ladungen. Diese halten mehrere Jahre, entladen sich aber irgendwann; gelöscht wird blockweise auf einen Schlag, daher der Name Flash-Speicher. **Magnetbänder** speichern Daten magnetisch auf Plastikbändern. Die Daten halten Jahrzehnte, und Bänder sind preiswert. Der Zugriff ist aber langsam, weil das Band erst an die richtige Stelle gespult werden muss; am Stück gelesen oder geschrieben sind Bänder dagegen schnell. Sie werden heute vor allem für Backups und Archive genutzt.
+
+%%/book
+
+
+%%slides
+
+## Vom RAM in die Datei
 
 %%col 50 50
 
-- Menschen- und maschinenlesbar
-- Nahe an Python-`dict` und `list`
-- Gut für APIs und Konfigurationsdaten
-- Auch Basis für GeoJSON
+### Während das Programm läuft
+
+- Variablen liegen im RAM
+- Das Betriebssystem weist einem Programm Speicherblöcke zu (Stack und Heap)
+- Das Programm merkt sich die Adressen von Variablen im Speicher
+- Der Inhalt geht beim Ausschalten verloren
+
+%%sep
+
+### Wenn Daten bleiben sollen
+
+- Auch Langzeitspeicher sind in Blöcke mit Adressen eingeteilt
+- Das Betriebssystem merkt sich, welche Blöcke zu welcher Datei gehören 
+- Ein Programm merkt sich, welche Dateien zu ihm gehören
+- Diese Organisationsstruktur heißt *Dateisystem*
+
+%%/col
+
+%%/slides
+
+%%book
+
+Solange ein Programm läuft, liegen seine Variablen im Arbeitsspeicher (RAM, Random Access Memory) und können verändert werden. Wie Register, Cache und RAM zusammenarbeiten, haben wir in `01c_Computerhardware` gesehen, wie Python Funktionsaufrufe im RAM als Call Stack ablegt, in `06a_Funktionen`. Sollen Daten das Ausschalten überstehen, schreibt das Programm sie in eine Datei auf einem Langzeitspeicher. Auch dessen Speicherzellen sind in Blöcke mit Adressen eingeteilt. Das Betriebssystem organisiert diese Blöcke und merkt sich, welche Daten wo liegen, also welche Blöcke zu welcher Datei gehören. Diese Organisationsstruktur heißt **Dateisystem**.
+
+%%/book
+
+
+%%slides
+
+## Dateisystem auf dem Desktop-PC
+
+%%col 35 65
+
+### Desktop-PC: hierarchisch
+
+- Laufwerke, Ordner und Dateien wie in einer Büroablage
+- Eine Datei wird über ihren Pfad identifiziert
+- Linux, macOS: eine Wurzel `/`; Windows: ein Buchstabe pro Laufwerk, Trenner `\`
+- Vorteil: sehr viele Dateien lassen sich organisieren
+- Nachteile: wird schnell unübersichtlich; Programme können fast alles lesen
+
+%%sep
+
+![](images/12a_Datenhaltung/dateisystem_os.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+nach Wikipedia, „Filesystem.svg“
+
+%%/col
+
+%%/slides
+
+%%book
+
+Auf Desktop-PCs ist das Dateisystem hierarchisch organisiert, ähnlich einer Büroablage: in Laufwerke, Ordner und Dateien. Ordner können weitere Ordner enthalten und bilden so eine Baumstruktur. Eine Datei wird über ihren Ordnerpfad und ihren Namen identifiziert. Wie dieser Pfad aussieht, hängt vom Betriebssystem ab: Linux und macOS haben ein einziges Wurzelverzeichnis `/`, unter dem auch USB-Sticks eingehängt werden (`/media` bzw. `/Volumes`), und trennen Ordner mit `/`. Windows gibt jedem Laufwerk einen Buchstaben wie `C:` oder `E:` und trennt mit `\`. Dieselbe Datei liegt also unter `/home/anna/messung.csv`, `/Users/anna/messung.csv` oder `C:\Users\anna\messung.csv`. So lassen sich sehr viele Dateien organisieren. Der Nachteil: Die Ablage wird schnell unübersichtlich, und Programme können fast alles lesen.
+
+![Ordnerhierarchie unter Linux, macOS und Windows (nach Wikipedia, „Filesystem.svg“)](images/12a_Datenhaltung/dateisystem_os.svg){.ragged}
+
+%%/book
+
+
+%%slides
+
+## Dateisystem auf Smartphones und in der Cloud
+
+%%col 45 55
+
+### Smartphone: App-spezifisch
+
+- Jede App sieht nur ihre eigenen Daten (gekapselt)
+- Vorteile: übersichtlicher, sicherer
+- Nachteil: Austausch zwischen Apps ist schwierig
+
+%%sep
+
+![](images/12a_Datenhaltung/smartphone.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%col 45 55
+
+### Cloud: Datenbanken
+
+- Programme und Daten sind getrennt, viele Programme nutzen dieselben Daten
+- Nachteil: schwerer zu konfigurieren und zu debuggen
+
+%%sep
+
+![](images/12a_Datenhaltung/cloud.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+Smartphones und Tablets ordnen Daten meist einer App zu. Die App sieht nicht das volle Dateisystem, und der Nutzer oft auch nicht. Dadurch kann eine App weniger Schaden anrichten, die Sicherheit steigt, und die Bedienung wird mit weniger Dateien pro App intuitiver. Dafür ist es schwierig, Dateien zwischen Apps auszutauschen.
+
+In der Cloud werden Daten meist nicht als Dateien, sondern in Datenbanken gespeichert; diese behandeln wir ab `12b_Datenbanktypen`. Programme und Daten sind dann physikalisch getrennt, und beliebig viele Programminstanzen können auf dieselben Daten zugreifen. Der Preis: Solche Systeme sind schwerer zu konfigurieren und zu debuggen.
+
+![Smartphone: jede App hat ihren eigenen Speicher. Cloud: viele Programme greifen auf eine Datenbank zu.](images/12a_Datenhaltung/smartphone_cloud.svg){.ragged}
+
+%%/book
+
+
+%%# Dateien und Formate in Python
+
+%%## Dateisystem in Python
+
+%%slides
+
+%%col 50 50
+
+- Python verallgemeinert die Arbeit mit Dateisystemen so weit wie möglich
+- Viele Funktionen und Bibliotheken: `open()`, `os`, `pathlib`, `io`, `fileinput`
+- Große Dateien liest man selten im Ganzen, sondern Zeile für Zeile oder gezielt
+
+%%sep
+
+```python
+os.listdir(ordner)                 # Ordnerinhalt
+os.path.exists(pfad)               # existiert der Pfad?
+os.remove(pfad)                    # Datei löschen
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Python verallgemeinert die Arbeit mit Dateisystemen so weit wie möglich, sodass derselbe Code unter Windows, macOS und Linux läuft. Dafür gibt es viele Funktionen und Bibliotheken: die eingebaute Funktion `open()`, die Standardbibliotheken `os` und `pathlib` für Pfade und Ordner, `io` und `fileinput`. Sie decken verschiedene Abstraktionsgrade ab, von einfachen Leseoperationen auf Strings bis zur objektorientierten Darstellung ganzer Ordnerstrukturen. Große Dateien liest man selten im Ganzen, sondern Zeile für Zeile oder gezielt über ein Inhaltsverzeichnis.
+
+%%/book
+
+%%slides
+
+## Dateien lesen und schreiben
+
+%%col 45 55
+
+- `open()` öffnet eine Datei über ihren Pfad
+- Modus: `r` lesen, `w` schreiben (überschreibt!), `a` anhängen
+- Typ: `t` Text (`str`), `b` binär (`bytes`)
+- `with` schließt die Datei am Ende des Blocks automatisch
+
+%%sep
+
+```python
+with open(pfad, "wt") as fo:   # schreiben, Text
+    fo.write(inhalt)
+
+with open(pfad, "rt") as fi:   # lesen, Text
+    inhalt = fi.read()
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Eine typische Aufgabe ist es, Dateien zu laden. Dafür bietet Python die Funktion `open()`. Ihr geben wir den Pfad der Datei und einen Modus: `r` (read) zum Lesen, `w` (write) zum Schreiben und `a` (append) zum Anhängen. Dazu kommt der Dateityp: `t` für eine Textdatei, deren Inhalt als `str` gelesen wird, oder `b` für eine binäre Datei, deren Inhalt als `bytes` gelesen wird.
+
+`open()` verwenden wir meist im `with`-Konstrukt. Es weist die geöffnete Datei einer Variable zu (`fi` für file input, `fo` für file output) und schließt die Datei automatisch, wenn der Block endet, auch wenn darin ein Fehler auftritt. Zum Lesen nutzen wir die Methode `read()` des Dateiobjekts, zum Schreiben `write()`.
+
+%%/book
+
+
+
+%%slides
+
+## Text- und Binärdateien
+
+%%col 50 50
+
+### Text (`produkt_tu_stunde_04271.txt`)
+
+```text
+STATIONS_ID;MESS_DATUM;QN_9;TT_TU;RF_TU;eor
+       4271;2025072704;    3;  16.2;  88.0;eor
+```
+
+- Die Datei ist ein großer String
+- Von Menschen und Software lesbar
+- Meist größere Dateien
+- Einfacher zu debuggen, da lesbar
+- Gut für strukturierte Inhalte (Text, Attribute, Statistiken)
+- Struktur über Syntaxregeln (`.csv`, `.json`, …)
+
+%%sep
+
+### Binär (`campus.png`, erste 16 Bytes)
+
+```text
+89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52
+```
+
+- Die Datei ist ein Bytearray
+- Nur durch Software lesbar
+- Meist kleinere Dateien
+- Schwerer zu debuggen
+- Gut für unstrukturierte, große Inhalte (Bilder, Videos)
+- Die Dateiendung verknüpft die Datei mit einem Programm
+
+%%/col
+
+%%/slides
+
+%%book
+
+Dateiformate lassen sich grob in zwei Gruppen teilen. Eine **Textdatei** ist ein großer String. Menschen und Software können sie lesen, deshalb ist sie leichter zu debuggen. Sie eignet sich für strukturierte Inhalte wie Texte, Attribute oder Statistiken; zusätzliche Struktur entsteht durch Syntaxregeln wie bei `.csv` oder `.json`. Textdateien sind meist größer als nötig. Der Anfang der DWD-Datei ist direkt lesbar: Spaltennamen, dann Werte. Eine **Binärdatei** ist ein Bytearray, das nur Software lesen kann. Sie ist meist kleiner, aber schwerer zu debuggen, und eignet sich für unstrukturierte, große Inhalte wie Bilder und Videos. Welches Programm eine Binärdatei öffnet, signalisiert die Dateiendung. Die ersten 16 Bytes der Kartenabbildung `campus.png` zeigen wir deshalb als Hexadezimalzahlen: `89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52`. Nur einzelne Bytes ergeben zufällig lesbare Zeichen, etwa `50 4E 47` für „PNG“ als Kennung des Formats.
+
+Fachlich entscheidend ist aber eine dritte Frage: Welche Struktur verwendet das Werkzeug, das die Datei erzeugt hat? Zwei Textdateien können sich völlig unterschiedlich lesen lassen, wenn die eine eine flache Tabelle und die andere eine verschachtelte GeoJSON-Datei ist.
+
+%%/book
+
+
+%%slides
+
+## Beispiel – Messdatei als Text und als Bytes
+
+%%col 40 60
+
+- `t`: Zeilen als `str`, Zeilenende als `\n`
+- `b`: rohe Bytes, auch das Windows-Zeilenende `\r\n` bleibt sichtbar
+
+%%sep
+
+```{python}
+#| echo: true
+with open("produkt_tu_stunde_04271.txt", "rt") as fi:
+    zeilen = fi.readlines()
+
+zeilen[0]
+```
+
+```{python}
+#| echo: true
+with open("produkt_tu_stunde_04271.txt", "rb") as fi:
+    roh = fi.read()
+
+roh[:45]
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Wie sich Text- und Binärmodus unterscheiden, sehen wir an der DWD-Datei aus dem Szenario. Im Textmodus liefert `readlines()` eine Liste von Zeilen als `str`:
+
+```{python}
+#| echo: true
+with open("produkt_tu_stunde_04271.txt", "rt") as fi:
+    zeilen = fi.readlines()
+
+zeilen[0]
+```
+
+```{python}
+#| echo: true
+len(zeilen)
+```
+
+Die Datei hat also eine Kopfzeile und 15 Messzeilen. Im Binärmodus `b` erhalten wir stattdessen `bytes`. Jetzt sehen wir auch die Sonderzeichen `\r\n`, mit denen Windows eine Zeile beendet; im Textmodus hat Python sie in ein einfaches `\n` umgewandelt:
+
+```{python}
+#| echo: true
+with open("produkt_tu_stunde_04271.txt", "rb") as fi:
+    roh = fi.read()
+
+roh[:45]
+```
+
+```{python}
+#| echo: true
+type(roh)
+```
+
+%%/book
+
+
+%%slides
+
+## Dateien prüfen, auflisten, löschen
+
+%%col 40 60
+
+- `os.path.exists()` prüft, ob ein Pfad existiert; hier legen wir `notiz.txt` nur an, wenn es sie noch nicht gibt
+- `os.listdir()` liefert die Namen in einem Ordner, hier nur die `.txt`-Dateien
+- `os.remove()` löscht eine Datei, ohne Papierkorb
+
+%%sep
+
+```{python}
+#| echo: true
+import os
+
+if not os.path.exists("notiz.txt"):
+    with open("notiz.txt", "wt") as fo:
+        fo.write("Station Warnemünde geprüft")
+
+os.path.exists("notiz.txt")
+```
+
+```{python}
+#| echo: true
+[name for name in os.listdir(".") if name.endswith(".txt")]
+```
+
+```{python}
+#| echo: true
+os.remove("notiz.txt")
+os.path.exists("notiz.txt")
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Häufig wollen wir prüfen, ob eine Datei bereits existiert, um sie dann zu laden oder neu zu erzeugen. Solche Funktionen bietet die Standardbibliothek `os`. Hier legen wir `notiz.txt` nur an, wenn es sie noch nicht gibt:
+
+```{python}
+#| echo: true
+import os
+
+if not os.path.exists("notiz.txt"):
+    with open("notiz.txt", "wt") as fo:
+        fo.write("Station Warnemünde geprüft")
+
+os.path.exists("notiz.txt")
+```
+
+Alle Namen in einem Verzeichnis liefert `os.listdir()`; `"."` steht für das aktuelle Arbeitsverzeichnis:
+
+```{python}
+#| echo: true
+sorted(os.listdir("."))
+```
+
+Mit `os.path.isfile()` prüfen wir, ob ein Name eine Datei oder ein Verzeichnis ist. So können wir zum Beispiel alle Textdateien eines Ordners öffnen und ihre Zeilen zählen:
+
+```{python}
+#| echo: true
+dateien = 0
+zeilen_gesamt = 0
+for name in os.listdir("."):
+    if os.path.isfile(name) and name.endswith(".txt"):
+        with open(name, "rb") as fi:
+            zeilen_gesamt += len(fi.readlines())
+        dateien += 1
+
+f"{zeilen_gesamt} Zeilen in {dateien} Dateien"
+```
+
+Wir öffnen die Dateien hier binär, weil wir nur Zeilen zählen und die Kodierung der Metadaten-Datei (Latin-1) nicht kennen müssen. Mit `os.remove()` löschen wir eine Datei. Sie landet nicht im Papierkorb; die Funktion ist also mit Vorsicht zu verwenden:
+
+```{python}
+#| echo: true
+os.remove("notiz.txt")
+os.path.exists("notiz.txt")
+```
+
+%%/book
+
+
+%%slides
+
+## Datenformate im Ingenieurwesen
+
+%%col 50 50
+
+### Typ 1: Geometrische Modelle
+
+Vektor- und Rasterdaten mit Koordinatensystem, 2D bis 3D: DWG, DXF, SVG, PDF, TIFF; IFC (STEP, XML, JSON), OBJ; Shapefile, GML, KML, GeoTIFF, GeoJSON
+
+### Typ 2: Attribute
+
+Nicht-geometrische Daten, meist Tabellen oder Listen: CSV, ODF, XLSX, XLS, JSON
+
+%%sep
+
+### Typ 3: Darstellungsstile
+
+Wie Punkte, Linien und Polygone gezeichnet werden: CSS, SLD (XML), ArcGIS-Styles (`.lyr`)
+
+### Typ 4: Topologie
+
+Nachbarschaft statt Koordinaten, also Knoten, Kanten, Maschen, Gitter: GML, TopoJSON
+
+%%/col
+
+%%/slides
+
+%%book
+
+Im Bau- und Umweltingenieurwesen begegnen uns vier Gruppen von Datenformaten. **Geometrische Modellformate** beschreiben Vektor- und Rasterdaten in einem Koordinatensystem, in 2D, 2.5D oder 3D. Dazu gehören 2D-Planungsformate (DWG, DXF, SVG, PDF, PNG, TIFF), 3D-Planungsformate (IFC als STEP, XML oder JSON, dazu DWG, DXF, OBJ, 3DS) und Geodatenformate (Shapefile, GML, KML, GeoTIFF, GeoJSON). **Attributformate** speichern beschreibende, nicht-geometrische Daten, meist als Tabellen oder Listen von Datenobjekten: CSV, ODF, XLSX, XLS oder JSON, mit sehr unterschiedlicher Komplexität. **Stilformate** legen fest, wie Geometrien dargestellt werden, also wie Punkte, Linien und Polygone gezeichnet werden (CSS, SLD, ArcGIS-Styles). **Topologieformate** beschreiben Geometrie über Nachbarschaftsbeziehungen statt über Koordinaten: Knoten, Kanten, Maschen und Gitter (GML, TopoJSON).
+
+Viele dieser Formate bauen auf wenigen allgemeinen Austauschformaten auf: CSV, JSON und XML. Diese sehen wir uns jetzt an.
+
+%%/book
+
+
+%%slides
+
+## CSV: Comma Separated Values
+
+%%col 50 50
+
+- Textuelle Darstellung von Tabellen und Listen
+- Eine Zeile pro Datensatz, Spalten durch Trennzeichen getrennt
+- Trennzeichen: Komma, Semikolon, Tabulator
+
+%%warning Achtung
+Im Deutschen oft `;`, weil das Komma Dezimaltrennzeichen ist.
+%%/warning
+
+%%sep
+
+```text
+FirstName;LastName;IsAlive;Age
+John;Smith;true;25
+Mary;Sue;true;30
+```
+
+%%slide_ref @rfc4180 RFC 4180
+
+%%/col
+
+%%/slides
+
+%%book
+
+### CSV
+
+Tabellen und Messwerte werden häufig als **CSV**-Dateien (Comma Separated Values) ausgetauscht [@rfc4180]. In der ersten Zeile stehen meist die Spaltennamen, danach folgt pro Zeile ein Datensatz. Die Werte sind durch ein Trennzeichen getrennt, ursprünglich ein Komma. Da das Komma im Deutschen Dezimaltrennzeichen ist, wird hier oft `;` oder ein Tabulator `\t` genutzt.
+
+Für CSV gibt es in der Standardbibliothek das Modul `csv`. Den Datensatz zweier Personen speichern wir als Liste von Zeilen, die erste Zeile enthält die Spaltennamen. `csv.writer` schreibt sie mit `;` als Trennzeichen; `newline=""` überlässt die Zeilenenden dem Modul:
+
+```{python}
+#| echo: true
+import csv
+
+leute = [
+    ["FirstName", "LastName", "IsAlive", "Age"],
+    ["John", "Smith", "true", "25"],
+    ["Mary", "Sue", "true", "30"]
+]
+with open("leute.csv", "wt", newline="") as fo:
+    csv.writer(fo, delimiter=";").writerows(leute)
+```
+
+Da CSV ein Textformat ist, können wir die Datei mit `open()` ansehen:
+
+```{python}
+#| echo: true
+with open("leute.csv", "rt") as fi:
+    text = fi.read()
+
+text
+```
+
+`csv.reader` liest sie wieder als Liste von Zeilen ein; jede Zeile ist eine Liste von Strings:
+
+```{python}
+#| echo: true
+with open("leute.csv", "rt", newline="") as fi:
+    zeilen = list(csv.reader(fi, delimiter=";"))
+
+zeilen
+```
+
+Alle Werte kommen als Strings zurück, auch das Alter. CSV kennt wie XML keine Datentypen.
+
+%%/book
+
+
+%%slides
+
+## JSON: JavaScript Object Notation
+
+%%col 50 50
+
+- Menschen- und maschinenlesbares strukturiertes Datenformat
+- Hauptsächlich als Austauschformat genutzt, z. B. von Web-APIs
+- Key-Value-Paare, ähnlich wie Python-`dict`
+- Bildet die Python-Datentypen ab: Zahl, String, Boolean, Liste, Dict, `None` (`null`)
 
 %%sep
 
 ```json
 {
-  "name": "Station 7",
-  "active": true,
-  "values": [12.4, 13.1],
-  "location": {"x": 12.10, "y": 54.08}
+  "firstName": "John",
+  "lastName": "Smith",
+  "isAlive": true,
+  "age": 25,
+  "address": {
+    "streetAddress": "21 2nd Street",
+    "city": "New York",
+    "state": "NY",
+    "postalCode": "10021-3100"
+  },
+  "children": [],
+  "spouse": null
 }
+```
+
+%%slide_ref @rfc8259 RFC 8259
+
+%%/col
+
+%%/slides
+
+%%book
+
+### JSON
+
+Strukturierte Informationen werden heute oft im **JSON**-Format (JavaScript Object Notation) [@rfc8259] ausgetauscht, insbesondere von Web-APIs. Die Daten bleiben für Menschen lesbar und lassen sich so beim Entwickeln direkt prüfen. Im Kern ähnelt JSON der Darstellung eines `dict` in Python: Schlüssel und Werte, die wieder Zahlen, Strings, Wahrheitswerte, Listen oder verschachtelte Objekte sein können. Als Beispiel speichern wir den Datensatz einer Person aus dem Wikipedia-Artikel zu JSON als `dict`:
+
+```{python}
+#| echo: true
+person = {
+    "firstName": "John",
+    "lastName": "Smith",
+    "isAlive": True,
+    "age": 25,
+    "address": {
+        "streetAddress": "21 2nd Street",
+        "city": "New York",
+        "state": "NY",
+        "postalCode": "10021-3100"
+    },
+    "children": [],
+    "spouse": None
+}
+```
+
+%%/book
+
+
+%%slides
+
+## Beispiel – JSON schreiben und lesen
+
+%%col 40 60
+
+- `json.dump()` schreibt ein `dict` als JSON in eine Datei
+- `json.load()` liest es wieder als `dict`
+- `person` ist der Datensatz der vorigen Folie
+
+%%sep
+
+```{python}
+#| echo: false
+person = {"firstName": "John", "lastName": "Smith", "isAlive": True, "age": 25,
+          "address": {"streetAddress": "21 2nd Street", "city": "New York",
+                      "state": "NY", "postalCode": "10021-3100"},
+          "children": [], "spouse": None}
+```
+
+```{python}
+#| echo: true
+import json
+
+with open("person.json", "wt") as fo:
+    json.dump(person, fo, indent=2)
+```
+
+```{python}
+#| echo: true
+with open("person.json", "rt") as fi:
+    person_geladen = json.load(fi)
+
+person_geladen == person
 ```
 
 %%/col
 
-## GeoJSON: Geometrie plus Attribute
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
+%%/slides
 
-%%col 50 50
+%%book
 
-- Standard für geographische Objekte
-- Geometrien wie `Point`, `LineString`, `Polygon`
-- Attribute typischerweise in `properties`
-- Verschachtelung ist normal, nicht die Ausnahme
+Mit dem Paket `json` aus der Standardbibliothek schreiben wir diesen Datensatz in eine Datei:
+
+```{python}
+#| echo: true
+import json
+
+with open("person.json", "wt") as fo:
+    json.dump(person, fo, indent=2)
+```
+
+Da JSON ein Textformat ist, können wir die Datei mit `open()` im Modus `rt` ansehen:
+
+```{python}
+#| echo: true
+with open("person.json", "rt") as fi:
+    text = fi.read()
+
+text[:120]
+```
+
+Die JSON-Darstellung ähnelt dem `dict` `person` sehr. Die Unterschiede: Das in Python großgeschriebene `True` heißt in JSON `true`, und aus `None` wird `null`. Die Struktur ist identisch. Deshalb können wir den Datensatz mit `json.load()` direkt wieder als `dict` laden und mit dem Original vergleichen:
+
+```{python}
+#| echo: true
+with open("person.json", "rt") as fi:
+    person_geladen = json.load(fi)
+
+person_geladen == person
+```
+
+%%/book
+
+
+%%slides
+
+## GeoJSON: Geometrie und Attribute
+
+%%col 45 55
+
+- Standardisiertes JSON für geographische Objekte
+- Geometrien: `Point`, `LineString`, `Polygon`
+- `Feature`: Geometrie plus Attribute in `properties`
+- `FeatureCollection`: Liste von Features
 
 %%sep
 
 ```json
 {
   "type": "Feature",
-  "geometry": {"type": "Point",
-               "coordinates": [12.09, 54.07]},
-  "properties": {"name": "OKI"}
+  "geometry": {
+    "type": "Point",
+    "coordinates": [12.0958, 54.0752]
+  },
+  "properties": {
+    "name": "OKI",
+    "addresse": "Justus-von-Liebig-Weg 2"
+  }
 }
 ```
 
+%%slide_ref @rfc7946 RFC 7946
+
 %%/col
 
-## XML: Markup mit Tags
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
+%%/slides
+
+%%book
+
+### GeoJSON
+
+Eine Variante von JSON, die besonders für die Umweltinformatik wichtig ist, ist das standardisierte [GeoJSON-Format](https://geojson.org/) (RFC 7946 [@rfc7946]). Es legt fest, wie geometrische Objekte wie Punkte, Linien und Polygone in JSON dargestellt werden. Jedes Element ist ein JSON-Objekt (in Python ein `dict`) mit den Attributen `type` und `coordinates`. Ein Punkt hat den Typ `Point` und zwei Koordinaten, Länge und Breite:
+
+```{python}
+#| echo: true
+punkt = {
+    "type": "Point",
+    "coordinates": [12.095843457646907, 54.075229197333016]
+}
+```
+
+Eine Linie ist ein `LineString` mit einer Liste von Punktkoordinaten. Mit mehr als zwei Koordinaten erhalten wir eine Linienkette, hier den Weg vom OKI zum AUF auf dem Campus Südstadt:
+
+```{python}
+#| echo: true
+linie_oki_auf = {
+    "type": "LineString",
+    "coordinates": [
+        [12.095844241344963, 54.075206445655795],
+        [12.09606074723871, 54.075028604743636],
+        [12.09593084370266, 54.074930156768204],
+        [12.096282665780166, 54.07495873846247],
+        [12.096558710795335, 54.07507941651065],
+        [12.096840168457192, 54.074863466071434],
+        [12.098052601464076, 54.07534617726671],
+        [12.098187917647891, 54.07534617726671],
+        [12.098317821183883, 54.07541286718799],
+        [12.098377360305278, 54.075339825840246],
+        [12.098501851194726, 54.0753779343855]
+    ]
+}
+```
+
+Ein `Polygon` ist eine Liste aus einer oder mehreren geschlossenen Linienketten; der Endpunkt stimmt mit dem Startpunkt überein. Die vollständigen Koordinaten des Campus-Polygons und die übrigen Objekte liegen in der Datei `campus.geojson`.
+
+Viele Objekte haben neben der Geometrie weitere Attribute. Dafür gibt es das Objekt `Feature` mit dem Attribut `properties`, in dem wir eigene Metadaten ablegen. Mehrere Features sammelt eine `FeatureCollection` in ihrer Liste `features`.
+
+%%/book
+
+
+%%slides
+
+## Beispiel – Campus Südstadt als GeoJSON
+
+%%col 40 60
+
+- Eine `FeatureCollection` mit vier Features: OKI und AUF (`Point`), Weg (`LineString`), Campus (`Polygon`)
+- Viele Werkzeuge stellen GeoJSON direkt als Karte dar, hier [geojson.io](https://geojson.io)
+
+```{python}
+#| echo: true
+import json
+
+with open("campus.geojson", "rt", encoding="utf-8") as fi:
+    campus = json.load(fi)
+
+[f["geometry"]["type"] for f in campus["features"]]
+```
+
+%%sep
+
+![](images/12a_Datenhaltung/campus.png){.nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+Die Datei `campus.geojson` enthält eine `FeatureCollection` mit den Gebäuden OKI und AUF als Punkte, dem Weg zwischen ihnen als Linie und dem Campus als Polygon. Wir lesen sie mit `json.load()` und fragen die Geometrietypen der Features ab:
+
+```{python}
+#| echo: true
+import json
+
+with open("campus.geojson", "rt", encoding="utf-8") as fi:
+    campus = json.load(fi)
+
+[f["geometry"]["type"] for f in campus["features"]]
+```
+
+Die Attribute eines Features stehen in `properties`:
+
+```{python}
+#| echo: true
+campus["features"][0]["properties"]
+```
+
+Der Vorteil von GeoJSON: Viele Werkzeuge können das Format direkt verarbeiten. Laden wir die Datei zum Beispiel auf [geojson.io](https://geojson.io), sehen wir Punkte, Linie und Polygon auf einer Karte. Für Python gibt es Pakete wie `geojson` oder `geopandas`, die eigene Klassen für Punkte, Linien und Polygone mitbringen.
+
+![Die FeatureCollection des Campus Südstadt auf geojson.io](images/12a_Datenhaltung/campus.png)
+
+%%/book
+
+
+%%slides
+
+## XML: Extensible Markup Language
 
 %%col 50 50
 
-- Älter als JSON, aber weiter verbreitet
-- Gut für formalisierte Austauschstandards
-- Struktur über öffnende und schließende Tags
-- Häufig in Office- und Fachstandards
+- Markup-Sprachen markieren Teile eines Textes, um Informationen und Semantik hinzuzufügen
+- XML ist eine Meta-Sprache, mit der man solche Sprachen definiert
+- Markup durch öffnende und schließende Tags in `<` und `>`
+- XML-nahe Sprachen: HTML, GML, KML, IFC-XML
 
 %%sep
 
 ```xml
-<station>
-  <name>Station 7</name>
-  <active>true</active>
-  <value unit="m">12.4</value>
-</station>
+<person>
+  <name>John</name>
+  <isAlive>true</isAlive>
+  <age>25</age>
+  <address>
+    <cityStreet>New York, 21 2nd Street</cityStreet>
+    <postalCode>10021-3100</postalCode>
+  </address>
+  <children></children>
+  <spouse></spouse>
+</person>
 ```
 
-%%/col
-
-## CSV: Tabellen und Messwerte
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
-
-%%col 50 50
-
-- Sehr einfaches Tabellenformat
-- Eine Zeile pro Datensatz
-- Trennzeichen nicht immer Komma
-- Deutsche Daten nutzen oft `;`
-
-%%sep
-
-```text
-Zeit;Pegel;Status
-08:00;2.41;ok
-09:00;;wartung
-10:00;2.55;ok
-```
+%%slide_ref @w3c_xml10 W3C XML 1.0
 
 %%/col
 
-## XLSX und ZIP: Container statt Klartext
-%%div eyebrow
-{{< ai4sc-icon folder >}}
-%%/div
-
-%%col 50 50
-
-**XLSX**
-
-- Excel-Arbeitsmappe
-- Für Menschen komfortabel
-- Intern mehrere XML-Dateien
-
-%%sep
-
-**ZIP**
-
-- Verpackt viele Dateien in einer
-- Kann Inhalte komprimieren
-- Auch Fachformate nutzen ZIP als Hülle
-
-%%/col
+%%/slides
 
 %%book
 
-Für Python bedeutet das: Nicht jedes scheinbar "einfache" Dateiformat ist im
-Inneren einfach. Eine `.xlsx`-Datei wirkt wie eine einzelne Tabelle, ist aber
-technisch ein Container aus mehreren Dateien. Deshalb sollte das Lesewerkzeug
-zum Format passen, nicht nur zur Dateiendung.
+### XML
+
+XML (Extensible Markup Language) [@w3c_xml10] ist ein weiteres weit verbreitetes Textformat und älter als JSON. Markup-Sprachen markieren Teile eines Textes, um ihnen Informationen und Bedeutung hinzuzufügen. XML ist dabei eine Meta-Sprache, mit der solche Sprachen definiert werden; Beispiele sind HTML für Webseiten und GML, KML oder IFC-XML für Geo- und Bauwerksdaten. Markiert wird mit öffnenden und schließenden Tags wie `<name>` und `</name>`. XML ist auch deshalb beliebt, weil sich Schemata definieren lassen, gegen die eine Datei geprüft werden kann.
+
+Die Standardbibliothek liest XML mit `xml.etree.ElementTree`. Wir laden die Person aus der Datei `person.xml` und holen einzelne Elemente über ihren Tag:
+
+```{python}
+#| echo: true
+import xml.etree.ElementTree as ET
+
+wurzel = ET.parse("person.xml").getroot()
+wurzel.findtext("name")
+```
+
+```{python}
+#| echo: true
+wurzel.findtext("address/postalCode")
+```
+
+Anders als bei JSON gibt es in XML keine Datentypen: Auch das Alter kommt als String zurück und muss erst umgewandelt werden.
+
+```{python}
+#| echo: true
+wurzel.findtext("age")
+```
 
 %%/book
 
-## Ein Skript, drei Formate
 
-```python
-import json
-import pandas as pd
-import xml.etree.ElementTree as ET
+%%slides
 
-messung = pd.read_csv("messung.csv", sep=";", encoding="latin-1")
+## Internetseiten sind XML
 
-with open("stationen.geojson", "rt", encoding="utf-8") as fi:
-    geo = json.load(fi)
+%%col 40 60
 
-xml_baum = ET.parse("station.xml")
-xml_wurzel = xml_baum.getroot()
-
-print(messung.head(2))
-print(geo["features"][0]["properties"]["name"])
-print(xml_wurzel.findtext("name"))
-```
-
-- `CSV` lesen wir tabellarisch mit `pandas`
-- `GeoJSON` lesen wir als verschachteltes JSON-Objekt
-- `XML` lesen wir über Tags und Elemente
-
-%%# KI-Verifikation beim Datei-I/O
-
-## Wenn KI Dateicode erzeugt: typische Fehlannahmen
-
-%%col 50 50
-
-**Das Modell nimmt oft an**
-
-- UTF-8-Kodierung
-- Komma als Trennzeichen
-- Erste Zeile ist Header
-- Fehlwerte sind leer
+- Jede Webseite ist ein HTML-Dokument: XML mit festgelegten Tags wie `<h1>`, `<p>`, `<table>`
+- Der Browser liest daraus einen Baum aus Elementen
+- Hinweis: HTML ist nicht strikt, `<br>` braucht z. B. kein schließendes Tag
 
 %%sep
 
-**Engineering-Daten sind oft anders**
-
-- `latin-1` oder Windows-Kodierung
-- `;` oder Tabulator
-- Metazeilen vor dem Header
-- `-9999`, `NA`, `---`
+```html
+<html>
+  <body>
+    <h1>Station Rostock-Warnemünde</h1>
+    <p>Stand: 27.07.2025<br>08:00 UTC</p>
+  </body>
+</html>
+```
 
 %%/col
 
-## Verifikation mit `pandas`
+%%/slides
 
-```python
-import pandas as pd
+%%book
 
-probe = pd.read_csv(
-    "messung.csv",
-    sep=";",
-    encoding="latin-1",
-    na_values=["-9999", "NA", ""]
-)
+### HTML
 
-print(probe.head())
-print(probe.dtypes)
+Auch Internetseiten sind XML: Jede Webseite ist ein HTML-Dokument (Hypertext Markup Language), dessen Tags wie `<h1>` für eine Überschrift, `<p>` für einen Absatz oder `<table>` für eine Tabelle festgelegt sind. Der Browser liest daraus einen Baum aus Elementen und stellt ihn als Seite dar. HTML ist dabei nicht strikt: Einige Tags wie der Zeilenumbruch `<br>` brauchen kein schließendes Tag.
+
+%%/book
+
+
+%%slides
+
+## ZIP-Archive: viele Dateien in einer
+
+%%col 40 60
+
+- ZIP packt Dateien und Ordner in eine einzige Datei
+- Der Inhalt wird dabei komprimiert und braucht weniger Speicher
+- Gut zum Versenden: eine Datei statt vieler
+- Python öffnet ZIP-Archive mit `zipfile` aus der Standardbibliothek
+
+%%sep
+
+![](images/12a_Datenhaltung/zip_archiv.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
+
+%%book
+
+### ZIP-Archive
+
+**ZIP**-Dateien enthalten andere Dateien und Verzeichnisse und komprimieren sie. So lassen sich mehrere Dateien in einer einzigen zusammenfassen, die weniger Speicher braucht; deshalb werden ZIP-Dateien gern zum Versand genutzt.
+
+![Ein ZIP-Archiv fasst die Dateien eines Ordners in einer Datei zusammen](images/12a_Datenhaltung/zip_archiv.svg){.ragged}
+
+%%/book
+
+
+%%slides
+
+## Beispiel – Excel-Datei (XLSX) ist eine ZIP-Datei
+
+%%col 40 60
+
+- Viele Formate sind ZIP-Archive: Office-Dateien (`.xlsx`, `.docx`, `.pptx`), OpenDocument (`.odt`, `.ods`)
+- `zipfile` aus der Standardbibliothek öffnet die `.xlsx` direkt
+- `namelist()` zeigt die XML-Dateien im Archiv
+- Die Tabelle selbst steht in `xl/worksheets/sheet1.xml`
+
+%%sep
+
+```{python}
+#| echo: true
+import zipfile
+
+with zipfile.ZipFile("leute.xlsx") as archiv:
+    namen = archiv.namelist()
+
+namen
 ```
 
-- Erst kleine Probe lesen
-- Kopfzeile und Datentypen prüfen
-- Fehlwerte sichtbar machen
+%%/col
 
-## KI-Code-Reading: Wo kann dieser Vorschlag scheitern?
+%%/slides
 
-```python
-df = pd.read_csv("messung.csv")
+%%book
+
+Viele Dateiformate sind in Wirklichkeit ZIP-Archive, etwa die Office-Formate `.xlsx`, `.docx` und `.pptx` oder die OpenDocument-Formate `.odt` und `.ods`. Auch das Hausformat von Excel, **XLSX**, enthält mehrere XML-Dateien im offenen Office-Open-XML-Format [@ecma376]. Eine `.xlsx`-Datei wirkt also wie eine einzelne Tabelle, ist aber technisch ein Container aus mehreren Dateien; das Lesewerkzeug muss zum Format passen, nicht nur zur Dateiendung.
+
+Die Datei `leute.xlsx` enthält dieselbe Tabelle wie `leute.csv`, als Excel-Datei gespeichert. Öffnen wir sie binär, sehen wir am Anfang die Kennung `PK` eines ZIP-Archivs:
+
+```{python}
+#| echo: true
+with open("leute.xlsx", "rb") as fi:
+    kopf = fi.read(4)
+
+kopf
 ```
 
-1. Stimmt das Trennzeichen?
-2. Stimmt die Kodierung?
-3. Ist Zeile 1 wirklich der Header?
-4. Werden Fehlwerte korrekt erkannt?
+Mit `zipfile` aus der Standardbibliothek öffnen wir die Datei als Archiv und listen ihren Inhalt auf:
 
-## Agentic Workflow für Datei-I/O
+```{python}
+#| echo: true
+import zipfile
 
-> **Agentic workflow:** Wenn KI Code zum Einlesen von Dateien erzeugt:
-> 1. Prüfe zuerst Kodierung und Trennzeichen.
-> 2. Kontrolliere Header-Behandlung und fehlende Werte.
-> 3. Teste auf einer kleinen echten Stichprobe vor dem Gesamtdatensatz.
-> 4. Präzisiere den Prompt mit Formatwissen aus dem Ursprungstool.
+with zipfile.ZipFile("leute.xlsx") as archiv:
+    namen = archiv.namelist()
 
-## Mini-Checkliste vor dem Vollimport
+namen
+```
+
+![Die Excel-Datei leute.xlsx ist ein ZIP-Archiv mit XML-Dateien](images/12a_Datenhaltung/xlsx_container.svg){.ragged}
+
+Die Daten stehen in `xl/worksheets/sheet1.xml`. Lesen wir diese Datei aus dem Archiv, sehen wir unsere Tabelle in der typischen XML-Struktur:
+
+```{python}
+#| echo: true
+with zipfile.ZipFile("leute.xlsx") as archiv:
+    blatt = archiv.read("xl/worksheets/sheet1.xml")
+
+blatt[blatt.find(b"<sheetData>"):][:200]
+```
+
+Unser ursprünglicher Datensatz `leute` ist in dieser Struktur kaum wiederzuerkennen, denn das Format ist für Excel ausgelegt und nicht für unseren Zweck. Wichtig ist aber, dass es ein offenes XML-Format ist. Deshalb können viele andere Werkzeuge wie LibreOffice oder Google Sheets es lesen und schreiben.
+
+%%/book
+
+
+%%slides
+
+## Ein Skript, drei Formate
+
+%%col 40 60
+
+- CSV lesen wir mit `csv` als Liste von Zeilen
+- GeoJSON lesen wir als verschachteltes `dict`
+- XML lesen wir über Tags und Elemente
+
+%%sep
+
+```{python}
+#| echo: true
+import csv
+import json
+import xml.etree.ElementTree as ET
+
+with open("produkt_tu_stunde_04271.txt", "rt") as fi:
+    messung = list(csv.reader(fi, delimiter=";"))
+with open("campus.geojson", "rt", encoding="utf-8") as fi:
+    geo = json.load(fi)
+wurzel = ET.parse("person.xml").getroot()
+```
+
+```{python}
+#| echo: true
+geo["features"][3]["properties"]["name"]
+```
+
+%%/col
+
+%%/slides
+
+%%book
+
+Ein Programm muss oft mehrere Formate zugleich verarbeiten. Jedes Format bekommt dann sein eigenes Lesewerkzeug: CSV liest `csv` als Liste von Zeilen, GeoJSON liest `json` als verschachteltes `dict`, XML liest `xml.etree.ElementTree` als Baum aus Elementen.
+
+```{python}
+#| echo: true
+import csv
+import json
+import xml.etree.ElementTree as ET
+
+with open("produkt_tu_stunde_04271.txt", "rt") as fi:
+    messung = list(csv.reader(fi, delimiter=";"))
+with open("campus.geojson", "rt", encoding="utf-8") as fi:
+    geo = json.load(fi)
+wurzel = ET.parse("person.xml").getroot()
+```
+
+```{python}
+#| echo: true
+geo["features"][3]["properties"]["name"]
+```
+
+Welche Annahmen beim Einlesen der CSV-Datei nicht stimmen, sehen wir im nächsten Abschnitt.
+
+%%/book
+
+
+%%# Dateicode verifizieren
+
+%%## Typische Fehlannahmen in generiertem Code
+
+%%slides
 
 %%col 50 50
 
-**Fachlich**
+### Generierter Code nimmt oft an
 
-- Welches Tool hat die Datei erzeugt?
+```text
+STATIONS_ID,MESS_DATUM,TT_TU,RF_TU
+4271,2025072709,,
+```
+
+- UTF-8-Kodierung
+- Komma als Trennzeichen
+- Erste Zeile ist die Kopfzeile
+- Fehlwerte sind leere Felder
+
+%%sep
+
+### Eine CSV-Datei des Deutschen Wetterdienstes (DWD) hat
+
+```text
+STATIONS_ID;MESS_DATUM;QN_9;TT_TU;RF_TU;eor
+       4271;2025072709;    3;  -999;-999;eor
+```
+
+- `;` als Trennzeichen, Werte mit Leerzeichen aufgefüllt
+- Kopfzeile in Zeile 1 wie erwartet, aber Zusatzspalte `eor`
+- `-999` für fehlende Messungen
+- Metadaten in eigener Datei, Latin-1-kodiert („Warnemünde“)
+
+%%/col
+
+%%/slides
+
+%%book
+
+Code zum Einlesen von Dateien lassen wir heute oft von einem KI-Assistenten erzeugen. Der Vorschlag ist meist kurz und plausibel, nimmt aber stillschweigend ein Standardformat an: UTF-8-Kodierung, Komma als Trennzeichen, eine saubere Kopfzeile und leere Felder für fehlende Werte. Erwartet wird also eine Zeile wie `4271,2025072709,,`. Die echte Zeile derselben Stunde lautet `4271;2025072709;    3;  -999;-999;eor`. Die DWD-Datei aus dem Szenario verletzt die meisten dieser Annahmen: Sie trennt mit `;`, füllt Zahlen mit Leerzeichen auf und markiert fehlende Messungen mit `-999`. Nur die Kopfzeile steht wie erwartet in Zeile 1; dazu kommt die Zusatzspalte `eor`. Die zugehörige Metadaten-Datei mit dem Stationsnamen ist in Latin-1 kodiert.
+
+%%/book
+
+
+%%slides
+
+## Checkliste vor dem Vollimport
+
+%%col 50 50
+
+### Fachlich
+
+- Welches Werkzeug hat die Datei erzeugt?
 - Welche Struktur erwarte ich?
 - Was bedeutet ein fehlender Wert?
 
 %%sep
 
-**Technisch**
+### Technisch
 
-- `encoding`
-- `sep`
-- `header`
-- `na_values`
+- Kodierung (`encoding` bei `open()`)
+- Trennzeichen (`delimiter`)
+- Kopfzeile
+- Fehlwertkennung (z. B. `-999`)
 
 %%/col
 
-%%# Grenzen von Dateien
+%%note Wenn KI Code zum Einlesen erzeugt
 
-## Dateien sind praktisch, aber begrenzt
+1. Prüfe Kodierung und Trennzeichen.
+2. Prüfe Kopfzeile und Fehlwerte.
+3. Teste an einer kleinen echten Stichprobe, bevor du den ganzen Datensatz liest.
+4. Ergänze den Prompt um die Formatbeschreibung des erzeugenden Werkzeugs.
+%%/note
+
+%%/slides
+
+%%book
+
+Vor dem Import eines ganzen Datensatzes klären wir fachlich, welches Werkzeug die Datei erzeugt hat, welche Struktur wir erwarten und was ein fehlender Wert bedeutet. Technisch prüfen wir die Kodierung (`encoding` bei `open()`), das Trennzeichen (`delimiter`), die Kopfzeile und die Kennung für fehlende Werte. Erzeugt ein KI-Assistent den Code zum Einlesen, gehen wir in vier Schritten vor:
+
+1. Kodierung und Trennzeichen prüfen.
+2. Kopfzeile und Fehlwerte prüfen.
+3. An einer kleinen echten Stichprobe testen, bevor der ganze Datensatz gelesen wird.
+4. Den Prompt um die Formatbeschreibung des erzeugenden Werkzeugs ergänzen, beim DWD etwa die Fehlwertkennung `-999`.
+
+%%/book
+
+
+%%slides
+
+## Grenzen von Dateien
 
 %%col 50 50
 
-**Stärken**
+### Stärken
 
 - Einfach austauschbar
-- Direkt sichtbar
-- Gut für Import/Export
+- Direkt sichtbar und mit vielen Werkzeugen lesbar
+- Gut für Import und Export
 
 %%sep
 
-**Grenzen**
+### Grenzen
 
-- Gleichzeitiger Zugriff schwierig
-- Versionierung und Konsistenz mühsam
-- Suchen, Filtern, Verknüpfen schnell aufwendig
-- Deshalb reichen Dateien für gemeinsame, wachsende Datenbestände oft nicht mehr aus
+- Gleichzeitiger Zugriff mehrerer Nutzer ist schwierig
+- Versionierung und Konsistenz sind mühsam
+- Suchen, Filtern, Verknüpfen wird bei großen Beständen aufwendig
 
 %%/col
 
-## Ausblick
+Für gemeinsame, wachsende Datenbestände folgen Datenbanken in `12b_Datenbanktypen`.
 
-- In `11b_UIDesign` lesen Dashboards Daten aus Dateien oder APIs ein
-- In `12b_Datenbanktypen` sehen wir, warum Dateien allein oft nicht reichen
-- Später folgen relationale Datenbanken als robustere Mehrnutzer-Lösung
+%%/slides
 
-## Lesson Learned
+%%book
 
-- Dateien sind der übliche Eingangskanal für technische Daten
-- Formatwahl ist eine Modellierungsentscheidung
-- Textformat heißt nicht automatisch "einfach"
-- KI-generierter Dateicode muss immer an echten Beispieldaten verifiziert werden
+### Grenzen von Dateien
+
+Dateien sind einfach auszutauschen, direkt sichtbar und mit vielen Werkzeugen lesbar; für Import und Export sind sie das Mittel der Wahl. Die Dashboards aus `11b_UIDesign` lesen ihre Daten genau so ein. Dateien stoßen aber an Grenzen, wenn mehrere Nutzer gleichzeitig auf dieselben Daten zugreifen, wenn Versionen und Konsistenz gesichert werden müssen oder wenn große Bestände durchsucht, gefiltert und verknüpft werden sollen. Für solche gemeinsamen, wachsenden Datenbestände nutzen wir Datenbanken, die wir ab `12b_Datenbanktypen` kennenlernen.
+
+%%/book
+
+
+%%references
+
+
+%%slides
+
+## Lesson Learned {background="#66ccffff" cols40x60 txtL="" capR="Midjourney: Wilhelm Tell child with an apple on his head that has an arrow in it" imgR="images/12a_Datenhaltung/mj_title.png"}
+
+
+## Lesson Learned - Zielsetzung
+
+%%col 50 50
+
+- **S**pezifisch: Ziel leicht verständlich und mit nur zwei Sätzen genau beschreiben.
+- **M**essbar: Die Zielerreichung ist quantitativ oder qualitativ feststellbar.
+- **A**ttraktiv: Die Erreichung des Zieles ist für dich erstrebenswert (Ich-Bezug).
+- **R**ealistisch: Das Ziel ist ambitioniert und erreichbar.
+- **T**erminiert: Konkreter Termin, bis wann das Ziel erreicht werden soll.
+
+%%sep
+
+![](images/12a_Datenhaltung/smart_ziel.svg){.ragged .nostretch fig-align="center" width="100%"}
+
+%%/col
+
+%%/slides
 
 %%book
 
@@ -605,37 +1427,135 @@ df = pd.read_csv("messung.csv")
     shuffleAnswers: true
     ---
 
-    ### Warum ist Dateiarbeit in Ingenieurprojekten mehr als nur "Speichern"?
-    - [x] Weil Daten meist in tool-spezifischen Formaten ankommen, die erst verstanden und geprüft werden müssen.
-    - [ ] Weil Dateien automatisch Datenbanken ersetzen.
-    - [ ] Weil Python nur mit Dateien rechnen kann.
-    - [ ] Weil alle Ingenieurdaten Binärdateien sind.
+    ### Warum werden in Programmen häufig Dateien verwendet?
+    - [x] Um Daten dauerhaft zu speichern
+    - [ ] Um den Code schneller auszuführen
+    - [ ] Um Variablen automatisch zu initialisieren
+    - [ ] Um grafische Oberflächen zu erstellen
 
-    ### Welche Annahme ist bei KI-generiertem `read_csv` besonders riskant?
-    - [x] Dass Komma, UTF-8 und eine saubere Kopfzeile schon stimmen werden.
-    - [ ] Dass CSV-Dateien Textdateien sind.
-    - [ ] Dass `pandas` Tabellen lesen kann.
-    - [ ] Dass Dateien einen Namen haben.
+    ### Welcher Speicher verliert seinen Inhalt beim Ausschalten?
+    - [x] RAM
+    - [ ] SSD
+    - [ ] HDD
+    - [ ] Magnetband
 
-    ### Welche Parameter sollte man bei problematischen CSV-Dateien typischerweise prüfen?
-    - [x] `encoding`, `sep`, `header`, `na_values`
-    - [ ] `class`, `return`, `yield`, `global`
-    - [ ] `plot`, `color`, `legend`, `dpi`
-    - [ ] `chmod`, `ssh`, `sudo`, `cron`
+    ### Wie nennt man die Struktur, mit der das Betriebssystem Dateien auf einem Langzeitspeicher organisiert?
+    - [x] Dateisystem
+    - [ ] Heap
+    - [ ] Cache
+    - [ ] Register
+
+    ### Welche Aussage zum Umgang mit Dateien in Python ist korrekt?
+    - [x] Man sollte Dateien nach dem Öffnen immer schließen oder `with` verwenden.
+    - [ ] Dateien können ohne Pfadangabe nur aus dem Internet geladen werden.
+    - [ ] Es gibt keine Möglichkeit, Dateien zeilenweise zu lesen.
+    - [ ] Python unterstützt keinen Schreibmodus.
+
+    ### Was macht der folgende Code?
+    ```python
+    with open("notizen.txt", "r") as f:
+        zeilen = f.readlines()
+    ```
+    - [x] Er liest alle Zeilen der Datei `notizen.txt` in eine Liste ein.
+    - [ ] Er schreibt alle Zeilen in die Datei.
+    - [ ] Er löscht die Datei.
+    - [ ] Er gibt jede Zeile sofort auf dem Bildschirm aus.
+
+    ### Welcher Fehler steckt in diesem Beispiel?
+    ```python
+    file = open("daten.txt", "r"
+    data = file.read()
+    ```
+    - [x] Eine schließende Klammer fehlt in der `open`-Funktion.
+    - [ ] Der Dateiname ist ungültig.
+    - [ ] `read()` kann nur auf binäre Dateien angewendet werden.
+    - [ ] `open` ist kein gültiger Befehl.
+
+    ### Welcher Modus öffnet eine Datei zum Schreiben und überschreibt den Inhalt?
+    - [x] `"w"`
+    - [ ] `"r"`
+    - [ ] `"a"`
+    - [ ] `"x"`
+
+    ### Was passiert bei folgendem Code, wenn die Datei bereits existiert?
+    ```python
+    with open("ausgabe.txt", "w") as f:
+        f.write("Hallo Welt")
+    ```
+    - [x] Der alte Inhalt der Datei wird gelöscht und überschrieben.
+    - [ ] Es wird ein Fehler ausgelöst.
+    - [ ] Der neue Text wird an das Ende der Datei angehängt.
+    - [ ] Die Datei wird nicht verändert.
+
+    ### Welchen Datentyp liefert `read()` bei einer im Modus `"rb"` geöffneten Datei?
+    - [x] `bytes`
+    - [ ] `str`
+    - [ ] `list`
+    - [ ] `dict`
+
+    ### Wie prüft man in Python, ob eine Datei existiert?
+    - [x] Mit `os.path.exists("datei.txt")`
+    - [ ] Mit `open("datei.txt")`
+    - [ ] Mit `exists("datei.txt")`
+    - [ ] Mit `os.exist("datei.txt")`
+
+    ### Welche Funktion listet alle Dateien in einem Verzeichnis auf?
+    - [x] `os.listdir()`
+    - [ ] `os.showfiles()`
+    - [ ] `os.files()`
+    - [ ] `list.files()`
+
+    ### Wie löscht man eine Datei in Python?
+    - [x] Mit `os.remove("datei.txt")`
+    - [ ] Mit `os.delete("datei.txt")`
+    - [ ] Mit `os.clear("datei.txt")`
+    - [ ] Mit `os.erase("datei.txt")`
+
+    ### Wie lädt man eine JSON-Datei in Python?
+    - [x] Mit `json.load(open("datei.json"))`
+    - [ ] Mit `json.read("datei.json")`
+    - [ ] Mit `json.load("datei.json")`
+    - [ ] Mit `json.open("datei.json")`
+
+    ### Was ist der Zweck von `json.dump()`?
+    - [x] Python-Objekte in eine JSON-Datei schreiben
+    - [ ] JSON-Daten lesen
+    - [ ] JSON-Daten löschen
+    - [ ] JSON-Daten formatieren
+
+    ### Welche Dateiformate sind textbasiert?
+    - [ ] `*.png`
+    - [x] `*.csv`
+    - [x] `*.xml`
+    - [x] `*.json`
+    - [ ] `*.jpg`
 
     ### Was beschreibt GeoJSON am besten?
-    - [x] Ein JSON-basiertes Format für Geometrien und zugehörige Attribute.
-    - [ ] Ein Binärformat für Excel-Tabellen.
-    - [ ] Ein reines Bildformat für Karten.
-    - [ ] Ein Dateisystem für SSDs.
+    - [x] Ein JSON-basiertes Format für Geometrien und zugehörige Attribute
+    - [ ] Ein Binärformat für Excel-Tabellen
+    - [ ] Ein reines Bildformat für Karten
+    - [ ] Ein Dateisystem für SSDs
 
-    ### Warum ist `.xlsx` nicht einfach nur "eine Texttabelle"?
-    - [x] Weil das Format intern ein Container mit mehreren XML-Dateien ist.
+    ### Warum ist `.xlsx` nicht einfach nur eine Texttabelle?
+    - [x] Weil das Format ein ZIP-Archiv mit mehreren XML-Dateien ist.
     - [ ] Weil Excel nur in der Cloud funktioniert.
-    - [ ] Weil `pandas` keine Excel-Dateien lesen kann.
+    - [ ] Weil Python keine Excel-Dateien lesen kann.
     - [ ] Weil `.xlsx` immer GeoJSON enthält.
+
+    ### Was prüft man beim Einlesen einer fremden CSV-Datei typischerweise?
+    - [x] Kodierung, Trennzeichen, Kopfzeile, Kennung für fehlende Werte
+    - [ ] `class`, `return`, `yield`, `global`
+    - [ ] Farbe, Schriftart, Legende, Auflösung
+    - [ ] Dateigröße, Erstellungsdatum, Besitzer, Rechte
+
+    ### Woran erkennt man am zuverlässigsten, wie eine Datei gelesen werden muss?
+    - [x] An der Formatbeschreibung des Werkzeugs, das sie erzeugt hat, und an einer Stichprobe der Datei
+    - [ ] An der Dateiendung allein
+    - [ ] An der Dateigröße
+    - [ ] Am Dateinamen
 ```
 
 %%/book
+
 
 %%final
