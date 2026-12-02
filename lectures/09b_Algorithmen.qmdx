@@ -1801,24 +1801,28 @@ Vor dem Prompting identifizieren wir die Problemklasse: Suchen, Sortieren, Pfad 
     - [ ] Sie vervierfacht sich, O(n²)
     - [ ] Sie bleibt gleich, O(1)
 
-    ### `binary_search` aus der Vorlesung sucht den Wert 4. Welche Werte haben `low`, `mid` und `high` im zweiten Durchlauf der `while`-Schleife, nachdem `mid` berechnet ist?
+    ### Welche Werte nimmt `mid` nacheinander an, und was gibt der Aufruf `binary_search([1, 3, 5, 7], 5)` zurück?
 
     ```python
-    def binary_search(liste, suchwert):
+    def binary_search(liste, x):
         low, high = 0, len(liste) - 1
         while low <= high:
             mid = (low + high) // 2
-            ...
-
-    binary_search([3, 6, 9, 12, 15, 18, 21], 4)
+            if liste[mid] < x:
+                low = mid + 1
+            elif liste[mid] > x:
+                high = mid - 1
+            else:
+                return mid
+        return -1
     ```
 
-    > Ist der Wert in der Mitte größer als der Suchwert, gilt danach `high = mid - 1`.
+    > `//` ist die Ganzzahldivision ohne Rest.
 
-    - [x] `low = 0`, `mid = 1`, `high = 2`
-    - [ ] `low = 4`, `mid = 5`, `high = 6`
-    - [ ] `low = 0`, `mid = 1`, `high = 3`
-    - [ ] `low = 0`, `mid = 0`, `high = 0`
+    - [x] `mid` ist erst 1, dann 2; die Funktion gibt 2 zurück
+    - [ ] `mid` ist erst 1, dann 2; die Funktion gibt 5 zurück
+    - [ ] `mid` ist erst 2; die Funktion gibt 2 zurück
+    - [ ] `mid` ist erst 1, dann 2, dann 3; die Funktion gibt -1 zurück
 
     ### Welcher Fehler steckt in diesem Beispiel?
     ```python
@@ -1851,14 +1855,31 @@ Vor dem Prompting identifizieren wir die Problemklasse: Suchen, Sortieren, Pfad 
     - [ ] Eine spezielle Liste mit fester Länge
     - [ ] Ein Zahlenarray mit zufälliger Reihenfolge
 
-    ### `bubbleSort` aus der Vorlesung sortiert die Liste `[15, 21, 9, 12, 18, 3, 6]`. Wie sieht die Liste nach dem ersten Durchlauf der äußeren Schleife (`i = 0`) aus?
+    ### Wie sieht die Liste `[5, 1, 4, 2]` nach dem ersten Durchlauf der äußeren Schleife (`i = 0`) aus?
+
+    ```python
+    def bubbleSort(numbers):
+        for i in range(len(numbers) - 1):
+            for j in range(0, len(numbers) - i - 1):
+                if numbers[j] > numbers[j + 1]:
+                    numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+    ```
 
     > In jedem Durchlauf wandert der größte noch unsortierte Wert ans Ende.
 
-    - [x] `[15, 9, 12, 18, 3, 6, 21]`
-    - [ ] `[3, 15, 21, 9, 12, 18, 6]`
-    - [ ] `[15, 21, 9, 12, 3, 18, 6]`
-    - [ ] `[3, 6, 9, 12, 15, 18, 21]`
+    - [x] `[1, 4, 2, 5]`
+    - [ ] `[1, 2, 4, 5]`
+    - [ ] `[1, 5, 4, 2]`
+    - [ ] `[1, 4, 5, 2]`
+
+    ### Die Wörter Rohr, Gebäude, Straße und Brücke werden in dieser Reihenfolge in einen binären Suchbaum mit alphabetischer Sortierung eingefügt. Wo steht Brücke?
+
+    > Kleinere Werte kommen nach links, größere nach rechts.
+
+    - [x] Links unter Gebäude
+    - [ ] Rechts unter Gebäude
+    - [ ] Links unter Straße
+    - [ ] Direkt links unter Rohr, Gebäude rückt eine Ebene nach unten
 
     ### Wie funktioniert Quick Sort?
 
@@ -1869,14 +1890,11 @@ Vor dem Prompting identifizieren wir die Problemklasse: Suchen, Sortieren, Pfad 
     - [ ] Tauscht benachbarte Elemente mehrfach aus
     - [ ] Sortiert nur durch Anhängen an eine Liste
 
-    ### `insertion_sort` aus der Vorlesung sortiert die Liste `[15, 21, 9, 12, 18, 3, 6]`. Wie sieht die Liste aus, nachdem die äußere Schleife für `i = 1`, `2` und `3` gelaufen ist?
-
-    > Nach dem Schritt für `i` sind die ersten `i + 1` Werte untereinander sortiert.
-
-    - [x] `[9, 12, 15, 21, 18, 3, 6]`
-    - [ ] `[9, 15, 21, 12, 18, 3, 6]`
-    - [ ] `[3, 6, 9, 15, 21, 12, 18]`
-    - [ ] `[15, 9, 12, 21, 18, 3, 6]`
+    ### Was gilt bei Insertion Sort nach jedem Durchlauf der äußeren Schleife?
+    - [x] Der vordere Teil der Liste ist untereinander sortiert
+    - [ ] Der größte Wert steht bereits am Ende der Liste
+    - [ ] Die Liste ist in eine kleinere und eine größere Hälfte geteilt
+    - [ ] Benachbarte Werte wurden einmal paarweise vertauscht
 
     ### Welcher Fehler steckt in diesem Beispiel?
     ```python
