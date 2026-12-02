@@ -83,6 +83,77 @@ Die letzten beiden Punkte gehören zum physikalischen Entwurf und spielen in die
 %%slides
 
 
+## SQL ist mehr als eine Anfragesprache
+
+*Bisher:* nur ein einzelner Aspekt von SQL (`SELECT` …). SQL bietet weit mehr Funktionalitäten:
+
+%%col 33 33 33
+
+### DML
+
+*Data Manipulation Language:* Daten anfragen und verändern
+
+- `SELECT`: Zeilen abfragen
+- `INSERT`: neue Zeilen einfügen
+- `UPDATE`: Werte in bestehenden Zeilen ändern
+- `DELETE`: Zeilen löschen
+
+%%sep
+
+### DDL
+
+*Data Definition Language:* Schemas und Tabellen verwalten
+
+- `CREATE`: Tabelle, Sicht oder Index anlegen
+- `ALTER`: Struktur ändern, z. B. Spalte hinzufügen
+- `DROP`: Tabelle samt Daten entfernen
+
+%%sep
+
+### DCL
+
+*Data Control Language:* Rechte und Transaktionen
+
+- `GRANT`: Nutzer ein Recht geben
+- `REVOKE`: Recht wieder entziehen
+- `COMMIT`: Änderungen dauerhaft speichern
+- `ROLLBACK`: Änderungen seit dem letzten `COMMIT` verwerfen
+
+%%/col
+
+%%/slides
+
+%%book
+
+### SQL ist mehr als eine Anfragesprache
+
+Bei [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) haben wir nur einen Aspekt von SQL genutzt, das Abfragen mit `SELECT`. SQL umfasst drei Teilsprachen mit jeweils eigenen Befehlen.
+
+Die **Data Manipulation Language (DML)** arbeitet mit den Daten in bestehenden Tabellen. `SELECT` fragt Zeilen ab, `INSERT` fügt neue Zeilen ein, `UPDATE` ändert Werte in Zeilen, die eine `WHERE`-Bedingung erfüllen, und `DELETE` löscht solche Zeilen. Fehlt bei `UPDATE` oder `DELETE` die `WHERE`-Bedingung, betrifft der Befehl alle Zeilen der Tabelle.
+
+```sql
+INSERT INTO sensors(station_id, sensortype_id, height) VALUES(1, 1, 2.0);
+UPDATE sensors SET height = 2.5 WHERE sensor_id = 1;
+DELETE FROM sensors WHERE sensor_id = 1;
+```
+
+Die **Data Definition Language (DDL)** verwaltet die Struktur der Datenbank. `CREATE` legt Objekte an, vor allem Tabellen mit ihren Spalten, Datentypen und Schlüsseln, aber auch Sichten (`CREATE VIEW`) und Indizes (`CREATE INDEX`). `ALTER` ändert die Struktur eines bestehenden Objekts, etwa durch eine zusätzliche Spalte. `DROP` entfernt ein Objekt vollständig, bei einer Tabelle einschließlich aller ihrer Daten. Die DDL ist das Thema dieses Kapitels.
+
+Die **Data Control Language (DCL)** regelt den Zugriff. `GRANT` gibt einem Nutzer oder einer Rolle ein Recht auf ein Objekt, etwa nur lesend mit `SELECT`, `REVOKE` entzieht es wieder. Die Befehle `COMMIT` und `ROLLBACK` steuern Transaktionen und werden oft als eigene Gruppe (Transaction Control Language, TCL) geführt: Eine Transaktion fasst mehrere Änderungen zusammen, `COMMIT` macht sie dauerhaft, `ROLLBACK` verwirft alle Änderungen seit dem letzten `COMMIT`. So bleibt eine Datenbank konsistent, wenn zum Beispiel von zwei zusammengehörigen Änderungen nur die erste gelingt. SQLite kennt keine Nutzerverwaltung und damit kein `GRANT` und `REVOKE`; diese Befehle gibt es in Server-Datenbanken wie PostgreSQL.
+
+```sql
+GRANT SELECT ON measurements TO auswertung;
+REVOKE SELECT ON measurements FROM auswertung;
+BEGIN;
+UPDATE sensors SET station_id = 2 WHERE sensor_id = 1;
+ROLLBACK;
+```
+
+%%/book
+
+%%slides
+
+
 ## DDL – Data Definition Language
 
 Erlaubt Operationen auf den Definitionen von Datenstrukturen:
@@ -119,8 +190,6 @@ Die Strukturen, auf die sich diese Operationen beziehen, sind:
 - `TABLE`: Tabellen, die Daten speichern.
 - `VIEW`: Ansichten, die als gespeicherte SQL-Abfrage auf andere Tabellen definiert sind. Ihr Inhalt wird bei jeder Abfrage neu aus den zugrunde liegenden Tabellen berechnet.
 - `MATERIALIZED VIEW`: Tabellen, die sich ebenfalls aus einer gespeicherten Abfrage ableiten, deren Ergebnis aber gespeichert wird. SQLite unterstützt sie nicht direkt; `CREATE TABLE … AS SELECT …` am Ende dieses Kapitels erzeugt eine solche abgeleitete Tabelle, die sich aber nicht automatisch aktualisiert.
-
-Daneben gibt es die Data Manipulation Language (DML), die auf den Daten arbeitet: `INSERT` fügt Zeilen ein, `UPDATE` ändert sie, `DELETE` löscht sie, und `SELECT` fragt Daten ab, wie wir es bei [SQL SELECT (S13)](13b_Datenbanken_SQL_Select.page.html) gesehen haben. In diesem Kapitel geht es vor allem um die DDL, denn sie legt fest, welche Regeln für alle späteren Daten gelten.
 
 %%/book
 
@@ -205,7 +274,7 @@ Als Nächstes bilden wir die generischen Datentypen des logischen Entwurfs auf d
 | `BLOB` | `bytes` | Beliebiger Block an Binärdaten |
 | `NULL` | `None` | Keine Daten |
 
-Eine Besonderheit ist `NUMERIC`: Text, der wie eine Zahl aussieht, etwa `'3.0'`, wandelt SQLite in die passende Zahl um (hier die Ganzzahl `3`); anderer Text wie `'abc'` bleibt Text. Diese Regeln heißen in SQLite **Typaffinität**: Der Typ einer Spalte ist nur eine Empfehlung, nach der SQLite Werte umzuwandeln versucht [@sqlite_datatypes]. `NULL` ist kein Datentyp für eine Spalte, sondern der Wert für fehlende Daten. Einen eigenen Typ für Wahrheitswerte gibt es nicht, sie werden als `INTEGER` mit 0 und 1 gespeichert; beim Lesen erhalten wir in Python deshalb `int` statt `bool` zurück. Auch einen Datumstyp hat SQLite nicht. Den Zeitpunkt einer Messung speichern wir deshalb als Text im ISO-Format, etwa `'2026-12-01 08:00'`; so lassen sich Zeitpunkte auch als Text richtig sortieren.
+Eine Besonderheit ist `NUMERIC`: Text, der wie eine Zahl aussieht, etwa `'3.0'`, wandelt SQLite in die passende Zahl um (hier die Ganzzahl `3`); anderer Text wie `'abc'` bleibt Text. Diese Regeln heißen in SQLite **Typaffinität**: Der Typ einer Spalte ist nur eine Empfehlung, nach der SQLite Werte umzuwandeln versucht. `NULL` ist kein Datentyp für eine Spalte, sondern der Wert für fehlende Daten. Einen eigenen Typ für Wahrheitswerte gibt es nicht, sie werden als `INTEGER` mit 0 und 1 gespeichert; beim Lesen erhalten wir in Python deshalb `int` statt `bool` zurück. Auch einen Datumstyp hat SQLite nicht. Den Zeitpunkt einer Messung speichern wir deshalb als Text im ISO-Format, etwa `'2026-12-01 08:00'`; so lassen sich Zeitpunkte auch als Text richtig sortieren.
 
 Der logische Entwurf gibt die Typen bereits generisch an. Für unser Modell wird `int` zu `INTEGER` (alle Schlüssel), `str` zu `TEXT` (`name`, `location`, `unit`), `float` zu `REAL` (`height`, `value`) und `datetime` zu `TEXT` im ISO-Format (`timestamp`). Ein falscher Typ ist kein Stilproblem: Wer eine Messgröße als `TEXT` anlegt, kann später nicht mehr sinnvoll damit rechnen oder vergleichen.
 
@@ -316,10 +385,10 @@ Ohne `PRAGMA foreign_keys = ON;` nach dem Verbinden nimmt SQLite auch Zeilen an,
 
 %%book
 
-Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Eine Spalte `INTEGER PRIMARY KEY` ist in SQLite ein zweiter Name für die interne Zeilennummer `rowid`: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins [@sqlite_createtable]. Daneben gibt es weitere Constraints, die die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft:
+Primär- und Fremdschlüssel werden meistens durch `INTEGER`-Spalten abgebildet. Der Primärschlüssel jeder Tabelle muss mit dem Constraint `PRIMARY KEY` markiert werden. Eine Spalte `INTEGER PRIMARY KEY` ist in SQLite ein zweiter Name für die interne Zeilennummer `rowid`: Geben wir beim Einfügen keinen Schlüssel an, vergibt SQLite automatisch den größten vorhandenen Wert plus eins. Daneben gibt es weitere Constraints, die die Datenbank bei jedem Einfügen, Ändern und Löschen von Daten prüft:
 
 - `NOT NULL`: Der Wert darf nicht fehlen.
-- `AUTOINCREMENT`: Ergänzt einen `INTEGER PRIMARY KEY` um die Garantie, dass ein Schlüssel nie wieder vergeben wird, auch nachdem die Zeile mit dem größten Schlüssel gelöscht wurde. Ohne `AUTOINCREMENT` kann der Schlüssel einer gelöschten letzten Zeile erneut vergeben werden. Für die Garantie führt SQLite die Hilfstabelle `sqlite_sequence` [@sqlite_autoinc].
+- `AUTOINCREMENT`: Ergänzt einen `INTEGER PRIMARY KEY` um die Garantie, dass ein Schlüssel nie wieder vergeben wird, auch nachdem die Zeile mit dem größten Schlüssel gelöscht wurde. Ohne `AUTOINCREMENT` kann der Schlüssel einer gelöschten letzten Zeile erneut vergeben werden. Für die Garantie führt SQLite die Hilfstabelle `sqlite_sequence`.
 - `UNIQUE`: Die Werte müssen eindeutig sein, Dopplungen sind nicht erlaubt.
 - `CHECK`: Eine zusätzliche logische Bedingung, die jeder neue Wert erfüllen muss.
 - `FOREIGN KEY`: Der Wert muss als Schlüssel in der referenzierten Tabelle existieren.
@@ -336,9 +405,9 @@ con.execute("PRAGMA foreign_keys = ON")
 cur = con.cursor()
 ```
 
-Der Aufruf `con.execute("PRAGMA foreign_keys = ON")` ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das für die Verbindung einschalten [@sqlite_foreignkeys]. Ohne diesen Aufruf stehen die `FOREIGN KEY`-Constraints zwar in der DDL, werden aber nicht durchgesetzt.
+Der Aufruf `con.execute("PRAGMA foreign_keys = ON")` ist in SQLite wichtig: Aus Kompatibilitätsgründen prüft SQLite Fremdschlüssel nur, wenn wir das für die Verbindung einschalten. Ohne diesen Aufruf stehen die `FOREIGN KEY`-Constraints zwar in der DDL, werden aber nicht durchgesetzt.
 
-Einige der folgenden Befehle sind in SQLite noch jung: `RENAME COLUMN` gibt es seit Version 3.25 und `DROP COLUMN` seit 3.35 [@sqlite_altertable], die Systemtabelle `sqlite_schema` unter diesem Namen seit 3.33 [@sqlite_schematab] und `STRICT`-Tabellen seit 3.37 [@sqlite_strict]. Welche Version das Python-Modul `sqlite3` mitbringt, zeigt:
+Einige der folgenden Befehle sind in SQLite noch jung: `RENAME COLUMN` gibt es seit Version 3.25 und `DROP COLUMN` seit 3.35, die Systemtabelle `sqlite_schema` unter diesem Namen seit 3.33 und `STRICT`-Tabellen seit 3.37. Welche Version das Python-Modul `sqlite3` mitbringt, zeigt:
 
 ```{python}
 #| echo: true
@@ -477,9 +546,9 @@ CREATE TABLE measurements (
 
 Eine Messung hat im logischen Entwurf keine eigene ID. Sie ist durch Sensor und Zeitpunkt eindeutig bestimmt, ihr Primärschlüssel besteht deshalb aus den beiden Spalten `sensor_id` und `timestamp`. Einen Schlüssel aus mehreren Spalten können wir nicht hinter eine einzelne Spalte schreiben, sondern nur als Tabellen-Constraint `PRIMARY KEY(sensor_id, timestamp)` am Ende der Tabelle. Damit kann derselbe Sensor zu einem Zeitpunkt nur einen Wert speichern. Die Spalte `sensor_id` ist gleichzeitig Teil des Schlüssels und Fremdschlüssel auf `sensors`. Eine Spalte `unit` gibt es nicht: Die Einheit hängt nach der 3. Normalform vom Sensortyp ab und steht in `sensor_types`.
 
-Das `NOT NULL` an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger `INTEGER PRIMARY KEY` ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen `NULL` an, sogar mehrfach, sofern die Spalten nicht ausdrücklich `NOT NULL` sind oder die Tabelle `WITHOUT ROWID` angelegt ist [@sqlite_createtable].
+Das `NOT NULL` an den Schlüsselspalten ist in SQLite nötig. Nur ein einspaltiger `INTEGER PRIMARY KEY` ist dort automatisch nie leer. Bei einem zusammengesetzten Primärschlüssel nimmt SQLite aus historischen Gründen `NULL` an, sogar mehrfach, sofern die Spalten nicht ausdrücklich `NOT NULL` sind oder die Tabelle `WITHOUT ROWID` angelegt ist.
 
-`WITHOUT ROWID` steht wie `STRICT` hinter der schließenden Klammer. Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer `rowid`, über die SQLite die Zeilen intern ablegt. Eine Tabelle `WITHOUT ROWID` hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht und in dem sie kein `NULL` zulässt. Das spart Speicher und Zeit bei Tabellen, deren Primärschlüssel kein einfacher `INTEGER` ist, wie bei den Messungen [@sqlite_withoutrowid].
+`WITHOUT ROWID` steht wie `STRICT` hinter der schließenden Klammer. Jede SQLite-Tabelle hat sonst eine versteckte, durchlaufende Zeilennummer `rowid`, über die SQLite die Zeilen intern ablegt. Eine Tabelle `WITHOUT ROWID` hat diese Nummer nicht und ist stattdessen nach ihrem Primärschlüssel organisiert, den sie deshalb zwingend braucht und in dem sie kein `NULL` zulässt. Das spart Speicher und Zeit bei Tabellen, deren Primärschlüssel kein einfacher `INTEGER` ist, wie bei den Messungen.
 
 ```{python}
 #| echo: true
@@ -533,7 +602,7 @@ CREATE TABLE sensors (
 
 ### Erweiterte Funktionen von `CREATE TABLE`
 
-Mit `CHECK` können wir Regeln aus dem Entwurf ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. `DEFAULT` legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. Hier ist es die Montagehöhe von 2 m, in der unsere Sensoren hängen; die Höhe bleibt dabei optional wie im Entwurf. `STRICT` hinter der schließenden Klammer ist eine Besonderheit von SQLite. Wegen der Typaffinität speichert SQLite normalerweise auch Text in einer `REAL`-Spalte. Eine `STRICT`-Tabelle wandelt nur noch Werte um, die sich verlustfrei umwandeln lassen (der Text `'2.5'` wird zur Zahl `2.5`), und lehnt alle anderen ab [@sqlite_strict].
+Mit `CHECK` können wir Regeln aus dem Entwurf ausdrücken, die über „nicht leer“ hinausgehen: etwa dass eine Höhe nicht negativ ist oder dass ein Typname aus einer bekannten Liste stammt. `DEFAULT` legt einen Standardwert fest, den die Datenbank einträgt, wenn beim Einfügen kein Wert angegeben wird. Hier ist es die Montagehöhe von 2 m, in der unsere Sensoren hängen; die Höhe bleibt dabei optional wie im Entwurf. `STRICT` hinter der schließenden Klammer ist eine Besonderheit von SQLite. Wegen der Typaffinität speichert SQLite normalerweise auch Text in einer `REAL`-Spalte. Eine `STRICT`-Tabelle wandelt nur noch Werte um, die sich verlustfrei umwandeln lassen (der Text `'2.5'` wird zur Zahl `2.5`), und lehnt alle anderen ab.
 
 Wir probieren das in einer zweiten, leeren Datenbank `test` aus, damit unsere Tabelle `sensors` von oben unverändert bleibt:
 
@@ -878,10 +947,6 @@ Markdown("```sql\n" + cur.execute("""
 ```
 
 Primärschlüssel, `AUTOINCREMENT` und `NOT NULL` sind verschwunden, und aus `INTEGER` ist `INT` geworden. Einen Primärschlüssel kann SQLite nicht nachträglich mit `ALTER TABLE` ergänzen. Soll die Kopie dieselben Regeln haben, legen wir sie mit `CREATE TABLE` samt Constraints an und füllen sie mit `INSERT INTO … SELECT …`.
-
-%%note Tabellen mit pandas anlegen
-Bei SQL SELECT haben wir Tabellen mit `to_sql` aus pandas direkt in SQLite geschrieben. Das ist praktisch, um größere Datensätze schnell in einer Datenbank zu speichern. Auch diese Tabellen haben aber keine Fremdschlüssel, keine `NOT NULL`-Constraints und keine Suchindizes. Für eine Anwendung, die dauerhaft Daten speichert, legen wir die Tabellen deshalb zuerst mit `CREATE TABLE` und allen Constraints aus dem ER-Modell an und laden die Daten erst danach mit pandas in die bestehenden Tabellen.
-%%/note
 
 %%/book
 
