@@ -2482,173 +2482,173 @@
   {
     "objectID": "06b_Objects.page.html#von-uml-zu-python",
     "href": "06b_Objects.page.html#von-uml-zu-python",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Von UML zu Python",
     "text": "Von UML zu Python\n\nDas Mapping\nJedes Element des UML-Klassendiagramms besitzt eine direkte Python-Entsprechung. Der Klassenname wird zu class Raum:, ein Attribut wie name: str zur Zuweisung self.name = name, eine Methode wie f() → float zu def f(self) -&gt; float: und eine Assoziation zu einem Fenster zu einem Instanzattribut, im Fall der Multiplizität 0..* zu einer Liste.\n\n\n\nUML-Element\nPython-Syntax\n\n\n\n\nKlassenname Raum\nclass Raum:\n\n\nAttribut name: str\nself.name = name\n\n\nMethode f() → float\ndef f(self) -&gt; float:\n\n\nAssoziation → Fenster (0..*)\nself.fenster = []\n\n\n\nDiese Übersetzung ist das Kernziel der Implementierungsphase. Weil sie so schematisch ist, kann eine KI sie automatisch vornehmen; sie gelingt aber nur dann zuverlässig, wenn das Diagramm vollständig ist.\n\n\nKlassenname und Attribute\n\nDas Schlüsselwort class leitet die Klassendefinition ein, und der Name entspricht direkt dem UML-Klassennamen. Die Attribute des Diagramms legen wir im Konstruktor __init__ als self.attributname an. Dabei ist self eine Selbstreferenz auf die gerade erzeugte Instanz und muss stets der erste Parameter einer Methode sein.\nclass Raum:\n    def __init__(self,\n                 name: str,\n                 fläche: float,\n                 höhe: float):\n        self.name   = name\n        self.fläche = fläche\n        self.höhe   = höhe\nDer Konstruktor wird implizit aufgerufen, sobald wir den Klassennamen wie eine Funktion verwenden. Die Zuweisung self.name = name bedeutet, dass das neue Instanzattribut name der Instanz self den Wert des Parameters name erhält. Beide heißen gleich, sind aber nicht dieselbe Variable: Der Parameter existiert nur innerhalb von __init__, das Attribut dagegen so lange wie die Instanz. Da __init__ eine gewöhnliche Funktion ist, lassen sich auch Defaultwerte vereinbaren, etwa def __init__(self, x=0.0, y=0.0).\n\n\nMethode und Assoziation\n\nMethoden aus dem Klassendiagramm werden zu Funktionen innerhalb der Klasse, deren erster Parameter self ist. Über self erreicht die Methode die Attribute und die anderen Methoden derselben Instanz. Die Methode berechne_volumen multipliziert beispielsweise self.fläche mit self.höhe und liefert das Volumen des Raums zurück.\nAssoziationen, also Beziehungen zu anderen Klassen, setzen wir als Instanzattribute um. Eine 0..*-Assoziation zu Fenster bedeutet, dass ein Raum beliebig viele Fenster besitzen kann, auch keines; wir initialisieren daher in __init__ eine leere Liste self.fenster = [], die später wachsen darf.\nclass Raum:\n    def __init__(self, ...):\n        ...\n        self.fenster = []\n\n    def berechne_volumen(self) -&gt; float:\n        return self.fläche * self.höhe\n\n    def get_fenster(self):\n        return self.fenster\n\n\nInstanzen erzeugen\nFassen wir die Syntax zusammen: __init__ legt die Attribute einer neuen Instanz an, und self steht stets für diese Instanz. Eine Instanz entsteht, indem wir den Klassennamen wie eine Funktion aufrufen und die Argumente für die Parameter des Konstruktors übergeben; das self lassen wir dabei weg, denn Python reicht es automatisch durch. Benannte Argumente machen die Bedeutung der Werte explizit und schützen vor vertauschten Werten, was bei drei Zahlenwerten wie Fläche und Höhe schnell passiert.\n\nclass Raum:\n    def __init__(self, name: str, fläche: float, höhe: float):\n        self.name   = name\n        self.fläche = fläche\n        self.höhe   = höhe\n\nDie Instanz raum entsteht im folgenden Aufruf; der Zugriff auf ihre Attribute und Methoden erfolgt anschließend über die Punkt-Syntax, bei der links der Name des Objekts und rechts der Name des Attributs steht.\n\nraum = Raum(name=\"Büro 1\", fläche=30.0, höhe=2.8)\n\n\nraum.fläche\n\n30.0\n\n\nDer Wert 30.0 stammt aus dem Konstruktoraufruf; weitere Instanzen derselben Klasse erhalten ihre eigenen Werte, ohne die erste Instanz zu beeinflussen.\n\n\nInstanz- und Klassenattribute\nInstanzattribute werden in __init__ mit self.attributname definiert und können in jeder Instanz einen anderen Wert haben, so wie jeder Raum seine eigene Fläche besitzt. Klassenattribute stehen dagegen auf Klassenebene, außerhalb von __init__, und haben für alle Instanzen denselben Wert. Ein typisches Beispiel ist die Einheit einheit = \"m²\", die für jeden Raum gleichermaßen gilt.\n\nclass Raum:\n    einheit = \"m²\"\n\n    def __init__(self, fläche: float):\n        self.fläche = fläche\n\nDer Zugriff erfolgt in beiden Fällen über die Instanz.\n\nRaum(30.0).einheit\n\n'm²'\n\n\nVorsicht ist bei veränderlichen Klassenattributen geboten, also bei Listen und Dictionaries. Da sie nur einmal existieren und von allen Instanzen geteilt werden, wirkt sich eine Änderung durch eine Instanz auf alle anderen aus. Für Werte, die je Instanz verschieden sein sollen, gehört das Attribut deshalb in __init__.\n\n\nAssoziationen als Instanzattribute\nIn Python werden Assoziationen als Instanzattribute umgesetzt. Die Multiplizität aus dem UML-Diagramm bestimmt dabei unmittelbar die Implementierung: Eine Beziehung 0..* wird zu einer Liste, die in __init__ als [] angelegt wird und mit append wächst. Die Multiplizität 1 verlangt, dass es immer genau ein verbundenes Objekt gibt, und wird deshalb zu einem Pflichtparameter des Konstruktors. Bei 0..1 ist die Beziehung optional; das Attribut erhält den Defaultwert None.\nclass Raum:\n    def __init__(self, name: str):\n        self.name    = name\n        self.fenster = []  # → Fenster (0..*)\n\n    def add_fenster(self, fenster):\n        self.fenster.append(fenster)\n\n\n\nUML\nPython\n\n\n\n\n0..*\n[], wächst mit append\n\n\n1\nPflichtparameter\n\n\n0..1\nDefault None\n\n\n\nDie Beziehungsrichtung im Diagramm entscheidet, in welcher Klasse das Attribut definiert wird: Zeigt der Pfeil von Raum zu Fenster, kennt der Raum seine Fenster, nicht umgekehrt.\n\n\nKI generiert die Raum-Klasse\n\nDas vollständige Klassendiagramm von Raum enthält Attribute, Methoden und die Assoziation zu Fenster. Es dient als Spezifikation, die wir der KI zusammen mit einem kurzen Prompt übergeben: „Implementiere die Klasse Raum aus diesem UML-Diagramm.“ Die Übersetzung selbst ist Routine; die Verantwortung für das Ergebnis liegt jedoch bei uns, weil die KI nur wiedergibt, was sie aus dem Diagramm herausliest.\n\n\nDie generierte Klasse lesen\nDie KI liefert eine Klasse wie die folgende. Bevor wir sie ausführen, lesen wir den Code und stellen uns Verständnisfragen, um die Verifikation zur Gewohnheit zu machen.\n\nclass Raum:\n    def __init__(self, name: str, fläche: float, höhe: float):\n        self.name    = name\n        self.fläche  = fläche\n        self.höhe    = höhe\n        self.fenster = []\n\n    def berechne_volumen(self) -&gt; float:\n        return self.fläche * self.höhe\n\n    def get_fenster(self):\n        return self.fenster\n\nDrei Fragen leiten das Lesen. Was gibt berechne_volumen() zurück? Das Produkt aus Fläche und Höhe, also das Volumen in Kubikmetern. Was gibt get_fenster() zurück? Die Liste der Fenster, die für einen neuen Raum noch leer ist. Und welche Anforderung des Entwurfs ist noch nicht erfüllt? Das lässt sich nur beantworten, indem wir den Code mit dem Diagramm und den Anforderungen abgleichen. Erst nach diesen Überlegungen führen wir den Code aus.\n\nRaum(\"Büro 1\", 30.0, 2.8).berechne_volumen()\n\n84.0\n\n\n\nRaum(\"Büro 1\", 30.0, 2.8).get_fenster()\n\n[]\n\n\nDie Ausgaben bestätigen unsere Lesart: 84.0 Kubikmeter für 30 m² Grundfläche bei 2,8 m Höhe und eine leere Liste für die Fenster.\n\n\nVerifizieren gegen das Diagramm\nDie Verifikation läuft systematisch gegen das UML-Diagramm; der Code muss es vollständig abbilden, nicht mehr und nicht weniger. Jede Abweichung ist entweder ein Fehler im Code oder eine Unvollständigkeit im Diagramm, und beides müssen wir bewusst entscheiden.\nIm Arbeitsablauf mit KI prüfen wir dazu vier Punkte. Erstens: Ist jedes Attribut aus dem Diagramm in __init__ vorhanden? Zweitens: Hat jede Methode die richtige Signatur, also die richtigen Parameter und den richtigen Rückgabetyp? Drittens: Ist jede Assoziation als Instanzattribut implementiert? Viertens: Ist Kapselung dort umgesetzt, wo das Diagramm sie durch Sichtbarkeitsmarker fordert?\nWelche Klasse setzt das UML-Diagramm Raum korrekt um? Nur Variante A tut das. Variante B definiert fenster als Klassenattribut statt als Instanzattribut, sodass sich alle Räume dieselbe Liste teilen, und lässt außerdem self in der Methodensignatur weg. Variante C wirkt auf den ersten Blick korrekt, nutzt aber einen veränderlichen Defaultwert; dieser wird nur einmal bei der Definition ausgewertet, und alle Instanzen ohne eigenes Argument teilen sich deshalb dieselbe Liste.\n# A: korrekt\nclass Raum:\n    def __init__(self, ...):\n        self.fenster = []\n    def berechne_volumen(self) -&gt; float: ...\n\n# B: Klassenattribut, self fehlt\nclass Raum:\n    fenster = []\n    def berechne_volumen() -&gt; float: ...\n\n# C: veränderlicher Defaultwert\nclass Raum:\n    def __init__(self, ..., fenster=[]):\n        self.fenster = fenster",
     "crumbs": [
       "Programmierung",
-      "Objekte: Implementierung"
+      "Objekte"
     ]
   },
   {
     "objectID": "06b_Objects.page.html#kapselung-und-vererbung",
     "href": "06b_Objects.page.html#kapselung-und-vererbung",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Kapselung und Vererbung",
     "text": "Kapselung und Vererbung\n\nKapselung: Attribute schützen\nHäufig möchten wir kontrollieren, ob und wie Attribute verändert werden und wer welche Methoden aufrufen darf. Python kennt dafür keine Zugriffsrechte, sondern Namenskonventionen für öffentliche, geschützte und private Attribute. Standardmäßig ist alles öffentlich, kann also von außen gelesen und verändert werden. Ein führender Unterstrich (_name) kennzeichnet per Konvention ein geschütztes Attribut, ein doppelter Unterstrich (__name) ein privates, das nur innerhalb der Klasse über self angesprochen werden soll. Im UML-Diagramm entsprechen dem die Sichtbarkeitsmarker + (öffentlich), # (geschützt) und - (privat).\nPython setzt dabei kein echtes Zugriffsverbot um, sondern verwendet Name Mangling: Der Interpreter schreibt den Namen __fläche intern in _Raum__fläche um, sodass ein versehentlicher Zugriff über den ursprünglichen Namen von außen scheitert. Wer den umgeschriebenen Namen kennt, kann das Attribut dennoch lesen; ein echter Schutz ist das also nicht. Zum Lesen definieren wir eine Getter-Methode.\n\nclass Raum:\n    def __init__(self, fläche: float):\n        self.__fläche = fläche\n\n    def get_fläche(self) -&gt; float:\n        return self.__fläche\n\nDer Lesezugriff über den Getter funktioniert, der direkte Zugriff von außen schlägt dagegen fehl.\n\nRaum(30.0).get_fläche()\n\n30.0\n\n\n\nRaum(30.0).__fläche\n\n\n---------------------------------------------------------------------------\nAttributeError                            Traceback (most recent call last)\nCell In[11], line 1\n----&gt; 1 Raum(30.0).__fläche\n\nAttributeError: 'Raum' object has no attribute '__fläche'\n\n\n\nDer Getter liefert den Wert, während der direkte Zugriff auf __fläche mit einem AttributeError scheitert.\n\n\nVererbung\n\nBeim Deklarieren einer Unterklasse geben wir die Oberklasse in Klammern an: class Serverraum(Raum):. Die Unterklasse besitzt dann alle Attribute und Methoden der Oberklasse. Wollen wir einen eigenen Konstruktor definieren, müssen wir den Konstruktor der Oberklasse ausdrücklich mit super().__init__(...) aufrufen; andernfalls werden die geerbten Attribute nie initialisiert.\n\nclass Raum:\n    def __init__(self, name: str, fläche: float):\n        self.name   = name\n        self.fläche = fläche\n\nclass Serverraum(Raum):\n    def __init__(self, name: str, fläche: float,\n                 kühlleistung: float):\n        super().__init__(name, fläche)\n        self.kühlleistung = kühlleistung\n\nEine Instanz von Serverraum besitzt anschließend sowohl die geerbten Attribute als auch das neue.\n\nServerraum(\"Server 1\", 12.0, 5.5).fläche\n\n12.0\n\n\n\nServerraum(\"Server 1\", 12.0, 5.5).kühlleistung\n\n5.5\n\n\nUnterklassen können außerdem Methoden der Oberklasse überschreiben und dasselbe Interface auf eigene Weise umsetzen; diese Fähigkeit heißt Polymorphismus.",
     "crumbs": [
       "Programmierung",
-      "Objekte: Implementierung"
+      "Objekte"
     ]
   },
   {
     "objectID": "06b_Objects.page.html#agentisches-arbeiten-mit-klassen",
     "href": "06b_Objects.page.html#agentisches-arbeiten-mit-klassen",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Agentisches Arbeiten mit Klassen",
     "text": "Agentisches Arbeiten mit Klassen\n\nKI-Fehler 1: Mutable Default in __init__\nEin häufiger KI-Fehler ist ein veränderliches Objekt wie eine Liste oder ein Dictionary als Defaultwert eines Parameters. Python wertet den Defaultwert nur einmal aus, nämlich bei der Definition der Funktion. Alle Instanzen, die ohne eigenes Argument erzeugt werden, teilen sich deshalb dieselbe Liste. Das Problem ist nicht auf Klassen beschränkt, sondern betrifft jede Python-Funktion mit veränderlichem Defaultwert.\n\nclass Raum:\n    def __init__(self, fenster=[]):  # fehlerhaft\n        self.fenster = fenster\n\nWir erzeugen zwei Räume und fügen nur dem ersten ein Fenster hinzu.\n\nraum_a = Raum()\nraum_b = Raum()\nraum_a.fenster.append(\"Fenster Nord\")\n\nTrotzdem enthält auch der zweite Raum das Fenster:\n\nraum_b.fenster\n\n['Fenster Nord']\n\n\nDie korrekte Lösung verwendet None als Defaultwert und legt die Liste im Konstruktor an, sodass jede Instanz ihre eigene erhält.\n\nclass Raum:\n    def __init__(self, fenster=None):\n        if fenster is None:\n            fenster = []\n        self.fenster = fenster\n\n\n\nKI-Fehler 2: Fehlendes self\nMethoden müssen immer self als ersten Parameter haben. Fehlt er, kann die Methode nicht auf die Attribute der Instanz zugreifen, und schon der Aufruf scheitert. Dieser Fehler tritt bei KI-Systemen besonders dann auf, wenn Methoden aus freien Funktionen umgebaut werden, denn dort gibt es kein self.\n\nclass Raum:\n    def __init__(self, fläche: float, höhe: float):\n        self.fläche = fläche\n        self.höhe   = höhe\n\n    def berechne_volumen():  # fehlerhaft\n        return fläche * höhe\n\nBeim Aufruf übergibt Python die Instanz automatisch als erstes Argument; die Methode erwartet aber keines.\n\nRaum(30.0, 2.8).berechne_volumen()\n\n\n---------------------------------------------------------------------------\nTypeError                                 Traceback (most recent call last)\nCell In[20], line 1\n----&gt; 1 Raum(30.0, 2.8).berechne_volumen()\n\nTypeError: Raum.berechne_volumen() takes 0 positional arguments but 1 was given\n\n\n\nDie Fehlermeldung nennt genau diese Diskrepanz: Die Methode nimmt null Argumente entgegen, erhält aber eines. Mit self als erstem Parameter greifen wir über self.fläche und self.höhe auf die Instanzattribute zu.\n\n\nKI-Fehler 3: cls statt self\nIn Python ist cls die Konvention für den ersten Parameter von Klassenmethoden, die mit @classmethod dekoriert sind. Dort bezeichnet cls die Klasse selbst und nicht eine Instanz. KI-Systeme verwechseln cls und self gelegentlich, vor allem wenn sie zwischen den verschiedenen Methodentypen wechseln. Als Merkregel gilt: self gehört zur Instanzmethode, cls zur @classmethod, und eine Methode ganz ohne Instanz- oder Klassenbezug ist eine @staticmethod.\n\nclass Raum:\n    def __init__(self, fläche: float, höhe: float):\n        self.fläche = fläche\n        self.höhe   = höhe\n\n    @classmethod\n    def berechne_volumen(cls):  # fehlerhaft\n        return cls.fläche * cls.höhe\n\nDer Aufruf schlägt fehl, weil fläche und höhe erst in __init__ an der Instanz entstehen und die Klasse selbst diese Attribute nicht besitzt.\n\nRaum(30.0, 2.8).berechne_volumen()\n\n\n---------------------------------------------------------------------------\nAttributeError                            Traceback (most recent call last)\nCell In[22], line 1\n----&gt; 1 Raum(30.0, 2.8).berechne_volumen()\n\nCell In[21], line 8, in Raum.berechne_volumen(cls)\n      6 @classmethod\n      7 def berechne_volumen(cls):  # fehlerhaft\n----&gt; 8     return cls.fläche * cls.höhe\n\nAttributeError: type object 'Raum' has no attribute 'fläche'\n\n\n\nDie Lösung ist eine gewöhnliche Instanzmethode mit self und ohne Dekorator.\n\n\nDrei Fragen für KI-generierten Klassencode\nDrei Fragen bilden den Kern der Verifikation von KI-generiertem Klassencode. Die erste lautet, was die Klasse modelliert: Welche Entität oder welches Konzept wird abgebildet, und passt der Klassenname zur Domäne? Die zweite fragt, welche Anforderung sie implementiert: Liegt ein UML-Diagramm oder eine Spezifikation vor, und sind alle Attribute und Methoden des Entwurfs vorhanden? Die dritte untersucht, was schiefgehen könnte, etwa durch veränderliche Defaultwerte in __init__, ein fehlendes self oder Assoziationen, die nicht als Instanzattribute umgesetzt sind.\nWer diese Fragen routinemäßig stellt, entwickelt die Kompetenz, generierten Code kritisch zu lesen, statt ihn ungeprüft zu übernehmen. Mit dem folgenden Quiz lässt sich das Gelernte überprüfen.",
     "crumbs": [
       "Programmierung",
-      "Objekte: Implementierung"
+      "Objekte"
     ]
   },
   {
     "objectID": "06b_Objects.slide.html#zielsetzung",
     "href": "06b_Objects.slide.html#zielsetzung",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Zielsetzung",
     "text": "Zielsetzung\n\nUML-Klassendiagramm aus S04 in Python-Syntax übersetzen\nclass, __init__, self, Attribute und Methoden aus dem Entwurf lesen\nKI-generierten Klassencode gegen das UML-Diagramm verifizieren\nTypische KI-Fehler bei Klassen erkennen und korrigieren"
   },
   {
     "objectID": "06b_Objects.slide.html#hörsaalfrage",
     "href": "06b_Objects.slide.html#hörsaalfrage",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nWas ist ein Objekt?\n\n\n\n\nMidjourney: Entities of a Building"
   },
   {
     "objectID": "06b_Objects.slide.html#wiederholung-klassen-und-instanzen",
     "href": "06b_Objects.slide.html#wiederholung-klassen-und-instanzen",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Wiederholung: Klassen und Instanzen",
     "text": "Wiederholung: Klassen und Instanzen\n\n\nKlasse\nBauplan (Entwurf)\n\nDefiniert Struktur und Verhalten\nKeine Werte\n\nInstanz\nKonkretes Objekt\n\nEntsteht nach dem Bauplan\nHat eigene Attributwerte\nViele Instanzen einer Klasse möglich"
   },
   {
     "objectID": "06b_Objects.slide.html#hörsaalfrage-1",
     "href": "06b_Objects.slide.html#hörsaalfrage-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nWas ist Objektorientierung?\n\n\n\n\nMidjourney: Object oriented man"
   },
   {
     "objectID": "06b_Objects.slide.html#wiederholung-grundlagen-der-objektorientierung",
     "href": "06b_Objects.slide.html#wiederholung-grundlagen-der-objektorientierung",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Wiederholung: Grundlagen der Objektorientierung",
     "text": "Wiederholung: Grundlagen der Objektorientierung\n\nAnstatt unübersichtlich viele verstreute Datenstrukturen und Funktionen zu benutzen, gruppieren wir diese in Objekte\nDie Struktur dieser Objekte wird in Form von Klassen definiert, die eine Art Bauplan darstellen\nEine Klasse definiert:\n\nwelche Attribute (Eigenschaften) ein Objekt dieser Klasse besitzt\nwelche Methoden (Verantwortlichkeiten) ein Objekt dieser Klasse bereitstellt\n\nBeides wird zusammen in einer komplexen Datenstruktur gespeichert: Jedes Objekt stellt somit einen zusammengesetzten (komplexen) Datentyp dar"
   },
   {
     "objectID": "06b_Objects.slide.html#das-mapping-1",
     "href": "06b_Objects.slide.html#das-mapping-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Das Mapping",
     "text": "Das Mapping\n\n\n\nUML-Element\nPython-Syntax\n\n\n\n\nKlassenname Raum\nclass Raum:\n\n\nAttribut name: str\nself.name = name\n\n\nMethode f() → float\ndef f(self) -&gt; float:\n\n\nAssoziation → Fenster (0..*)\nself.fenster = []"
   },
   {
     "objectID": "06b_Objects.slide.html#klassenname-und-attribute",
     "href": "06b_Objects.slide.html#klassenname-und-attribute",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Klassenname und Attribute",
     "text": "Klassenname und Attribute\n\n\n\n\n\n\n\n\nclass Raum:\n    def __init__(self,\n                 name: str,\n                 fläche: float,\n                 höhe: float):\n        self.name   = name\n        self.fläche = fläche\n        self.höhe   = höhe\n\nEine \n  \n  \n  \n\n Klasse wird zu class Raum:, jedes Attribut zu self.attribut in __init__."
   },
   {
     "objectID": "06b_Objects.slide.html#methode-und-assoziation",
     "href": "06b_Objects.slide.html#methode-und-assoziation",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Methode und Assoziation",
     "text": "Methode und Assoziation\n\n\n\n\n\n\n\n\nEine Methode wird zu def … (self)\nEine Assoziation wird zum Instanzattribut\n0..* → leere Liste in __init__\n\n\nclass Raum:\n    def __init__(self, ...):\n        ...\n        self.fenster = []\n\n    def berechne_volumen(self) -&gt; float:\n        return self.fläche * self.höhe\n\n    def get_fenster(self):\n        return self.fenster"
   },
   {
     "objectID": "06b_Objects.slide.html#syntax-im-überblick",
     "href": "06b_Objects.slide.html#syntax-im-überblick",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Syntax im Überblick",
     "text": "Syntax im Überblick\n\n\n\n__init__ legt die Attribute einer neuen Instanz an\nself ist immer der erste Parameter und steht für die Instanz\nInstanz erzeugen: Klassenname wie eine Funktion aufrufen, self übergibt Python automatisch\nBenannte Parameter vermeiden Verwechslungen\n\n\nclass Raum:\n    def __init__(self, name: str,\n                 fläche: float, höhe: float):\n        self.name   = name\n        self.fläche = fläche\n        self.höhe   = höhe\n\nraum = Raum(name=\"Büro 1\",\n            fläche=30.0, höhe=2.8)\nraum.fläche  # 30.0"
   },
   {
     "objectID": "06b_Objects.slide.html#instanz--vs.-klassenattribute",
     "href": "06b_Objects.slide.html#instanz--vs.-klassenattribute",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Instanz- vs. Klassenattribute",
     "text": "Instanz- vs. Klassenattribute\n\n\nInstanzattribut\nWert je Instanz:\nclass Raum:\n    def __init__(self, fläche: float):\n        self.fläche = fläche\n\nKlassenattribut\nWert für alle:\nclass Raum:\n    einheit = \"m²\"\n\n    def __init__(self, fläche: float):\n        self.fläche = fläche\n\n\n\n\n\n\n\n\nAchtung\n\n\nVeränderliche Klassenattribute (Listen, Dicts) gelten für alle Instanzen."
   },
   {
     "objectID": "06b_Objects.slide.html#assoziationen-als-instanzattribute-1",
     "href": "06b_Objects.slide.html#assoziationen-als-instanzattribute-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Assoziationen als Instanzattribute",
     "text": "Assoziationen als Instanzattribute\n\n\nAssoziation → Instanzattribut:\nclass Raum:\n    def __init__(self, name: str):\n        self.name    = name\n        self.fenster = []  # → Fenster (0..*)\n\n    def add_fenster(self, fenster):\n        self.fenster.append(fenster)\n\n\n\n\nUML\nPython\n\n\n\n\n0..*\n[], wächst mit append\n\n\n1\nPflichtparameter\n\n\n0..1\nDefault None"
   },
   {
     "objectID": "06b_Objects.slide.html#ki-generiert-die-raum-klasse-1",
     "href": "06b_Objects.slide.html#ki-generiert-die-raum-klasse-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "KI generiert die Raum-Klasse",
     "text": "KI generiert die Raum-Klasse\n\n\n\n\n\n\n\n\nPrompt:\n„Implementiere die Klasse Raum aus diesem UML-Diagramm.“"
   },
   {
     "objectID": "06b_Objects.slide.html#die-generierte-klasse-lesen",
     "href": "06b_Objects.slide.html#die-generierte-klasse-lesen",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Die generierte Klasse lesen",
     "text": "Die generierte Klasse lesen\n\n\n# KI-generiert\nclass Raum:\n    def __init__(self, name: str,\n                 fläche: float, höhe: float):\n        self.name    = name\n        self.fläche  = fläche\n        self.höhe    = höhe\n        self.fenster = []\n\n    def berechne_volumen(self) -&gt; float:\n        return self.fläche * self.höhe\n\n    def get_fenster(self):\n        return self.fenster\n\nVor dem Ausführen\n\nWas gibt berechne_volumen() zurück?\nWas gibt get_fenster() zurück?\nWelche Anforderung ist noch nicht erfüllt?"
   },
   {
     "objectID": "06b_Objects.slide.html#verifizieren-gegen-das-diagramm",
     "href": "06b_Objects.slide.html#verifizieren-gegen-das-diagramm",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Verifizieren gegen das Diagramm",
     "text": "Verifizieren gegen das Diagramm\n\nKlasse verifizieren (Agentic Workflow):\n\nIst jedes Attribut aus dem UML-Diagramm in __init__ vorhanden?\nHat jede Methode die richtige Signatur (Parameter, Rückgabetyp)?\nIst jede Assoziation als Instanzattribut implementiert?\nIst Kapselung dort umgesetzt, wo das Diagramm sie fordert?"
   },
   {
     "objectID": "06b_Objects.slide.html#hörsaalfrage-2",
     "href": "06b_Objects.slide.html#hörsaalfrage-2",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nWelche Klasse setzt das Diagramm Raum korrekt um?\n\n\n\n\n\n\nA\nclass Raum:\n    def __init__(self, ...):\n        self.fenster = []\n    def berechne_volumen(self) -&gt; float: ...\nB\nclass Raum:\n    fenster = []\n    def berechne_volumen() -&gt; float: ...\nC\nclass Raum:\n    def __init__(self, ..., fenster=[]):\n        self.fenster = fenster"
   },
   {
     "objectID": "06b_Objects.slide.html#kapselung-attribute-schützen-1",
     "href": "06b_Objects.slide.html#kapselung-attribute-schützen-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Kapselung: Attribute schützen",
     "text": "Kapselung: Attribute schützen\n\n\n\n__name privat · _name protected · name öffentlich\nGetter-Methoden: kontrollierter Lesezugriff\nName Mangling: kein echter Zugriffsschutz\nUML: - privat · # protected · + öffentlich\n\n\nclass Raum:\n    def __init__(self, fläche: float):\n        self.__fläche = fläche\n\n    def get_fläche(self) -&gt; float:\n        return self.__fläche"
   },
   {
     "objectID": "06b_Objects.slide.html#hörsaalfrage-3",
     "href": "06b_Objects.slide.html#hörsaalfrage-3",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nWas ist Vererbung?"
   },
   {
     "objectID": "06b_Objects.slide.html#wiederholung-vererbung-in-uml",
     "href": "06b_Objects.slide.html#wiederholung-vererbung-in-uml",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Wiederholung: Vererbung in UML",
     "text": "Wiederholung: Vererbung in UML\n\n\n\nDie Oberklasse Raum trägt, was alle Räume gemeinsam haben\nServerraum ergänzt nur, was ihn besonders macht\nDie Linie mit weißem Dreieck zeigt von der Unterklasse zur Oberklasse"
   },
   {
     "objectID": "06b_Objects.slide.html#wiederholung-kapselung-vererbung-polymorphismus",
     "href": "06b_Objects.slide.html#wiederholung-kapselung-vererbung-polymorphismus",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Wiederholung: Kapselung, Vererbung, Polymorphismus",
     "text": "Wiederholung: Kapselung, Vererbung, Polymorphismus\n\n\nKapselung\n\nDaten und zulässige Operationen gehören zusammen\nNicht jedes Attribut soll von außen beliebig änderbar sein\nUML markiert Sichtbarkeit mit +, #, -\n\n\nVererbung\n\nEine Unterklasse spezialisiert eine allgemeinere Oberklasse\nBeispiel: Serverraum ist ein spezieller Raum\nIn UML: Generalisierung mit weißem Dreieck\n\n\nPolymorphismus\n\nGleiche Methode, unterschiedliches Verhalten\nBeispiel: fläche() bei Rechteck und Kreis\nWichtig für austauschbare Objekte mit gleichem Interface"
   },
   {
     "objectID": "06b_Objects.slide.html#wiederholung-vererbung-geometrie-hierarchie",
     "href": "06b_Objects.slide.html#wiederholung-vererbung-geometrie-hierarchie",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Wiederholung: Vererbung: Geometrie-Hierarchie",
     "text": "Wiederholung: Vererbung: Geometrie-Hierarchie\n\n\n\n\n\narea() wird einmal in Polygon entworfen; alle 16 Unterklassen erben sie. Klassendiagramme werden schnell groß, zeigen aber das ganze Datenmodell auf einen Blick."
   },
@@ -2662,28 +2662,28 @@
   {
     "objectID": "06b_Objects.slide.html#ki-fehler-1-mutable-default-in-__init__-1",
     "href": "06b_Objects.slide.html#ki-fehler-1-mutable-default-in-__init__-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "KI-Fehler 1: Mutable Default in __init__",
     "text": "KI-Fehler 1: Mutable Default in __init__\n\n\nFehlerhaft (KI macht das oft)\nclass Raum:\n    def __init__(self,\n                 fenster=[]):  # BUG\n        self.fenster = fenster\nAlle Instanzen teilen dieselbe Liste: Eine Änderung wirkt sich auf alle aus.\n\nRichtig\nclass Raum:\n    def __init__(self,\n                 fenster=None):\n        if fenster is None:\n            fenster = []\n        self.fenster = fenster\nJede Instanz bekommt ihre eigene Liste.\n\n\n\n\n\n\n\n\nMerke\n\n\nDas Problem gilt nicht nur in __init__, sondern bei jeder Python-Funktion mit veränderlichem Defaultwert."
   },
   {
     "objectID": "06b_Objects.slide.html#ki-fehler-2-fehlendes-self-1",
     "href": "06b_Objects.slide.html#ki-fehler-2-fehlendes-self-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "KI-Fehler 2: Fehlendes self",
     "text": "KI-Fehler 2: Fehlendes self\n\n\nFehlerhaft\nclass Raum:\n    def berechne_volumen():  # BUG\n        return fläche * höhe\nKein self → kein Zugriff auf Instanzattribute, TypeError beim Aufruf.\n\nRichtig\nclass Raum:\n    def berechne_volumen(self):\n        return self.fläche * self.höhe\nself macht den Instanzkontext explizit."
   },
   {
     "objectID": "06b_Objects.slide.html#ki-fehler-3-cls-statt-self-1",
     "href": "06b_Objects.slide.html#ki-fehler-3-cls-statt-self-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "KI-Fehler 3: cls statt self",
     "text": "KI-Fehler 3: cls statt self\n\n\nFehlerhaft\nclass Raum:\n    @classmethod\n    def berechne_volumen(cls):  # BUG\n        return cls.fläche * cls.höhe\ncls ist die Klasse, nicht die Instanz: Raum().berechne_volumen() löst einen AttributeError aus, denn fläche und höhe gehören zur Instanz.\n\nRichtig\nclass Raum:\n    def berechne_volumen(self):\n        return self.fläche * self.höhe\nInstanzmethode → immer self, ohne Dekorator.\n\n\n\n\n\n\n\n\nMerksatz\n\n\nself = Instanzmethode · cls = @classmethod · kein Parameter = @staticmethod"
   },
   {
     "objectID": "06b_Objects.slide.html#drei-fragen-für-ki-generierten-klassencode-1",
     "href": "06b_Objects.slide.html#drei-fragen-für-ki-generierten-klassencode-1",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Drei Fragen für KI-generierten Klassencode",
     "text": "Drei Fragen für KI-generierten Klassencode\n\n\n1. Was modelliert diese Klasse?\n\nWelche Entität oder welches Konzept wird abgebildet?\nPasst der Klassenname zur Domäne?\n\n\n2. Welche Anforderung implementiert sie?\n\nGibt es ein UML-Diagramm oder eine Spezifikation?\nSind alle Attribute und Methoden aus dem Entwurf vorhanden?\n\n\n3. Was könnte schiefgehen?\n\nGibt es mutable Defaults in __init__?\nFehlt self bei einer Methode?\nSind Assoziationen als Instanzattribute implementiert?"
   },
@@ -4165,188 +4165,188 @@
   {
     "objectID": "11b_UIDesign.page.html#von-agiler-entwicklung-zu-nutzerzentrierter-entwicklung",
     "href": "11b_UIDesign.page.html#von-agiler-entwicklung-zu-nutzerzentrierter-entwicklung",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Von agiler Entwicklung zu nutzerzentrierter Entwicklung",
     "text": "Von agiler Entwicklung zu nutzerzentrierter Entwicklung\nDie agile Methode aus Softwareentwurf (S03) entwickelt in Zyklen: Anforderungen definieren, entwerfen, implementieren, testen, bewerten und mit dem nächsten Inkrement von vorn beginnen. Jeder Zyklus endet mit einer lauffähigen Version, zu der die Nutzer Feedback geben.\nDie nutzerzentrierte Entwicklung, in ISO 9241-210 als menschzentrierte Gestaltung genormt, verwendet denselben Kreislauf, setzt aber einen anderen Ausgangspunkt (International Organization for Standardization 2019). Sie beginnt nicht mit den Anforderungen an das System, sondern mit dem Nutzungskontext: wer das System nutzt, wofür, mit welchen Mitteln und in welcher Umgebung. Daraus werden die Nutzungsanforderungen abgeleitet, dann wird eine Lösung gestaltet und aus Nutzersicht bewertet. Bewertet wird nicht erst ein lauffähiges Inkrement, sondern schon eine Skizze oder ein Prototyp. Der Kreislauf wird wiederholt, bis die Lösung die Nutzungsanforderungen erfüllt.",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
     "objectID": "11b_UIDesign.page.html#wasserfall-agil-und-user-centered-design",
     "href": "11b_UIDesign.page.html#wasserfall-agil-und-user-centered-design",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Wasserfall, Agil und User Centered Design",
     "text": "Wasserfall, Agil und User Centered Design\nWasserfallmodell und agile Entwicklung kennen wir bereits. Das Wasserfallmodell arbeitet die Phasen nacheinander ab und beteiligt die Nutzer nur bei der Anforderungsdefinition; geprüft wird am Ende gegen die Spezifikation. Die agile Entwicklung liefert in kurzen Zyklen lauffähige Versionen und holt zu jeder Version Feedback ein.\nDas User Centered Design (nutzerzentrierte Gestaltung, in ISO 9241-210 menschzentrierte Gestaltung) setzt an einer anderen Stelle an (International Organization for Standardization 2019). Es fragt nicht zuerst, was spezifiziert oder als Erstes lauffähig ist, sondern was die Nutzer für ihre Aufgabe brauchen. Die Nutzer sind deshalb von Anfang an beteiligt: Ihr Nutzungskontext wird erhoben, bevor gestaltet wird, und jede Lösung wird aus ihrer Sicht bewertet. Die Gestaltung wird so lange wiederholt, bis die Nutzungsanforderungen erfüllt sind.\nUser Centered Design ist damit kein Gegenmodell zu Wasserfall oder Agil, sondern ergänzt sie. Es legt fest, wogegen jede Phase oder Iteration geprüft wird: nicht nur gegen eine Spezifikation oder gegen Feedback zum Produkt, sondern gegen die Aufgabe der Nutzer. Für Benutzungsoberflächen ist das der Maßstab, den diese Einheit verwendet.\n\n\n\n\n\n\n\n\n\n\nWasserfall\nAgil\nUser Centered Design\n\n\n\n\nLeitfrage\nIst umgesetzt, was spezifiziert ist?\nWas ist als Erstes lauffähig?\nWas brauchen die Nutzer für ihre Aufgabe?\n\n\nNutzer beteiligt\nnur bei der Anforderungsdefinition\nFeedback zu jeder lauffähigen Version\nvon Anfang an: Nutzungskontext erheben, jede Lösung aus Nutzersicht bewerten\n\n\nIteration\nkeine, Phasen nacheinander\nReleases in kurzen Zyklen\nGestaltung wiederholen, bis die Nutzungsanforderungen erfüllt sind\n\n\nGeprüft gegen\nSpezifikation\nFeedback zum Produkt\nNutzungskontext und Nutzungsanforderungen\n\n\n\nAm Anfang steht die Frage, was eine Visualisierung der Schadstoffbelastung an mehreren Messstellen zeigen muss. Die Antwort hängt davon ab, wer sie nutzt und welche Entscheidung damit getroffen wird. Eine Schadstoffberechnung für mehrere Messstellen endet technisch mit einer Tabelle. Fachlich endet sie erst, wenn jemand auf ihrer Grundlage eine Entscheidung trifft.",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
     "objectID": "11b_UIDesign.page.html#nutzungskontext-und-interaktion",
     "href": "11b_UIDesign.page.html#nutzungskontext-und-interaktion",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Nutzungskontext und Interaktion",
     "text": "Nutzungskontext und Interaktion\n\nDas Ausgabeformat ist Teil der Lösung\nDie Berechnung ist in der Praxis ein Zwischenschritt. Ihr Ergebnis liegt zunächst als Messwerttabelle mit einer Zeile je Messstelle und Zeitpunkt vor, in der Überschreitungen nicht auf einen Blick erkennbar sind. Es muss für die jeweilige Zielgruppe aufbereitet werden: Die Standortleitung braucht eine tägliche Übersicht, eine Behörde einen nachvollziehbaren Bericht, Fachkollegen wollen das Rechenmodell mit eigenen Parametern ausführen. Dieselben Daten führen so zu drei verschiedenen Benutzungsoberflächen. Die Wahl der Oberfläche ist deshalb eine Ingenieurentscheidung und keine nachgelagerte Nebensache.\nDie Rasterberechnungen aus Rasterprobleme (S11) sind ein typisches Beispiel: Ein NumPy-Array ist noch kein Ergebnis, mit dem eine Standortleitung entscheiden kann. Im Folgenden begleiten wir die Standortleitung.\n\n\nNutzungskontext\nDie Norm ISO 9241-210 beschreibt die menschzentrierte Gestaltung interaktiver Systeme. Ihr Ausgangspunkt ist der Nutzungskontext: wer das System nutzt, mit welchem Ziel und für welche Aufgabe, mit welchen Ressourcen und in welcher Umgebung. Für das Beispiel dieser Einheit heißt das: Die Standortleitung hat keine Programmierkenntnisse, sie entscheidet täglich in wenigen Minuten, an welchen Messstellen die Belastung mit Feinstaub der Partikelgröße bis 2,5 µm (PM2.5) über einem Schwellenwert liegt, und sie öffnet die Anwendung am Büro-PC, in einer Besprechung oder auf dem Tablet vor Ort.\nDer Schwellenwert ist hier ein betrieblicher Wert, den die Standortleitung festlegt, kein gesetzlicher Grenzwert. Gesetzliche Grenzwerte beziehen sich auf einen Mittelungszeitraum: Für PM2.5 gilt nach der 39. BImSchV ein Jahresmittelwert von 25 µg/m³, der Tagesgrenzwert von 50 µg/m³ gilt für die gröbere Fraktion PM10 (Bundesregierung 2010). Eine UI, die Messwerte mit einem Grenzwert vergleicht, muss die Werte deshalb zuerst über denselben Zeitraum mitteln.\nDen Nutzungskontext zu verstehen ist die erste der vier Aktivitäten im Kreislauf der nutzerzentrierten Entwicklung, die wir oben kennengelernt haben; die Bewertung aus Nutzersicht schließt den Kreislauf.\nFür die KI-gestützte Entwicklung ist der erste Schritt der wichtigste. Eine KI kennt weder die Nutzer noch deren Entscheidung. Was der Prompt nicht über den Nutzungskontext sagt, ersetzt sie durch Annahmen. Die Bewertung am Ende entspricht dem Schritt „Verifizieren“ im agentischen Zyklus aus Agentisches Programmieren (S03).\n\n\nInteraktionsstile\n\n\n\n\n\n\n\n\nStil\nNutzer handelt durch\nBeispiel aus der Ingenieurpraxis\n\n\n\n\nKommandosprache\nBefehle und Parameter\nAuswerteskript mit Messstelle als Parameter\n\n\nMenüauswahl\nAuswahl aus einer Liste\nMessstelle aus einer Liste wählen\n\n\nFormular\nFelder ausfüllen, absenden\nParameter einer Bemessung eingeben\n\n\nDirekte Manipulation\nObjekte sichtbar verändern\nSchwellenwert per Slider verschieben, Karte zoomen\n\n\nNatürliche Sprache\nFragen in Alltagssprache\n„Welche Messstellen lagen gestern über dem Schwellenwert?“\n\n\n\n\n\n(Shneiderman u. a. 2016)\n\n\n\nShneiderman et al.: Designing the User Interface, 6. Aufl., 2016\nShneiderman unterscheidet fünf grundlegende Interaktionsstile, also Arten, wie Nutzer einem System mitteilen, was es tun soll. Bei der Kommandosprache tippen Nutzer Befehle mit Parametern, etwa ein Auswerteskript mit der Messstelle als Argument. Das ist schnell und automatisierbar, setzt aber voraus, dass man die Befehle kennt. Bei der Menüauswahl wählen Nutzer aus einer vorgegebenen Liste. Das ist leicht zu erlernen und verhindert ungültige Eingaben. Ein Formular sammelt mehrere Eingaben, bevor sie gemeinsam verarbeitet werden; das ist typisch für die Parameter einer Bemessung. Bei der direkten Manipulation verändern Nutzer sichtbare Objekte unmittelbar und sehen die Wirkung sofort, etwa beim Verschieben eines Schwellenwerts mit einem Slider oder beim Zoomen in einer Karte. Natürliche Sprache erlaubt Fragen in Alltagssprache. Sie ist flexibel, aber mehrdeutig.\nReale Oberflächen kombinieren meist mehrere Stile. Welche passen, folgt aus dem Nutzungskontext: Wer täglich dieselbe Übersicht braucht, profitiert von Menüs und direkter Manipulation; wer eine Bemessung durchführt, braucht ein Formular. Deshalb legt der Prompt den Stil fest, sonst wählt ihn die KI. Das Dashboard dieser Einheit nutzt Menüauswahl für die Messstelle und direkte Manipulation für den Schwellenwert. Streamlit, Gradio oder Jupyter sind dagegen keine Interaktionsstile, sondern Werkzeuge, mit denen sich diese Stile umsetzen lassen.\n\n\nNutzungskontext im Prompt\nDer erste Prompt beschreibt nur die Funktionen der App: laden, filtern, darstellen, herunterladen. Damit legt er bereits die Interaktionsstile fest, nämlich Menüauswahl für den Standort und direkte Manipulation für den Schwellenwert. Über den Nutzungskontext sagt er dagegen nichts. Die KI weiß nicht, wer die App nutzt, welche Entscheidung damit getroffen wird, wie die Spalten der Messwerttabelle heißen und in welcher Einheit gemessen wird. Diese Lücken füllt sie mit plausiblen Annahmen: mit erfundenen Spaltennamen, mit Achsen und Slidern ohne Einheit und mit einer Ansicht, in der man jede Messstelle einzeln aufrufen muss.\nDer zweite Prompt nennt den Nutzungskontext, und jede Angabe schließt eine dieser Lücken. Nutzer und Entscheidung führen zu einer Startansicht mit der Übersicht aller Messstellen mit Überschreitung. Die Spaltennamen messstelle, zeit und pm25 ersetzen die geratenen Namen. Die Messgröße PM2.5 mit der Einheit µg/m³ gibt Achsen und Slider eine Beschriftung, und das Tagesmittel legt den Mittelungszeitraum fest, mit dem der Schwellenwert verglichen wird. Die verlangte Meldung bei fehlenden Spalten ersetzt den Python-Traceback, den die Standortleitung nicht lesen könnte.\nOb die KI das alles umsetzt, ist damit nicht gesagt. Das Ergebnis prüfen wir mit den Kriterien des nächsten Teils. Streamlit ist dabei nur das Werkzeug, mit dem die App gebaut wird; Gradio, Dash oder Jupyter erfüllen dieselbe Rolle für andere Zwecke.",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
     "objectID": "11b_UIDesign.page.html#kriterien-für-gute-uis",
     "href": "11b_UIDesign.page.html#kriterien-für-gute-uis",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Kriterien für gute UIs",
     "text": "Kriterien für gute UIs\n\nInteraktionsprinzipien\nDie Norm ISO 9241-110 (in Deutschland DIN EN ISO 9241-110) legt sieben Interaktionsprinzipien fest; die Ausgabe von 2006 sprach noch von Grundsätzen der Dialoggestaltung. Die sieben Prinzipien sind Aufgabenangemessenheit, Selbstbeschreibungsfähigkeit, Erwartungskonformität, Erlernbarkeit, Steuerbarkeit, Robustheit gegen Benutzungsfehler und Benutzerbindung. Für das Prüfen einer generierten UI sind fünf davon direkt nutzbar, weil sie sich als Ja-Nein-Frage an die Oberfläche stellen lassen.\nAufgabenangemessenheit bedeutet, dass die UI die Aufgabe unterstützt, ohne unnötige Schritte: Die Standortleitung soll die Überschreitungen sehen, ohne jede Messstelle einzeln aufzurufen. Selbstbeschreibungsfähigkeit heißt, dass jederzeit klar ist, was angezeigt wird. Eine Achse „value“ erfüllt das nicht, eine Achse „PM2.5 [µg/m³]“ schon. Erwartungskonformität heißt, dass die UI die Begriffe und Konventionen der Nutzer verwendet, also Fachbegriffe statt Spaltennamen aus dem Code. Steuerbarkeit bedeutet, dass Nutzer den Ablauf selbst bestimmen, etwa Filter zurücksetzen. Robustheit gegen Benutzungsfehler heißt, dass eine falsche Eingabe nicht zum Absturz führt, sondern zu einer Meldung, die erklärt, was zu tun ist.\nDie Usability-Heuristiken von Nielsen beschreiben dieselben Ideen aus der Praxis der Usability-Prüfung (Nielsen 1994). „Sichtbarkeit des Systemstatus“ entspricht der Selbstbeschreibungsfähigkeit, „Übereinstimmung mit der realen Welt“ und „Konsistenz“ entsprechen der Erwartungskonformität. „Nutzerkontrolle und Freiheit“ entspricht der Steuerbarkeit. „Fehlervermeidung“ und verständliche Fehlermeldungen entsprechen der Robustheit gegen Benutzungsfehler.\nEine verwandte Idee stammt von Norman: Ein Bedienelement bietet eine Handlung an (Affordance), und sichtbare Hinweise (Signifier) zeigen, wie es zu bedienen ist (Norman 2013). Ein Slider soll wie ein Slider aussehen, ein Button wie ein Button. Frameworks wie Streamlit und Gradio liefern dafür Standard-Bedienelemente; die Beschriftung bleibt Aufgabe des Ingenieurs.\n\n\nGute und schlechte Dashboards vergleichen\nDer Vergleich wendet die Interaktionsprinzipien auf ein Beispiel an. Beide Dashboards könnten dieselben Daten enthalten, aber nur das rechte unterstützt eine belastbare Entscheidung.\n\nDas linke verletzt alle fünf Prinzipien: Die Überladung mit gleichzeitigen Signalen ohne Kernaussage verletzt die Aufgabenangemessenheit, fehlende Einheiten und Legenden die Selbstbeschreibungsfähigkeit, Bezeichnungen wie value_1 statt Fachbegriffen die Erwartungskonformität. Ohne Bedienelemente kann die Standortleitung weder filtern noch die Ansicht wechseln, was die Steuerbarkeit verletzt. Ungeprüfte Rohwerte wie „status: critical??“ zeigen, dass unklare oder fehlerhafte Daten ungefiltert durchgereicht werden; das widerspricht der Robustheit gegen Benutzungsfehler.\n\nDas rechte erfüllt dieselben fünf Prinzipien: Die Startansicht beantwortet zuerst die Frage der Standortleitung, an welchen Messstellen gehandelt werden muss. Schwellenwert und Einheiten sind sichtbar, und die Beschriftungen verwenden Fachbegriffe wie „PM2.5“ und „Messstelle“. Ein Filter für Messstelle und Schwellenwert macht die Ansicht steuerbar. Weil Messstelle und Schwellenwert über eine Liste und einen Slider gewählt werden, sind ungültige Eingaben gar nicht erst möglich.\n\n\nDiagrammtyp nach Fachfrage\nWelches Diagramm passt, folgt aus der Fachfrage, genauer aus der Beziehung in den Daten, die das Diagramm zeigen soll. Few ordnet Diagramme nach solchen Beziehungen, etwa Zeitreihe, Rangfolge, räumliche Verteilung und Zusammenhang zweier Größen (Few 2012). Wie sich PM2.5 an einer Messstelle über den Tag entwickelt, ist eine Zeitreihe; eine Linie zeigt den Verlauf und lässt Anstiege sofort erkennen. Welche Messstelle am stärksten belastet ist, ist eine Rangfolge; nach Größe sortierte Balken beantworten das schneller als eine unsortierte Liste. Wo die belasteten Messstellen liegen, zeigt nur eine Karte. Ob PM2.5 von der Windgeschwindigkeit abhängt, ist ein Zusammenhang zweier Größen und gehört in ein Streudiagramm. Wer dagegen einen Wert genau nachschlagen will, ist mit einer Tabelle besser bedient als mit jedem Diagramm.\n\nNennt der Prompt den Diagrammtyp nicht, entscheidet die KI ihn selbst. Deshalb gehört die Fachfrage mit dem passenden Diagrammtyp in den Prompt.\n\n\nInformationsdarstellung\nFür Diagramme und Kennzahlen gelten in dieser Vorlesung zwei Faustregeln. Klarheit heißt: Ein Diagramm transportiert eine Aussage. Zehn Kurven in einem Diagramm zeigen alles und damit nichts. Präzision heißt: Jede Zahl steht mit Größe und Einheit da und mit so vielen Stellen, wie die Messgenauigkeit erlaubt. Ein Messwert von 23,4000000 µg/m³ täuscht eine Genauigkeit vor, die kein Sensor liefert. Achsenbereiche folgen aus der Fachfrage. Die automatische Skalierung eines Diagrammwerkzeugs kann kleine Schwankungen dramatisch und große Überschreitungen harmlos aussehen lassen.\nTufte beschreibt das Verhältnis von Daten-Tinte zur gesamten Tinte eines Diagramms als Data-Ink-Ratio (Tufte 2001). Jedes Element soll entweder Daten zeigen oder beim Ablesen helfen. Dekorative Gitter, Rahmen und Schatten verdrängen die Information. Ein Referenzwert wie der Schwellenwert gehört dagegen ins Diagramm, weil er die Kurve erst interpretierbar macht.\n\n\nGute und schlechte Diagramme vergleichen\nBei Messdaten entscheidet oft nicht das Diagramm selbst, sondern der Kontext im Diagramm.\n\nDas linke Diagramm zeigt eine Kurve mit dem Titel „value_1 vs time“, ohne Größe, Einheit und Referenzwert. Das dichte Raster trägt keine Information und verdeckt den Verlauf.\n\nDas rechte Diagramm benennt die Größe mit Einheit, verzichtet auf das Raster und markiert den Schwellenwert als beschriftete Linie. Erst damit wird aus der Kurve eine fachlich interpretierbare Aussage: Ab welchem Zeitpunkt liegt der Messwert über dem Schwellenwert?\n\n\nLayout und visuelle Hierarchie\nEinzelne Diagramme ergeben noch keine Oberfläche. Wie sie auf dem Bildschirm angeordnet sind, entscheidet, ob die Standortleitung ihre Frage in Sekunden beantwortet oder suchen muss.\n\nDie visuelle Hierarchie ordnet nach Wichtigkeit: Die Kennzahl, die die Entscheidung trägt, bekommt den prominentesten Platz, die größte Schrift und den höchsten Kontrast. Im Beispiel ist das die Zahl der Messstellen über dem Schwellenwert oben links (1), wo der Blick beim Lesen von links nach rechts zuerst hinfällt. Danach folgen der Verlauf an einer Messstelle (2), die Rangliste aller Messstellen (3) und die Bedienelemente (4). Diese Reihenfolge folgt Shneidermans Leitsatz „Overview first, zoom and filter, then details-on-demand“: erst der Überblick, dann eingrenzen, dann Details auf Abruf (Shneiderman 1996).\nDie Gestaltgesetze erklären, wie Menschen Elemente auf einem Bildschirm gruppieren (Wertheimer 1923). Nahe beieinander liegende Elemente werden als zusammengehörig wahrgenommen (Nähe); deshalb steht alles, was zu einer Frage gehört, in einer Kachel. Gleich gefärbte oder gleich geformte Elemente werden ebenfalls als zusammengehörig wahrgenommen (Ähnlichkeit); deshalb sollte das Warndreieck in Kennzahl und Rangliste dieselbe Bedeutung haben und Rot auf allen Ansichten dasselbe bedeuten. Linien werden als zusammenhängender Verlauf gelesen (Kontinuität); deshalb lässt sich eine Zeitreihe als Linie leichter lesen denn als Balkendiagramm.\n\n\nBarrierefreiheit: Farbe nie allein\nEine UI, die einen Zustand nur über Farbe zeigt, ist für Menschen mit Farbsehschwäche nicht sicher lesbar. Bei einer Rot-Grün-Sehschwäche lassen sich Rot für „überschritten“ und Grün für „in Ordnung“ kaum unterscheiden. Die Web Content Accessibility Guidelines (WCAG) 2.2 des W3C fordern deshalb im Kriterium 1.4.1, dass Farbe nie das einzige Mittel ist, um eine Information zu vermitteln (World Wide Web Consortium 2023). Ein Status braucht zusätzlich ein Symbol oder einen Text.\n\nDie Kriterien 1.4.3 und 1.4.11 legen Mindestkontraste der Stufe AA fest: 4,5 : 1 für normalen Text, 3 : 1 für großen Text und für grafische Elemente wie Diagrammlinien und Bedienelemente.\nOb eine generierte UI einen Zustand nur über Farbe zeigt, lässt sich mit einem Blick prüfen und im Prompt gleich ausschließen.\n\n\nUI-Verifikations-Checkliste\nDie Checkliste fasst die Kriterien dieser Einheit zusammen und ordnet sie nach den Fragen, die wir an jede generierte UI stellen. Passt die Oberfläche zum Nutzungskontext? Beschreibt sie sich selbst und verwendet sie die Begriffe der Nutzer? Fängt sie Fehler verständlich ab? Folgt die Darstellung den Regeln für Diagramme und ist sie ohne Farbunterscheidung lesbar? Und zeigt sie überhaupt die richtigen Daten?\nDie letzte Frage ist die wichtigste. Eine klare, gut beschriftete Darstellung falscher Daten ist gefährlicher als eine unübersichtliche Darstellung richtiger Daten, weil sie Vertrauen erzeugt. Ob jeder Spaltenname im Code zur Spalte in der Datei passt und ob Filter und Schwellenwertlogik stimmen, prüfen wir deshalb mit Testdaten, deren Ergebnis wir kennen. Steht der Schwellenwert im Test auf 50 µg/m³ und liegen die Tagesmittel der Testdaten bei 30, 60 und 80 µg/m³, müssen genau zwei Tage als Überschreitung erscheinen. Die Checkliste folgt damit demselben Prinzip wie das Code-Review aus Code Review (S08): systematisch prüfen statt „sieht gut aus“.",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
     "objectID": "11b_UIDesign.page.html#referenzen",
     "href": "11b_UIDesign.page.html#referenzen",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Referenzen",
     "text": "Referenzen\n\n\nBundesregierung. 2010. „Neununddreißigste Verordnung zur Durchführung des Bundes-Immissionsschutzgesetzes (Verordnung über Luftqualitätsstandards und Emissionshöchstmengen, 39. BImSchV)“. https://www.gesetze-im-internet.de/bimschv_39/.\n\n\nFew, Stephen. 2012. Show Me the Numbers: Designing Tables and Graphs to Enlighten. 2. Aufl. Burlingame, CA: Analytics Press.\n\n\nInternational Organization for Standardization. 2019. „ISO 9241-210:2019 Ergonomics of human-system interaction – Part 210: Human-centred design for interactive systems“. Genf: ISO.\n\n\nNielsen, Jakob. 1994. „Enhancing the Explanatory Power of Usability Heuristics“. In Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI ’94), 152–58. ACM.\n\n\nNorman, Donald A. 2013. The Design of Everyday Things. Revised and expanded. New York: Basic Books.\n\n\nShneiderman, Ben. 1996. „The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations“. In Proceedings of the IEEE Symposium on Visual Languages, 336–43. IEEE.\n\n\nShneiderman, Ben, Catherine Plaisant, Maxine Cohen, Steven Jacobs, Niklas Elmqvist, und Nicholas Diakopoulos. 2016. Designing the User Interface: Strategies for Effective Human-Computer Interaction. 6. Aufl. Boston: Pearson.\n\n\nTufte, Edward R. 2001. The Visual Display of Quantitative Information. 2. Aufl. Cheshire, CT: Graphics Press.\n\n\nWalker, Rob. 2003. „The Guts of a New Machine“. The New York Times Magazine.\n\n\nWertheimer, Max. 1923. „Untersuchungen zur Lehre von der Gestalt. II“. Psychologische Forschung 4: 301–50.\n\n\nWorld Wide Web Consortium. 2023. „Web Content Accessibility Guidelines (WCAG) 2.2“. https://www.w3.org/TR/WCAG22/.",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
     "objectID": "11b_UIDesign.slide.html#hörsaalfrage",
     "href": "11b_UIDesign.slide.html#hörsaalfrage",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nWas unterscheidet Wasserfallmodell und agile Softwareentwicklung?\n\n\n\n\nMidjourney: Software Waterfall"
   },
   {
     "objectID": "11b_UIDesign.slide.html#wiederholung-wasserfallmethode",
     "href": "11b_UIDesign.slide.html#wiederholung-wasserfallmethode",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Wiederholung: Wasserfallmethode",
     "text": "Wiederholung: Wasserfallmethode\n\n\n\nTraditionelles Modell das häufig noch in der Ausschreibung großer Systeme gefordert wird\nEntwicklung ist in mehrere sequenzielle Schritte aufgeteilt und jeder Schritt muss vor dem nächsten beendet werden\nBenutzerbeteiligung nur in der Anforderungsdefinition\nJede Aktivität wird dokumentiert → Gut geeignet für Ausschreibungen (nach der Anforderungsdefinition oder dem Entwurf, ISO 9000)"
   },
   {
     "objectID": "11b_UIDesign.slide.html#wiederholung-agile-methode",
     "href": "11b_UIDesign.slide.html#wiederholung-agile-methode",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Wiederholung: Agile Methode",
     "text": "Wiederholung: Agile Methode\n\n\n\nModerne Methode um mit sich an ständig ändernden Anforderungen anpassen\nZiel der schrittweisen Entwicklung der Lösung, um Aufwand und Komplexität einzelner Schritte in Grenzen zu halten\nStartet mit einer einfachen und ausbaufähigen Implementierung (MVP – Minimal Viable Produkt)\nSchrittweise Erweiterung und Verbesserung des Produktes mit regelmäßigen Releases (meist alle 3 Monate)\nEntwurfsfehler der ersten Iterationen können zu kompletten Neuentwurf führen"
   },
   {
     "objectID": "11b_UIDesign.slide.html#von-agiler-entwicklung-zu-nutzerzentrierter-entwicklung",
     "href": "11b_UIDesign.slide.html#von-agiler-entwicklung-zu-nutzerzentrierter-entwicklung",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Von agiler Entwicklung zu nutzerzentrierter Entwicklung",
     "text": "Von agiler Entwicklung zu nutzerzentrierter Entwicklung\n\n\n\nGleicher Kreislauf wie bei der agilen Methode, aber Ausgangspunkt ist der Nutzer, nicht das lauffähige Inkrement\nStartet mit dem Nutzungskontext: wer nutzt das System, wofür, womit und wo\nJede Lösung wird aus Nutzersicht bewertet, auch Skizzen und Prototypen\nWiederholung, bis die Nutzungsanforderungen erfüllt sind\nGenormt als menschzentrierte Gestaltung (ISO 9241-210)\n\n\n\n\n\nISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme\n\n\n\n[International Organization for Standardization, 2019]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#wasserfall-agil-und-user-centered-design",
     "href": "11b_UIDesign.slide.html#wasserfall-agil-und-user-centered-design",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Wasserfall, Agil und User Centered Design",
     "text": "Wasserfall, Agil und User Centered Design\n\n\n\n\n\n\n\n\n\n\nWasserfall\nAgil\nUser Centered Design\n\n\n\n\nLeitfrage\nIst umgesetzt, was spezifiziert ist?\nWas ist als Erstes lauffähig?\nWas brauchen die Nutzer für ihre Aufgabe?\n\n\nNutzer beteiligt\nnur bei der Anforderungsdefinition\nFeedback zu jeder lauffähigen Version\nvon Anfang an: Nutzungskontext erheben, jede Lösung aus Nutzersicht bewerten\n\n\nIteration\nkeine, Phasen nacheinander\nReleases in kurzen Zyklen\nGestaltung wiederholen, bis die Nutzungsanforderungen erfüllt sind\n\n\nGeprüft gegen\nSpezifikation\nFeedback zum Produkt\nNutzungskontext und Nutzungsanforderungen\n\n\n\nUser Centered Design ersetzt kein Vorgehensmodell, sondern legt fest, wogegen jede Iteration geprüft wird: gegen die Aufgabe der Nutzer.\n\nISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme\n\n\n\n[International Organization for Standardization, 2019]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#hörsaalfrage-1",
     "href": "11b_UIDesign.slide.html#hörsaalfrage-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Hörsaalfrage",
     "text": "Hörsaalfrage\n\n\nDu willst die Schadstoffbelastung an deinen Messstellen visualisieren. Was musst du zeigen?\n\n\n\n\nMidjourney: Besprechung vor einer endlosen Messwerttabelle"
   },
   {
     "objectID": "11b_UIDesign.slide.html#das-ausgabeformat-ist-teil-der-lösung-1",
     "href": "11b_UIDesign.slide.html#das-ausgabeformat-ist-teil-der-lösung-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Das Ausgabeformat ist Teil der Lösung",
     "text": "Das Ausgabeformat ist Teil der Lösung\n\n\nDas Ergebnis liegt vor:\n\neine Messwerttabelle mit einer Zeile je Messstelle und Zeitpunkt\nÜberschreitungen nicht auf einen Blick erkennbar\ndie Standortleitung muss entscheiden, wo sie zuerst handelt\n\nErst die Benutzungsoberfläche (UI) macht die Berechnung zur Entscheidungsgrundlage.\n\nWer braucht das Ergebnis?\n\nStandortleitung: tägliche Übersicht der Überschreitungen\nBehörde: nachvollziehbarer Bericht\nFachkollegen: das Rechenmodell mit eigenen Parametern\n\nDrei Nutzergruppen, drei verschiedene Oberflächen."
   },
   {
     "objectID": "11b_UIDesign.slide.html#nutzungskontext-1",
     "href": "11b_UIDesign.slide.html#nutzungskontext-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Nutzungskontext",
     "text": "Nutzungskontext\n\n\nNutzungskontext nach ISO 9241-210:\n\nNutzer: Standortleitung, keine Programmierkenntnisse\nZiel und Aufgabe: täglich entscheiden, an welchen Messstellen Feinstaub (PM2.5) über dem Schwellenwert liegt\nRessourcen: wenige Minuten, Messdaten als Tabelle\nUmgebung: Büro-PC, Besprechung, Tablet vor Ort\n\nDer Nutzungskontext ist Schritt 1 des Zyklus. Die Bewertung entspricht „Verifizieren“ im agentischen Zyklus.\n\n\n\n\n\n\n\n\nISO 9241-210:2019, Menschzentrierte Gestaltung interaktiver Systeme\n\n\n\n[International Organization for Standardization, 2019]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#interaktionsstile-1",
     "href": "11b_UIDesign.slide.html#interaktionsstile-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Interaktionsstile",
     "text": "Interaktionsstile\n\n\n\n\n\n\n\n\nStil\nNutzer handelt durch\nBeispiel aus der Ingenieurpraxis\n\n\n\n\nKommandosprache\nBefehle und Parameter\nAuswerteskript mit Messstelle als Parameter\n\n\nMenüauswahl\nAuswahl aus einer Liste\nMessstelle aus einer Liste wählen\n\n\nFormular\nFelder ausfüllen, absenden\nParameter einer Bemessung eingeben\n\n\nDirekte Manipulation\nObjekte sichtbar verändern\nSchwellenwert per Slider verschieben, Karte zoomen\n\n\nNatürliche Sprache\nFragen in Alltagssprache\n„Welche Messstellen lagen gestern über dem Schwellenwert?“\n\n\n\nDer Stil folgt aus Nutzer und Aufgabe. Lege ihn im Prompt fest, sonst wählt ihn die KI. Im Beispiel: Menüauswahl und direkte Manipulation im Dashboard.\n\nShneiderman et al.: Designing the User Interface, 6. Aufl., 2016\n\n\n\n[Shneiderman et al., 2016]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#nutzungskontext-im-prompt-1",
     "href": "11b_UIDesign.slide.html#nutzungskontext-im-prompt-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Nutzungskontext im Prompt",
     "text": "Nutzungskontext im Prompt\n\n\nOhne Nutzungskontext:\n\n„Generiere eine Streamlit-App, die Sensorzeitreihen aus einer Messwerttabelle lädt, nach Standort filtert, mit einem einstellbaren Schwellenwert als Linie im Plotly-Diagramm anzeigt und die gefilterten Daten zum Download anbietet.“\n\n\nMit Nutzungskontext:\n\n„Erstelle eine Streamlit-App für die Standortleitung. Sie entscheidet täglich, an welchen Messstellen das Tagesmittel von Feinstaub PM2.5 über einem einstellbaren Schwellenwert liegt. Die Messwerttabelle hat die Spalten messstelle, zeit und pm25 (in µg/m³). Zeige zuerst eine Übersicht aller Messstellen mit Überschreitung, darunter die Zeitreihe einer gewählten Messstelle mit beschrifteter Schwellenwertlinie. Achsen und Slider tragen Größe und Einheit. Fehlt eine Spalte, zeige eine verständliche Meldung.“\n\n\nWas der Prompt offenlässt, ersetzt die KI durch Annahmen."
   },
   {
     "objectID": "11b_UIDesign.slide.html#interaktionsprinzipien-1",
     "href": "11b_UIDesign.slide.html#interaktionsprinzipien-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Interaktionsprinzipien",
     "text": "Interaktionsprinzipien\n\n\nDie Norm beschreibt, was eine gute Interaktion ausmacht, unabhängig vom Werkzeug.\nJedes Prinzip wird zu einer Frage, die du an der generierten UI mit Ja oder Nein beantwortest.\n\n\n\n\n\n\n\n\nPrinzip (ISO 9241-110, 5 von 7)\nPrüffrage an die generierte UI\n\n\n\n\nAufgabenangemessenheit\nBeantwortet die Startansicht die Entscheidungsfrage?\n\n\nSelbstbeschreibungsfähigkeit\nHaben alle Achsen, Slider und Felder Größe und Einheit?\n\n\nErwartungskonformität\nVerwendet die UI Fachbegriffe statt Spaltennamen?\n\n\nSteuerbarkeit\nKann der Nutzer Filter zurücksetzen und Ansichten wechseln?\n\n\nRobustheit gegen Benutzungsfehler\nFührt eine falsche Datei zu einer verständlichen Meldung?\n\n\n\n\n\nISO 9241-110:2020, Interaktionsprinzipien\n\n\n\n[International Organization for Standardization, 2020]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#gute-und-schlechte-dashboards-vergleichen-1",
     "href": "11b_UIDesign.slide.html#gute-und-schlechte-dashboards-vergleichen-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Gute und schlechte Dashboards vergleichen",
     "text": "Gute und schlechte Dashboards vergleichen\n\n\nSchlechtes Dashboard\n\n\n\n\n\n\nAufgabenangemessenheit: viele gleichzeitige Signale, keine Kernaussage\nSelbstbeschreibungsfähigkeit: keine Einheiten, keine Legende\nErwartungskonformität: value_1 statt Fachbegriff\nSteuerbarkeit: keine Bedienelemente\nRobustheit: ungeprüfte Rohwerte wie „status: critical??“\n\n\nBesseres Dashboard\n\n\n\n\n\n\nAufgabenangemessenheit: Startansicht beantwortet die Entscheidungsfrage\nSelbstbeschreibungsfähigkeit: Schwellenwert und Einheiten sichtbar\nErwartungskonformität: „PM2.5“ und „Messstelle“ statt Spaltennamen\nSteuerbarkeit: Filter für Messstelle und Schwellenwert\nRobustheit: Liste und Slider verhindern ungültige Eingaben"
   },
   {
     "objectID": "11b_UIDesign.slide.html#diagrammtyp-nach-fachfrage-1",
     "href": "11b_UIDesign.slide.html#diagrammtyp-nach-fachfrage-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Diagrammtyp nach Fachfrage",
     "text": "Diagrammtyp nach Fachfrage\n\n\n\n\n\n\n\n\n\n\nFachfrage\nBeziehung\nDiagramm\n\n\n\n\nWie entwickelt sich PM2.5 an einer Messstelle?\nZeitreihe\nLinie\n\n\nWelche Messstelle ist am stärksten belastet?\nRangfolge\nsortierte Balken\n\n\nWo liegen die belasteten Messstellen?\nOrt\nKarte\n\n\nHängt PM2.5 von der Windgeschwindigkeit ab?\nZusammenhang\nStreudiagramm\n\n\nWelcher Wert genau an welchem Tag?\nEinzelwert\nTabelle\n\n\n\n\n\n\n\n\n\n\nNenne den Diagrammtyp im Prompt, sonst wählt ihn die KI.\n\nFew: Show Me the Numbers, 2. Aufl., 2012\n\n\n\n[Few, 2012]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#informationsdarstellung-1",
     "href": "11b_UIDesign.slide.html#informationsdarstellung-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Informationsdarstellung",
     "text": "Informationsdarstellung\n\n\nKlarheit\n\nein Diagramm, eine Aussage\nkeine zehn Kurven in einem Diagramm\ndas Wichtigste zuerst\n\nPräzision\n\nGröße und Einheit: „PM2.5 [µg/m³]“ statt „value_1“\nsinnvolle Stellen: 23,4 µg/m³ statt 23,4000000\nAchsenbereiche aus der Fachfrage, nicht aus der automatischen Skalierung\n\n\nData-Ink-Ratio nach Tufte\n\njedes Element trägt Information\nGitter, Rahmen und Schatten nur, wenn sie beim Ablesen helfen\nReferenzwerte wie Schwellenwerte gehören ins Diagramm\n\n\n\nData-Ink-Ratio: Tufte, The Visual Display of Quantitative Information, 2. Aufl., 2001\n\n\n\n[Tufte, 2001]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#gute-und-schlechte-diagramme-vergleichen-1",
     "href": "11b_UIDesign.slide.html#gute-und-schlechte-diagramme-vergleichen-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Gute und schlechte Diagramme vergleichen",
     "text": "Gute und schlechte Diagramme vergleichen\n\n\nSchlechtes Diagramm\n\n\n\n\n\n\nAchsen ohne Größe und Einheit\ndichtes Raster verdeckt den Verlauf\nkein Referenzwert, keine Aussage\n\n\nBesseres Diagramm\n\n\n\n\n\n\nAchse „PM2.5 [µg/m³]“, Zeit in Stunden\nSchwellenwert als beschriftete Linie\neine Aussage: ab wann er überschritten wird"
   },
   {
     "objectID": "11b_UIDesign.slide.html#layout-und-visuelle-hierarchie-1",
     "href": "11b_UIDesign.slide.html#layout-und-visuelle-hierarchie-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Layout und visuelle Hierarchie",
     "text": "Layout und visuelle Hierarchie\n\n\nDie Anordnung bestimmt, wo der Blick zuerst hinfällt:\n\nHierarchie: entscheidende Kennzahl oben links, groß und kontrastreich (1)\nLesereihenfolge: erst Überblick, dann Verlauf, Details und Bedienung (1 → 4)\nNähe: Zusammengehöriges in einer Kachel\nÄhnlichkeit: gleiche Bedeutung, gleiche Farbe und Form\n\n\n\n\n\n\n\n\n\nShneiderman: The Eyes Have It, IEEE Symposium on Visual Languages, 1996\nWertheimer: Untersuchungen zur Lehre von der Gestalt II, 1923\n\n\n\n[Shneiderman, 1996; Wertheimer, 1923]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#barrierefreiheit-farbe-nie-allein-1",
     "href": "11b_UIDesign.slide.html#barrierefreiheit-farbe-nie-allein-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Barrierefreiheit: Farbe nie allein",
     "text": "Barrierefreiheit: Farbe nie allein\n\n\nDie Web Content Accessibility Guidelines (WCAG 2.2) des W3C legen prüfbare Kriterien für barrierefreie Oberflächen fest:\n\nZustand nie nur über Farbe, zusätzlich Symbol oder Text\nTextkontrast mindestens 4,5 : 1, großer Text 3 : 1\nLinien, Symbole, Bedienelemente mindestens 3 : 1\n\n\n\n\n\n\n\n\n\nW3C: Web Content Accessibility Guidelines (WCAG) 2.2, 2023\n\n\n\n[World Wide Web Consortium, 2023]"
   },
   {
     "objectID": "11b_UIDesign.slide.html#ui-verifikations-checkliste-1",
     "href": "11b_UIDesign.slide.html#ui-verifikations-checkliste-1",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "UI-Verifikations-Checkliste",
     "text": "UI-Verifikations-Checkliste\n\n\nNutzungskontext\n\nStartansicht beantwortet die Entscheidungsfrage\nInteraktionsstil passt zur Aufgabe\n\nSelbstbeschreibungsfähigkeit und Erwartungskonformität\n\nAchsen, Slider und Felder mit Größe und Einheit\nFachbegriffe statt Spaltennamen\n\nRobustheit\n\nleere, fehlerhafte oder falsch formatierte Dateien führen zu einer verständlichen Meldung\n\n\nDarstellung und Barrierefreiheit\n\nein Diagramm, eine Aussage; Achsenbereiche aus der Fachfrage\nZustände mit Farbe und Symbol oder Text\n\nDatenmapping\n\njeder Spaltenname im Code passt zu einer Spalte der Datei\nFilter und Schwellenwertlogik mit bekannten Testdaten geprüft\n\n\n\n\n\n\n\n\n\nGrundregel\n\n\nFalsche Daten in klarer Form sind gefährlicher als richtige Daten in unübersichtlicher Form. Das Datenmapping bleibt immer Aufgabe des Ingenieurs. Prüfe systematisch wie beim Code-Review."
   },
   {
     "objectID": "11b_UIDesign.slide.html#referenzen",
     "href": "11b_UIDesign.slide.html#referenzen",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Referenzen",
     "text": "Referenzen\n\n\nFew, S. (2012). Show Me the Numbers: Designing Tables and Graphs to Enlighten. Analytics Press.\n\n\nInternational Organization for Standardization (2019). ISO 9241-210:2019 Ergonomics of human-system interaction – Part 210: Human-centred design for interactive systems.\n\n\nInternational Organization for Standardization (2020). ISO 9241-110:2020 Ergonomics of human-system interaction – Part 110: Interaction principles.\n\n\nShneiderman, B. (1996). The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations. Proceedings of the IEEE Symposium on Visual Languages.\n\n\nShneiderman, B., Plaisant, C., Cohen, M., Jacobs, S., Elmqvist, N., & Diakopoulos, N. (2016). Designing the User Interface: Strategies for Effective Human-Computer Interaction. Pearson.\n\n\nTufte, E. R. (2001). The Visual Display of Quantitative Information. Graphics Press.\n\n\nWertheimer, M. (1923). Untersuchungen zur Lehre von der Gestalt. II. Psychologische Forschung, 4, 301–350.\n\n\nWorld Wide Web Consortium (2023). Web Content Accessibility Guidelines (WCAG) 2.2. https://www.w3.org/TR/WCAG22/."
   },
@@ -6140,18 +6140,18 @@
   {
     "objectID": "06b_Objects.page.html#quiz",
     "href": "06b_Objects.page.html#quiz",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Quiz",
     "text": "Quiz\n\n    ---\n    shuffleQuestions: true\n    shuffleAnswers: true\n    ---\n\n    ### Wie übersetzt man das UML-Attribut `fläche: float` in Python?\n    - [x] Als `self.fläche = fläche` im Konstruktor `__init__`\n    - [ ] Als `fläche: float` direkt auf Klassenebene\n    - [ ] Als `def fläche(self): ...` als Methode\n    - [ ] Als `Raum.fläche = fläche` außerhalb der Klasse\n\n    ### Wie übersetzt man die UML-Methode `berechne_volumen(): float`?\n    - [x] `def berechne_volumen(self) -&gt; float:`\n    - [ ] `def berechne_volumen() -&gt; float:`\n    - [ ] `def berechne_volumen(cls) -&gt; float:`\n    - [ ] `berechne_volumen: float`\n\n    ### Wie implementiert man eine UML-Assoziation `→ Fenster (0..*)` in Python?\n    - [x] Als `self.fenster = []` in `__init__`, eine Liste von Fenster-Objekten\n    - [ ] Als Klassenattribut `fenster = []`\n    - [ ] Als Pflichtparameter `fenster: Fenster` im Konstruktor\n    - [ ] Als Methode `def fenster(self):`\n\n    ### Was ist das Problem mit folgendem Code?\n    ```python\n    class Raum:\n        def __init__(self, fenster=[]):\n            self.fenster = fenster\n    ```\n\n    &gt; Wird der Standardwert `[]` einmal beim Definieren oder bei jedem Aufruf erzeugt?\n\n    - [x] Die leere Liste wird von allen Instanzen geteilt\n    - [ ] `fenster` muss ein Tupel sein\n    - [ ] Der Parameter `self` fehlt\n    - [ ] Der Konstruktor heißt falsch\n\n    ### Welcher KI-Fehler steckt in diesem Code?\n    ```python\n    class Raum:\n        def berechne_volumen():\n            return fläche * höhe\n    ```\n\n    &gt; Wie greift eine Methode auf die Attribute ihres Objekts zu?\n\n    - [x] `self` fehlt als erster Parameter\n    - [ ] Der Rückgabetyp fehlt\n    - [ ] `def` ist das falsche Schlüsselwort\n    - [ ] Die Methode muss ein Klassenattribut sein\n\n    ### Was ist der Unterschied zwischen `self` und `cls` in Python?\n    - [x] `self` referenziert die Instanz; `cls` referenziert die Klasse (für @classmethod)\n    - [ ] Beide sind identisch und beliebig austauschbar\n    - [ ] `cls` ist veraltet und wird nicht mehr verwendet\n    - [ ] `self` ist für private, `cls` für public Methoden\n\n    ### Was ist der Konstruktor `__init__`?\n    - [x] Eine spezielle Methode, die beim Erzeugen einer Instanz aufgerufen wird\n    - [ ] Eine Methode zum Löschen einer Instanz\n    - [ ] Eine Klassenmethode zur Registrierung von Attributen\n    - [ ] Eine externe Funktion zum Initialisieren von Klassen\n\n    ### Wozu dient `super().__init__(...)` in einer Unterklasse?\n    - [x] Um den Konstruktor der Oberklasse aufzurufen und deren Attribute zu initialisieren\n    - [ ] Um eine neue Instanz der Oberklasse zu erzeugen\n    - [ ] Um auf Klassenattribute der Oberklasse zuzugreifen\n    - [ ] Um die Unterklasse als Singleton zu registrieren\n\n    ### Was beschreibt Kapselung?\n    - [x] Das Verbergen von Implementierungsdetails und Kontrolle über den Attributzugriff\n    - [ ] Das Vererben von Methoden an Unterklassen\n    - [ ] Das Überschreiben von Methoden in Unterklassen\n    - [ ] Das automatische Testen von Klassen\n\n    ### Was prüft die Frage „Welche Anforderung implementiert diese Klasse?“\n    - [x] Ob alle Attribute und Methoden aus dem UML-Entwurf vorhanden sind\n    - [ ] Ob der Code schnell genug läuft\n    - [ ] Ob die Klasse Vererbung verwendet\n    - [ ] Ob der Klassenname in Python korrekt definiert ist\n\n    ### Ordne die Zeilen, um die Klasse `Raum` korrekt zu definieren:\n    ```python\n    # Raum mit Fläche 20.0 und Höhe 2.5: Volumen berechnen\n    ```\n    1. `class Raum:`\n    2. `  def __init__(self, fläche: float, höhe: float):`\n    3. `    self.fläche = fläche`\n    4. `    self.höhe = höhe`\n    5. `  def berechne_volumen(self) -&gt; float:`\n    6. `    return self.fläche * self.höhe`\n    7. `raum = Raum(fläche=20.0, höhe=2.5)`\n    8. `raum.berechne_volumen()`\n\n    ### Was beschreibt ein Instanzattribut?\n    - [x] Eine Eigenschaft, die in jeder Instanz unterschiedlich sein kann\n    - [ ] Eine Eigenschaft, die alle Klassen gemeinsam haben\n    - [ ] Ein Modul-Import\n    - [ ] Eine Klasse im Konstruktor",
     "crumbs": [
       "Programmierung",
-      "Objekte: Implementierung"
+      "Objekte"
     ]
   },
   {
     "objectID": "06b_Objects.slide.html#vererbung-2",
     "href": "06b_Objects.slide.html#vererbung-2",
-    "title": "Objekte: Implementierung",
+    "title": "Objekte",
     "section": "Vererbung",
     "text": "Vererbung\n\n\n\n\n\n\n\n\nUML: Generalisierungspfeil\nPython: class Kind(Eltern):\nsuper().__init__(...) ruft den Elternkonstruktor\n\n\nclass Raum:\n    def __init__(self, name: str, fläche: float):\n        self.name   = name\n        self.fläche = fläche\n\nclass Serverraum(Raum):\n    def __init__(self, name: str, fläche: float,\n                 kühlleistung: float):\n        super().__init__(name, fläche)\n        self.kühlleistung = kühlleistung"
   },
@@ -7004,12 +7004,12 @@
   {
     "objectID": "11b_UIDesign.page.html#quiz",
     "href": "11b_UIDesign.page.html#quiz",
-    "title": "UI-Design für Ingenieuranwendungen",
+    "title": "UI-Design",
     "section": "Quiz",
     "text": "Quiz\n\n    ---\n    shuffleQuestions: true\n    shuffleAnswers: true\n    ---\n\n    ### Welche Angaben gehören nach ISO 9241-210 zum Nutzungskontext?\n\n    &gt; Zwei Antworten sind richtig\n\n    - [x] Wer das System nutzt und mit welchem Ziel\n    - [x] In welcher Umgebung das System genutzt wird\n    - [ ] Welche Programmiersprache verwendet wird\n    - [ ] Welches Diagrammwerkzeug installiert ist\n\n\n    ### Die Standortleitung verschiebt den Schwellenwert per Slider und sieht sofort die Wirkung. Welcher Interaktionsstil ist das?\n\n    - [x] Direkte Manipulation\n    - [ ] Kommandosprache\n    - [ ] Formular\n    - [ ] Natürliche Sprache\n\n\n    ### Eine Achse ist nur mit „value“ beschriftet. Welches Interaktionsprinzip ist damit verletzt?\n\n    - [x] Selbstbeschreibungsfähigkeit\n    - [ ] Steuerbarkeit\n    - [ ] Robustheit gegen Benutzungsfehler\n    - [ ] Aufgabenangemessenheit\n\n\n    ### Welcher Diagrammtyp passt zur Fachfrage „Welche Messstelle ist am stärksten belastet?“\n\n    - [x] Sortierte Balken\n    - [ ] Linie\n    - [ ] Streudiagramm\n    - [ ] Karte\n\n\n    ### Was passt zur Data-Ink-Ratio nach Tufte?\n\n    &gt; Zwei Antworten sind richtig\n\n    - [x] Der Schwellenwert als beschriftete Linie im Diagramm\n    - [x] Gitter nur, wenn es beim Ablesen hilft\n    - [ ] Ein dichtes Raster hinter der Kurve\n    - [ ] Schatten und Rahmen als Dekoration\n\n\n    ### Die entscheidende Kennzahl steht groß und kontrastreich oben links. Welches Gestaltungsprinzip wird damit umgesetzt?\n\n    - [x] Visuelle Hierarchie\n    - [ ] Ähnlichkeit\n    - [ ] Kontinuität\n    - [ ] Robustheit\n\n\n    ### Wie zeigt eine UI den Zustand „Schwellenwert überschritten“ nach WCAG 2.2 richtig?\n\n    - [x] Mit Farbe und zusätzlich einem Symbol oder Text\n    - [ ] Nur mit Rot, weil Rot allgemein verständlich ist\n    - [ ] Nur mit Rot und Grün in stärkerer Sättigung\n    - [ ] Nur mit Farbe, sofern der Kontrast mindestens 3 : 1 beträgt",
     "crumbs": [
       "Problemklassen",
-      "UI-Design für Ingenieuranwendungen"
+      "UI-Design"
     ]
   },
   {
