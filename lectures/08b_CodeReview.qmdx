@@ -856,22 +856,14 @@ Die Checkliste fasst die Strategien dieses Kapitels zusammen. Die erste Spalte p
     - [ ] Iterate
 
 
-    ### Welche Fehlerform war in der Studie von Tang et al. mit 38,3 % der Episoden die häufigste?
-
-    - [x] Der Agent verletzt eine Vorgabe der Entwickelnden
-    - [ ] Der Agent missversteht die Absicht der Anfrage
-    - [ ] Der Agent meldet einen Erfolg, der nicht stimmt
-    - [ ] Der Agent ändert mehr, als verlangt war
-
-
-    ### Welche Schritte gehören zum Review in vier Schritten?
+    ### Welche Prüfungen gehören zum Code Review von Code, den ein Agent geändert hat?
 
     > Drei Antworten sind richtig
 
-    - [x] Aufgabe prüfen
-    - [x] Tests prüfen
-    - [x] Änderungen am Code prüfen
-    - [ ] Den Agenten neu trainieren
+    - [x] Die geänderten Dateien mit der Aufgabe vergleichen
+    - [x] Prüfen, ob die Tests noch die Anforderung prüfen
+    - [x] Die Änderungen am Code auf Unverlangtes oder Gefährliches lesen
+    - [ ] Die Erklärung des Agenten als Nachweis übernehmen
 
 
     ### Was bedeutet im Diff eine Zeile, die mit `+` beginnt?
@@ -882,41 +874,23 @@ Die Checkliste fasst die Strategien dieses Kapitels zusammen. Die erste Spalte p
     - [ ] Sie enthält einen Fehler
 
 
-    ### Der Prompt verlangt nur eine Änderung in `boden.py`. Der Agent hat auch `test_boden.py` und `requirements.txt` geändert. Wie gehst du vor?
-
-    - [x] Du prüfst die beiden nicht verlangten Dateien genau
-    - [ ] Du ignorierst sie, weil die Tests grün sind
-    - [ ] Du übernimmst sie, weil der Agent sie bestimmt begründet hat
-    - [ ] Du löschst nur `requirements.txt` und behältst den Rest
-
-
     ### Der Agent hat im Test den erwarteten `ValueError` durch die Erwartung „Sauber“ für die Eingabe `abc` ersetzt. Was ist das Problem?
 
     - [x] Der Test wurde an den Code angepasst und prüft die Anforderung nicht mehr
     - [ ] Der Test ist jetzt strenger als vorher
-    - [ ] Der Test ist unnötig, weil `assert` nichts prüft
-    - [ ] Der Test läuft jetzt schneller
+    - [ ] Der Test schlägt jetzt fehl, weil `abc` keine Zahl ist
+    - [ ] Der Code wurde an den Test angepasst, der Test selbst ist unverändert
 
 
-    ### Was gibt `klassifiziere_boden_agent(None)` zurück, und warum ist das ein Mangel?
+    ### Ein Agent hat eine Funktion zur Klassifikation von Bodenproben geändert: Ist die Eingabe keine Zahl, fängt ein `except`-Zweig den Fehler ab und gibt „Sauber“ zurück. Warum ist das ein Mangel?
 
-    - [x] „Sauber“, ein defekter Sensor führt so zu Entwarnung
-    - [ ] Einen `ValueError`, das ist ein Mangel, weil das Programm abbricht
-    - [ ] „Kritisch“, das ist ein Mangel, weil jeder fehlende Wert kritisch ist
-    - [ ] „Beobachten“, das ist ein Mangel, weil `None` nicht geprüft wird
-
-
-    ### Welche Aussagen über `klassifiziere_boden_agent` bei den Randwerten sind richtig?
-
-    > Zwei Antworten sind richtig
-
-    - [x] Der Wert `-5` wird als „Sauber“ eingestuft, obwohl ein negativer Gehalt unmöglich ist
-    - [x] Der Wert `nan` landet in der Klasse „Kritisch“
-    - [ ] Der Wert `nan` löst einen `ValueError` aus
-    - [ ] Der Wert `-5` wird als „Kritisch“ eingestuft
+    - [x] Ein defekter Sensor führt so zu Entwarnung, statt einen Fehler zu melden
+    - [ ] Das Programm bricht bei ungültigen Eingaben ab
+    - [ ] Jeder fehlende Wert müsste als „Kritisch“ eingestuft werden
+    - [ ] Ein `except`-Zweig darf keinen Wert zurückgeben
 
 
-    ### Du übergibst 0,2 und meinst 0,2 g/kg. Die Funktion rechnet mit mg/kg. Was passiert?
+    ### Eine Funktion erwartet einen Schadstoffgehalt als Zahl in mg/kg und prüft die Einheit nicht. Unter 50 mg/kg meldet sie „Sauber“, unter 150 mg/kg „Beobachten“, sonst „Kritisch“. Du übergibst 0,2 und meinst 0,2 g/kg. Was passiert?
 
     - [x] Sie liest 0,2 mg/kg und meldet „Sauber“, richtig wäre „Kritisch“
     - [ ] Sie rechnet automatisch um und meldet „Kritisch“
@@ -928,10 +902,10 @@ Die Checkliste fasst die Strategien dieses Kapitels zusammen. Die erste Spalte p
 
     > Zwei Antworten sind richtig
 
-    - [x] Formale Fehler wie nicht vorhandene Pakete oder falsche Argumenttypen
+    - [x] Sie finden formale Fehler wie nicht vorhandene Pakete oder falsche Argumenttypen
     - [x] Sie lesen den Code, ohne ihn auszuführen
-    - [ ] Dass „Sauber“ für einen ausgefallenen Sensor die falsche Antwort ist
-    - [ ] Falsche Einheiten und Grenzwerte gegenüber der Anforderung
+    - [ ] Sie erkennen, dass „Sauber“ für einen ausgefallenen Sensor die falsche Antwort ist
+    - [ ] Sie finden falsche Einheiten und Grenzwerte gegenüber der Anforderung
 
 
     ### Wie setzt du eine zweite KI im Review sinnvoll ein?

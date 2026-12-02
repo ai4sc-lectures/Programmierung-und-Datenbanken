@@ -1026,15 +1026,7 @@ con.close()
     - [ ] `MAKE TABLE`
 
 
-    ### Was bewirkt `AUTOINCREMENT` bei einem `INTEGER PRIMARY KEY` in SQLite?
-
-    - [x] Schlüssel gelöschter Zeilen werden nie wieder vergeben
-    - [ ] Ohne `AUTOINCREMENT` vergibt SQLite keine Schlüssel automatisch
-    - [ ] Alte Zeilen werden automatisch gelöscht
-    - [ ] Die Zeilen können nicht mehr geändert werden
-
-
-    ### Ein Sensor gehört laut logischem Entwurf zu genau einer Station. Was muss in `CREATE TABLE sensors` stehen?
+    ### Jeder Sensor gehört zu genau einer Station (Tabelle `stations` mit Primärschlüssel `station_id`). Was muss in `CREATE TABLE sensors` stehen?
 
     > Zwei Antworten sind richtig
 
@@ -1044,25 +1036,7 @@ con.close()
     - [ ] `CHECK (station_id > 0)`
 
 
-    ### Welcher Fehler steckt in diesem SQL-Code?
-    ```sql
-    CREATE TABLE sensors (
-      sensor_id INTEGER PRIMARY KEY,
-      sensortype_id INTEGER NOT NULL,
-      height REAL,
-      FOREIGN KEY(height) REFERENCES stations(station_id)
-    );
-    ```
-
-    > Zwei Antworten sind richtig
-
-    - [x] Die Messgröße `height` wird als Fremdschlüssel missbraucht
-    - [x] Die Spalte `station_id` für den Verweis auf die Station fehlt
-    - [ ] `REAL` ist kein gültiger Datentyp
-    - [ ] `PRIMARY KEY` ist falsch geschrieben
-
-
-    ### Alle Tabellen sind angelegt, die Fremdschlüsselprüfung ist eingeschaltet, und in `sensor_types` steht der Sensortyp 1; alle anderen Tabellen sind leer. Sortiere die Befehle so, dass keiner abgelehnt wird:
+    ### `sensors(sensor_id, station_id, sensortype_id, height)` verweist per Fremdschlüssel auf `stations` und `sensor_types`, `measurements` per Fremdschlüssel auf `sensors`. Die Fremdschlüsselprüfung ist eingeschaltet, in `sensor_types` steht der Sensortyp 1, alle anderen Tabellen sind leer. Sortiere die Befehle so, dass keiner abgelehnt wird:
 
     1. `INSERT INTO stations VALUES(1, 'Station A', 'Jasmund, Weltnaturerbe')`
     2. `INSERT INTO sensors VALUES(1, 1, 1, 2.0)`
@@ -1090,42 +1064,12 @@ con.close()
     - [ ] Es ist ein Syntaxfehler
 
 
-    ### Welcher Fehler steckt in diesem `INSERT`-Statement?
-    ```sql
-    INSERT INTO sensors(station_id, sensortype_id, height) VALUES(99, 1, 2.0);
-    ```
-    *Angenommen, eine Station 99 existiert nicht und die Fremdschlüsselprüfung ist eingeschaltet.*
-
-    > Welche Spalte verweist auf eine andere Tabelle?
-
-    - [x] Der Fremdschlüssel-Constraint wird verletzt
-    - [ ] Zu viele Werte angegeben
-    - [ ] `INTEGER` ist kein gültiger Datentyp
-    - [ ] `INSERT` ist falsch geschrieben
-
-
-    ### Was übernimmt `CREATE TABLE … AS SELECT …` in SQLite aus der Ausgangstabelle?
-
-    - [x] Spaltennamen und Daten
-    - [ ] Den `PRIMARY KEY`
-    - [ ] Die `NOT NULL`-Constraints
-    - [ ] Die Fremdschlüssel
-
-
-    ### Mit welchem Befehl benennt man eine Tabelle um?
-
-    - [x] `ALTER TABLE … RENAME TO`
-    - [ ] `CHANGE TABLE NAME`
-    - [ ] `RENAME TABLE`
-    - [ ] `UPDATE TABLE NAME`
-
-
     ### Was ist der Unterschied zwischen `DELETE FROM table` und `DROP TABLE`?
 
     > Zwei Antworten sind richtig
 
     - [x] `DELETE` löscht nur Daten, `DROP` löscht die ganze Tabelle
-    - [ ] Es gibt keinen Unterschied
+    - [ ] `DELETE` entfernt die Tabelle, `DROP` nur ihre Zeilen
     - [x] `DROP` entfernt auch die Tabellenstruktur
     - [ ] `DELETE` ist schneller
 ```

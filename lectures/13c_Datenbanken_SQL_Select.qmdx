@@ -1204,11 +1204,11 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     - [ ] Alle Spalten aller drei Gemeinden
 
 
-    ### Im natürlichen Verbund von `Bauwerke` und `Gemeinden` fehlt Sanitz. Warum?
+    ### `Bauwerke` verweist über den Fremdschlüssel `GemeindeID` auf `Gemeinden`. Im Ergebnis von `SELECT * FROM Bauwerke NATURAL JOIN Gemeinden` fehlt die Gemeinde Sanitz, obwohl sie in `Gemeinden` steht. Warum?
 
     - [x] Kein Bauwerk verweist auf Sanitz, die Zeile hat keinen Partner
     - [ ] Sanitz hat zu wenige Einwohner
-    - [ ] `NATURAL JOIN` entfernt immer die letzte Zeile
+    - [ ] Sanitz hat keinen Fremdschlüssel, der auf ein Bauwerk verweist
     - [ ] Der Primärschlüssel von Sanitz ist `NULL`
 
 
@@ -1220,7 +1220,7 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     - [ ] 0
 
 
-    ### Welche Aussagen zu `JOIN … ON` im Vergleich zu `NATURAL JOIN` treffen zu?
+    ### `Bauwerke` und `Gemeinden` haben beide eine Spalte `GemeindeID`. Welche Aussagen zu `SELECT * FROM Bauwerke JOIN Gemeinden ON Bauwerke.GemeindeID = Gemeinden.GemeindeID` im Vergleich zu `NATURAL JOIN` treffen zu?
 
     > Zwei Antworten sind richtig
 
@@ -1236,13 +1236,13 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     FROM Gemeinden AS g
     LEFT JOIN Bauwerke AS b ON g.GemeindeID = b.GemeindeID
     ```
-    *Angenommen, kein Bauwerk gehört zu Sanitz.*
+    *Angenommen, Sanitz steht in `Gemeinden`, aber kein Bauwerk gehört zu Sanitz.*
 
     > Ein `LEFT JOIN` behält alle Zeilen der linken Tabelle.
 
     - [x] Eine Zeile mit `Sanitz` und `NULL` als Bauwerkstyp
     - [ ] Keine Zeile, Sanitz fällt heraus
-    - [ ] Eine Zeile mit `Sanitz` und dem Bauwerkstyp der Brücke
+    - [ ] Eine Zeile mit `Sanitz` und dem leeren Text `''` als Bauwerkstyp
     - [ ] Eine Fehlermeldung
 
 
@@ -1268,6 +1268,7 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     FROM Mitarbeiter
     GROUP BY MitarbeiterID, Name
     ```
+    *Die Tabelle `Mitarbeiter` enthält eine Zeile je Honorarzahlung.*
 
     > `GROUP BY` bildet für jede Kombination der genannten Spalten eine Gruppe.
 
@@ -1277,7 +1278,7 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
     - [ ] Das höchste Honorar je Mitarbeiter
 
 
-    ### Welche Gemeinden liefert diese Abfrage, wenn `Gemeinden` Dummerstorf (7.329), Graal-Müritz (4.278) und Sanitz (5.831) enthält?
+    ### Was liefert diese Abfrage?
     ```sql
     SELECT * FROM Gemeinden
     ORDER BY Einwohner DESC
@@ -1286,26 +1287,10 @@ An fast allen Messorten liegt das Grundwasser im Sommer tiefer als im Winter, im
 
     > `DESC` sortiert absteigend, `LIMIT 2` behält die ersten zwei Zeilen.
 
-    - [x] Dummerstorf und Sanitz
-    - [ ] Graal-Müritz und Sanitz
-    - [ ] Dummerstorf und Graal-Müritz
-    - [ ] Alle drei, nur in anderer Reihenfolge
-
-
-    ### Was liefert `CASE WHEN strftime('%m', m.day) IN ('06', '07', '08') THEN m.value END` für einen Messwert vom Dezember?
-
-    - [x] `NULL`, den `AVG` dann ignoriert
-    - [ ] Den Wert `0`
-    - [ ] Den Messwert unverändert
-    - [ ] Einen Fehler
-
-
-    ### Warum liefert der Verbund von `baustellen` und `adressenliste` über den `strasse_schluessel` ein Vielfaches der Baustellen als Zeilen?
-
-    - [x] Die Adressenliste enthält jede Straße einmal je Hausnummer
-    - [ ] `JOIN` bildet immer das Kreuzprodukt
-    - [ ] Die Baustellen sind doppelt gespeichert
-    - [ ] `COUNT(*)` zählt Spalten statt Zeilen
+    - [x] Die zwei Gemeinden mit den meisten Einwohnern
+    - [ ] Die zwei Gemeinden mit den wenigsten Einwohnern
+    - [ ] Die ersten zwei gespeicherten Gemeinden, absteigend sortiert
+    - [ ] Alle Gemeinden absteigend sortiert, aber nur die ersten zwei Spalten
 ```
 
 %%/book
