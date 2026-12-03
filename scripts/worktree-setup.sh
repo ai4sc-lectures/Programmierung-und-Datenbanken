@@ -25,8 +25,9 @@ echo 'import sys, os; sys.pycache_prefix = os.path.join(sys.prefix, "pycache")' 
 ln -sfn _freeze.nosync lectures/_freeze                 # shared
 ln -sfn .jupyter_cache.nosync lectures/.jupyter_cache   # shared
 ln -sfn node_modules.nosync .opencode/node_modules      # shared
-mkdir -p lectures/.quarto.nosync _build.nosync          # per-render state, per worktree
+mkdir -p lectures/.quarto.nosync lectures/_site.nosync _build.nosync   # per-render state, per worktree
 [ -e lectures/.quarto ] || ln -s .quarto.nosync lectures/.quarto
+[ -e lectures/_site ] || ln -s _site.nosync lectures/_site
 [ -e _build ] || ln -s _build.nosync _build
 
 # --- shared dirs from orca.yaml should exist ---
