@@ -359,6 +359,23 @@ async def _html_to_pdf_once(url, output_file):
             await browser.close()
 
 
+def _has_content(d: Path) -> bool:
+    """True if *d* is a directory (or a link to one) with at least one entry."""
+    return d.is_dir() and any(d.iterdir())
+
+
+def _clear_dir(d: Path) -> None:
+    """Empty *d* but keep it: lectures/_site is a link to _site.nosync (kept out of
+    iCloud), and shutil.rmtree refuses links and would otherwise remove the folder."""
+    if not d.is_dir():
+        return
+    for entry in d.iterdir():
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+
+
 def _sync_site_to_build(site_dir: Path, build_dir: Path, stale: list[Path], full_render: bool) -> None:
     """Copy quarto's lectures/_site output into _build/html_quarto."""
     if full_render:
@@ -416,9 +433,9 @@ def build_quarto_book(c):
     site_dir = HERE / "lectures" / "_site"
     full_render = not build_dir.exists()
 
-    if not full_render and not site_dir.exists():
+    if not full_render and not _has_content(site_dir):
         info("Restoring _site from _build/html_quarto for incremental render")
-        shutil.copytree(str(build_dir), str(site_dir))
+        shutil.copytree(str(build_dir), str(site_dir), dirs_exist_ok=True)
 
     render_list = decks if full_render else stale
     with c.cd(os.path.join("lectures")):
@@ -444,9 +461,9 @@ def build_quarto_book_quick(c):
         _clean_lectures_artifacts(HERE / "lectures")
         return
     full_render = not build_dir.exists()
-    if not full_render and not site_dir.exists():
+    if not full_render and not _has_content(site_dir):
         info("Restoring _site from _build/html_quarto for incremental render")
-        shutil.copytree(str(build_dir), str(site_dir))
+        shutil.copytree(str(build_dir), str(site_dir), dirs_exist_ok=True)
     render_list = decks if full_render else stale
     with c.cd(os.path.join("lectures")):
         for qmdx in render_list:
@@ -516,8 +533,7 @@ def build_quarto_book_full(c):
     site_dir = HERE / "lectures" / "_site"
     if build_dir.exists():
         shutil.rmtree(str(build_dir))
-    if site_dir.exists():
-        shutil.rmtree(str(site_dir))
+    _clear_dir(site_dir)
     if _STAMP_DIR.exists():
         shutil.rmtree(str(_STAMP_DIR))
     build_quarto_book(c)
@@ -675,12 +691,12 @@ def _main_checkout() -> Path:
 
 def _seed_site() -> None:
     """Fill a missing lectures/_site from the built site, so links to other decks work."""
-    if SITE_DIR.exists():
+    if _has_content(SITE_DIR):
         return
     for src in (HERE / "_build" / "html_quarto", _main_checkout() / "_build" / "html_quarto"):
         if src.is_dir():
             info(f"Seeding {SITE_DIR} from {src}")
-            shutil.copytree(str(src), str(SITE_DIR))
+            shutil.copytree(str(src), str(SITE_DIR), dirs_exist_ok=True)
             return
     info("No built site found to seed lectures/_site; links to other decks will 404")
 
