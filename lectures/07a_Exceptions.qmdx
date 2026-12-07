@@ -13,6 +13,7 @@ format:
     output-file: 07a_Exceptions.page.pdf
 resources:
   - images/07a_Exceptions/mj_title_poster.jpg
+  - images/07a_Exceptions/manim_*_last.png
 ---
 
 %%book
@@ -1235,6 +1236,23 @@ fakultaet_sicher(21)
 
 %%/col
 
+
+## Abfangen im Aufrufstapel
+
+%%col 40 60
+
+- `fakultaet_sicher(21)` ruft `factorial_recursiv(21)` im `try`-Block auf
+- Jeder rekursive Aufruf legt einen Frame an, bis `depth=21`
+- `raise` unterbricht den obersten Frame
+- Frames ohne `except` werden nacheinander abgebaut
+- `except RecursionError` in `fakultaet_sicher()` fängt die Exception, das Programm läuft weiter
+
+%%sep
+
+%%video images/07a_Exceptions/manim_exception_recursion
+
+%%/col
+
 %%/slides
 
 %%book
@@ -1264,6 +1282,10 @@ Die Funktion `fakultaet_sicher()` ruft `factorial_recursiv()` in einem `try`-Blo
 #| echo: true
 fakultaet_sicher(21)
 ```
+
+Die Animation zeigt den Aufrufstapel wie bei den Funktionen mit dem aktiven Frame oben. Jeder rekursive Aufruf legt einen Frame an. Im 21. Aufruf gilt `depth > 20`, und `raise` unterbricht diesen Frame. Keiner der Frames von `factorial_recursiv()` hat ein `except`, also wird einer nach dem anderen abgebaut, und die Exception geht jeweils an den Aufrufer weiter. Erst `fakultaet_sicher()` fängt sie mit `except RecursionError` ab; ihr Frame bleibt erhalten und gibt `'Abgefangen: Recursion zu tief'` zurück.
+
+%%video images/07a_Exceptions/manim_exception_recursion Der Call Stack füllt sich mit 21 Frames von factorial_recursiv; die RecursionError baut sie nacheinander ab, bis fakultaet_sicher sie abfängt.
 
 
 ## Quiz
